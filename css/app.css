@@ -1574,3 +1574,132 @@ html[data-theme="light"] .news-card {
 .notice-actions .icon { width: 16px; height: 16px; }
 html[data-theme="light"] .map-notice { background: #fff; }
 html[data-theme="light"] .map-notice.is-danger { background: linear-gradient(160deg, #fdeaea, #fff); }
+
+/* MARK: Turn-by-turn navigation (nav.js)
+   The map fills the screen; a big turn banner on top, time and End at the bottom.
+   The banner stays dark navy in both themes so the next turn reads at a glance in sunlight. */
+.map-pane.is-navigating > :is(.map-top, .map-chips, .map-status, .map-notice, .locate-btn, .campus-btn, .layers-btn, .layers-panel, .map-sheet) { display: none !important; }
+
+.nav-ui { position: absolute; inset: 0; z-index: 8; pointer-events: none; font-family: var(--ui); }
+.nav-ui > * { pointer-events: auto; }
+
+.nav-banner {
+  position: absolute; top: calc(var(--safe-top) + 12px); left: var(--gutter-l); right: var(--gutter-r); max-width: 520px;
+  display: flex; align-items: center; gap: 14px; padding: 14px 18px 14px 14px; border-radius: 22px;
+  background: #0f1729; color: #f6f1e7; border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: 0 14px 34px rgb(5 8 18 / 0.45);
+  transition: background 0.25s ease;
+}
+.nav-banner[data-tone="warn"] { background: #6b3d0b; }
+.nav-turn { flex: none; width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; background: #e4b463; color: #14101a; }
+.nav-banner[data-tone="warn"] .nav-turn { background: #ffd08a; }
+.nav-turn .nav-arrow { width: 42px; height: 42px; }
+.nav-words { min-width: 0; }
+.nav-dist { margin: 0; font: 700 32px/1.05 var(--display); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.nav-text { margin: 3px 0 0; font-size: 18px; font-weight: 600; line-height: 1.25; color: rgb(246 241 231 / 0.92); text-wrap: balance; }
+
+.nav-then {
+  position: absolute; top: calc(var(--safe-top) + 12px + var(--banner-h, 92px) + 6px); left: calc(var(--gutter-l) + 10px);
+  display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 12px; border-radius: 0 0 14px 14px;
+  background: #1b2540; color: #f6f1e7; font-size: 15px; font-weight: 600; box-shadow: 0 8px 18px rgb(5 8 18 / 0.35);
+}
+.nav-then > span:first-child { color: rgb(246 241 231 / 0.65); font-weight: 500; }
+.nav-then .nav-arrow { width: 20px; height: 20px; color: #e4b463; }
+
+.nav-pill {
+  position: absolute; top: calc(var(--safe-top) + 12px + var(--banner-h, 92px) + 52px); left: 50%; transform: translateX(-50%);
+  margin: 0; padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap;
+  background: #ffd08a; color: #3b2203; box-shadow: 0 6px 16px rgb(0 0 0 / 0.25);
+}
+
+.nav-side { position: absolute; right: var(--gutter-r); top: calc(var(--safe-top) + 12px + var(--banner-h, 92px) + 56px); display: grid; gap: 10px; }
+.nav-round { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--paper); border: 1px solid var(--line); box-shadow: 0 8px 20px rgb(0 0 0 / 0.28); }
+.nav-round .icon { width: 22px; height: 22px; }
+.nav-round[aria-pressed="false"] { color: var(--muted); }
+
+.nav-recenter {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-bottom) + 112px);
+  display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px;
+  background: var(--surface); color: var(--paper); border: 1px solid var(--line); font-weight: 600; box-shadow: 0 8px 22px rgb(0 0 0 / 0.3);
+}
+.nav-recenter .icon { color: var(--sky); }
+
+.nav-bar {
+  position: absolute; left: var(--gutter-l); right: var(--gutter-r); bottom: calc(var(--safe-bottom) + 12px); max-width: 520px;
+  display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 18px; border-radius: 22px;
+  background: var(--surface); color: var(--paper); border: 1px solid var(--line); box-shadow: 0 14px 34px rgb(5 8 18 / 0.4);
+}
+.nav-eta { flex: 1; min-width: 0; }
+.nav-eta-main { margin: 0; font-size: 15px; color: var(--muted); white-space: nowrap; }
+.nav-mins { font: 700 26px/1.1 var(--display); color: var(--paper); font-variant-numeric: tabular-nums; }
+.nav-eta-sub { margin: 2px 0 0; font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-bar .nav-round { width: 46px; height: 46px; box-shadow: none; background: var(--glass); }
+.nav-end { flex: none; padding: 0 22px; height: 46px; border-radius: 999px; background: var(--danger); color: #fff; font-weight: 700; font-size: 16px; }
+
+.nav-steps {
+  position: absolute; left: var(--gutter-l); right: var(--gutter-r); bottom: calc(var(--safe-bottom) + 96px); max-width: 520px; max-height: 52dvh;
+  display: flex; flex-direction: column; border-radius: 22px; background: var(--surface); color: var(--paper); border: 1px solid var(--line);
+  box-shadow: 0 14px 34px rgb(5 8 18 / 0.4); overflow: hidden;
+}
+.nav-steps-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 10px 6px 18px; }
+.nav-steps-title { margin: 0; font: 700 20px/1.2 var(--display); }
+.nav-steps-list { list-style: none; margin: 0; padding: 0 10px 12px; overflow-y: auto; }
+.nav-steps-list li { display: flex; gap: 14px; align-items: flex-start; padding: 11px 8px; border-top: 1px solid var(--line); }
+.nav-steps-list li:first-child { border-top: 0; }
+.nav-steps-list li p { margin: 0; }
+.nav-steps-list li > div > p:first-child { font-weight: 600; }
+.nav-steps-list .nav-arrow { width: 26px; height: 26px; flex: none; color: var(--gold); margin-top: 1px; }
+.nav-steps-list li.is-done { opacity: 0.45; }
+.nav-steps-list li.is-next { background: var(--glass); border-radius: 14px; border-top-color: transparent; }
+.nav-steps-list li.is-next + li { border-top-color: transparent; }
+
+.nav-toast {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-bottom) + 100px); width: max-content; max-width: calc(100% - 48px);
+  margin: 0; padding: 10px 16px; border-radius: 14px; text-align: center; font-size: 14px; font-weight: 500;
+  background: rgb(15 23 41 / 0.92); color: #f6f1e7; box-shadow: 0 8px 22px rgb(0 0 0 / 0.3);
+  animation: nav-toast-in 0.3s ease both;
+}
+@keyframes nav-toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+.nav-arrived { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 16px var(--gutter-r) calc(var(--safe-bottom) + 16px) var(--gutter-l); background: linear-gradient(180deg, rgb(5 8 18 / 0) 30%, rgb(5 8 18 / 0.55)); }
+.nav-arrived-card {
+  width: 100%; max-width: 440px; padding: 26px 22px 20px; border-radius: 26px; text-align: center;
+  background: var(--surface); color: var(--paper); border: 1px solid var(--line); box-shadow: 0 20px 50px rgb(0 0 0 / 0.45);
+  animation: nav-arrive-in 0.45s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+@keyframes nav-arrive-in { from { opacity: 0; transform: translateY(30px) scale(0.96); } }
+.nav-arrived-badge { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #14101a; box-shadow: 0 0 0 8px rgb(228 180 99 / 0.2); }
+.nav-arrived-badge .nav-arrow { width: 34px; height: 34px; }
+.nav-arrived-name { margin: 4px 0 14px; font: 700 28px/1.15 var(--display); text-wrap: balance; }
+.nav-arrived-stats { display: flex; justify-content: center; gap: 22px; margin: 0 0 16px; color: var(--muted); font-size: 15px; }
+.nav-arrived-stats b { color: var(--paper); font: 700 22px/1 var(--display); margin-right: 3px; }
+.nav-arrived-class { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 16px; padding: 10px 14px; border-radius: 14px; background: var(--glass); font-size: 15px; text-align: left; }
+.nav-arrived-class .icon { color: var(--gold); }
+
+/* The person, with a soft cone showing which way they face. Rotated by MapLibre (rotationAlignment: map). */
+.nav-puck { width: 30px; height: 30px; position: relative; }
+.nav-puck-dot { position: absolute; inset: 0; border-radius: 50%; background: #2f8cff; border: 3px solid #fff; box-shadow: 0 0 0 7px rgb(47 140 255 / 0.22), 0 4px 10px rgb(0 0 0 / 0.35); display: grid; place-items: center; color: #fff; }
+.nav-puck-dot svg { width: 16px; height: 16px; }
+.nav-puck-cone { position: absolute; left: 50%; bottom: 50%; width: 64px; height: 56px; transform: translateX(-50%); background: radial-gradient(closest-side at 50% 100%, rgb(47 140 255 / 0.4), rgb(47 140 255 / 0)); clip-path: polygon(50% 100%, 8% 0, 92% 0); opacity: 0; transition: opacity 0.3s; }
+.nav-puck.has-heading .nav-puck-cone { opacity: 1; }
+
+/* The place card's Start button sits right under the route time. */
+.start-nav { margin-top: 2px; font-size: 17px; height: 50px; }
+.start-nav + .preview-route { margin-top: 0; }
+
+@media (min-width: 900px) {
+  .nav-banner, .nav-bar, .nav-steps { left: 24px; right: auto; width: min(460px, calc(100% - 48px)); }
+  .nav-then { left: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-arrived-card, .nav-toast { animation: none; }
+}
+html[data-theme="light"] .nav-banner { box-shadow: 0 12px 28px rgb(15 23 41 / 0.28); }
+html[data-theme="light"] .nav-toast { background: rgb(15 23 41 / 0.88); }
+.nav-ui[data-state="arrived"] > :is(.nav-banner, .nav-then, .nav-pill, .nav-side, .nav-recenter, .nav-bar, .nav-steps, .nav-toast) { display: none; }
+.nav-arrived-stats { align-items: baseline; }
+/* With Start offered, Directions joins Street View and Share as one row of secondary buttons right under it. */
+.start-nav ~ .detail-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.start-nav ~ .detail-actions .directions-btn { grid-column: auto; }
+.start-nav ~ .detail-actions .btn { padding-inline: 8px; font-size: 14px; gap: 6px; white-space: nowrap; }
+.start-nav ~ .detail-actions .btn .icon { width: 18px; height: 18px; }

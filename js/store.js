@@ -68,6 +68,10 @@ export const store = {
   get mapDetails() { return read("mapDetails", []); },
   set mapDetails(list) { write("mapDetails", list); },
 
+  /** Spoken turn-by-turn directions while navigating (on unless turned off). */
+  get navVoice() { return read("navVoice", true); },
+  set navVoice(value) { write("navVoice", Boolean(value)); },
+
   get installDismissed() { return read("installDismissed", false); },
   set installDismissed(value) { write("installDismissed", value); }
 };

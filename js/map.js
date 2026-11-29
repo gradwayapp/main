@@ -641,6 +641,91 @@ export class CampusMap {
     } catch { /* style reloading */ }
   }
 
+  // MARK: Turn-by-turn navigation: a heading puck, a camera that follows and turns with the route.
+
+  /** Draws `coordinates` as the route at once (no animation, no camera move) and enters navigation. */
+  startNav(coordinates, { mode = "walk", onUserMove } = {}) {
+    if (!this.map) return;
+    this.clearRoute();
+    this.lastRoute = { coordinates, mode, straight: false };
+    this.#redrawLastRoute();
+    this.navMode = mode;
+    this.navFollowing = true;
+    if (this.userMarker) this.userMarker.getElement().hidden = true;
+    if (!this.navPuck) {
+      const el = document.createElement("div");
+      el.className = "nav-puck";
+      el.setAttribute("aria-label", "You");
+      el.innerHTML = '<span class="nav-puck-cone"></span><span class="nav-puck-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 18.5 19 12 15.5 5.5 19z" fill="currentColor"/></svg></span>';
+      this.navPuck = new window.maplibregl.Marker({ element: el, rotationAlignment: "map", pitchAlignment: "map" }).setLngLat(coordinates[0]).addTo(this.map);
+    }
+    // Any drag, pinch or turn by the person stops following until they tap Re-center.
+    this.navMoveHandler = event => {
+      if (!event.originalEvent || !this.navFollowing) return;
+      this.navFollowing = false;
+      onUserMove?.();
+    };
+    for (const type of ["dragstart", "zoomstart", "rotatestart", "pitchstart"]) this.map.on(type, this.navMoveHandler);
+  }
+
+  /** Replaces the route line (after a reroute) without leaving navigation. */
+  setNavRoute(coordinates) {
+    if (!this.map || !this.navMode) return;
+    this.lastRoute = { coordinates, mode: this.navMode, straight: false };
+    const source = this.map.getSource("gw-route");
+    if (source) source.setData({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates } });
+    else this.#redrawLastRoute();
+  }
+
+  /** Shows only the part of the route still ahead. */
+  trimNavRoute(remaining) {
+    const source = this.map?.getSource("gw-route");
+    if (source && remaining.length > 1) source.setData({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: remaining } });
+  }
+
+  /**
+   * Moves the puck, and when following, the camera: tilted, a little ahead of the person,
+   * turned so the way forward points up. `heading` is where the person faces (degrees from north).
+   */
+  updateNav({ lngLat, bearing, heading, padding = {}, instant = false }) {
+    if (!this.map || !this.navPuck) return;
+    this.navPuck.setLngLat(lngLat);
+    this.navPuck.setRotation(heading ?? bearing ?? 0);
+    this.navPuck.getElement().classList.toggle("has-heading", heading != null);
+    if (!this.navFollowing) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.map.easeTo({
+      center: lngLat, bearing: bearing ?? this.map.getBearing(),
+      zoom: this.navMode === "bike" ? 17.4 : 18.2, pitch: Math.min(52, this.map.getMaxPitch?.() ?? 52),
+      padding: { top: 0, bottom: 0, left: 0, right: 0, ...padding },
+      duration: instant || reduce ? 0 : 950, easing: t => t
+    });
+  }
+
+  recenterNav() { this.navFollowing = true; }
+
+  /** Fits the remaining route on screen, flat and north-up (the overview button). */
+  overviewNav(coordinates, padding = {}) {
+    if (!this.map || !coordinates?.length) return;
+    this.navFollowing = false;
+    const lngs = coordinates.map(c => c[0]), lats = coordinates.map(c => c[1]);
+    const camera = this.map.cameraForBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], {
+      padding: { top: 60, bottom: 60, left: 50, right: 50, ...padding }, maxZoom: 18, bearing: 0
+    });
+    this.map.easeTo({ ...(camera || {}), pitch: 0, bearing: 0, duration: 700 });
+  }
+
+  stopNav() {
+    if (!this.map) return;
+    for (const type of ["dragstart", "zoomstart", "rotatestart", "pitchstart"]) if (this.navMoveHandler) this.map.off(type, this.navMoveHandler);
+    this.navMoveHandler = null;
+    this.navPuck?.remove();
+    this.navPuck = null;
+    this.navMode = null;
+    if (this.userMarker) this.userMarker.getElement().hidden = false;
+    this.map.easeTo({ pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 600 });
+  }
+
   flyTo(position, zoom = 16.5) {
     this.map?.flyTo({ center: [position.lng, position.lat], zoom, duration: 700 });
   }

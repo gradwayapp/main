@@ -17,6 +17,7 @@ function trackEvent(name, ...rest) {
 import { CampusMap, MAP_STYLES, escapeHTML as h } from "./map.js";
 import { currentWeather } from "./weather.js";
 import { travelRoute, nearestStreet } from "./route.js";
+import { createNavigation } from "./nav.js";
 import { store } from "./store.js";
 import { loadStates, stateAt } from "./states.js";
 import { parseICS, parsePasted, matchBuilding } from "./schedule-import.js";
@@ -300,6 +301,8 @@ function render() {
   document.body.dataset.route = route.name;
   const showsMap = route.name === "map" || (desktop.matches && state.campus && route.name !== "confirm");
   mapPane.hidden = !showsMap;
+  // Leaving the map ends the trip; the place card is back, with its route, on return.
+  if (!showsMap && navigation?.active) navigation.stop();
   document.body.classList.toggle("no-map", !showsMap);
 
   // The list the person came from (dashboard, buildings, classes) stays where it was:
@@ -1451,7 +1454,56 @@ function locate() {
 const PLACEHOLDERS = ["Find your way", "Libraries", "Cafe", "Building names", "Breakfast", "Tacos",
   "Bookstores", "Starbucks", "Post office", "Gyms", "Parking lots", "Pharmacy"];
 
+let navigation = null;
+
+/** Classes today in the building someone just walked to, for the arrival card. */
+function classesAt(destination) {
+  const today = new Date().getDay();
+  const name = normalizeName(destination.name);
+  return store.classes
+    .filter(c => c.days?.includes(today) && name && (normalizeName(c.building) === name || normalizeName(c.building).includes(name) || name.includes(normalizeName(c.building))))
+    .sort((a, b) => a.time.localeCompare(b.time))
+    .map(c => {
+      const [hh, mm] = c.time.split(":").map(Number);
+      return { name: c.name, when: new Date(2000, 0, 1, hh, mm).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) };
+    });
+}
+
+function setupNavigation() {
+  navigation = createNavigation({
+    pane: mapPane,
+    getMap: () => state.map,
+    store,
+    track: (...args) => trackEvent(...args),
+    record,
+    classesAt,
+    reroute: (from, signal) => {
+      const plan = state.navPlan;
+      state.userPosition = from;
+      return travelRoute(config, plan.mode, from, plan.item, signal, { stepFree: plan.stepFree });
+    },
+    onEnd: ({ arrived, position }) => {
+      const item = state.navPlan?.item;
+      if (position) { state.userPosition = position; state.userPositionAt = Date.now(); state.map?.showUser(position); }
+      state.navPlan = null;
+      if (!item || state.selected !== item) return;
+      expandSheet();
+      if (arrived) {
+        cancelRoute();
+        setStartButton(false);
+        setPreviewButton(false);
+        setRouteLine("You're here");
+        requestAnimationFrame(() => state.map?.setRegion(regionAround(item, 400), sheetPadding()));
+      } else {
+        requestRoute(item);
+      }
+    }
+  });
+  window.__gwNav = navigation;
+}
+
 function buildMapChrome() {
+  setupNavigation();
   $("#map-chips").innerHTML = QUICK_CATEGORIES.map(key =>
     `<a class="chip" href="#/map?cat=${key}" data-cat="${key}">${icon(CATEGORIES[key].icon)}${CATEGORIES[key].label}</a>`).join("");
   $("#map-search-icon").innerHTML = icon("search");
@@ -2042,13 +2094,13 @@ function selectItem(item, { zoomMeters } = {}) {
       ${travelToggle()}
       <p class="detail-distance" id="route-line" aria-live="polite"><span class="route-icon is-${travelMode()}">${icon(MODE_ICONS[travelMode()])}</span> <span class="route-text">${distanceLine(item)}</span></p>
       ${nearCampus() ? "" : `<button class="btn btn-glass btn-block route-me" data-action="route-me">${icon("locate")} ${routeButtonLabel()}</button>`}
-      <div class="place-info" id="place-info" hidden></div>
       <div class="detail-actions">
         <a class="btn btn-gold directions-btn" href="${directionsURL(item)}" target="_blank" rel="noopener" ${item.sponsored ? `data-sponsor-link="${h(item.name)}"` : ""}>${icon("directions")} Directions</a>
         <a class="btn btn-glass streetview-btn" href="${streetViewURL(item)}" target="_blank" rel="noopener" data-streetview="1">${icon("streetview")} Street View</a>
         <button class="btn btn-glass" data-action="share-place">${icon("share")} Share</button>
       </div>
       <p class="muted small alt-maps maps-links">${altMapsLinks(item)}</p>
+      <div class="place-info" id="place-info" hidden></div>
     </div>`;
   expandSheet();
   showPlaceInfo(item);
@@ -2179,7 +2231,33 @@ function setPreviewButton(show) {
   button.className = "btn btn-glass btn-block preview-route";
   button.dataset.action = "preview-route";
   button.innerHTML = previewLabel();
+  (document.querySelector(".maps-links") || document.querySelector("#route-line"))?.after(button);
+}
+
+/** The Start button: GradWay's own turn-by-turn directions, for walking and biking routes. */
+function setStartButton(show) {
+  let button = document.querySelector(".start-nav");
+  const directions = document.querySelector(".directions-btn");
+  // With Start offered, the other map apps step back to a secondary button.
+  directions?.classList.toggle("btn-gold", !show);
+  directions?.classList.toggle("btn-glass", show);
+  // Beside Start, the button says which app it opens.
+  if (directions) directions.innerHTML = `${icon(show ? (isIOS ? "apple" : "pin") : "directions")} ${show ? (isIOS ? "Apple Maps" : "Google Maps") : "Directions"}`;
+  if (!show) { button?.remove(); return; }
+  if (button) return;
+  button = document.createElement("button");
+  button.className = "btn btn-gold btn-block start-nav";
+  button.dataset.action = "start-nav";
+  button.innerHTML = `${icon("navigate")} Start`;
   document.querySelector("#route-line")?.after(button);
+}
+
+function startNavigation() {
+  const plan = state.navPlan;
+  if (!plan || !navigation || state.selected !== plan.item) return;
+  state.map?.stopPreview();
+  collapseSheet();
+  navigation.start({ route: plan.route, destination: plan.item, mode: plan.mode, from: state.userPosition, stepFree: plan.stepFree });
 }
 
 function previewRoute() {
@@ -2203,6 +2281,7 @@ function previewRoute() {
 }
 
 function cancelRoute() {
+  if (!navigation?.active) state.navPlan = null;
   state.routeAbort?.abort();
   state.routeAbort = null;
   sheet.classList.remove("is-routing");
@@ -2233,9 +2312,10 @@ function arrivalTime(seconds) {
  * If no routing server answers, a straight dashed line still shows the way.
  */
 async function requestRoute(item) {
-  if (!state.userPosition || state.selected !== item) return;
+  if (!state.userPosition || state.selected !== item || navigation?.active) return;
   cancelRoute();
   setPreviewButton(false);
+  setStartButton(false);
   document.querySelector(".route-me")?.remove();
   const from = state.userPosition;
   const straight = distanceMeters(from, item);
@@ -2269,6 +2349,11 @@ async function requestRoute(item) {
     state.map?.showRoute(route.coordinates, { mode, padding });
     finish();
     setPreviewButton(route.meters <= PREVIEW_MAX_METERS && route.coordinates.length > 1);
+    // Walking and biking get GradWay's own directions; driving keeps Apple Maps, Google Maps and Waze.
+    if (mode !== "drive" && !tooFarToWalk && route.coordinates.length > 1) {
+      state.navPlan = { route, item, mode, stepFree: Boolean(stepFree && route.stepFree) };
+      setStartButton(true);
+    }
     record("route", {
       mode, meters: Math.round(route.meters / 50) * 50, minutes: Math.round(route.seconds / 60),
       dest: item.unnamed ? null : String(item.name).slice(0, 80), kind: String(item.categoryKey || item.kind || "").slice(0, 40),
@@ -2476,6 +2561,7 @@ function onClick(event) {
     case "back-to-list": cancelRoute(); showResultsList(); break;
     case "toggle-sheet": toggleSheet(); break;
     case "route-me": routeFromMyLocation(); break;
+    case "start-nav": startNavigation(); break;
     case "close-selection": closeSelection(); break;
     case "preview-route": previewRoute(); break;
     case "share-place": sharePlace(); break;

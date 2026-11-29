@@ -12,7 +12,7 @@ function timeoutSignal(parent, ms) {
 async function osrmRoute(baseURL, from, to, signal) {
   const coords = `${from.lng.toFixed(6)},${from.lat.toFixed(6)};${to.lng.toFixed(6)},${to.lat.toFixed(6)}`;
   // Each server has one profile (foot or car); OSRM still expects a profile name in the path.
-  const url = `${baseURL}/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=false`;
+  const url = `${baseURL}/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=true`;
   const t = timeoutSignal(signal, 9000);
   try {
     const response = await fetch(url, { signal: t.signal });
@@ -20,10 +20,86 @@ async function osrmRoute(baseURL, from, to, signal) {
     const json = await response.json();
     const route = json.routes?.[0];
     if (json.code !== "Ok" || !route?.geometry?.coordinates?.length) throw new Error(`OSRM ${json.code || "no route"}`);
-    return { coordinates: route.geometry.coordinates, meters: route.distance, seconds: route.duration };
+    return { coordinates: route.geometry.coordinates, meters: route.distance, seconds: route.duration, steps: osrmSteps(route) };
   } finally {
     t.done();
   }
+}
+
+// MARK: Turn-by-turn steps, one shape for both servers:
+// { type: "depart" | "turn" | "keep" | "continue" | "roundabout" | "uturn" | "arrive",
+//   modifier: "left" | "slight left" | "sharp left" | "right" | ... | "straight" | null,
+//   name, location: [lng, lat], meters (to the next step), text }
+
+const CARDINALS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+const cardinal = bearing => CARDINALS[Math.round((((bearing % 360) + 360) % 360) / 45) % 8];
+const onto = name => (name ? ` onto ${name}` : "");
+
+function osrmSteps(route) {
+  const raw = (route.legs || []).flatMap(leg => leg.steps || []);
+  if (!raw.length) return [];
+  return raw.map((step, i) => {
+    const m = step.maneuver || {};
+    const name = (step.name || "").trim();
+    const modifier = m.modifier || null;
+    let type = "turn", text;
+    switch (m.type) {
+      case "depart":
+        type = "depart";
+        text = `Head ${cardinal(m.bearing_after || 0)}${name ? ` on ${name}` : ""}`;
+        break;
+      case "arrive":
+        type = "arrive";
+        text = "Arrive at your destination";
+        break;
+      case "roundabout": case "rotary": case "exit roundabout": case "exit rotary":
+        type = "roundabout";
+        text = `At the roundabout, take the ${ordinal(m.exit || 1)} exit${onto(name)}`;
+        break;
+      case "fork": case "merge": case "on ramp": case "off ramp":
+        type = "keep";
+        text = `Keep ${modifier?.includes("left") ? "left" : modifier?.includes("right") ? "right" : "straight"}${onto(name)}`;
+        break;
+      case "end of road":
+        text = `At the end, turn ${modifier?.includes("left") ? "left" : "right"}${onto(name)}`;
+        break;
+      case "continue": case "new name":
+        if (!modifier || modifier === "straight") { type = "continue"; text = `Continue${name ? ` onto ${name}` : " straight"}`; break; }
+        // falls through: a "continue" with a real bend reads as a turn
+      default:
+        if (modifier === "uturn") { type = "uturn"; text = "Turn around"; break; }
+        if (modifier === "straight") { type = "continue"; text = `Continue straight${onto(name)}`; break; }
+        text = `${turnWord(modifier)}${onto(name)}`;
+    }
+    return { type, modifier, name, location: m.location, meters: step.distance || 0, text };
+  }).filter((s, i, all) => !(s.type === "continue" && i > 0 && i < all.length - 1 && s.meters < 8));
+}
+
+const ordinal = n => ["first", "second", "third", "fourth", "fifth", "sixth"][n - 1] || `${n}th`;
+function turnWord(modifier) {
+  if (!modifier) return "Continue";
+  if (modifier.startsWith("slight")) return `Bear ${modifier.split(" ")[1]}`;
+  if (modifier.startsWith("sharp")) return `Turn sharp ${modifier.split(" ")[1]}`;
+  return `Turn ${modifier}`;
+}
+
+// Valhalla maneuver types → the shared shape.
+const VALHALLA_TYPES = {
+  1: ["depart"], 2: ["depart"], 3: ["depart"], 4: ["arrive"], 5: ["arrive"], 6: ["arrive"],
+  7: ["continue", "straight"], 8: ["continue", "straight"], 9: ["turn", "slight right"], 10: ["turn", "right"], 11: ["turn", "sharp right"],
+  12: ["uturn", "uturn"], 13: ["uturn", "uturn"], 14: ["turn", "sharp left"], 15: ["turn", "left"], 16: ["turn", "slight left"],
+  17: ["continue", "straight"], 18: ["keep", "slight right"], 19: ["keep", "slight left"], 20: ["keep", "slight right"], 21: ["keep", "slight left"],
+  22: ["continue", "straight"], 23: ["keep", "straight"], 24: ["keep", "slight right"], 25: ["keep", "slight left"],
+  26: ["roundabout", "right"], 27: ["roundabout", "right"], 37: ["keep", "slight right"], 38: ["keep", "slight left"]
+};
+
+function valhallaSteps(leg, coordinates) {
+  return (leg.maneuvers || []).map(m => {
+    const [type, modifier = null] = VALHALLA_TYPES[m.type] || ["turn", null];
+    const name = (m.street_names || [])[0] || "";
+    const text = String(m.instruction || "").replace(/\.$/, "") || (type === "arrive" ? "Arrive at your destination" : "Continue");
+    return { type, modifier, name, location: coordinates[Math.min(m.begin_shape_index || 0, coordinates.length - 1)], meters: (m.length || 0) * 1000, text };
+  });
 }
 
 /** Valhalla returns its line as an encoded polyline with 6 decimal places. */
@@ -47,7 +123,8 @@ async function valhallaRoute(config, costing, from, to, signal, costingOptions =
     locations: [{ lat: from.lat, lon: from.lng }, { lat: to.lat, lon: to.lng }],
     costing,
     ...(costingOptions ? { costing_options: { [costing]: costingOptions } } : {}),
-    directions_type: "none"
+    directions_type: "maneuvers",
+    units: "kilometers"
   };
   const t = timeoutSignal(signal, 9000);
   try {
@@ -56,7 +133,8 @@ async function valhallaRoute(config, costing, from, to, signal, costingOptions =
     const json = await response.json();
     const trip = json.trip;
     if (!trip?.legs?.[0]?.shape) throw new Error("Valhalla: no route");
-    return { coordinates: decodePolyline6(trip.legs[0].shape), meters: trip.summary.length * 1000, seconds: trip.summary.time };
+    const coordinates = decodePolyline6(trip.legs[0].shape);
+    return { coordinates, meters: trip.summary.length * 1000, seconds: trip.summary.time, steps: valhallaSteps(trip.legs[0], coordinates) };
   } finally {
     t.done();
   }
@@ -66,7 +144,7 @@ async function valhallaRoute(config, costing, from, to, signal, costingOptions =
  * mode: "walk" | "bike" | "drive". With `stepFree` (walking), Valhalla's wheelchair profile
  * avoids steps and stairs; if it can't route, the standard walking route comes back with
  * `stepFree: false` so the card can say so.
- * Returns { coordinates: [[lng, lat], ...], meters, seconds, stepFree }, or throws when no server can route.
+ * Returns { coordinates: [[lng, lat], ...], meters, seconds, steps, stepFree }, or throws when no server can route.
  */
 export async function travelRoute(config, mode, from, to, signal, { stepFree = false } = {}) {
   if (mode === "walk" && stepFree && config.valhallaURL) {
