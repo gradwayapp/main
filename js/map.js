@@ -692,17 +692,56 @@ export class CampusMap {
     this.navPuck.setLngLat(lngLat);
     this.navPuck.setRotation(heading ?? bearing ?? 0);
     this.navPuck.getElement().classList.toggle("has-heading", heading != null);
-    if (!this.navFollowing) return;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    this.map.easeTo({
-      center: lngLat, bearing: bearing ?? this.map.getBearing(),
+    this.navTarget = {
+      center: lngLat, bearing: bearing ?? this.navTarget?.bearing ?? this.map.getBearing(),
       zoom: this.navMode === "bike" ? 17.4 : 18.2, pitch: Math.min(52, this.map.getMaxPitch?.() ?? 52),
-      padding: { top: 0, bottom: 0, left: 0, right: 0, ...padding },
-      duration: instant || reduce ? 0 : 950, easing: t => t
-    });
+      padding: { top: 0, bottom: 0, left: 0, right: 0, ...padding }
+    };
+    this.#runNavCamera(instant);
   }
 
-  recenterNav() { this.navFollowing = true; }
+  /** Turns the map so the way the person faces points up (compass updates, many a second). */
+  turnNav(bearing, heading = bearing) {
+    if (!this.map || !this.navPuck || !this.navTarget) return;
+    this.navPuck.setRotation(heading);
+    this.navPuck.getElement().classList.add("has-heading");
+    this.navTarget.bearing = bearing;
+    this.#runNavCamera(false);
+  }
+
+  // One smooth camera loop: GPS moves the center about once a second and the compass turns
+  // the map many times a second; easing both toward their targets every frame keeps them
+  // from interrupting each other.
+  #runNavCamera(instant) {
+    const t = this.navTarget;
+    if (!t || !this.navFollowing) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (instant || reduce) { this.map.jumpTo(t); return; }
+    if (this.navFrame) return;
+    let last = performance.now();
+    const step = now => {
+      this.navFrame = null;
+      const target = this.navTarget;
+      if (!target || !this.navFollowing || !this.map) return;
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const c = this.map.getCenter(), b = this.map.getBearing();
+      const kMove = 1 - Math.exp(-dt / 0.35), kTurn = 1 - Math.exp(-dt / 0.22);
+      const turn = ((((target.bearing - b) % 360) + 540) % 360) - 180;
+      const center = [c.lng + (target.center[0] - c.lng) * kMove, c.lat + (target.center[1] - c.lat) * kMove];
+      this.map.jumpTo({
+        center, bearing: b + turn * kTurn,
+        zoom: this.map.getZoom() + (target.zoom - this.map.getZoom()) * kMove,
+        pitch: this.map.getPitch() + (target.pitch - this.map.getPitch()) * kMove,
+        padding: target.padding
+      });
+      const settled = Math.abs(turn) < 0.3 && Math.abs(target.center[0] - c.lng) < 1e-7 && Math.abs(target.center[1] - c.lat) < 1e-7 && Math.abs(target.zoom - this.map.getZoom()) < 0.01;
+      if (!settled) this.navFrame = requestAnimationFrame(step);
+    };
+    this.navFrame = requestAnimationFrame(step);
+  }
+
+  recenterNav() { this.navFollowing = true; this.#runNavCamera(false); }
 
   /** Fits the remaining route on screen, flat and north-up (the overview button). */
   overviewNav(coordinates, padding = {}) {
@@ -719,6 +758,9 @@ export class CampusMap {
     if (!this.map) return;
     for (const type of ["dragstart", "zoomstart", "rotatestart", "pitchstart"]) if (this.navMoveHandler) this.map.off(type, this.navMoveHandler);
     this.navMoveHandler = null;
+    if (this.navFrame) cancelAnimationFrame(this.navFrame);
+    this.navFrame = null;
+    this.navTarget = null;
     this.navPuck?.remove();
     this.navPuck = null;
     this.navMode = null;

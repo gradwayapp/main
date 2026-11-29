@@ -1500,6 +1500,7 @@ function setupNavigation() {
     }
   });
   window.__gwNav = navigation;
+  window.__gwNavMap = () => state.map;
 }
 
 function buildMapChrome() {

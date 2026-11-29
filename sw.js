@@ -2,7 +2,7 @@
 // online (like the iPhone app) and falls back to the last copy offline.
 // Map tiles and searches are never cached here.
 
-const VERSION = "gradway-web-v27";
+const VERSION = "gradway-web-v29";
 const SHELL = [
   "./",
   "index.html",
@@ -77,8 +77,11 @@ self.addEventListener("fetch", event => {
   // App files: the newest version from the network, the saved copy when offline.
   // (Network first, so a new deploy shows up on the next load, not the one after.)
   if (url.origin === self.location.origin) {
+    // Ask the server whether each file changed (no-cache) instead of trusting the browser's
+    // 10-minute copy, so a new upload never mixes old and new files.
+    const fresh = request.mode === "navigate" ? fetch(request.url, { cache: "no-cache", credentials: "same-origin" }) : fetch(request, { cache: "no-cache" });
     event.respondWith(
-      fetch(request)
+      fresh
         .then(response => {
           if (response.ok) {
             const copy = response.clone();

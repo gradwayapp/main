@@ -260,18 +260,54 @@ export function createNavigation(deps) {
     let heading = event.webkitCompassHeading;
     if (heading == null && event.absolute && event.alpha != null) heading = (360 - event.alpha) % 360;
     if (heading == null || Number.isNaN(heading)) return;
-    session.compass = heading;
+    // The compass reads from the top of the phone; turned sideways, the screen's up is 90° off.
+    const angle = screen.orientation?.angle ?? window.orientation ?? 0;
+    heading = (heading + angle + 360) % 360;
+    // Smooth out hand shake, then turn the map toward where the person faces.
+    session.compass = session.compass == null ? heading : turnToward(session.compass, heading, 0.3);
     session.compassAt = performance.now();
+    scheduleTurn();
   }
-  async function startCompass() {
+
+  // Compass events come many times a second; turn the map at most about ten times a second,
+  // and only for changes big enough to see.
+  let turnQueued = false;
+  function scheduleTurn() {
+    if (turnQueued) return;
+    turnQueued = true;
+    setTimeout(() => {
+      turnQueued = false;
+      const s = session;
+      if (!s || s.arrived || s.rerouting) return;
+      const facing = facingNow();
+      if (facing == null) return;
+      if (s.bearing != null && Math.abs(((facing - s.bearing + 540) % 360) - 180) < 2) return;
+      s.bearing = facing;
+      mapCall("turnNav", facing, facing);
+    }, 100);
+  }
+
+  /**
+   * Which way the person faces, so the map can turn with them:
+   * their direction of travel while walking or riding (GPS course), otherwise the compass,
+   * otherwise the direction of the route.
+   */
+  function facingNow(routeBearing = null) {
+    const s = session, now = performance.now();
+    if (s.course != null && now - s.courseAt < 4000) return s.course;
+    if (s.compass != null && now - s.compassAt < 3000) return s.compass;
+    return routeBearing;
+  }
+  function startCompass() {
+    // Listen right away: phones that need permission send nothing until it's given, and a
+    // permission check that never answers (some browsers) can't hold the compass back.
+    addEventListener("deviceorientationabsolute", onOrientation);
+    addEventListener("deviceorientation", onOrientation);
     try {
       if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
         // iPhone and iPad ask once; this has to run straight from the Start tap.
-        const answer = await DeviceOrientationEvent.requestPermission();
-        if (answer !== "granted") return;
+        DeviceOrientationEvent.requestPermission().then(answer => { if (answer === "denied") stopCompass(); }).catch(() => {});
       }
-      addEventListener("deviceorientationabsolute", onOrientation);
-      addEventListener("deviceorientation", onOrientation);
     } catch { /* no compass; the route direction is used instead */ }
   }
   function stopCompass() {
@@ -312,13 +348,14 @@ export function createNavigation(deps) {
     $(".nav-recenter").hidden = true;
     setVoiceButton();
 
-    map?.startNav(route.coordinates, { mode, onUserMove: () => { $(".nav-recenter").hidden = false; } });
     renderSteps();
     showEta(prepared.total);
     const firstTurn = prepared.steps[1];
     showBanner({ dist: navDistance(firstTurn?.along ?? prepared.total), text: firstTurn ? (firstTurn.type === "arrive" ? `Arrive at ${destination.name}` : firstTurn.text) : prepared.steps[0].text, step: firstTurn || prepared.steps[0] });
     $(".nav-then").hidden = true;
     $(".nav-pill").hidden = true;
+    // The directions show even if the map can't follow along (an older map file still cached, say).
+    mapCall("startNav", route.coordinates, { mode, onUserMove: () => { $(".nav-recenter").hidden = false; } });
     holdScreen();
     startCompass();
     document.addEventListener("visibilitychange", onVisibility);
@@ -356,7 +393,7 @@ export function createNavigation(deps) {
     ui.hidden = true;
     deps.pane.classList.remove("is-navigating");
     document.body.classList.remove("is-navigating");
-    deps.getMap()?.stopNav();
+    mapCall("stopNav");
     if (!quiet) deps.onEnd?.({ arrived, destination: s.destination, position: s.lastPosition });
   }
 
@@ -388,6 +425,9 @@ export function createNavigation(deps) {
     const now = performance.now();
     s.lastFixAt = now;
     const lngLat = [fix.lng, fix.lat];
+    // While moving, the GPS course is the steadiest sign of which way the person is going.
+    const moving = (fix.speed ?? 0) > (s.mode === "bike" ? 1.5 : 0.8);
+    if (moving && fix.heading != null && !Number.isNaN(fix.heading)) { s.course = fix.heading; s.courseAt = now; }
     if (s.lastPosition) s.walked += Math.min(200, distance(s.lastPosition, fix));
     s.lastPosition = { lat: fix.lat, lng: fix.lng };
 
@@ -413,7 +453,9 @@ export function createNavigation(deps) {
       s.offCount++;
       if (s.offCount >= 2) reroute(fix);
       if (!s.rerouting) showBanner({ dist: "Off route", text: "Head back to the route, or keep going for a new one", arrow: ARROWS.uturn, tone: "warn" });
-      deps.getMap()?.updateNav({ lngLat, bearing: s.bearing ?? undefined, heading: headingFor(fix, s.bearing ?? null), padding: cameraPadding(), instant });
+      const facing = facingNow(s.bearing ?? null);
+      if (facing != null) s.bearing = facing;
+      mapCall("updateNav", { lngLat, bearing: s.bearing ?? undefined, heading: s.bearing ?? undefined, padding: cameraPadding(), instant });
       return;
     }
     s.offCount = 0;
@@ -423,17 +465,12 @@ export function createNavigation(deps) {
     const shown = hit.off < 15 ? pointAlong(s.prepared, s.along) : lngLat;
     const ahead = pointAlong(s.prepared, s.along + 30);
     const routeBearing = bearingBetween(pointAlong(s.prepared, Math.max(0, s.along - 5)), ahead);
-    s.bearing = s.bearing == null ? routeBearing : turnToward(s.bearing, routeBearing, 0.55);
-    deps.getMap()?.updateNav({ lngLat: shown, bearing: s.bearing, heading: headingFor(fix, routeBearing), padding: cameraPadding(), instant });
-    deps.getMap()?.trimNavRoute(remainingLine(s.prepared, s.along));
+    // Heading up: the map turns with the direction the person faces.
+    const facing = facingNow(routeBearing);
+    s.bearing = s.bearing == null || instant ? facing : turnToward(s.bearing, facing, 0.6);
+    mapCall("updateNav", { lngLat: shown, bearing: s.bearing, heading: s.bearing, padding: cameraPadding(), instant });
+    mapCall("trimNavRoute", remainingLine(s.prepared, s.along));
     if (!s.rerouting) present();
-  }
-
-  function headingFor(fix, routeBearing) {
-    const s = session;
-    if (fix.heading != null && !Number.isNaN(fix.heading) && (fix.speed ?? 1) > 0.6) return fix.heading;
-    if (s.compass != null && performance.now() - s.compassAt < 3000) return s.compass;
-    return routeBearing;
   }
 
   /** The banner, the "then" chip, the bottom bar, and anything to say aloud. */
@@ -515,7 +552,7 @@ export function createNavigation(deps) {
       s.prepared = prepareRoute(route);
       s.along = 0; s.offCount = 0; s.spoken = new Set(); s.stepIndex = 1;
       s.rerouteCount = (s.rerouteCount || 0) + 1;
-      deps.getMap()?.setNavRoute(route.coordinates);
+      mapCall("setNavRoute", route.coordinates);
       renderSteps();
       s.rerouting = null;
       update({ ...fix });
@@ -537,7 +574,7 @@ export function createNavigation(deps) {
   function arrive(lngLat) {
     const s = session;
     s.arrived = true;
-    deps.getMap()?.updateNav({ lngLat, bearing: s.bearing, heading: s.bearing, padding: cameraPadding() });
+    mapCall("updateNav", { lngLat, bearing: s.bearing, heading: s.bearing, padding: cameraPadding() });
     const minutes = Math.max(1, Math.round((performance.now() - s.startedAt) / 60000));
     const meters = Math.max(s.walked, s.prepared.total);
     const classes = deps.classesAt?.(s.destination) || [];
@@ -589,12 +626,12 @@ export function createNavigation(deps) {
     if (action === "end") stop();
     else if (action === "done") stop({ arrived: true });
     else if (action === "recenter") {
-      deps.getMap()?.recenterNav();
+      mapCall("recenterNav");
       $(".nav-recenter").hidden = true;
       const p = session.lastPosition;
       if (p) update({ ...p, accuracy: 15, heading: null, speed: null });
     } else if (action === "overview") {
-      deps.getMap()?.overviewNav(remainingLine(session.prepared, session.along), { top: cameraPadding().top - 40, bottom: cameraPadding().bottom });
+      mapCall("overviewNav", remainingLine(session.prepared, session.along), { top: cameraPadding().top - 40, bottom: cameraPadding().bottom });
       $(".nav-recenter").hidden = false;
     } else if (action === "voice") {
       deps.store.navVoice = !deps.store.navVoice;
@@ -610,6 +647,16 @@ export function createNavigation(deps) {
   addEventListener("keydown", event => {
     if (event.key === "Escape" && session && !$(".nav-steps").hidden) $(".nav-steps").hidden = true;
   });
+
+  /** Calls a map method if the map has it, and never lets a map problem stop the directions. */
+  function mapCall(name, ...args) {
+    const map = deps.getMap();
+    if (typeof map?.[name] !== "function") {
+      if (!mapCall.warned) { mapCall.warned = true; console.warn(`GradWay: the map can't ${name} yet; reload the page to update.`); }
+      return;
+    }
+    try { return map[name](...args); } catch (error) { console.warn(`GradWay: map ${name} failed`, error); }
+  }
 
   function say(text) { if (deps.store.navVoice) voice.say(text); }
 
