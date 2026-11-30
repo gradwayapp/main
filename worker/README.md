@@ -5,9 +5,10 @@ on `insights.html`. Cloudflare's free plan is enough to start (100,000 events a 
 
 ## What it stores
 
-One row per event: the date and hour, the campus, the event type (visit, route, search, place, action),
-student or visitor, and, for routes, the destination, distance (to 50 m), minutes, walk or drive and a
-~150 m grid square. Searches keep their text only when they found nothing. **No IP addresses, accounts,
+One row per event: the date and hour, the campus, the event type (visit, route, search, place, action, nav),
+student or visitor, and, for routes, the destination, distance (to 50 m), minutes, walk, bike or drive and a
+~150 m grid square. For turn-by-turn trips ("nav"): walk or bike, distance, minutes, whether it arrived and
+how many times it rerouted. Searches keep their text only when they found nothing. **No IP addresses, accounts,
 device IDs or starting points are stored.** The insights answer leaves out any destination, grid square
 or search seen fewer than 10 times.
 
@@ -37,3 +38,20 @@ which is what you show in sales meetings.
 - Update the Privacy Policy's "Campus insights" section if anything here changes.
 - Have a lawyer look at your license agreement: it should say the data is anonymous and aggregated,
   and that small groups are hidden.
+
+## Partner messages (partners.html)
+
+With `insightsEndpoint` set, messages from the Partner with GradWay page are saved in the `leads` table.
+Read them with your admin key:
+
+```
+curl -H "Authorization: Bearer YOUR-ADMIN-KEY" https://gradway-insights.yourname.workers.dev/leads
+```
+
+Already set up the server before this update? Add the new columns and table once:
+
+```
+wrangler d1 execute gradway-insights --remote --command "ALTER TABLE events ADD COLUMN arrived INTEGER; ALTER TABLE events ADD COLUMN rerouted INTEGER;"
+wrangler d1 execute gradway-insights --remote --file=schema.sql
+wrangler deploy
+```

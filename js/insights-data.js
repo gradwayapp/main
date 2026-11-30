@@ -75,6 +75,67 @@ function hourShape(hour, weekend) {
     + gauss(hour, 18.5, 1.4) * 0.32 + gauss(hour, 21, 1.5) * 0.16;
 }
 
+// MARK: Enrollment, for projections (data/enrollment.json)
+
+/** Routes a campus gives per enrolled student per normal weekday, from config.projection. */
+export const projectionSettings = config => ({
+  routesPerStudentPerDay: 0.0183, weeklyActiveShare: [0.04, 0.10], semesterWeeks: 15,
+  ...(config?.projection || {})
+});
+
+let enrollmentPromise = null;
+/** { "Campus name": { students, term, status, source } }, or {} if the file can't load. */
+export function loadEnrollment(config) {
+  enrollmentPromise ||= fetch(config?.enrollmentURL || "data/enrollment.json", { cache: "no-cache" })
+    .then(r => (r.ok ? r.json() : { campuses: {} }))
+    .then(j => Object.fromEntries(Object.entries(j.campuses || {}).map(([k, v]) => [k.trim(), v])))
+    .catch(() => ({}));
+  return enrollmentPromise;
+}
+
+/** Weekly users and routes a campus could expect, from its enrollment. Ranges, never a single promise. */
+export function projectReach(students, config) {
+  const p = projectionSettings(config);
+  const [lo, hi] = p.weeklyActiveShare;
+  const routesPerWeek = students * p.routesPerStudentPerDay * 5.6; // weekdays plus a lighter weekend
+  return {
+    students,
+    weeklyUsers: [Math.round(students * lo), Math.round(students * hi)],
+    routesPerWeek: [Math.round(routesPerWeek * 0.75), Math.round(routesPerWeek * 1.25)],
+    routesPerSemester: [Math.round(routesPerWeek * p.semesterWeeks * 0.75), Math.round(routesPerWeek * p.semesterWeeks * 1.25)]
+  };
+}
+
+// A campus's own buildings, for the sample: the kinds of places students route to most.
+const DEST_KINDS = [
+  [/librar/i, "Library", 15], [/union|student center|student life|commons/i, "Student union", 13], [/recreation|rec center|fitness|wellness|gym/i, "Recreation", 7],
+  [/dining|cafeteria|food|caf[eé]/i, "Dining", 6], [/health|clinic|counsel/i, "Health", 3], [/stadium|coliseum|arena|field house/i, "Athletics", 4],
+  [/lab|science|chemistry|biology|physics|engineering/i, "Classrooms and labs", 8], [/hall|building|center|auditorium/i, "Classrooms", 6]
+];
+function campusDestinations(campus, r) {
+  const names = (campus.buildings || []).filter(n => n.length > 3 && n.length < 60);
+  const fallback = /mississippi state/i.test(campus.name) ? DESTINATIONS : GENERIC_DESTINATIONS;
+  if (names.length < 6) return fallback;
+  const picked = [], used = new Set();
+  for (const [pattern, kind, weight] of DEST_KINDS) {
+    const matches = names.filter(n => pattern.test(n) && !used.has(n));
+    const take = kind === "Classrooms" ? 4 : kind === "Classrooms and labs" ? 2 : 1;
+    for (let i = 0; i < take && matches.length; i++) {
+      const name = matches.splice(Math.floor(r() * matches.length), 1)[0];
+      used.add(name);
+      picked.push([name, kind, Math.max(2, Math.round(weight * (1 - i * 0.2)))]);
+    }
+  }
+  return picked.length >= 6 ? picked.slice(0, 12) : fallback;
+}
+
+// When a campus has no building list: kinds of places, never another school's names.
+const GENERIC_DESTINATIONS = [
+  ["Main Library", "Library", 15], ["Student Union", "Student union", 13], ["Science Building", "Classrooms and labs", 9],
+  ["Business Building", "Classrooms", 8], ["Recreation Center", "Recreation", 7], ["Dining Hall", "Dining", 6],
+  ["Administration Building", "Offices", 5], ["Student Health Center", "Health", 3], ["Stadium", "Athletics", 4]
+];
+
 const DESTINATIONS = [
   ["Mitchell Memorial Library", "Library", 15], ["Colvard Student Union", "Student union", 13], ["McCool Hall", "Classrooms", 10],
   ["Lee Hall", "Classrooms", 8], ["Butler Hall", "Classrooms", 7], ["Sanderson Center", "Recreation", 7],
@@ -82,12 +143,14 @@ const DESTINATIONS = [
   ["Davis Wade Stadium", "Stadium", 4], ["Longest Student Health Center", "Health", 3], ["Swalm Hall", "Classrooms", 3]
 ];
 
-export function sampleInsights(campus, { from, to, audience = "all" }) {
+export function sampleInsights(campus, { from, to, audience = "all", enrollment = null, config = null }) {
   const r = rng(`${campus.name}|${from}|${to}|${audience}`);
+  const per = projectionSettings(config).routesPerStudentPerDay;
   const start = new Date(`${from}T00:00`), end = new Date(`${to}T00:00`);
   const days = Math.max(1, Math.round((end - start) / 86_400_000) + 1);
   const scale = audience === "visitors" ? 0.19 : audience === "students" ? 0.81 : 1;
-  const base = 430 * scale;
+  // Scaled to the campus's enrollment; about 430 routes on a normal weekday at Mississippi State's size.
+  const base = (enrollment ? enrollment * per : 430) * scale;
   const walkShareTarget = audience === "visitors" ? 0.46 : 0.8;
 
   const daily = [];
@@ -105,8 +168,9 @@ export function sampleInsights(campus, { from, to, audience = "all" }) {
   const routes = daily.reduce((a, d) => a + d.walk + d.drive, 0);
   const walkRoutes = daily.reduce((a, d) => a + d.walk, 0);
 
-  const weightSum = DESTINATIONS.reduce((a, d) => a + d[2], 0);
-  const destinations = DESTINATIONS.map(([name, kind, w]) => ({
+  const places = campusDestinations(campus, r);
+  const weightSum = places.reduce((a, d) => a + d[2], 0);
+  const destinations = places.map(([name, kind, w]) => ({
     name, kind, routes: Math.round((routes * 0.72 * w * (0.85 + r() * 0.3)) / weightSum), avgMi: +(0.35 + r() * 0.5).toFixed(2)
   })).sort((a, b) => b.routes - a.routes);
 
@@ -116,7 +180,9 @@ export function sampleInsights(campus, { from, to, audience = "all" }) {
   const categories = Object.entries(catWeights).map(([key, w]) => ({ key, label: CATEGORY_LABELS[key], searches: Math.round((searches * 0.55 * w * (0.9 + r() * 0.2)) / catSum) }))
     .sort((a, b) => b.searches - a.searches);
 
-  const noResults = [["the junction", 64], ["dorman", 51], ["sanderson", 47], ["registrar", 39], ["bowen hall", 33], ["wise center", 28], ["chem lab", 22], ["health center", 19]]
+  const noResults = (/mississippi state/i.test(campus.name)
+    ? [["the junction", 64], ["dorman", 51], ["sanderson", 47], ["registrar", 39], ["bowen hall", 33], ["wise center", 28], ["chem lab", 22], ["health center", 19]]
+    : [["registrar", 52], ["financial aid", 44], ["bursar", 37], ["testing center", 31], ["career center", 26], ["chem lab", 22], ["writing center", 19], ["lost and found", 15]])
     .map(([query, c]) => ({ query, count: Math.max(10, Math.round(c * (days / 30) * scale * (0.8 + r() * 0.4))) }))
     .sort((a, b) => b.count - a.count);
 
@@ -134,13 +200,14 @@ export function sampleInsights(campus, { from, to, audience = "all" }) {
     avgRouteMi: +(0.58 + r() * 0.1).toFixed(2), avgWalkMin: +(10.2 + r() * 1.6).toFixed(1),
     walkShare: walkRoutes / routes, visitorShare: visitors / Math.max(1, students + visitors),
     afterDarkShare, alertViews: Math.round(routes * 0.9), alertTaps: Math.round(routes * 0.11),
-    schedulesImported: audience === "visitors" ? 0 : Math.round(students * 0.27), remindersOn: audience === "visitors" ? 0 : Math.round(students * 0.18)
+    schedulesImported: audience === "visitors" ? 0 : Math.round(students * 0.27), remindersOn: audience === "visitors" ? 0 : Math.round(students * 0.18),
+    navTrips: Math.round(routes * 0.22), navArrived: Math.round(routes * 0.22 * (0.78 + r() * 0.06)), navBike: Math.round(routes * 0.22 * 0.09), navRerouted: Math.round(routes * 0.22 * 0.14)
   };
   const drift = () => 0.82 + r() * 0.3;
   const previous = Object.fromEntries(Object.entries(totals).map(([k, v]) => [k, typeof v === "number" ? +(v * (k.endsWith("Share") || k.startsWith("avg") ? 0.96 + r() * 0.08 : drift())).toFixed(k.startsWith("avg") || k.endsWith("Share") ? 3 : 0) : v]));
 
   return {
-    campus: campus.name, from, to, days, sample: true,
+    campus: campus.name, from, to, days, sample: true, scaledTo: enrollment,
     totals, previous, daily, heat, destinations, categories, noResults, lengths, parkingByHour,
     audience: { students, visitors, firstTimeVisitors: Math.round(visitors * 0.78) },
     alerts: [

@@ -55,6 +55,20 @@ window.GRADWAY_CONFIG = {
   sponsorsURL: "data/sponsors.json",
   // Deals of the Month: national student discounts and campus-only ones. Update monthly.
   dealsURL: "data/deals.json",
+  // "Partner with GradWay" (universities, businesses, investors). null hides the footer link.
+  partnersURL: "partners.html",
+  // Where partners.html sends messages if insightsEndpoint isn't set: a form service that takes JSON,
+  // such as Formspree ("https://formspree.io/f/your-id"). null = the person emails contactEmail instead.
+  partnerFormURL: null,
+  // Enrollment for projections, and the assumptions behind them. Replace these with real
+  // numbers from Mississippi State once Campus Insights has a semester of data.
+  enrollmentURL: "data/enrollment.json",
+  projection: {
+    routesPerStudentPerDay: 0.0183,   // routes on a normal class day, per enrolled student
+    weeklyActiveShare: [0.04, 0.10],  // share of students who use GradWay in a given week (low, high)
+    semesterWeeks: 15
+  },
+
   // Where "Advertise on GradWay" in the footer goes: the sign-up page in this folder. null hides it.
   advertiseURL: "advertise.html",
 

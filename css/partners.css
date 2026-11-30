@@ -1,0 +1,73 @@
+/* "Partner with GradWay" page. Builds on app.css and advertise.css. */
+
+.pt-main { max-width: 1040px; gap: 34px; }
+.pt-hero { display: flex; flex-direction: column; gap: 4px; }
+.pt-hero h1 { margin: 6px 0 10px; font: 700 clamp(34px, 7vw, 56px)/1.03 var(--display); letter-spacing: -0.01em; text-wrap: balance; max-width: 16ch; }
+
+.pt-stats { list-style: none; margin: 6px 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.pt-stats li { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); }
+.pt-stats b { font: 700 28px/1.1 var(--display); color: var(--gold); font-variant-numeric: tabular-nums; }
+.pt-stats span { font-size: 14px; color: var(--muted); }
+
+.pt-jump { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.pt-jump-card { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; padding: 16px 18px; transition: border-color .2s; border: 1px solid var(--line); }
+.pt-jump-card:hover { border-color: var(--gold); }
+.pt-jump-card b { display: block; font-size: 17px; }
+.pt-jump-card .muted { font-size: 14.5px; }
+
+.pt-section { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 16px; }
+.pt-section h2 { margin: 0; font: 700 clamp(26px, 4.6vw, 36px)/1.1 var(--display); text-wrap: balance; }
+.pt-section > .eyebrow { margin: 0; }
+.pt-lede { margin: 0 0 6px; font-size: 17px; color: var(--muted); max-width: 62ch; }
+.pt-points { margin-bottom: 6px; }
+
+/* Reach estimate */
+.pt-estimate { display: flex; flex-direction: column; gap: 16px; padding: 20px; border: 1px solid var(--line); }
+.pt-estimate-head h3 { margin: 0 0 4px; font: 700 22px/1.2 var(--display); }
+.pt-estimate-head p { margin: 0; }
+.pt-est-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.pt-est-grid > div { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border-radius: 14px; background: var(--glass); min-width: 0; }
+.pt-est-value { font: 700 26px/1.15 var(--display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pt-est-label { font-size: 14px; color: var(--muted); }
+.pt-est-note { margin: 0; line-height: 1.5; }
+.pt-sample-link { align-self: flex-start; text-align: left; white-space: normal; }
+
+.pt-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; max-width: 640px; }
+.pt-plan { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--glass); }
+.pt-cta { align-self: flex-start; padding-inline: 26px; }
+
+/* Fields (the same look as the sign-up page's) */
+.pt-form, .pt-estimate { min-width: 0; }
+.pt-form { gap: 14px; padding: 20px; border: 1px solid var(--line); max-width: 760px; }
+.pt-form select, .pt-form input:not([type="radio"]), .pt-form textarea, .pt-estimate select, .pt-estimate input {
+  width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--paper); font: 16px var(--ui);
+}
+.pt-form textarea { padding: 12px 14px; line-height: 1.45; resize: vertical; min-height: 110px; }
+.pt-form select, .pt-estimate select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 21px, calc(100% - 14px) 21px; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 36px; }
+.pt-form :is(input, select, textarea):focus, .pt-estimate :is(input, select):focus { outline: none; border-color: var(--gold); }
+.pt-form ::placeholder, .pt-estimate ::placeholder { color: var(--faint); }
+.pt-form .field em { font-style: normal; font-weight: 500; letter-spacing: 0; color: var(--faint); margin-left: 4px; }
+.pt-form > p.muted { margin: 0; }
+.pt-form a { color: var(--gold); }
+
+.pt-kind { border: 0; margin: 0; padding: 0; min-width: 0; }
+.pt-kind legend { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); padding: 0; margin-bottom: 8px; }
+.pt-kind-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.pt-kind-options label { position: relative; }
+.pt-kind-options input { position: absolute; opacity: 0; pointer-events: none; }
+.pt-kind-options span { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--glass); font-weight: 600; cursor: pointer; }
+.pt-kind-options input:checked + span { border-color: var(--gold); background: rgb(228 180 99 / .14); color: var(--paper); }
+.pt-kind-options input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+.pt-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.pt-done { padding: 22px; max-width: 760px; border: 1px solid var(--line); }
+.pt-done h3 { margin: 0 0 6px; font: 700 22px/1.2 var(--display); }
+.pt-done p { margin: 0 0 12px; }
+.pt-done-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.pt-summary { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--glass); white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.45 var(--ui); color: var(--muted); }
+.pt-email { user-select: all; overflow-wrap: anywhere; }
+
+html[data-theme="light"] .pt-kind-options input:checked + span { background: rgb(228 180 99 / .22); }
+html[data-theme="light"] .pt-stats b { color: #9a6416; }
+html[data-theme="light"] .pt-form a { color: #9a6416; }

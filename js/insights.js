@@ -3,7 +3,7 @@
 // Charts are hand-built SVG with a hover layer, and every chart has a table view.
 
 import { loadCampuses } from "./data.js";
-import { fetchInsights, sampleInsights, findings } from "./insights-data.js";
+import { fetchInsights, sampleInsights, findings, loadEnrollment } from "./insights-data.js";
 
 const config = window.GRADWAY_CONFIG;
 const $ = s => document.querySelector(s);
@@ -78,17 +78,22 @@ async function load() {
   $("#board").classList.add("is-loading");
   showError("");
   const key = params.get("key");
+  const enrolled = (await loadEnrollment(config))[state.campus.name];
+  const sampleOpts = { from, to, audience: state.audience, enrollment: enrolled?.students || null, config };
   let data;
   try {
     data = config.insightsEndpoint && key
       ? await fetchInsights(config, { campus: state.campus, from, to, audience: state.audience, key })
-      : sampleInsights(state.campus, { from, to, audience: state.audience });
+      : sampleInsights(state.campus, sampleOpts);
   } catch (error) {
     showError(`${error.message} Showing sample data instead.`);
-    data = sampleInsights(state.campus, { from, to, audience: state.audience });
+    data = sampleInsights(state.campus, sampleOpts);
   }
   state.data = data;
   $("#sample-note").hidden = !data.sample;
+  $("#sample-note").innerHTML = `<b>Sample data.</b> These numbers show what a campus sees once GradWay Insights is on. They're realistic, not real${enrolled
+    ? `: scaled to ${state.campus.name}'s ${enrolled.students.toLocaleString()} students${enrolled.term ? ` (${esc(enrolled.term)})` : ""}${enrolled.status === "approx" ? ", an approximate count" : ""}.`
+    : "."}`;
   history.replaceState(null, "", `?${new URLSearchParams({ campus: state.campus.slug, range: state.range, audience: state.audience, ...(key ? { key } : {}) })}`);
   draw();
   $("#board").classList.remove("is-loading");
@@ -114,6 +119,21 @@ function card(id, title, sub, body, { wide = false, table = true, cls = "" } = {
       ${table ? `<button class="ins-link" type="button" data-table="${id}">${state.tables.has(id) ? "Show chart" : "Show table"}</button>` : ""}</header>
     <div class="ins-card-body" data-chart="${id}">${body}</div>
   </section>`;
+}
+
+/** Turn-by-turn trips inside GradWay: how many started, how many reached the door. */
+function navCard(t) {
+  const trips = t.navTrips || 0;
+  const body = trips
+    ? `<div class="ins-nav">
+        <div><span class="ins-nav-value">${fmt(trips)}</span><span class="ins-nav-label">trips started</span></div>
+        <div><span class="ins-nav-value">${pct((t.navArrived || 0) / trips)}</span><span class="ins-nav-label">reached their destination</span></div>
+        <div><span class="ins-nav-value">${pct((t.navBike || 0) / trips)}</span><span class="ins-nav-label">by bike</span></div>
+        <div><span class="ins-nav-value">${pct((t.navRerouted || 0) / trips)}</span><span class="ins-nav-label">needed a new route on the way</span></div>
+      </div>
+      <p class="muted ins-nav-note">Walking and biking directions inside GradWay, spoken turn by turn. Trips that end early count as started but not reached.</p>`
+    : `<p class="muted">No turn-by-turn trips in these dates yet.</p>`;
+  return card("nav", "Turn-by-turn navigation", "Walking and biking trips guided by GradWay", body, { table: false });
 }
 
 function draw() {
@@ -143,7 +163,8 @@ function draw() {
       ${card("parking", "Parking demand by hour", "Parking searches and routes to lots", "", { wide: true })}
       ${card("audience", "Who uses GradWay", "Students and visitors", "", { table: false })}
       ${card("alerts", "Campus alerts", "Messages shown on the GradWay dashboard", "", { table: false })}
-      ${card("planning", "Planning ahead and safety", "Features that keep people on time and safe", "", { table: false, wide: true })}
+      ${navCard(t)}
+      ${card("planning", "Planning ahead and safety", "Features that keep people on time and safe", "", { table: false })}
     </div>`;
   for (const b of document.querySelectorAll("[data-table]")) b.addEventListener("click", () => {
     const id = b.dataset.table;

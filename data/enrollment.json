@@ -1,0 +1,29 @@
+{
+  "_about": "Total student headcount per campus, used only for projections on partners.html and the sample Campus Insights dashboard. 'verified' figures come from the source named; 'approx' figures are rounded estimates to check against the school's own fact book before quoting them to anyone. Names must match campus.json exactly.",
+  "updated": "2026-11-30",
+  "campuses": {
+    "Mississippi State University": { "students": 23563, "term": "Fall 2025", "status": "verified", "source": "Mississippi IHL, Fall 2025 enrollment" },
+    "University of Mississippi": { "students": 25222, "term": "Fall 2025", "status": "verified", "source": "Mississippi IHL, Fall 2025 enrollment (Oxford and regional campuses, without UMMC)" },
+    "University of Southern Mississippi": { "students": 13191, "term": "Fall 2025", "status": "verified", "source": "Mississippi IHL, Fall 2025 enrollment" },
+    "Jackson State University": { "students": 6464, "term": "Fall 2025", "status": "verified", "source": "Mississippi IHL, Fall 2025 enrollment" },
+    "Alcorn State University": { "students": 2900, "term": "Fall 2025", "status": "verified", "source": "Mississippi IHL, Fall 2025 enrollment" },
+    "University of Alabama": { "students": 42000, "term": "Fall 2025", "status": "approx", "source": "University announcement: more than 42,000 students" },
+    "Auburn University": { "students": 33000, "status": "approx" },
+    "Alabama A&M University": { "students": 6500, "status": "approx" },
+    "Louisiana State University": { "students": 39000, "status": "approx" },
+    "University of Georgia": { "students": 41000, "status": "approx" },
+    "University of Memphis": { "students": 22000, "status": "approx" },
+    "University of Arkansas": { "students": 33000, "status": "approx" },
+    "Arkansas State University": { "students": 14000, "status": "approx" },
+    "Texas Southern University": { "students": 9000, "status": "approx" },
+    "University of North Texas": { "students": 47000, "status": "approx" },
+    "Howard University": { "students": 14000, "status": "approx" },
+    "Hampton University": { "students": 3800, "status": "approx" },
+    "University of Missouri": { "students": 31000, "status": "approx" },
+    "Washington University in St. Louis": { "students": 16000, "status": "approx" },
+    "Lindenwood University": { "students": 9500, "status": "approx" },
+    "Southern Illinois University Edwardsville": { "students": 12500, "status": "approx" },
+    "The University of Chicago": { "students": 18000, "status": "approx" },
+    "The University of Arizona": { "students": 52000, "status": "approx" }
+  }
+}

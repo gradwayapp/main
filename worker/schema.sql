@@ -18,6 +18,15 @@ CREATE TABLE IF NOT EXISTS events (
   query TEXT,                 -- only for searches that found nothing
   name TEXT,                  -- action name, or the place name for "place"
   detail TEXT,                -- alert text for alert actions
-  is_returning INTEGER           -- visit: 1 if this device used GradWay at this campus before
+  is_returning INTEGER,       -- visit: 1 if this device used GradWay at this campus before
+  arrived INTEGER,            -- nav: 1 if the trip reached its destination
+  rerouted INTEGER            -- nav: how many times it found a new route
 );
 CREATE INDEX IF NOT EXISTS events_campus_day ON events (campus, day);
+
+-- Messages from partners.html. Read them with GET /leads and the admin key.
+CREATE TABLE IF NOT EXISTS leads (
+  created TEXT NOT NULL,
+  kind TEXT,                  -- university, business, investor, other
+  name TEXT, email TEXT, organization TEXT, role TEXT, campus TEXT, students INTEGER, message TEXT
+);

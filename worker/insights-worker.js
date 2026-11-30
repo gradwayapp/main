@@ -1,11 +1,14 @@
 // GradWay Campus Insights: a Cloudflare Worker with a D1 database.
 //   POST /e          one anonymous event from the GradWay site (no IP or identifier is stored)
 //   GET  /insights   a campus's numbers for insights.html, with that campus's key
+//   POST /lead       a message from partners.html (a university, business or investor)
+//   GET  /leads      every message, newest first, with the admin key ("*")
 // Keys live in the KEYS secret as JSON: {"Mississippi State University": "long-random-key", "*": "admin-key"}.
 
 const SMALL_GROUP = 10;   // destinations, grid squares and searches seen fewer times than this are left out
 const CELL_LAT = 0.00135, CELL_LNG = 0.0016;
-const TYPES = new Set(["visit", "route", "search", "place", "action"]);
+const TYPES = new Set(["visit", "route", "search", "place", "action", "nav"]);
+const MODES = ["walk", "bike", "drive"];
 const ACTIONS = new Set(["schedule-import", "leave-notify-on", "leave-calendar", "tour-finish", "route-preview", "street-view",
   "safety-open", "share-location", "map-place", "hours-lookup", "recenter", "sponsor-click", "alert-view", "alert-click"]);
 
@@ -17,6 +20,8 @@ export default {
     try {
       if (url.pathname === "/e" && request.method === "POST") return await collect(request, env, cors);
       if (url.pathname === "/insights" && request.method === "GET") return await insights(request, env, url, cors);
+      if (url.pathname === "/lead" && request.method === "POST") return await lead(request, env, cors);
+      if (url.pathname === "/leads" && request.method === "GET") return await leads(request, env, cors);
       return new Response("GradWay Insights", { status: 404, headers: cors });
     } catch (error) {
       return json({ error: "Something went wrong." }, 500, cors);
@@ -50,17 +55,19 @@ async function collect(request, env, cors) {
   if (e.type === "action" && !ACTIONS.has(e.name)) return new Response(null, { status: 400, headers: cors });
   // Only accept the visitor's date if it's within a day of now (no back-filling).
   if (Math.abs(Date.parse(`${e.day}T12:00:00Z`) - Date.now()) > 2 * 86_400_000) return new Response(null, { status: 400, headers: cors });
-  await env.DB.prepare(`INSERT INTO events (day, hour, dow, campus, type, role, mode, meters, minutes, dest, kind, cell, on_campus, category, results, query, name, detail, is_returning)
-    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)`).bind(
+  await env.DB.prepare(`INSERT INTO events (day, hour, dow, campus, type, role, mode, meters, minutes, dest, kind, cell, on_campus, category, results, query, name, detail, is_returning, arrived, rerouted)
+    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)`).bind(
     e.day, int(e.hour, 0, 23) ?? 0, int(e.dow, 0, 6) ?? 0, str(e.campus, 120), e.type,
     ["student", "visitor"].includes(e.role) ? e.role : "unknown",
-    ["walk", "drive"].includes(e.mode) ? e.mode : null,
+    MODES.includes(e.mode) ? e.mode : null,
     int(e.meters, 0, 200_000), int(e.minutes, 0, 600), str(e.dest, 80), str(e.kind, 40),
     /^-?\d{1,6}:-?\d{1,6}$/.test(e.cell || "") ? e.cell : null, int(e.onCampus, 0, 1),
     str(e.category, 20), int(e.results, 0, 1000), e.type === "search" && +e.results === 0 ? str(e.query, 40)?.toLowerCase() ?? null : null,
     e.type === "place" ? str(e.name, 80) : e.type === "action" ? e.name : null,
     e.type === "action" && String(e.name).startsWith("alert") ? str(e.detail, 120) : null,
-    int(e.returning, 0, 1)
+    int(e.returning, 0, 1),
+    e.type === "nav" ? int(e.arrived, 0, 1) : null,
+    e.type === "nav" ? int(e.rerouted, 0, 20) : null
   ).run();
   return new Response(null, { status: 204, headers: cors });
 }
@@ -96,7 +103,7 @@ async function insights(request, env, url, cors) {
       SUM(type = 'place') AS placeViews,
       AVG(CASE WHEN type = 'route' THEN meters END) AS avgMeters,
       AVG(CASE WHEN type = 'route' AND mode = 'walk' THEN minutes END) AS avgWalkMin,
-      AVG(CASE WHEN type = 'route' THEN mode = 'walk' END) AS walkShare,
+      AVG(CASE WHEN type = 'route' THEN mode != 'drive' END) AS walkShare,
       AVG(CASE WHEN type = 'visit' THEN role = 'visitor' END) AS visitorShare,
       AVG(CASE WHEN type = 'route' THEN hour >= 18 OR hour < 5 END) AS afterDarkShare,
       SUM(type = 'action' AND name = 'alert-view') AS alertViews,
@@ -105,19 +112,24 @@ async function insights(request, env, url, cors) {
       SUM(type = 'action' AND name = 'leave-notify-on') AS remindersOn,
       SUM(type = 'action' AND name = 'safety-open') AS safetyOpens,
       SUM(type = 'action' AND name = 'share-location') AS shareLocation,
-      SUM(type = 'route' AND (hour >= 18 OR hour < 5)) AS afterDarkRoutes
+      SUM(type = 'route' AND (hour >= 18 OR hour < 5)) AS afterDarkRoutes,
+      SUM(type = 'nav') AS navTrips,
+      SUM(type = 'nav' AND arrived = 1) AS navArrived,
+      SUM(type = 'nav' AND mode = 'bike') AS navBike,
+      SUM(type = 'nav' AND rerouted > 0) AS navRerouted
     FROM events WHERE ${where}`;
   const shapeTotals = r => ({
     routes: r.routes || 0, people: r.people || 0, searches: r.searches || 0, placeViews: r.placeViews || 0,
     avgRouteMi: +((r.avgMeters || 0) / 1609.34).toFixed(2), avgWalkMin: +(r.avgWalkMin || 0).toFixed(1),
     walkShare: r.walkShare || 0, visitorShare: r.visitorShare || 0, afterDarkShare: r.afterDarkShare || 0,
-    alertViews: r.alertViews || 0, alertTaps: r.alertTaps || 0, schedulesImported: r.schedulesImported || 0, remindersOn: r.remindersOn || 0
+    alertViews: r.alertViews || 0, alertTaps: r.alertTaps || 0, schedulesImported: r.schedulesImported || 0, remindersOn: r.remindersOn || 0,
+    navTrips: r.navTrips || 0, navArrived: r.navArrived || 0, navBike: r.navBike || 0, navRerouted: r.navRerouted || 0
   });
 
   const [totalsRow, prevRow, daily, heatRows, destinations, cells, categories, noResults, lengths, audienceRows, parking, alerts] = await Promise.all([
     q(totalsSQL).then(r => r[0] || {}),
     q(totalsSQL, prevFrom, prevTo).then(r => r[0] || {}),
-    q(`SELECT day, SUM(mode = 'walk') AS walk, SUM(mode = 'drive') AS drive FROM events WHERE ${where} AND type = 'route' GROUP BY day ORDER BY day`),
+    q(`SELECT day, SUM(mode != 'drive') AS walk, SUM(mode = 'drive') AS drive FROM events WHERE ${where} AND type = 'route' GROUP BY day ORDER BY day`),
     q(`SELECT dow, hour, COUNT(*) AS n FROM events WHERE ${where} AND type = 'route' GROUP BY dow, hour`),
     q(`SELECT dest AS name, MAX(kind) AS kind, COUNT(*) AS routes, ROUND(AVG(meters) / 1609.34, 2) AS avgMi FROM events WHERE ${where} AND type = 'route' AND dest IS NOT NULL GROUP BY dest HAVING COUNT(*) >= ${SMALL_GROUP} ORDER BY routes DESC LIMIT 15`),
     q(`SELECT cell, COUNT(*) AS n FROM events WHERE ${where} AND type = 'route' AND cell IS NOT NULL GROUP BY cell HAVING COUNT(*) >= ${SMALL_GROUP}`),
@@ -166,4 +178,30 @@ function fillDays(from, to, rows) {
     out.push({ day, date: day, walk: map.get(day)?.walk || 0, drive: map.get(day)?.drive || 0 });
   }
   return out;
+}
+
+// MARK: - Partner messages (partners.html)
+
+const LEAD_KINDS = ["university", "business", "investor", "other"];
+async function lead(request, env, cors) {
+  const text = await request.text();
+  if (text.length > 6000) return new Response(null, { status: 413, headers: cors });
+  let e;
+  try { e = JSON.parse(text); } catch { return json({ error: "Bad request." }, 400, cors); }
+  if (e?.website) return new Response(null, { status: 204, headers: cors }); // the hidden field only bots fill in
+  const name = str(e?.name, 100), email = str(e?.email, 160), org = str(e?.organization, 160), message = str(e?.message, 3000);
+  if (!name || !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Name and a valid email are required." }, 400, cors);
+  await env.DB.prepare(`INSERT INTO leads (created, kind, name, email, organization, role, campus, students, message) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`).bind(
+    new Date().toISOString(), LEAD_KINDS.includes(e.kind) ? e.kind : "other", name, email, org, str(e.role, 100), str(e.campus, 120), int(e.students, 0, 1_000_000), message
+  ).run();
+  return json({ ok: true }, 200, cors);
+}
+
+async function leads(request, env, cors) {
+  let keys = {};
+  try { keys = JSON.parse(env.KEYS || "{}"); } catch {}
+  const given = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!given || given !== keys["*"]) return json({ error: "Not authorized." }, 401, cors);
+  const rows = await env.DB.prepare("SELECT * FROM leads ORDER BY created DESC LIMIT 500").all();
+  return json({ leads: rows.results }, 200, cors);
 }

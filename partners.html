@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Partner with GradWay · Universities and local businesses</title>
+  <meta name="description" content="Bring GradWay to your campus with Campus Insights, campus alerts and accurate building data, or reach students near campus as a local business.">
+  <meta name="theme-color" content="#0d1322">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/advertise.css">
+  <link rel="stylesheet" href="css/partners.css">
+  <script>
+    try { if (JSON.parse(localStorage.getItem("gradway.theme")) === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}
+  </script>
+</head>
+<body class="ad-page pt-page">
+  <div class="glow" aria-hidden="true"></div>
+  <main class="ad-main pt-main">
+    <a class="ad-back" href="./">← Back to GradWay</a>
+
+    <header class="pt-hero">
+      <p class="eyebrow gold">Partner with GradWay</p>
+      <h1>Help every student find their way</h1>
+      <p class="ad-lede">GradWay is the campus guide students already use: buildings, turn-by-turn walking directions, classes, deals and campus life in one place. Universities partner with us to support every student, and local businesses partner with us to reach them.</p>
+      <ul class="pt-stats" aria-label="GradWay at a glance">
+        <li><b>1.3M+</b><span>routes walked</span></li>
+        <li><b>23</b><span>campuses</span></li>
+        <li><b>4.8★</b><span>App Store rating</span></li>
+        <li><b>2016</b><span>recognized at Apple's WWDC</span></li>
+      </ul>
+      <nav class="pt-jump" aria-label="Partner types">
+        <a class="pt-jump-card card glass" href="#universities"><span class="ad-point-icon" data-icon="building"></span><span><b>For universities</b><span class="muted">Campus licenses and Campus Insights</span></span></a>
+        <a class="pt-jump-card card glass" href="#businesses"><span class="ad-point-icon" data-icon="tag"></span><span><b>For local businesses</b><span class="muted">Sponsored listings and student deals</span></span></a>
+      </nav>
+    </header>
+
+    <section class="pt-section" id="universities" aria-labelledby="uni-title">
+      <p class="eyebrow gold">For universities</p>
+      <h2 id="uni-title">GradWay for your whole campus</h2>
+      <p class="pt-lede">A campus license gives every student and visitor a guide made for your campus, and gives your team a view of how people move around it.</p>
+      <ul class="ad-points pt-points">
+        <li><span class="ad-point-icon" data-icon="sparkle"></span><span><b>Campus Insights</b>A private dashboard: busiest hours, top destinations, parking demand, after-dark walking and what people search for and can't find.</span></li>
+        <li><span class="ad-point-icon" data-icon="bell"></span><span><b>Campus alerts and events</b>Deadlines, closures and safety notices at the top of every student's dashboard.</span></li>
+        <li><span class="ad-point-icon" data-icon="wheelchair"></span><span><b>Your buildings, checked</b>Accurate names, entrances and step-free routes for your campus.</span></li>
+        <li><span class="ad-point-icon" data-icon="navigate"></span><span><b>Turn-by-turn walking</b>Spoken directions in the browser and on iPhone, with nothing to install.</span></li>
+        <li><span class="ad-point-icon" data-icon="shield"></span><span><b>Private by design</b>No accounts, names or student IDs. Small groups are hidden in every report.</span></li>
+        <li><span class="ad-point-icon" data-icon="student"></span><span><b>Pilot first</b>Start with one semester. We set up your campus and review the results with you.</span></li>
+      </ul>
+
+      <div class="pt-estimate card glass" id="estimate" aria-labelledby="est-title">
+        <div class="pt-estimate-head">
+          <h3 id="est-title">Estimate your campus's reach</h3>
+          <p class="muted">Based on enrollment. These are estimates, not measured usage.</p>
+        </div>
+        <div class="ad-two pt-est-inputs">
+          <label class="field ad-step-like"><span>Your campus</span>
+            <select id="est-campus"><option value="">Loading campuses…</option></select>
+          </label>
+          <label class="field ad-step-like" id="est-students-field"><span>Students enrolled</span>
+            <input id="est-students" type="number" inputmode="numeric" min="500" max="200000" step="100" placeholder="12000">
+          </label>
+        </div>
+        <div class="pt-est-out" id="est-out" aria-live="polite"></div>
+        <p class="muted small pt-est-note" id="est-note"></p>
+        <a class="btn btn-glass pt-sample-link" id="est-sample" href="insights.html">See a sample Campus Insights dashboard</a>
+      </div>
+    </section>
+
+    <section class="pt-section" id="businesses" aria-labelledby="biz-title">
+      <p class="eyebrow gold">For local businesses</p>
+      <h2 id="biz-title">Be the first place students see near campus</h2>
+      <p class="pt-lede">When students search for coffee, food, a pharmacy or parking, your business can be at the top, with your offer.</p>
+      <ul class="ad-points pt-points">
+        <li><span class="ad-point-icon" data-icon="search"></span><span><b>Top of your category</b>First in searches like Coffee or Food near your campus, with a pin on the map.</span></li>
+        <li><span class="ad-point-icon" data-icon="tag"></span><span><b>Featured in Deals of the Month</b>Your student offer on the deals page, one tap from directions.</span></li>
+        <li><span class="ad-point-icon" data-icon="news"></span><span><b>A monthly report</b>How many people saw your listing and tapped it.</span></li>
+        <li><span class="ad-point-icon" data-icon="shield"></span><span><b>Always labeled Sponsored</b>Students trust GradWay because ads never pretend to be anything else.</span></li>
+      </ul>
+      <div class="pt-plans" id="pt-plans"></div>
+      <a class="btn btn-gold pt-cta" href="advertise.html">Set up your listing</a>
+    </section>
+
+    <section class="pt-section" id="contact" aria-labelledby="contact-title">
+      <p class="eyebrow gold">Get in touch</p>
+      <h2 id="contact-title">Talk with GradWay</h2>
+      <p class="pt-lede">Tell us a little about you and we'll reply within two business days.</p>
+      <form class="ad-form pt-form card glass" id="pt-form" novalidate>
+        <fieldset class="pt-kind">
+          <legend class="field-label">I'm writing as</legend>
+          <div class="pt-kind-options">
+            <label><input type="radio" name="kind" value="university" checked><span>A university</span></label>
+            <label><input type="radio" name="kind" value="business"><span>A business</span></label>
+            <label><input type="radio" name="kind" value="investor"><span>An investor</span></label>
+            <label><input type="radio" name="kind" value="other"><span>Something else</span></label>
+          </div>
+        </fieldset>
+        <div class="ad-two">
+          <label class="field"><span>Your name</span><input name="name" autocomplete="name" required maxlength="100"></label>
+          <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="160" placeholder="you@university.edu"></label>
+        </div>
+        <div class="ad-two">
+          <label class="field"><span>Organization</span><input name="organization" autocomplete="organization" maxlength="160"></label>
+          <label class="field"><span>Your role <em>optional</em></span><input name="role" autocomplete="organization-title" maxlength="100" placeholder="Dean of Students"></label>
+        </div>
+        <label class="field" id="pt-campus-field"><span>Campus <em>optional</em></span><select name="campus" id="pt-campus"><option value="">Choose a campus</option></select></label>
+        <label class="field"><span>Message</span><textarea name="message" rows="4" maxlength="3000" placeholder="What would you like to do with GradWay?"></textarea></label>
+        <label class="pt-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        <p class="form-error" id="pt-error" role="alert" hidden></p>
+        <button class="btn btn-gold btn-block" type="submit" id="pt-submit">Send</button>
+        <p class="muted small">We use your details only to reply. See our <a href="privacy.html">Privacy Policy</a>.</p>
+      </form>
+      <section class="pt-done card glass" id="pt-done" hidden tabindex="-1"></section>
+    </section>
+
+    <footer class="footer ad-footer">
+      <p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="./">GradWay</a></p>
+      <p>© <span id="pt-year"></span> Oakland Software Co. · GradWay is not affiliated with any university.</p>
+    </footer>
+  </main>
+
+  <script src="config.js"></script>
+  <script type="module" src="js/partners.js"></script>
+</body>
+</html>
