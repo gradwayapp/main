@@ -93,5 +93,5 @@ window.GRADWAY_CONFIG = {
   // Visitor counts (goatcounter.com, free, no cookies). Sign up, pick a code such as "gradway",
   // and put it here. In GoatCounter's settings, turn on "Allow adding visitor counts on your
   // website" to also show the total in the footer. null turns counting off.
-  goatcounterCode: null
+  goatcounterCode: "gradway"
 };
