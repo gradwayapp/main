@@ -15,7 +15,7 @@
   <a class="back" href="./">← Back to GradWay</a>
   <p class="eyebrow">GradWay</p>
   <h1>Privacy Policy</h1>
-  <p class="updated">Effective November 21, 2026</p>
+  <p class="updated">Effective December 2, 2026</p>
 
   <div class="summary">
     <strong>The short version</strong>
@@ -55,7 +55,7 @@
       <tr><td><a href="https://wiki.openstreetmap.org/wiki/Overpass_API" target="_blank" rel="noopener">Overpass API servers</a></td><td>Categories, map details, business hours and phone numbers</td><td>The campus area or the place you opened</td></tr>
       <tr><td><a href="https://routing.openstreetmap.de" target="_blank" rel="noopener">FOSSGIS routing</a>, Valhalla and the OSRM demo server</td><td>Walking and driving routes</td><td>Your starting point and destination</td></tr>
       <tr><td><a href="https://www.weather.gov" target="_blank" rel="noopener">National Weather Service</a></td><td>Current weather</td><td>The campus location (not yours)</td></tr>
-      <tr><td>Cloudflare</td><td>Receiving and storing anonymous campus insights (see below)</td><td>The anonymous activity described below. Cloudflare sees your IP address to deliver the request; GradWay doesn't store it</td></tr>
+      <tr><td>Cloudflare</td><td>Anonymous campus insights; keeping a shared copy of routes so they load faster; class calendar feeds (see below)</td><td>The anonymous activity described below; a route's starting point (rounded to about 10 meters) and destination; and, only if you turn on a calendar feed, your class list. Cloudflare sees your IP address to deliver the request; GradWay doesn't store it</td></tr>
       <tr><td>Google Fonts</td><td>The site's typefaces</td><td>Normal web requests</td></tr>
       <tr><td><a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a></td><td>Visit counts (see below)</td><td>See below</td></tr>
     </tbody>
@@ -77,6 +77,12 @@
     <li><b>A few actions:</b> such as importing a schedule, turning on reminders, opening Safety &amp; Emergency, or seeing and tapping a campus alert.</li>
   </ul>
   <p>Whether you chose Student or Visitor is included. No names, accounts, device IDs or IP addresses are kept. Universities see totals only, and any destination, square or search seen fewer than 10 times is left out. This data is stored with Cloudflare.</p>
+
+  <h2>Routes</h2>
+  <p>To find a route, your starting point and destination go to a routing service. GradWay sends them through its Cloudflare server first, which rounds the starting point to about 10 meters and keeps a copy of the route for up to a week, so the same trip loads faster for the next person. The copy holds only the two points and the route, never who asked for it. Your device also keeps its last 60 routes for a week, so trips you repeat don't need the internet.</p>
+
+  <h2>Class calendar feed</h2>
+  <p>If you tap "Add my classes to my calendar", GradWay stores your class list on its Cloudflare server so your calendar app can subscribe to it: class names, buildings, rooms, days, times and when to leave. It doesn't include your name, email or location. The calendar's address is a long random link, so only someone with that link can see it, and only your device can change it. "Stop updating this calendar", or "Reset all data" in GradWay, deletes it from the server.</p>
 
   <h2>Sponsored listings</h2>
   <p>Some places are paid listings and are always labeled "Sponsored". Sponsors receive only overall totals of views and taps. We don't give sponsors any information about you.</p>

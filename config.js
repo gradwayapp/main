@@ -44,7 +44,7 @@ window.GRADWAY_CONFIG = {
 
   // Campus Insights: anonymous activity for insights.html (see worker/README.md to set up the
   // free Cloudflare Worker that receives it). null = nothing is sent, and insights.html shows sample data.
-  insightsEndpoint: null,
+  insightsEndpoint: "https://gradway-insights.techwithterence.workers.dev",
   // The same Worker also keeps routes at Cloudflare's edge and serves class calendar feeds.
   // "auto" = use insightsEndpoint's Worker; null = off (routes go straight to the routing servers,
   // and the schedule offers a one-time calendar file instead of a feed); or another Worker's address.
