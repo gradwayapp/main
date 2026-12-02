@@ -24,7 +24,7 @@ import { parseICS, parsePasted } from "./schedule-import.js";
 import { ALERT_TYPES, alertsFor, loadAlerts } from "./alerts.js";
 import { leaveInfo, walkMinutesBetween, previousClass, buildICS } from "./reminders.js";
 import { playTour } from "./tour.js";
-import { initTips, queueTips, dismissTip } from "./tips.js";
+import { initTips, queueTips } from "./tips.js";
 import { newTourId, bestOrder, encodeTour, decodeTour, googleMapsLinks, PATH_FACTOR, walkMinutesFor } from "./tours.js";
 import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, roomLine } from "./building-codes.js";
 import { icon } from "./icons.js";
@@ -1131,10 +1131,6 @@ function renderTour(id) {
         </button>`).join("") || `<p class="muted">No building list for this campus yet. Use Find on the map.</p>`}
       </div>
       <p class="muted small tour-pick-note" id="tour-pick-note" aria-live="polite"></p>
-      <div class="tour-done-bar" id="tour-done-bar" ${tour.stops.length ? "" : "hidden"}>
-        <span id="tour-done-count">${tour.stops.length} stop${tour.stops.length === 1 ? "" : "s"} added</span>
-        <button class="btn btn-gold btn-small" data-action="tour-done">${icon("checkmark")} Done</button>
-      </div>
       <button class="link-btn muted small" data-action="tour-delete">Delete this tour</button>
     </section>` : ""}
     ${footer()}`;
@@ -1152,20 +1148,6 @@ function renderTour(id) {
     document.querySelectorAll("#tour-picker .row").forEach(row => { row.hidden = Boolean(term) && !row.dataset.search.includes(term); });
   });
   refreshTourLegs(tour);
-  if (state.bestOrderTipPending) { state.bestOrderTipPending = false; offerBestOrderTip(tour); }
-}
-
-/**
- * After the person finishes picking stops (Done), point out Best order: once per device,
- * only with three or more stops, and never after they've used it.
- */
-function offerBestOrderTip(tour) {
-  if (!tour || tour.shared || tour.stops.length < 3) return;
-  const button = document.querySelector('[data-action="tour-best"]');
-  if (!button) return;
-  button.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  queueTips("best-order", [{ target: '[data-action="tour-best"]', eyebrow: "Quick tip", title: "Let GradWay plan the route",
-    body: `Tap <b>Best order</b> to put your ${tour.stops.length} stops in the shortest walking order. You can still visit them in any order you like.`, pad: 5 }]);
 }
 
 /** The stop list with the walk between each pair, plus the picker's ✓ marks. */
@@ -1208,8 +1190,6 @@ function drawTourStops(tour) {
   if (mapBtn) mapBtn.hidden = !tour.stops.length;
   const best = document.querySelector('[data-action="tour-best"]');
   if (best) best.hidden = tour.stops.length < 3;
-  const doneBar = $("#tour-done-bar");
-  if (doneBar) { doneBar.hidden = !tour.stops.length; $("#tour-done-count").textContent = `${tour.stops.length} stop${tour.stops.length === 1 ? "" : "s"} added`; }
 }
 
 /** Loads the real walks, then redraws the list (and the map beside it on a wide screen). */
@@ -1419,7 +1399,6 @@ function handleTourAction(action, target) {
     case "tour-up": if (i > 0) { [tour.stops[i - 1], tour.stops[i]] = [tour.stops[i], tour.stops[i - 1]]; tourEdited(tour); } break;
     case "tour-down": if (i < tour.stops.length - 1) { [tour.stops[i + 1], tour.stops[i]] = [tour.stops[i], tour.stops[i + 1]]; tourEdited(tour); } break;
     case "tour-best": {
-      dismissTip("best-order");
       tour.stops = bestOrder(tour.stops);
       tourEdited(tour);
       const note = $("#tour-order-note");
@@ -1432,7 +1411,6 @@ function handleTourAction(action, target) {
     case "tour-share": shareTour(tour, target); break;
     case "tour-google": showGoogleLinks(tour); break;
     case "tour-from-map": state.addingToTour = tour.id; go("#/map"); break;
-    case "tour-done": offerBestOrderTip(tour); if (tour.stops.length < 3) $("#tour-stops")?.scrollIntoView({ block: "start", behavior: "smooth" }); break;
     case "tour-delete":
       if (target.dataset.armed) { store.tours = store.tours.filter(t => t.id !== tour.id); state.map?.clearTour(); go("#/tours"); }
       else { target.dataset.armed = "1"; target.textContent = "Tap again to delete this tour"; }
@@ -3359,9 +3337,9 @@ function onClick(event) {
     case "calendar-feed": startCalendarFeed(target); break;
     case "reset-data": $("#reset-dialog").showModal(); break;
     case "tour-add-place": if (state.selected) addPlaceToTour(state.selected); break;
-    case "tour-adding-done": state.addingToTour = null; state.bestOrderTipPending = true; break;
+    case "tour-adding-done": state.addingToTour = null; break;
     case "tour-create": case "tour-save-shared": case "tour-toggle": case "tour-remove": case "tour-up": case "tour-down": case "tour-best":
-    case "tour-play": case "tour-stop-play": case "tour-go": case "tour-share": case "tour-google": case "tour-from-map": case "tour-delete": case "tour-done":
+    case "tour-play": case "tour-stop-play": case "tour-go": case "tour-share": case "tour-google": case "tour-from-map": case "tour-delete":
       handleTourAction(target.dataset.action, target); break;
     case "reset-confirm": resetAllData(target); break;
     case "calendar-feed-off": stopCalendarFeed(target); break;

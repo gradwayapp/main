@@ -20,8 +20,6 @@ export function resetTips() {
   memory.clear();
   try { localStorage.removeItem(KEY); } catch { /* storage unavailable */ }
 }
-/** Marks a tip as no longer needed (the person already found the feature). */
-export function dismissTip(id) { markSeen(id); pending.delete(id); }
 export const tipSeen = id => { const seen = readSeen(); return seen.has(ALL_OFF) || seen.has(id); };
 
 const pending = new Map(); // id -> { steps, done }

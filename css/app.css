@@ -1833,7 +1833,3 @@ html[data-theme="light"] .nav-toast { background: rgb(15 23 41 / 0.88); }
 .tour-order-note { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; color: #3fbf6f; font-weight: 600; }
 .tour-order-note .icon { width: 16px; height: 16px; }
 .tour-stop.is-current { border-color: var(--gold); box-shadow: 0 0 0 2px rgb(228 180 99 / .35); }
-/* "4 stops added · Done": stays at the bottom of the screen while the building list scrolls */
-.tour-done-bar { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  margin: 10px 0; padding: 8px 8px 8px 16px; border-radius: 999px; background: var(--surface, #141b2e); border: 1px solid var(--gold); box-shadow: 0 8px 24px rgb(0 0 0 / .35); font-weight: 600; }
-.tour-done-bar[hidden] { display: none; }
