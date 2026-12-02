@@ -54,6 +54,10 @@ export const store = {
   get classes() { return read("classes", []); },
   set classes(list) { write("classes", list); changed("classes"); },
 
+  /** Custom tours, all campuses: [{ id, name, campus, stops: [{ name, lat, lng }], visited, created, updated }]. */
+  get tours() { return read("tours", []); },
+  set tours(list) { write("tours", list); },
+
   /** The class calendar feed this device keeps up to date: { id, token, url, synced } or null. */
   get calendarFeed() { return read("calendarFeed", null); },
   set calendarFeed(value) { write("calendarFeed", value); },

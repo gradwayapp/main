@@ -79,7 +79,7 @@ export class CampusMap {
       this.map.setStyle(style, { diff: false });
       this.loadedStyle = target;
       // A new style drops our route layers; draw the last route again once it loads.
-      this.map.once("style.load", () => { this.#applyTraffic(); this.#redrawLastRoute(); });
+      this.map.once("style.load", () => { this.#applyTraffic(); this.#redrawLastRoute(); this.#redrawTour(); });
     }
     this.styleName = name;
     this.container.classList.toggle("is-dark", name === "dark");
@@ -467,6 +467,24 @@ export class CampusMap {
   }
 
   /** After a style change: put the finished route back, without animating. */
+  /** After a map style change, puts the tour's lines back (markers survive style changes). */
+  #redrawTour() {
+    if (!this.tourStops || !this.map) return;
+    const stops = this.tourStops, legs = this.tourLegs, markers = this.tourMarkers;
+    const colors = ROUTE_COLORS[this.styleName] || ROUTE_COLORS.dark;
+    const data = { type: "FeatureCollection", features: legs.filter(l => l?.length > 1).map(coordinates => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates } })) };
+    try {
+      this.map.addSource("gw-tour", { type: "geojson", data });
+      this.map.addSource("gw-tour-done", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      this.map.addLayer({ id: "gw-tour-casing", type: "line", source: "gw-tour", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.casing, "line-width": 10, "line-opacity": 0.85 } });
+      this.map.addLayer({ id: "gw-tour-line", type: "line", source: "gw-tour", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.walk, "line-width": 6, "line-dasharray": [0.1, 1.8] } });
+      this.map.addLayer({ id: "gw-tour-done", type: "line", source: "gw-tour-done", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.drive, "line-width": 6 } });
+    } catch (error) {
+      console.warn("GradWay: couldn't redraw tour", error);
+    }
+    this.tourStops = stops; this.tourLegs = legs; this.tourMarkers = markers;
+  }
+
   #redrawLastRoute() {
     const last = this.lastRoute;
     if (!last || !this.map) return;
@@ -766,6 +784,169 @@ export class CampusMap {
     this.navMode = null;
     if (this.userMarker) this.userMarker.getElement().hidden = false;
     this.map.easeTo({ pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 600 });
+  }
+
+  // MARK: Custom tours: numbered stops, the walk between them, and an animated flyover.
+
+  /**
+   * Shows a tour: numbered stop markers and every leg as one walking line.
+   * stops: [{ name, lat, lng, visited }]; legs: [[lng, lat]...] per leg (stops.length - 1 of them).
+   */
+  showTour(stops, legs, { onSelect, padding = {}, fit = true } = {}) {
+    if (!this.map) return;
+    this.clearTour();
+    this.clearRoute();
+    this.clearPins();
+    this.tourStops = stops;
+    this.tourLegs = legs;
+    this.tourMarkers = stops.map((stop, i) => {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = `pin tour-pin${stop.visited ? " is-visited" : ""}`;
+      el.setAttribute("aria-label", `Stop ${i + 1}: ${stop.name}`);
+      el.innerHTML = `<span class="tour-num">${stop.visited ? "✓" : i + 1}</span><span class="pin-label">${escapeHTML(stop.name)}</span>`;
+      el.addEventListener("click", event => { event.stopPropagation(); onSelect?.(stop, i); });
+      return new window.maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([stop.lng, stop.lat]).addTo(this.map);
+    });
+    const colors = ROUTE_COLORS[this.styleName] || ROUTE_COLORS.dark;
+    const data = { type: "FeatureCollection", features: legs.filter(l => l?.length > 1).map(coordinates => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates } })) };
+    const add = () => {
+      try {
+        if (!this.map.getSource("gw-tour")) this.map.addSource("gw-tour", { type: "geojson", data });
+        else this.map.getSource("gw-tour").setData(data);
+        if (!this.map.getSource("gw-tour-done")) this.map.addSource("gw-tour-done", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+        if (!this.map.getLayer("gw-tour-casing")) this.map.addLayer({ id: "gw-tour-casing", type: "line", source: "gw-tour", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.casing, "line-width": 10, "line-opacity": 0.85 } });
+        if (!this.map.getLayer("gw-tour-line")) this.map.addLayer({ id: "gw-tour-line", type: "line", source: "gw-tour", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.walk, "line-width": 6, "line-dasharray": [0.1, 1.8] } });
+        if (!this.map.getLayer("gw-tour-done")) this.map.addLayer({ id: "gw-tour-done", type: "line", source: "gw-tour-done", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.drive, "line-width": 6 } });
+        return true;
+      } catch { return false; }
+    };
+    if (!add()) { let tries = 0; const retry = () => { if (this.tourStops === stops && !add() && ++tries < 40) setTimeout(retry, 250); }; setTimeout(retry, 250); }
+    if (fit) this.fitTour(padding);
+  }
+
+  fitTour(padding = {}) {
+    const points = [...(this.tourStops || []).map(s => [s.lng, s.lat]), ...(this.tourLegs || []).flat()];
+    if (!this.map || !points.length) return;
+    const lngs = points.map(p => p[0]), lats = points.map(p => p[1]);
+    if (points.length === 1) { this.map.easeTo({ center: points[0], zoom: 17, pitch: 0, bearing: 0, duration: 600 }); return; }
+    const camera = this.map.cameraForBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: { top: 90, bottom: 90, left: 70, right: 70, ...padding }, maxZoom: 17.5, bearing: 0 });
+    this.map.easeTo({ ...(camera || {}), pitch: 0, bearing: 0, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 });
+  }
+
+  /** Highlights one stop (the one being played or opened). */
+  markTourStop(index) {
+    (this.tourMarkers || []).forEach((m, i) => m.getElement().classList.toggle("is-current", i === index));
+  }
+
+  /**
+   * Plays the tour: the camera tilts in, visits stop 1, then walks each leg to the next stop
+   * with a walker on the line and the walked part turning gold, pausing at every stop.
+   * onStop(i) as each stop is reached; onEnd(finished) when it ends or the person touches the map.
+   */
+  playTour({ onStop, onEnd, padding = {} } = {}) {
+    const stops = this.tourStops, legs = this.tourLegs;
+    if (!this.map || !stops?.length) return false;
+    this.stopTour();
+    const map = this.map;
+    const token = (this.tourToken = (this.tourToken || 0) + 1);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const toRad = Math.PI / 180;
+    const meters = (a, b) => Math.hypot((b[0] - a[0]) * toRad * Math.cos(((a[1] + b[1]) / 2) * toRad), (b[1] - a[1]) * toRad) * 6371000;
+    const bearing = (a, b) => { const y = Math.sin((b[0] - a[0]) * toRad) * Math.cos(b[1] * toRad); const x = Math.cos(a[1] * toRad) * Math.sin(b[1] * toRad) - Math.sin(a[1] * toRad) * Math.cos(b[1] * toRad) * Math.cos((b[0] - a[0]) * toRad); return Math.atan2(y, x) / toRad; };
+    const turn = (from, to, amount) => from + ((((to - from) % 360) + 540) % 360 - 180) * amount;
+    const pitch = reduce ? 0 : Math.min(55, map.getMaxPitch?.() ?? 55);
+    const zoom = 17.6;
+    const done = [];
+    const setDone = coords => { try { map.getSource("gw-tour-done")?.setData({ type: "FeatureCollection", features: coords.filter(c => c.length > 1).map(c => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: c } })) }); } catch {} };
+    setDone([]);
+    const head = document.createElement("div");
+    head.className = "route-head is-preview";
+    head.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m9 21 2.5-6.5L14 17v4"/><path d="m11.5 14.5-1-5.5 4 1.5 2.5 3"/><path d="M10.5 9 7 11v3"/></svg>';
+    const legFor = i => (legs[i]?.length > 1 ? legs[i] : [[stops[i].lng, stops[i].lat], [stops[i + 1].lng, stops[i + 1].lat]]);
+    let heading = stops.length > 1 ? bearing([stops[0].lng, stops[0].lat], legFor(0)[Math.min(1, legFor(0).length - 1)]) : 0;
+
+    const finish = finished => {
+      if (token !== this.tourToken) return;
+      this.stopTour();
+      this.fitTour(padding);
+      onEnd?.(finished);
+    };
+    const interrupt = () => finish(false);
+    this.tourInterrupt = interrupt;
+    for (const type of ["mousedown", "touchstart", "wheel"]) map.on(type, interrupt);
+    const wait = ms => new Promise(resolve => { this.tourTimer = setTimeout(resolve, ms); });
+    const alive = () => token === this.tourToken;
+
+    const walkLeg = (coords) => new Promise(resolve => {
+      const cumulative = [0];
+      for (let k = 1; k < coords.length; k++) cumulative.push(cumulative[k - 1] + meters(coords[k - 1], coords[k]));
+      const total = cumulative[cumulative.length - 1] || 1;
+      const pointAt = d => { let k = 1; while (k < cumulative.length - 1 && cumulative[k] < d) k++; const f = Math.max(0, Math.min(1, (d - cumulative[k - 1]) / (cumulative[k] - cumulative[k - 1] || 1))); const a = coords[k - 1], b = coords[k]; return { at: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], k }; };
+      const ahead = Math.min(50, total / 3);
+      const duration = Math.max(2500, Math.min(6500, total * 9));
+      const startedAt = performance.now();
+      let last = startedAt;
+      const frame = now => {
+        if (!alive()) return resolve(false);
+        const t = Math.min(1, (now - startedAt) / duration);
+        const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+        const d = eased * total;
+        const { at, k } = pointAt(d);
+        heading = turn(heading, bearing(at, pointAt(d + ahead).at), 1 - Math.pow(0.93, (now - last) / 16.7));
+        last = now;
+        map.jumpTo({ center: at, bearing: heading, pitch, zoom });
+        this.tourHead?.setLngLat(at);
+        setDone([...done, [...coords.slice(0, k), at]]);
+        if (t < 1) this.tourFrame = requestAnimationFrame(frame);
+        else { done.push(coords); setDone(done); resolve(true); }
+      };
+      this.tourFrame = requestAnimationFrame(frame);
+    });
+
+    (async () => {
+      this.markTourStop(0);
+      onStop?.(0);
+      map.easeTo({ center: [stops[0].lng, stops[0].lat], zoom, pitch, bearing: heading, duration: reduce ? 0 : 1200 });
+      await wait(reduce ? 1800 : 2600);
+      if (!reduce && alive()) this.tourHead = new window.maplibregl.Marker({ element: head, pitchAlignment: "viewport" }).setLngLat([stops[0].lng, stops[0].lat]).addTo(map);
+      for (let i = 0; i < stops.length - 1 && alive(); i++) {
+        const coords = legFor(i);
+        if (reduce) { done.push(coords); setDone(done); map.jumpTo({ center: [stops[i + 1].lng, stops[i + 1].lat], zoom, pitch: 0, bearing: 0 }); }
+        else if (!(await walkLeg(coords))) return;
+        if (!alive()) return;
+        this.markTourStop(i + 1);
+        onStop?.(i + 1);
+        await wait(reduce ? 2200 : 1900);
+      }
+      if (alive()) finish(true);
+    })();
+    return true;
+  }
+
+  get isTourPlaying() { return Boolean(this.tourInterrupt); }
+
+  stopTour() {
+    this.tourToken = (this.tourToken || 0) + 1;
+    if (this.tourFrame) cancelAnimationFrame(this.tourFrame);
+    clearTimeout(this.tourTimer);
+    this.tourFrame = this.tourTimer = null;
+    this.tourHead?.remove();
+    this.tourHead = null;
+    if (this.tourInterrupt && this.map) for (const type of ["mousedown", "touchstart", "wheel"]) this.map.off(type, this.tourInterrupt);
+    this.tourInterrupt = null;
+  }
+
+  clearTour() {
+    this.stopTour();
+    (this.tourMarkers || []).forEach(m => m.remove());
+    this.tourMarkers = [];
+    this.tourStops = this.tourLegs = null;
+    if (!this.map) return;
+    try {
+      for (const id of ["gw-tour-done", "gw-tour-line", "gw-tour-casing"]) if (this.map.getLayer(id)) this.map.removeLayer(id);
+      for (const id of ["gw-tour-done", "gw-tour"]) if (this.map.getSource(id)) this.map.removeSource(id);
+    } catch { /* style reloading */ }
   }
 
   flyTo(position, zoom = 16.5) {

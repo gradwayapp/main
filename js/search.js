@@ -675,23 +675,71 @@ export async function runSearch(config, { query, categoryKey, campusRegion, isEx
     console.warn("GradWay: name search failed; showing saved campus results.", error?.message || error);
     return finish(local);
   }
-  const result = finish([...local, ...found]);
-  if (found.length) cacheSet(key, result);
+  let result = finish([...local, ...found]);
+  // Nothing for the full phrase: try it without the extra words ("Barnes and Noble Cafe" → "barnes and noble").
+  if (!result.items.length) {
+    for (const looser of looserQueries(query)) {
+      if (signal?.aborted) break;
+      const nearLocal = localNameMatches(prefetched, looser);
+      let more = [];
+      try { more = await nameSearch(config, { query: looser, region: nearby, campusRegion, signal }); } catch (error) { if (signal?.aborted) throw error; }
+      const items = [...nearLocal, ...more].filter(item => nameMatchScore(item.name, query) > 0 || nameMatchScore(item.name, looser) > 0);
+      result = finish(items);
+      if (result.items.length) { result.closestTo = looser; break; }
+    }
+  }
+  if (result.items.length) cacheSet(key, result);
   return result;
 }
 
-const normName = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+// "&" reads as "and", so "Barnes and Noble" and "Barnes & Noble" are the same name.
+const normName = s => String(s || "").toLowerCase().normalize("NFKD").replace(/&/g, " and ").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const NAME_STOP = new Set(["and", "the", "of", "at", "a", "an", "n"]);
+/** The words that matter in a name or a search: "Barnes & Noble Cafe" → barnes, noble, cafe. */
+const nameWords = s => normName(s).split(" ").filter(w => !NAME_STOP.has(w) && (w.length > 1 || /\d/.test(w)));
+// Words people add that a place's name often leaves out ("Barnes and Noble Cafe" is listed as "Barnes & Noble").
+const EXTRA_WORDS = new Set(["cafe", "café", "coffee", "store", "shop", "restaurant", "grill", "bookstore", "location", "building", "bldg", "center", "centre", "campus", "near", "me", "starkville", "official"]);
+const wordIn = (w, list) => list.some(n => n === w || (w.length >= 4 && n.startsWith(w)) || (n.length >= 4 && w.startsWith(n)));
 
-/** Saved campus buildings and places whose name contains every word typed ("lee hall", "crump"). */
+/**
+ * How well a place's name matches what was typed, from 0 (no match) to 1 (every typed word).
+ * A place also matches when its whole name is inside what was typed ("Barnes & Noble" for
+ * "barnes and noble cafe"), as long as the name is more than one short word.
+ */
+export function nameMatchScore(name, query) {
+  const typed = nameWords(query), own = nameWords(name);
+  if (!typed.length || !own.length) return 0;
+  const hits = typed.filter(w => wordIn(w, own)).length;
+  if (hits === typed.length) return 1;
+  const nameInside = own.every(w => wordIn(w, typed)) && (own.length > 1 || own[0].length >= 5);
+  if (nameInside) return 0.8;
+  if (hits >= 2 && hits / typed.length >= 0.6) return 0.5 + hits / typed.length / 10;
+  return 0;
+}
+
+/**
+ * Saved campus buildings and places for a name search ("lee hall", "crump"). Every typed word first;
+ * when nothing has them all, the closest partial matches ("barnes and noble cafe" → Barnes & Noble).
+ */
 function localNameMatches(prefetched, query) {
-  if (!prefetched) return [];
-  const words = normName(query).split(" ").filter(w => w.length > 1 || /\d/.test(w));
-  if (!words.length) return [];
+  if (!prefetched || !nameWords(query).length) return [];
   const pool = Object.values(prefetched).flat().filter(item => item && item.name);
-  // Places with full OpenStreetMap details first, so hours and phone can load.
-  const hits = pool.filter(item => { const n = normName(item.name); return words.every(w => n.includes(w)); })
-    .sort((a, b) => (a.osm ? 0 : 1) - (b.osm ? 0 : 1));
+  const scored = pool.map(item => ({ item, score: nameMatchScore(item.name, query) })).filter(x => x.score > 0);
+  const best = scored.some(x => x.score === 1) ? scored.filter(x => x.score === 1) : scored;
+  // Best matches first, then places with full OpenStreetMap details, so hours and phone can load.
+  const hits = best.sort((a, b) => b.score - a.score || (a.item.osm ? 0 : 1) - (b.item.osm ? 0 : 1)).map(x => x.item);
   return dedupe(hits.map(item => ({ id: item.id || `local:${item.name}:${item.lat.toFixed(5)}`, kind: item.kind || "Building", ...item })));
+}
+
+/** Shorter versions of a search to try when the full one finds nothing: without the extra words, then without the last word. */
+export function looserQueries(query) {
+  const words = normName(query).split(" ").filter(Boolean);
+  const out = [];
+  const core = words.filter(w => !EXTRA_WORDS.has(w));
+  if (core.length && core.length < words.length && nameWords(core.join(" ")).length) out.push(core.join(" "));
+  const base = (core.length ? core : words);
+  if (nameWords(base.join(" ")).length > 2) out.push(base.slice(0, -1).join(" "));
+  return [...new Set(out)].filter(q => q && q !== normName(query));
 }
 
 const regexEscape = s => s.replace(/[.*+?^${}()|[\]\\"]/g, "\\$&");
@@ -709,7 +757,7 @@ async function nameSearch(config, { query, region, campusRegion = region, signal
   });
   const quick = await Promise.race([photon.then(r => ({ r }), () => null), delay(2500).then(() => null)]);
   if (quick?.r.length) return quick.r;
-  const words = normName(query).split(" ").filter(Boolean);
+  const words = nameWords(query);
   if (!words.length) return photon;
   const [w, s, e, n] = bboxOf(campusRegion);
   const pattern = words.map(regexEscape).join(".*");

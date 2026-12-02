@@ -77,6 +77,22 @@
     </div>
   </dialog>
 
+  <dialog id="reset-dialog" class="sheet-dialog" aria-labelledby="reset-title">
+    <h2 id="reset-title" class="dialog-title">Reset GradWay on this device?</h2>
+    <p class="muted">This removes everything GradWay has saved in this browser and starts over as a new visitor:</p>
+    <ul class="reset-list">
+      <li>Your campus, student or visitor choice and settings</li>
+      <li>Your classes, reminders and saved tours</li>
+      <li>Saved routes, search results and map details</li>
+      <li>Tips and GradWay University progress</li>
+    </ul>
+    <p class="muted small">If you added your classes to a calendar, that calendar stops updating. This can't be undone.</p>
+    <div class="reset-actions">
+      <button class="btn btn-glass" data-action="close-dialog">Cancel</button>
+      <button class="btn btn-danger" data-action="reset-confirm">Reset everything</button>
+    </div>
+  </dialog>
+
   <dialog id="safety-dialog" class="sheet-dialog" aria-labelledby="safety-title">
     <div class="dialog-head">
       <h2 id="safety-title" class="dialog-title">Safety &amp; Emergency</h2>
