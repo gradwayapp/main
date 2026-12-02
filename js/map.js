@@ -477,7 +477,7 @@ export class CampusMap {
       this.map.addSource("gw-tour", { type: "geojson", data });
       this.map.addSource("gw-tour-done", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       this.map.addLayer({ id: "gw-tour-casing", type: "line", source: "gw-tour", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.casing, "line-width": 10, "line-opacity": 0.85 } });
-      this.map.addLayer({ id: "gw-tour-line", type: "line", source: "gw-tour", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.walk, "line-width": 6, "line-dasharray": [0.1, 1.8] } });
+      this.map.addLayer({ id: "gw-tour-line", type: "line", source: "gw-tour", layout: { "line-cap": "round", "line-join": "round" }, paint: this.#tourLinePaint(colors) });
       this.map.addLayer({ id: "gw-tour-done", type: "line", source: "gw-tour-done", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.drive, "line-width": 6 } });
     } catch (error) {
       console.warn("GradWay: couldn't redraw tour", error);
@@ -789,16 +789,17 @@ export class CampusMap {
   // MARK: Custom tours: numbered stops, the walk between them, and an animated flyover.
 
   /**
-   * Shows a tour: numbered stop markers and every leg as one walking line.
+   * Shows a tour: numbered stop markers and every leg as one line (dotted for walking, solid for driving).
    * stops: [{ name, lat, lng, visited }]; legs: [[lng, lat]...] per leg (stops.length - 1 of them).
    */
-  showTour(stops, legs, { onSelect, padding = {}, fit = true } = {}) {
+  showTour(stops, legs, { onSelect, padding = {}, fit = true, mode = "walk" } = {}) {
     if (!this.map) return;
     this.clearTour();
     this.clearRoute();
     this.clearPins();
     this.tourStops = stops;
     this.tourLegs = legs;
+    this.tourMode = mode;
     this.tourMarkers = stops.map((stop, i) => {
       const el = document.createElement("button");
       el.type = "button";
@@ -816,13 +817,20 @@ export class CampusMap {
         else this.map.getSource("gw-tour").setData(data);
         if (!this.map.getSource("gw-tour-done")) this.map.addSource("gw-tour-done", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         if (!this.map.getLayer("gw-tour-casing")) this.map.addLayer({ id: "gw-tour-casing", type: "line", source: "gw-tour", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.casing, "line-width": 10, "line-opacity": 0.85 } });
-        if (!this.map.getLayer("gw-tour-line")) this.map.addLayer({ id: "gw-tour-line", type: "line", source: "gw-tour", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.walk, "line-width": 6, "line-dasharray": [0.1, 1.8] } });
+        if (!this.map.getLayer("gw-tour-line")) this.map.addLayer({ id: "gw-tour-line", type: "line", source: "gw-tour", layout: { "line-cap": "round", "line-join": "round" }, paint: this.#tourLinePaint(colors) });
         if (!this.map.getLayer("gw-tour-done")) this.map.addLayer({ id: "gw-tour-done", type: "line", source: "gw-tour-done", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.drive, "line-width": 6 } });
         return true;
       } catch { return false; }
     };
     if (!add()) { let tries = 0; const retry = () => { if (this.tourStops === stops && !add() && ++tries < 40) setTimeout(retry, 250); }; setTimeout(retry, 250); }
     if (fit) this.fitTour(padding);
+  }
+
+  /** Walking tours: a dotted blue line. Driving tours: a solid line in the driving color. */
+  #tourLinePaint(colors) {
+    return this.tourMode === "drive"
+      ? { "line-color": colors.drive, "line-width": 6, "line-opacity": 0.55 }
+      : { "line-color": colors.walk, "line-width": 6, "line-dasharray": [0.1, 1.8] };
   }
 
   fitTour(padding = {}) {
@@ -856,13 +864,16 @@ export class CampusMap {
     const bearing = (a, b) => { const y = Math.sin((b[0] - a[0]) * toRad) * Math.cos(b[1] * toRad); const x = Math.cos(a[1] * toRad) * Math.sin(b[1] * toRad) - Math.sin(a[1] * toRad) * Math.cos(b[1] * toRad) * Math.cos((b[0] - a[0]) * toRad); return Math.atan2(y, x) / toRad; };
     const turn = (from, to, amount) => from + ((((to - from) % 360) + 540) % 360 - 180) * amount;
     const pitch = reduce ? 0 : Math.min(55, map.getMaxPitch?.() ?? 55);
-    const zoom = 17.6;
+    const driving = this.tourMode === "drive";
+    const zoom = driving ? 15.6 : 17.6; // town distances need more of the map
     const done = [];
     const setDone = coords => { try { map.getSource("gw-tour-done")?.setData({ type: "FeatureCollection", features: coords.filter(c => c.length > 1).map(c => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: c } })) }); } catch {} };
     setDone([]);
     const head = document.createElement("div");
     head.className = "route-head is-preview";
-    head.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m9 21 2.5-6.5L14 17v4"/><path d="m11.5 14.5-1-5.5 4 1.5 2.5 3"/><path d="M10.5 9 7 11v3"/></svg>';
+    head.innerHTML = driving
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16.5V12l1.8-4.6A2 2 0 0 1 8.7 6h6.6a2 2 0 0 1 1.9 1.4L19 12v4.5"/><path d="M4 12h16v4.5a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1V15h-9v1.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m9 21 2.5-6.5L14 17v4"/><path d="m11.5 14.5-1-5.5 4 1.5 2.5 3"/><path d="M10.5 9 7 11v3"/></svg>';
     const legFor = i => (legs[i]?.length > 1 ? legs[i] : [[stops[i].lng, stops[i].lat], [stops[i + 1].lng, stops[i + 1].lat]]);
     let heading = stops.length > 1 ? bearing([stops[0].lng, stops[0].lat], legFor(0)[Math.min(1, legFor(0).length - 1)]) : 0;
 
@@ -883,8 +894,9 @@ export class CampusMap {
       for (let k = 1; k < coords.length; k++) cumulative.push(cumulative[k - 1] + meters(coords[k - 1], coords[k]));
       const total = cumulative[cumulative.length - 1] || 1;
       const pointAt = d => { let k = 1; while (k < cumulative.length - 1 && cumulative[k] < d) k++; const f = Math.max(0, Math.min(1, (d - cumulative[k - 1]) / (cumulative[k] - cumulative[k - 1] || 1))); const a = coords[k - 1], b = coords[k]; return { at: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], k }; };
-      const ahead = Math.min(50, total / 3);
-      const duration = Math.max(2500, Math.min(6500, total * 9));
+      const ahead = Math.min(driving ? 180 : 50, total / 3);
+      // Driving legs are long (often kilometers), so they play faster per meter.
+      const duration = driving ? Math.max(3000, Math.min(8000, total * 2.2)) : Math.max(2500, Math.min(6500, total * 9));
       const startedAt = performance.now();
       let last = startedAt;
       const frame = now => {

@@ -1837,3 +1837,10 @@ html[data-theme="light"] .nav-toast { background: rgb(15 23 41 / 0.88); }
 .tour-done-bar { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   margin: 10px 0; padding: 8px 8px 8px 16px; border-radius: 999px; background: var(--surface, #141b2e); border: 1px solid var(--gold); box-shadow: 0 8px 24px rgb(0 0 0 / .35); font-weight: 600; }
 .tour-done-bar[hidden] { display: none; }
+
+/* Tours: walking or driving */
+.travel-toggle.tour-mode { margin: 4px 0 2px; }
+.travel-toggle.tour-mode button.is-on[data-travel-look="walk"] .icon { color: var(--sky); }
+.travel-toggle.tour-mode button.is-on[data-travel-look="drive"] .icon { color: var(--gold); }
+.tour-leg.is-drive { border-left-style: solid; }
+.tour-leg.is-drive .icon { color: var(--gold); }

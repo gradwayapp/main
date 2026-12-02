@@ -25,7 +25,7 @@ import { ALERT_TYPES, alertsFor, loadAlerts } from "./alerts.js";
 import { leaveInfo, walkMinutesBetween, previousClass, buildICS } from "./reminders.js";
 import { playTour } from "./tour.js";
 import { initTips, queueTips, dismissTip } from "./tips.js";
-import { newTourId, bestOrder, encodeTour, decodeTour, googleMapsLinks, PATH_FACTOR, walkMinutesFor } from "./tours.js";
+import { newTourId, bestOrder, encodeTour, decodeTour, googleMapsLinks, PATH_FACTOR, walkMinutesFor, ROAD_FACTOR, driveMinutesFor, tourMode } from "./tours.js";
 import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, roomLine } from "./building-codes.js";
 import { icon } from "./icons.js";
 
@@ -622,7 +622,7 @@ function renderDashboard() {
 
     ${section(visitor ? "Help" : "Student Help", `<div class="rows">
       <button class="row row-first" data-action="tour"><span class="row-icon">${icon("play")}</span><span class="row-text"><span class="row-title">See how GradWay works</span><span class="row-sub">A one-minute tour of the dashboard and map</span></span>${icon("chevronRight", "row-chevron")}</button>
-      ${visitor ? "" : tourRow("middle", "Create your own tour", "Pick buildings, play an animated walking tour, share it")}
+      ${visitor ? "" : tourRow("middle", "Create your own tour", "Pick buildings, play an animated walking or driving tour, share it")}
       ${config.universityURL ? `<a class="row row-middle" href="${h(config.universityURL)}"><span class="row-icon">${icon("book")}</span><span class="row-text"><span class="row-title">GradWay University</span><span class="row-sub">Short animated lessons for students and parents</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
       ${!visitor ? `<a class="row row-middle" href="#/schedule"><span class="row-icon">${icon("clock")}</span><span class="row-text"><span class="row-title">Plan your class day</span><span class="row-sub">My classes, imports and leave-by reminders</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
       <button class="row row-middle" data-action="safety"><span class="row-icon">${icon("help")}</span><span class="row-text"><span class="row-title">Get help fast</span><span class="row-sub">Call 911, campus safety, share your location</span></span>${icon("chevronRight", "row-chevron")}</button>
@@ -1025,27 +1025,29 @@ function createTour() {
   return tour;
 }
 
-// The walk between two stops: the real route once it's loaded (stored like any route), a straight-line estimate until then.
+// The walk or drive between two stops: the real route once it's loaded (stored like any route), a straight-line estimate until then.
 const legCache = new Map();
-const legKey = (a, b) => `${a.lat.toFixed(5)},${a.lng.toFixed(5)}>${b.lat.toFixed(5)},${b.lng.toFixed(5)}`;
-function straightLeg(a, b) {
-  const meters = distanceMeters(a, b) * PATH_FACTOR;
-  return { coords: [[a.lng, a.lat], [b.lng, b.lat]], meters, minutes: walkMinutesFor(meters), estimate: true };
+const legKey = (a, b, mode) => `${mode}:${a.lat.toFixed(5)},${a.lng.toFixed(5)}>${b.lat.toFixed(5)},${b.lng.toFixed(5)}`;
+function straightLeg(a, b, mode) {
+  const meters = distanceMeters(a, b) * (mode === "drive" ? ROAD_FACTOR : PATH_FACTOR);
+  return { coords: [[a.lng, a.lat], [b.lng, b.lat]], meters, minutes: mode === "drive" ? driveMinutesFor(meters) : walkMinutesFor(meters), estimate: true };
 }
-const knownLegs = stops => stops.slice(1).map((stop, i) => legCache.get(legKey(stops[i], stop)) || straightLeg(stops[i], stop));
+const knownLegs = (stops, mode = "walk") => stops.slice(1).map((stop, i) => legCache.get(legKey(stops[i], stop, mode)) || straightLeg(stops[i], stop, mode));
 
-/** Loads real walking routes for every leg, one at a time (gentle on the shared routing servers). */
-async function loadLegs(stops) {
+/** Loads real walking or driving routes for every leg, one at a time (gentle on the shared routing servers). */
+async function loadLegs(stops, mode = "walk") {
   for (let i = 1; i < stops.length; i++) {
-    const key = legKey(stops[i - 1], stops[i]);
+    const key = legKey(stops[i - 1], stops[i], mode);
     if (legCache.get(key)?.estimate === false) continue;
     try {
-      const route = await travelRoute(config, "walk", stops[i - 1], stops[i]);
+      const route = await travelRoute(config, mode, stops[i - 1], stops[i]);
       legCache.set(key, { coords: route.coordinates, meters: route.meters, minutes: Math.max(1, Math.round(route.seconds / 60)), estimate: false });
     } catch { /* keep the estimate */ }
   }
-  return knownLegs(stops);
+  return knownLegs(stops, mode);
 }
+const tourLegs = tour => knownLegs(tour.stops, tourMode(tour));
+const legWords = (leg, mode) => `${formatDistance(leg.meters)} · ${leg.minutes} min ${mode === "drive" ? "drive" : "walk"}`;
 
 function tourSummary(tour, legs) {
   const n = tour.stops.length;
@@ -1053,10 +1055,16 @@ function tourSummary(tour, legs) {
   if (n === 1) return "1 stop · add another to make a route";
   const meters = legs.reduce((sum, leg) => sum + leg.meters, 0);
   const minutes = legs.reduce((sum, leg) => sum + leg.minutes, 0);
-  return `${n} stops · ${formatDistance(meters)} · about ${minutes} min walk${legs.some(l => l.estimate) ? " (estimate)" : ""}`;
+  return `${n} stops · ${formatDistance(meters)} · about ${minutes} min ${tourMode(tour) === "drive" ? "drive" : "walk"}${legs.some(l => l.estimate) ? " (estimate)" : ""}`;
 }
 
-const tourLink = tour => `${location.origin}${location.pathname}#/tour/shared?d=${encodeTour(tour)}`;
+// Driving tours add "&m=drive"; links without it (and older links) are walking tours.
+const tourLink = tour => `${location.origin}${location.pathname}#/tour/shared?d=${encodeTour(tour)}${tourMode(tour) === "drive" ? "&m=drive" : ""}`;
+
+/** Walk / Drive for a tour. */
+const tourModeToggle = tour => `<div class="travel-toggle tour-mode" role="radiogroup" aria-label="Tour type">
+    ${[["walk", "Walking tour"], ["drive", "Driving tour"]].map(([m, label]) => `<button role="radio" aria-checked="${tourMode(tour) === m}" class="${tourMode(tour) === m ? "is-on" : ""}" data-action="tour-mode" data-tour-mode="${m}" data-travel-look="${m}">${icon(m === "drive" ? "car" : "walk")} ${label}</button>`).join("")}
+  </div>`;
 const isPhone = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
 // MARK: Your tours
@@ -1073,13 +1081,13 @@ function renderTours() {
     </header>
     <section class="card glass tour-intro">
       <p class="tour-intro-title">${icon("flyover")} Create your own guided tour</p>
-      <p class="muted">Pick the buildings you want to see. GradWay plays an animated tour, shows the walk between each stop, and gets you to them in any order. Save it, or share it with family.</p>
+      <p class="muted">Pick the buildings you want to see. GradWay plays an animated tour, shows the walk or drive between each stop, and gets you to them in any order. Save it, or share it with family.</p>
       <button class="btn btn-gold btn-block" data-action="tour-create">${icon("plus")} Create a tour</button>
     </section>
     ${tours.length ? `<div class="rows">${tours.map((t, i) => `
       <a class="row ${i === 0 ? "row-first" : ""} ${i === tours.length - 1 ? "row-last" : "row-middle"}" href="#/tour/${encodeURIComponent(t.id)}">
         <span class="row-icon">${icon("flyover")}</span>
-        <span class="row-text"><span class="row-title">${h(t.name)}</span><span class="row-sub">${t.stops.length} stop${t.stops.length === 1 ? "" : "s"}${t.visited?.length ? ` · ${t.visited.length} visited` : ""}</span></span>
+        <span class="row-text"><span class="row-title">${h(t.name)}</span><span class="row-sub">${tourMode(t) === "drive" ? "Driving · " : ""}${t.stops.length} stop${t.stops.length === 1 ? "" : "s"}${t.visited?.length ? ` · ${t.visited.length} visited` : ""}</span></span>
         ${icon("chevronRight", "row-chevron")}
       </a>`).join("")}</div>` : ""}
     ${footer()}`;
@@ -1090,7 +1098,7 @@ function renderTours() {
 function renderTour(id) {
   if (id === "shared") {
     const shared = decodeTour(parseRoute().params.get("d") || "");
-    state.sharedTour = shared ? { id: "shared", shared: true, campus: state.campus.name, visited: [], ...shared } : null;
+    state.sharedTour = shared ? { id: "shared", shared: true, campus: state.campus.name, visited: [], ...shared, mode: parseRoute().params.get("m") === "drive" ? "drive" : "walk" } : null;
   }
   const tour = findTour(id);
   if (!tour) {
@@ -1107,7 +1115,8 @@ function renderTour(id) {
     </header>
     ${tour.shared ? `<div class="card glass tour-shared"><p>Someone shared this tour with you.</p><button class="btn btn-gold" data-action="tour-save-shared">${icon("plus")} Save to my tours</button></div>`
       : `<label class="tour-name-field"><span class="muted small">Tour name</span><input id="tour-name" maxlength="60" value="${h(tour.name)}" autocomplete="off"></label>`}
-    <p class="tour-summary" id="tour-summary">${h(tourSummary(tour, knownLegs(tour.stops)))}</p>
+    ${tourModeToggle(tour)}
+    <p class="tour-summary" id="tour-summary">${h(tourSummary(tour, tourLegs(tour)))}</p>
     <div class="tour-actions">
       <button class="btn btn-gold" data-action="tour-play" ${tour.stops.length < 2 ? "disabled" : ""}>${icon("play")} Play tour</button>
       <a class="btn btn-glass tour-map-btn" href="#/map?tour=${encodeURIComponent(tour.id)}" ${tour.stops.length ? "" : "hidden"}>${icon("pin")} Map</a>
@@ -1169,14 +1178,15 @@ function offerBestOrderTip(tour) {
   if (!button) return;
   button.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   queueTips("best-order", [{ target: '[data-action="tour-best"]', eyebrow: "Quick tip", title: "Let GradWay plan the route",
-    body: `Tap <b>Best order</b> to put your ${tour.stops.length} stops in the shortest walking order. You can still visit them in any order you like.`, pad: 5 }]);
+    body: `Tap <b>Best order</b> to put your ${tour.stops.length} stops in the shortest ${tourMode(tour) === "drive" ? "driving" : "walking"} order. You can still visit them in any order you like.`, pad: 5 }]);
 }
 
-/** The stop list with the walk between each pair, plus the picker's ✓ marks. */
+/** The stop list with the walk or drive between each pair, plus the picker's ✓ marks. */
 function drawTourStops(tour) {
   const list = $("#tour-stops");
   if (!list) return;
-  const legs = knownLegs(tour.stops);
+  const mode = tourMode(tour);
+  const legs = tourLegs(tour);
   const editable = !tour.shared;
   list.innerHTML = tour.stops.map((stop, i) => {
     const visited = tour.visited?.includes(stop.name);
@@ -1194,7 +1204,7 @@ function drawTourStops(tour) {
           <button class="icon-btn subtle" data-action="tour-remove" data-i="${i}" aria-label="Remove ${h(stop.name)}">${icon("close")}</button>
         </span>` : ""}
       </li>
-      ${leg ? `<li class="tour-leg" aria-label="Walk to the next stop">${icon("walk")} ${formatDistance(leg.meters)} · ${leg.minutes} min walk</li>` : ""}`;
+      ${leg ? `<li class="tour-leg is-${mode}" aria-label="${mode === "drive" ? "Drive" : "Walk"} to the next stop">${icon(mode === "drive" ? "car" : "walk")} ${legWords(leg, mode)}</li>` : ""}`;
   }).join("") || `<li class="tour-empty muted">Add at least two buildings to make a tour.</li>`;
   const names = new Set(tour.stops.map(s => s.name));
   document.querySelectorAll("#tour-picker .tour-pick").forEach(row => {
@@ -1205,6 +1215,7 @@ function drawTourStops(tour) {
   });
   const summary = $("#tour-summary");
   if (summary) summary.textContent = tourSummary(tour, legs);
+  document.querySelectorAll(".tour-mode [data-tour-mode]").forEach(b => { const on = b.dataset.tourMode === mode; b.classList.toggle("is-on", on); b.setAttribute("aria-checked", String(on)); });
   document.querySelector('[data-action="tour-play"]')?.toggleAttribute("disabled", tour.stops.length < 2);
   document.querySelector('[data-action="tour-share"]')?.toggleAttribute("disabled", !tour.stops.length);
   document.querySelector('[data-action="tour-google"]')?.toggleAttribute("disabled", !tour.stops.length);
@@ -1216,11 +1227,11 @@ function drawTourStops(tour) {
   if (doneBar) { doneBar.hidden = !tour.stops.length; $("#tour-done-count").textContent = `${tour.stops.length} stop${tour.stops.length === 1 ? "" : "s"} added`; }
 }
 
-/** Loads the real walks, then redraws the list (and the map beside it on a wide screen). */
+/** Loads the real walks or drives, then redraws the list (and the map beside it on a wide screen). */
 function refreshTourLegs(tour) {
-  const order = tour.stops.map(s => s.name).join("|");
-  loadLegs(tour.stops).then(() => {
-    if (tour.stops.map(s => s.name).join("|") !== order) return;
+  const order = tourMode(tour) + tour.stops.map(s => s.name).join("|");
+  loadLegs(tour.stops, tourMode(tour)).then(() => {
+    if (tourMode(tour) + tour.stops.map(s => s.name).join("|") !== order) return;
     if (findTour(parseRoute().arg)?.id === tour.id) drawTourStops(tour);
     if (state.tourView === tour.id) showTourOnMap(tour, { fit: false });
   });
@@ -1280,7 +1291,7 @@ function showTourAddingChip() {
 async function shareTour(tour, button) {
   const url = tourLink(tour);
   try {
-    if (navigator.share) { await navigator.share({ title: tour.name, text: `${tour.name}: a walking tour of ${state.campus.name} on GradWay`, url }); return; }
+    if (navigator.share) { await navigator.share({ title: tour.name, text: `${tour.name}: a ${tourMode(tour) === "drive" ? "driving" : "walking"} tour of ${state.campus.name} on GradWay`, url }); return; }
     await navigator.clipboard.writeText(url);
     button.innerHTML = `${icon("checkmark")} Link copied`;
   } catch (error) {
@@ -1292,7 +1303,7 @@ async function shareTour(tour, button) {
 }
 
 function showGoogleLinks(tour) {
-  const links = googleMapsLinks(tour.stops, { mobile: isPhone() });
+  const links = googleMapsLinks(tour.stops, { mobile: isPhone(), mode: tourMode(tour) === "drive" ? "driving" : "walking" });
   if (links.length === 1) { window.open(links[0].url, "_blank", "noopener"); return; }
   const box = $("#tour-google") || sheet.querySelector(".tour-google");
   if (!box) return;
@@ -1307,29 +1318,29 @@ function showGoogleLinks(tour) {
 function showTourOnMap(tour, { fit = true, play = false } = {}) {
   if (!state.map || !tour) return;
   state.tourView = tour.id;
-  const legs = knownLegs(tour.stops);
+  const legs = tourLegs(tour);
   const stops = tour.stops.map(s => ({ ...s, visited: tour.visited?.includes(s.name) }));
   // The card first, so the map fits the stops into the space above it.
   if (parseRoute().name === "map") showTourSheet(tour, legs);
-  state.map.showTour(stops, legs.map(l => l.coords), { onSelect: (stop, i) => openTourStop(tour, i), padding: sheetPadding(), fit });
+  state.map.showTour(stops, legs.map(l => l.coords), { onSelect: (stop, i) => openTourStop(tour, i), padding: sheetPadding(), fit, mode: tourMode(tour) });
   if (fit && !play) setTimeout(() => { if (state.tourView === tour.id && !state.map?.isTourPlaying) { const pad = sheetPadding(); state.map?.fitTour({ ...pad, bottom: pad.bottom + 50 }); } }, 350);
   if (play) playTourOnMap(tour);
 }
 
-function showTourSheet(tour, legs = knownLegs(tour.stops)) {
+function showTourSheet(tour, legs = tourLegs(tour)) {
   sheet.hidden = false;
   sheet.innerHTML = `
     ${sheetHandle()}
     <div class="tour-sheet">
       <div class="detail-head">
-        <div class="detail-titles"><p class="eyebrow accent">Your tour</p><h2 class="detail-name">${h(tour.name)}</h2><p class="muted small">${h(tourSummary(tour, legs))}</p></div>
+        <div class="detail-titles"><p class="eyebrow accent">Your ${tourMode(tour) === "drive" ? "driving " : ""}tour</p><h2 class="detail-name">${h(tour.name)}</h2><p class="muted small">${h(tourSummary(tour, legs))}</p></div>
         <a class="icon-btn subtle" href="#/tour/${encodeURIComponent(tour.id)}" aria-label="Edit tour">${icon("pencil")}</a>
       </div>
       <button class="btn btn-gold btn-block" data-action="tour-play" ${tour.stops.length < 2 ? "disabled" : ""}>${icon("play")} Play tour</button>
       <ol class="tour-mini">${tour.stops.map((s, i) => `
         <li><button class="tour-mini-stop${tour.visited?.includes(s.name) ? " is-visited" : ""}" data-action="tour-go" data-i="${i}">
           <span class="tour-num">${tour.visited?.includes(s.name) ? "✓" : i + 1}</span>
-          <span class="tour-mini-text"><span>${h(s.name)}</span>${legs[i] ? `<span class="muted small">then ${formatDistance(legs[i].meters)} · ${legs[i].minutes} min walk</span>` : ""}</span>
+          <span class="tour-mini-text"><span>${h(s.name)}</span>${legs[i] ? `<span class="muted small">then ${legWords(legs[i], tourMode(tour))}</span>` : ""}</span>
           ${icon("chevronRight", "row-chevron")}
         </button></li>`).join("")}</ol>
       <div class="detail-actions is-compact">
@@ -1350,6 +1361,7 @@ function openTourStop(tour, i) {
   state.map?.markTourStop(i);
   if (parseRoute().name !== "map") { state.pendingTourStop = { id: tour.id, i }; go(`#/map?tour=${encodeURIComponent(tour.id)}`); return; }
   state.results = [];
+  if (travelMode() !== tourMode(tour) && !(tourMode(tour) === "walk" && travelMode() === "bike")) store.travelMode = tourMode(tour); // a driving tour's stops open with driving directions
   selectItem({ id: `tour:${tour.id}:${i}`, name: stop.name, lat: stop.lat, lng: stop.lng, kind: `Tour stop ${i + 1} of ${tour.stops.length}`, tourId: tour.id });
 }
 
@@ -1359,10 +1371,11 @@ async function playTourOnMap(tour) {
   if (!state.map) return;
   cancelRoute();
   state.selected = null;
-  // Real walking paths first (a few seconds at most), so the flyover follows the sidewalks.
-  await Promise.race([loadLegs(tour.stops), new Promise(r => setTimeout(r, 4000))]);
-  const legs = knownLegs(tour.stops);
-  state.map.showTour(tour.stops.map(s => ({ ...s, visited: tour.visited?.includes(s.name) })), legs.map(l => l.coords), { onSelect: (stop, i) => openTourStop(tour, i), fit: false });
+  // Real paths first (a few seconds at most), so the flyover follows the sidewalks or the roads.
+  const mode = tourMode(tour);
+  await Promise.race([loadLegs(tour.stops, mode), new Promise(r => setTimeout(r, 4000))]);
+  const legs = knownLegs(tour.stops, mode);
+  state.map.showTour(tour.stops.map(s => ({ ...s, visited: tour.visited?.includes(s.name) })), legs.map(l => l.coords), { onSelect: (stop, i) => openTourStop(tour, i), fit: false, mode });
   collapseSheet();
   let caption = $("#tour-caption");
   if (!caption) { caption = document.createElement("div"); caption.id = "tour-caption"; caption.className = "tour-caption"; caption.setAttribute("aria-live", "polite"); mapPane.append(caption); }
@@ -1372,7 +1385,7 @@ async function playTourOnMap(tour) {
     caption.innerHTML = `
       <span class="tour-num">${i + 1}</span>
       <span class="tour-caption-text"><span class="eyebrow">Stop ${i + 1} of ${tour.stops.length}</span><b>${h(stop.name)}</b>
-        <span class="muted small">${from ? `${formatDistance(from.meters)} · ${from.minutes} min walk from ${h(tour.stops[i - 1].name)}` : "Start here"}</span></span>
+        <span class="muted small">${from ? `${legWords(from, mode)} from ${h(tour.stops[i - 1].name)}` : "Start here"}</span></span>
       <button class="btn btn-glass btn-small" data-action="tour-stop-play">Stop</button>`;
     document.querySelectorAll(".tour-mini-stop").forEach((b, k) => b.classList.toggle("is-current", k === i));
     document.querySelectorAll("#tour-stops .tour-stop").forEach((row, k) => row.classList.toggle("is-current", k === i));
@@ -1427,7 +1440,16 @@ function handleTourAction(action, target) {
       tour.stops = bestOrder(tour.stops);
       tourEdited(tour);
       const note = $("#tour-order-note");
-      if (note) { note.hidden = false; note.innerHTML = `${icon("checkmark")} Reordered for the shortest walk from ${h(tour.stops[0].name)}.`; }
+      if (note) { note.hidden = false; note.innerHTML = `${icon("checkmark")} Reordered for the shortest ${tourMode(tour) === "drive" ? "drive" : "walk"} from ${h(tour.stops[0].name)}.`; }
+      break;
+    }
+    case "tour-mode": {
+      const mode = target.dataset.tourMode === "drive" ? "drive" : "walk";
+      if (mode === tourMode(tour)) break;
+      tour.mode = mode;
+      trackEvent("tour-mode", state.campus.name, mode);
+      if (tour.shared) { drawTourStops(tour); refreshTourLegs(tour); if (state.tourView === tour.id) showTourOnMap(tour, { fit: true }); }
+      else tourEdited(tour);
       break;
     }
     case "tour-play": playTourOnMap(tour); break;
@@ -3366,7 +3388,7 @@ function onClick(event) {
     case "tour-add-place": if (state.selected) addPlaceToTour(state.selected); break;
     case "tour-adding-done": state.addingToTour = null; state.bestOrderTipPending = true; break;
     case "tour-create": case "tour-save-shared": case "tour-toggle": case "tour-remove": case "tour-up": case "tour-down": case "tour-best":
-    case "tour-play": case "tour-stop-play": case "tour-go": case "tour-share": case "tour-google": case "tour-from-map": case "tour-delete": case "tour-done":
+    case "tour-play": case "tour-stop-play": case "tour-go": case "tour-share": case "tour-google": case "tour-from-map": case "tour-delete": case "tour-done": case "tour-mode":
       handleTourAction(target.dataset.action, target); break;
     case "reset-confirm": resetAllData(target); break;
     case "calendar-feed-off": stopCalendarFeed(target); break;

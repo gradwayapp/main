@@ -1,5 +1,6 @@
 // "Create your own tour": the parts that aren't screens. Ordering, sharing and Google Maps links.
-// A tour is { id, name, campus, stops: [{ name, lat, lng }], visited: [names], created, updated }.
+// A tour is { id, name, campus, mode: "walk" | "drive", stops: [{ name, lat, lng }], visited: [names], created, updated }.
+// Walking tours are for campus; driving tours reach across town (restaurants, stadiums, weekend events).
 
 import { distanceMeters } from "./data.js";
 
@@ -8,6 +9,10 @@ export const newTourId = () => `t${Date.now().toString(36)}${Math.random().toStr
 /** Walking distance along paths is about 25% longer than a straight line. */
 export const PATH_FACTOR = 1.25;
 export const walkMinutesFor = meters => Math.max(1, Math.ceil(meters / 80));
+/** Town roads are about 35% longer than a straight line; about 24 km/h with lights and stop signs. */
+export const ROAD_FACTOR = 1.35;
+export const driveMinutesFor = meters => Math.max(1, Math.ceil(meters / 400));
+export const tourMode = tour => (tour?.mode === "drive" ? "drive" : "walk");
 
 /** Total length of an open path through the stops in this order (straight lines). */
 const pathLength = stops => stops.slice(1).reduce((sum, stop, i) => sum + distanceMeters(stops[i], stop), 0);
