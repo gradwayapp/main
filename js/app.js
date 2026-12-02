@@ -248,6 +248,7 @@ function applyCampus(campus) {
   state.campus = campus;
   store.campusName = campus.name;
   recordVisit();
+  if (store.calendarFeed && store.calendarFeed.v !== 2) queueFeedUpdate(); // add the time zone to feeds made before it was sent
   const root = document.documentElement.style;
   root.setProperty("--campus", campus.theme);
   root.setProperty("--campus-rgb", campus.themeRGB);
@@ -786,7 +787,7 @@ async function downloadCalendarReminders(button) {
   button.disabled = true;
   button.textContent = "Working out walking times…";
   const entries = await calendarEntries();
-  const text = buildICS(entries, campus.name);
+  const text = buildICS(entries, campus.name, { tz: deviceTimeZone() });
   const blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -832,16 +833,19 @@ function calendarFeedHTML() {
         <a class="btn btn-glass btn-small" href="${h(links.google)}" target="_blank" rel="noopener">${icon("calendar")} Google Calendar</a>
         <button class="btn btn-glass btn-small" data-action="copy-calendar">${icon("share")} Copy link</button>
       </div>
-      <p class="muted small cal-feed-note">On iPhone, iPad and Mac the leave-by alerts come with it. Google Calendar refreshes subscribed calendars only every 12 to 24 hours and may not show the alerts, so on Android also turn on GradWay's notifications above. For Outlook, paste the link under <b>Add calendar › Subscribe from web</b>.</p>
+      <p class="muted small cal-feed-note">On iPhone, iPad and Mac the leave-by alerts come with it: when your Mac asks, untick <b>Remove: Alerts</b> and set <b>Auto-refresh</b> to every hour. Google Calendar refreshes subscribed calendars only every 12 to 24 hours and may not show the alerts, so on Android also turn on GradWay's notifications above. For Outlook, paste the link under <b>Add calendar › Subscribe from web</b>.</p>
       <p class="muted small cal-feed-link" id="cal-feed-link">${h(feed.url)}</p>
       <button class="link-btn muted small" data-action="calendar-feed-off">Stop updating this calendar</button>
     </div>`;
 }
 
+/** The phone's time zone ("America/Chicago"), so class times land at the right hour in every calendar. */
+const deviceTimeZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Chicago"; } catch { return "America/Chicago"; } };
+
 /** The class list the Worker builds the feed from (no name, email or location of the student). */
 async function feedPayload() {
   const entries = await calendarEntries();
-  return JSON.stringify({ v: 1, campus: state.campus.name, classes: entries.map(e => ({
+  return JSON.stringify({ v: 2, tz: deviceTimeZone(), campus: state.campus.name, classes: entries.map(e => ({
     id: e.cls.id, name: e.cls.name, building: e.cls.building || "", room: e.cls.room || "", time: e.cls.time,
     day: e.day, lead: e.leadMinutes, walk: e.walkMinutes, from: e.fromLabel || null })) });
 }
@@ -855,7 +859,7 @@ async function startCalendarFeed(button) {
     const response = await fetch(`${feedBase()}/calendar`, { method: "POST", headers: { "Content-Type": "application/json" }, body: await feedPayload() });
     if (!response.ok) throw new Error(`calendar ${response.status}`);
     const { id, token } = await response.json();
-    store.calendarFeed = { id, token, url: `${feedBase()}/calendar/${id}.ics`, synced: Date.now() };
+    store.calendarFeed = { id, token, url: `${feedBase()}/calendar/${id}.ics`, synced: Date.now(), v: 2 };
     trackEvent("calendar-feed-on", state.campus.name, String(store.classes.length));
     rerender();
   } catch (error) {
@@ -881,7 +885,7 @@ async function updateCalendarFeed() {
   try {
     const response = await fetch(`${feedBase()}/calendar/${feed.id}`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${feed.token}` }, body: await feedPayload() });
     if (response.status === 404 || response.status === 401) { store.calendarFeed = null; return; } // turned off elsewhere
-    if (response.ok) store.calendarFeed = { ...feed, synced: Date.now() };
+    if (response.ok) store.calendarFeed = { ...feed, synced: Date.now(), v: 2 };
   } catch (error) {
     console.warn("GradWay calendar feed: will try again later.", error);
   }
@@ -1686,7 +1690,8 @@ const DAY_NAMES = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
 function renderSchedule() {
   // Walking times can change (new start building, extra minutes); refresh the calendar feed now and then.
-  if (store.calendarFeed && Date.now() - (store.calendarFeed.synced || 0) > 3 * 86_400_000) queueFeedUpdate();
+  // Feeds made before time zones (v1) are sent again once, so their classes move to the right hour.
+  if (store.calendarFeed && (store.calendarFeed.v !== 2 || Date.now() - (store.calendarFeed.synced || 0) > 3 * 86_400_000)) queueFeedUpdate();
   const classes = store.classes;
   const days = [1, 2, 3, 4, 5].map(day => ({
     day,
