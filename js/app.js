@@ -20,13 +20,17 @@ import { travelRoute, nearestStreet } from "./route.js";
 import { createNavigation } from "./nav.js";
 import { store } from "./store.js";
 import { loadStates, stateAt } from "./states.js";
-import { parseICS, parsePasted, matchBuilding } from "./schedule-import.js";
+import { parseICS, parsePasted } from "./schedule-import.js";
 import { ALERT_TYPES, alertsFor, loadAlerts } from "./alerts.js";
 import { leaveInfo, walkMinutesBetween, previousClass, buildICS } from "./reminders.js";
 import { playTour } from "./tour.js";
+import { initTips, queueTips } from "./tips.js";
+import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, roomLine } from "./building-codes.js";
 import { icon } from "./icons.js";
 
 const config = window.GRADWAY_CONFIG;
+// "auto": the Campus Insights Worker also stores routes and serves calendar feeds.
+for (const key of ["routeCacheURL", "calendarFeedURL"]) if (config[key] === "auto" || config[key] === undefined) config[key] = config.insightsEndpoint || null;
 const desktop = matchMedia("(min-width: 1000px)");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -65,6 +69,11 @@ async function boot() {
   if (saved) applyCampus(saved);
 
   initAnalytics(config);
+  initTips({
+    // Tips wait for the welcome screen, the tour, any dialog and turn-by-turn navigation to finish.
+    blocked: () => Boolean(state.arriving || navigation?.active || document.querySelector(".tour, .arrival")),
+    onEvent: (name, detail) => trackEvent(name, state.campus?.name, detail)
+  });
   initInsights(config, () => ({ campus: state.campus?.name, role: state.campus ? (isVisitor() ? "visitor" : store.modeFor(state.campus.name) ? "student" : "unknown") : null }));
   if (state.campus) recordVisit();
   buildMapChrome();
@@ -328,6 +337,25 @@ function render() {
 
   if (showsMap) showMap(route);
   if (state.campus && route.name !== "campuses") promptForModeIfNeeded();
+  if (state.campus && leftRoute === "dashboard") queueHomeTips();
+  if (state.campus && showsMap) queueMapTips();
+}
+
+// MARK: - First-time tips (js/tips.js)
+
+function queueHomeTips() {
+  queueTips("home", [
+    { target: ".dash-search", title: "Search anything", body: "Tap here to find a building, or type what you need, like <b>printer</b>, <b>headache</b> or <b>flat tire</b>." },
+    ...(isVisitor() ? [] : [{ target: ".next-card", title: "Add your class schedule", body: "Tap here to add your classes. Your next class shows up top with the walk time and a reminder to leave." }]),
+    { target: 'button.pill[data-action="mode"]', title: "Student or visiting?", body: "Switch here anytime. Student mode adds your student portal, class schedule and leave-by reminders.", pad: 5 },
+    { target: 'a.pill[href="#/campuses"]', title: "Visiting another school?", body: "Change campus here. GradWay works at dozens of universities across the South.", pad: 5 }
+  ], config.universityURL ? { done: { title: "You're all set", body: "Replay these tips anytime in GradWay University." } } : {});
+}
+
+function queueMapTips() {
+  queueTips("map-style", [
+    { target: "#map-layers", title: "Map style and details", body: "Tap here to switch to satellite or light, and show <b>bus stops</b>, <b>emergency phones</b> and <b>accessible entrances</b>.", pad: 5 }
+  ]);
 }
 
 const scrollPositions = {};
@@ -381,10 +409,53 @@ function nextClass() {
   return {
     eyebrow: "Next class",
     text: `${next.name} · ${formatTime(next.time)}`,
-    href: next.building ? `#/map?q=${encodeURIComponent(next.building)}&exact=1` : "#/schedule",
+    href: next.building ? classMapHref(next) : "#/schedule",
     walk: Boolean(next.building),
     cls: next
   };
+}
+
+/** The map link for a class's building, with its room for the floor hint. */
+function classMapHref(cls) {
+  return `#/map?q=${encodeURIComponent(cls.building)}&exact=1${cls.room ? `&room=${encodeURIComponent(cls.room)}` : ""}`;
+}
+
+// MARK: - Building codes ("MCCL 214"): js/building-codes.js
+
+/** The campus's code index, built once its buildings and the registrar's codes are in. */
+async function codeIndexFor(campus) {
+  if (state.codeIndex?.campus === campus.name && state.codeIndex.count === campus.buildings.length) return state.codeIndex.index;
+  await Promise.race([resolveBuildings(campus).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+  const official = await loadOfficialCodes(campus.name, config.buildingCodesURL || "data/building-codes.json");
+  const index = buildCodeIndex(campus.buildings, official);
+  state.codeIndex = { campus: campus.name, count: campus.buildings.length, index };
+  return index;
+}
+
+/** True when a map result is the building a room belongs to. */
+function sameBuilding(a, b) {
+  const x = normalizeName(a), y = normalizeName(b);
+  return Boolean(x && y) && (x === y || x.includes(y) || y.includes(x));
+}
+
+/** "Which building is MCC?" when a code fits several buildings. */
+function showCodeChoices(hit) {
+  showStatus(`Which building is ${hit.code}?`);
+  sheet.hidden = false;
+  sheet.innerHTML = `
+    ${sheetHandle()}
+    <div class="idle">
+      <p class="eyebrow accent">Building code</p>
+      <h2 class="detail-name">${h(hit.code)}${hit.room ? ` ${h(hit.room)}` : ""}</h2>
+      <p class="muted small">That code could mean more than one building. Pick yours.</p>
+      <ol class="result-list">${hit.choices.map(name => `
+        <li><a class="result" href="#/map?q=${encodeURIComponent(name)}&exact=1${hit.room ? `&room=${encodeURIComponent(hit.room)}` : ""}">
+          <span class="row-icon">${icon("building")}</span>
+          <span class="result-text"><span class="result-name">${h(name)}</span></span>
+          ${icon("chevronRight", "row-chevron")}
+        </a></li>`).join("")}</ol>
+    </div>`;
+  expandSheet();
 }
 
 // MARK: - Light and dark
@@ -541,6 +612,7 @@ function renderDashboard() {
 
     ${section(visitor ? "Help" : "Student Help", `<div class="rows">
       <button class="row row-first" data-action="tour"><span class="row-icon">${icon("play")}</span><span class="row-text"><span class="row-title">See how GradWay works</span><span class="row-sub">A one-minute tour of the dashboard and map</span></span>${icon("chevronRight", "row-chevron")}</button>
+      ${config.universityURL ? `<a class="row row-middle" href="${h(config.universityURL)}"><span class="row-icon">${icon("book")}</span><span class="row-text"><span class="row-title">GradWay University</span><span class="row-sub">Short animated lessons for students and parents</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
       ${!visitor ? `<a class="row row-middle" href="#/schedule"><span class="row-icon">${icon("clock")}</span><span class="row-text"><span class="row-title">Plan your class day</span><span class="row-sub">My classes, imports and leave-by reminders</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
       <button class="row row-middle" data-action="safety"><span class="row-icon">${icon("help")}</span><span class="row-text"><span class="row-title">Get help fast</span><span class="row-sub">Call 911, campus safety, share your location</span></span>${icon("chevronRight", "row-chevron")}</button>
       <a class="row row-last" href="${h(config.feedbackURL)}" target="_blank" rel="noopener"><span class="row-icon">${icon("feedback")}</span><span class="row-text"><span class="row-title">Tell us what to improve</span><span class="row-sub">Send feedback to the GradWay team</span></span>${icon("chevronRight", "row-chevron")}</a>
@@ -642,7 +714,7 @@ function startReminderLoop() {
       store.markNotified(key);
       const title = `Time to head to ${cls.name}`;
       const body = `Leave now${walk.minutes != null ? `: ${walk.minutes} min walk` : ""}${cls.building ? ` to ${cls.building}` : ""}. Class starts at ${formatTime(cls.time)}.`;
-      const data = { url: cls.building ? `./#/map?q=${encodeURIComponent(cls.building)}&exact=1` : "./#/schedule" };
+      const data = { url: cls.building ? `./${classMapHref(cls)}` : "./#/schedule" };
       try {
         const reg = await navigator.serviceWorker?.getRegistration();
         if (reg) await reg.showNotification(title, { body, tag: key, icon: "icons/icon-192.png", badge: "icons/icon-192.png", data });
@@ -674,11 +746,26 @@ function remindersCard() {
       <div class="segmented" role="radiogroup" aria-label="Extra minutes">${[0, 5, 10, 15].map(n => `<button type="button" role="radio" aria-checked="${s.buffer === n}" class="${s.buffer === n ? "is-on" : ""}" data-buffer="${n}">${n} min</button>`).join("")}</div></div>
     <div class="reminder-actions">
       ${canNotify ? `<button class="btn ${on ? "btn-glass" : "btn-gold"}" data-action="toggle-notify">${icon("bell")} ${on ? "Notifications on · turn off" : "Notify me when it's time to leave"}</button>` : ""}
-      <button class="btn btn-glass" data-action="calendar-reminders">${icon("calendar")} Add reminders to my calendar</button>
+      ${config.calendarFeedURL ? "" : `<button class="btn btn-glass" data-action="calendar-reminders">${icon("calendar")} Add reminders to my calendar</button>`}
     </div>
+    ${config.calendarFeedURL ? calendarFeedHTML() : ""}
     <p class="muted small" id="rem-note">${permission === "denied" ? "Notifications are blocked for this site in your browser settings. The calendar reminders still work." :
       "Notifications come while GradWay is open or installed on your home screen. For reminders that always arrive, add them to your calendar: each class gets an alarm at its leave-by time."}</p>
   </section>`;
+}
+
+/** Every class meeting with its leave-by time, for a calendar file or the calendar feed. */
+async function calendarEntries() {
+  const settings = store.reminders;
+  const entries = [];
+  for (const cls of store.classes) {
+    for (const day of cls.days) {
+      const walk = await walkForClass(cls, day, { useLocation: false });
+      const lead = (walk.minutes ?? 10) + (settings.buffer || 0);
+      entries.push({ cls, day, leadMinutes: lead, walkMinutes: walk.minutes, fromLabel: walk.fromLabel });
+    }
+  }
+  return entries;
 }
 
 async function downloadCalendarReminders(button) {
@@ -688,15 +775,7 @@ async function downloadCalendarReminders(button) {
   const original = button.innerHTML;
   button.disabled = true;
   button.textContent = "Working out walking times…";
-  const settings = store.reminders;
-  const entries = [];
-  for (const cls of classes) {
-    for (const day of cls.days) {
-      const walk = await walkForClass(cls, day, { useLocation: false });
-      const lead = (walk.minutes ?? 10) + (settings.buffer || 0);
-      entries.push({ cls, day, leadMinutes: lead, walkMinutes: walk.minutes, fromLabel: walk.fromLabel });
-    }
-  }
+  const entries = await calendarEntries();
   const text = buildICS(entries, campus.name);
   const blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
   const a = document.createElement("a");
@@ -712,6 +791,113 @@ async function downloadCalendarReminders(button) {
   if (note) note.innerHTML = `<b>Calendar file ready.</b> Open it to add your ${classes.length} ${classes.length === 1 ? "class" : "classes"} with leave-by alarms. On Android, open the download with your calendar app. If you change your classes later, add the new file and delete the old events.`;
   trackEvent("leave-calendar", campus.name, String(entries.length));
 }
+
+// MARK: - Class calendar feed (the GradWay Worker's /calendar)
+// Subscribe once in Apple, Google or Outlook Calendar; the feed changes when the classes here change.
+
+const feedBase = () => String(config.calendarFeedURL || "").replace(/\/$/, "");
+const feedLinks = feed => {
+  const webcal = feed.url.replace(/^https?:/, "webcal:");
+  return { webcal, google: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}` };
+};
+
+function calendarFeedHTML() {
+  const feed = store.calendarFeed;
+  if (!feed) return `
+    <div class="cal-feed">
+      <p class="cal-feed-title">${icon("calendar")} Put your classes in your calendar</p>
+      <p class="muted small">Every class with an alert when it's time to leave. It updates itself when you change your classes here.</p>
+      <div class="cal-feed-actions">
+        <button class="btn btn-gold" data-action="calendar-feed" ${store.classes.length ? "" : "disabled"}>${icon("calendar")} Add my classes to my calendar</button>
+      </div>
+      <button class="link-btn muted small" data-action="calendar-reminders">Or download a one-time calendar file</button>
+    </div>`;
+  const links = feedLinks(feed);
+  return `
+    <div class="cal-feed is-on">
+      <p class="cal-feed-title">${icon("calendar")} Your class calendar is ready</p>
+      <p class="muted small">Add it once. It updates itself when you change your classes${feed.synced ? ` (last updated ${h(new Date(feed.synced).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))})` : ""}.</p>
+      <div class="cal-feed-actions">
+        <a class="btn btn-gold btn-small" href="${h(links.webcal)}">${icon("apple")} Apple Calendar</a>
+        <a class="btn btn-glass btn-small" href="${h(links.google)}" target="_blank" rel="noopener">${icon("calendar")} Google Calendar</a>
+        <button class="btn btn-glass btn-small" data-action="copy-calendar">${icon("share")} Copy link</button>
+      </div>
+      <p class="muted small cal-feed-note">On iPhone, iPad and Mac the leave-by alerts come with it. Google Calendar refreshes subscribed calendars only every 12 to 24 hours and may not show the alerts, so on Android also turn on GradWay's notifications above. For Outlook, paste the link under <b>Add calendar › Subscribe from web</b>.</p>
+      <p class="muted small cal-feed-link" id="cal-feed-link">${h(feed.url)}</p>
+      <button class="link-btn muted small" data-action="calendar-feed-off">Stop updating this calendar</button>
+    </div>`;
+}
+
+/** The class list the Worker builds the feed from (no name, email or location of the student). */
+async function feedPayload() {
+  const entries = await calendarEntries();
+  return JSON.stringify({ v: 1, campus: state.campus.name, classes: entries.map(e => ({
+    id: e.cls.id, name: e.cls.name, building: e.cls.building || "", room: e.cls.room || "", time: e.cls.time,
+    day: e.day, lead: e.leadMinutes, walk: e.walkMinutes, from: e.fromLabel || null })) });
+}
+
+async function startCalendarFeed(button) {
+  if (!store.classes.length || !feedBase()) return;
+  const original = button.innerHTML;
+  button.disabled = true;
+  button.textContent = "Setting up your calendar…";
+  try {
+    const response = await fetch(`${feedBase()}/calendar`, { method: "POST", headers: { "Content-Type": "application/json" }, body: await feedPayload() });
+    if (!response.ok) throw new Error(`calendar ${response.status}`);
+    const { id, token } = await response.json();
+    store.calendarFeed = { id, token, url: `${feedBase()}/calendar/${id}.ics`, synced: Date.now() };
+    trackEvent("calendar-feed-on", state.campus.name, String(store.classes.length));
+    rerender();
+  } catch (error) {
+    console.warn("GradWay calendar feed:", error);
+    button.disabled = false;
+    button.innerHTML = original;
+    const note = $("#rem-note");
+    if (note) note.innerHTML = "<b>Couldn't set up the calendar right now.</b> Try again in a minute, or download a one-time calendar file instead.";
+  }
+}
+
+let feedTimer = null;
+/** Sends the latest classes to the feed, a moment after they change. */
+function queueFeedUpdate() {
+  if (!store.calendarFeed || !feedBase() || !state.campus) return;
+  clearTimeout(feedTimer);
+  feedTimer = setTimeout(updateCalendarFeed, 1500);
+}
+
+async function updateCalendarFeed() {
+  const feed = store.calendarFeed;
+  if (!feed || !state.campus) return;
+  try {
+    const response = await fetch(`${feedBase()}/calendar/${feed.id}`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${feed.token}` }, body: await feedPayload() });
+    if (response.status === 404 || response.status === 401) { store.calendarFeed = null; return; } // turned off elsewhere
+    if (response.ok) store.calendarFeed = { ...feed, synced: Date.now() };
+  } catch (error) {
+    console.warn("GradWay calendar feed: will try again later.", error);
+  }
+}
+
+async function stopCalendarFeed(button) {
+  const feed = store.calendarFeed;
+  if (!feed) return;
+  button.disabled = true;
+  try { await fetch(`${feedBase()}/calendar/${feed.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${feed.token}` } }); } catch { /* offline: it stops updating either way */ }
+  store.calendarFeed = null;
+  rerender();
+}
+
+async function copyCalendarLink(button) {
+  const feed = store.calendarFeed;
+  if (!feed) return;
+  try { await navigator.clipboard.writeText(feed.url); button.textContent = "Link copied"; }
+  catch {
+    const el = $("#cal-feed-link");
+    if (el) { const range = document.createRange(); range.selectNodeContents(el); getSelection().removeAllRanges(); getSelection().addRange(range); }
+    button.textContent = "Select and copy the link below";
+  }
+}
+
+addEventListener("gradway:change", event => { if (["classes", "reminders"].includes(event.detail)) queueFeedUpdate(); });
 
 // MARK: - Campus alerts (data/alerts.json)
 
@@ -796,6 +982,7 @@ function footer() {
     <p>${legal}</p>
     <p>© ${new Date().getFullYear()} Oakland Software Co. All rights reserved. GradWay is a trademark of Oakland Software Co. · Not affiliated with any university.</p>
     <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · Imagery: USGS · Weather: National Weather Service</p>
+    ${config.universityURL ? `<p><a href="${h(config.universityURL)}">GradWay University: learn the app</a></p>` : ""}
     ${config.partnersURL ? `<p><a href="${h(config.partnersURL)}${state.campus ? `?campus=${encodeURIComponent(state.campus.slug)}` : ""}">Partner with GradWay</a></p>` : ""}
     ${config.advertiseURL ? `<p><a href="${h(config.advertiseURL)}${state.campus && !/^mailto:/.test(config.advertiseURL) ? `?campus=${encodeURIComponent(state.campus.slug)}` : ""}">Advertise on GradWay</a></p>` : ""}
     <p class="visit-count" hidden></p>
@@ -1020,6 +1207,8 @@ function welcomeArt() {
 const DAY_NAMES = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
 function renderSchedule() {
+  // Walking times can change (new start building, extra minutes); refresh the calendar feed now and then.
+  if (store.calendarFeed && Date.now() - (store.calendarFeed.synced || 0) > 3 * 86_400_000) queueFeedUpdate();
   const classes = store.classes;
   const days = [1, 2, 3, 4, 5].map(day => ({
     day,
@@ -1040,7 +1229,7 @@ function renderSchedule() {
         <div class="rows">${group.items.map((c, i) => `
           <div class="row class-row row-${group.items.length === 1 ? "only" : i === 0 ? "first" : i === group.items.length - 1 ? "last" : "middle"}">
             <span class="class-time">${formatTime(c.time)}</span>
-            <a class="class-main" href="${c.building ? `#/map?q=${encodeURIComponent(c.building)}&exact=1` : "#/schedule"}">
+            <a class="class-main" href="${c.building ? classMapHref(c) : "#/schedule"}">
               <span class="row-title">${h(c.name)}${c.title ? ` <span class="class-title-text">${h(c.title)}</span>` : ""}</span>
               <span class="muted small">${c.building ? `${icon("walk")} ${h(c.building)}${c.room ? ` · Room ${h(c.room)}` : ""}` : "No building yet"}</span>
             </a>
@@ -1157,15 +1346,16 @@ async function readSchedule(text, source) {
     return;
   }
   await resolveBuildings(state.campus).catch(() => {});
+  const codes = await codeIndexFor(state.campus);
   const existing = store.classes;
   state.importDraft = {
     source,
     classes: classes.map(c => {
-      const found = matchBuilding(c.location, state.campus.buildings);
+      const found = matchLocation(c.location, state.campus.buildings, codes, { ignore: c.name });
       const duplicate = existing.some(e => e.name.toLowerCase() === c.name.toLowerCase() && e.time === c.time);
       const weekdays = c.days.filter(d => d >= 1 && d <= 5);
       return {
-        ...c, days: weekdays, building: found.building, match: found.match,
+        ...c, days: weekdays, building: found.building, match: found.match, room: c.room || found.room,
         include: !duplicate && !c.oneTime && weekdays.length > 0,
         note: duplicate ? "Already added" : c.oneTime ? "One-time event" : !weekdays.length ? "Weekend only" : ""
       };
@@ -1181,7 +1371,7 @@ function saveImport() {
   if (!draft) return;
   const add = draft.classes.filter(c => c.include && c.name.trim() && c.days.length && c.time).map(c => ({
     id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
-    name: c.name.trim(), title: (c.title || "").trim(), building: c.building.trim(), room: roomFrom(c.location, c.building),
+    name: c.name.trim(), title: (c.title || "").trim(), building: c.building.trim(), room: c.room || roomFrom(c.location, c.building),
     days: [...c.days].sort(), time: c.time
   }));
   if (!add.length) return;
@@ -1244,6 +1434,7 @@ function roomFrom(location, building) {
 /** Opens the class form, empty to add a class or filled in to edit one. */
 function openClassDialog(cls = null) {
   const dialog = $("#class-dialog");
+  codeIndexFor(state.campus).catch(() => {}); // so "MCCL 214" typed in the building box can be understood
   const form = dialog.querySelector("form");
   form.reset();
   form.querySelector(".form-error").hidden = true;
@@ -1275,10 +1466,16 @@ function saveClass(form) {
     return false;
   }
   const editing = $("#class-dialog").dataset.editing;
+  // A code or "Building 214" typed in the building box becomes the building's name and its room.
+  let building = String(data.get("building") || "").trim(), room = String(data.get("room") || "").trim();
+  if (building && !state.campus.buildings.includes(building) && state.codeIndex?.campus === state.campus.name) {
+    const hit = resolveBuilding(building, state.campus.buildings, state.codeIndex.index, { strict: false });
+    if (hit?.building) { building = hit.building; room = room || hit.room; }
+  }
   const entry = {
     id: editing || (crypto.randomUUID?.() ?? String(Date.now())), name,
-    title: String(data.get("title") || "").trim(), building: String(data.get("building") || "").trim(),
-    room: String(data.get("room") || "").trim(), days: days.sort(), time
+    title: String(data.get("title") || "").trim(), building,
+    room, days: days.sort(), time
   };
   const existing = editing && store.classes.find(c => c.id === editing);
   store.classes = existing ? store.classes.map(c => (c.id === editing ? { ...c, ...entry } : c)) : [...store.classes, entry];
@@ -1493,7 +1690,7 @@ function setupNavigation() {
         cancelRoute();
         setStartButton(false);
         setPreviewButton(false);
-        setRouteLine("You're here");
+        setRouteLine(state.room && sameBuilding(item.name, state.room.building) ? `You're here · ${roomLine(state.room.room)}` : "You're here");
         requestAnimationFrame(() => state.map?.setRegion(regionAround(item, 400), sheetPadding()));
       } else {
         requestRoute(item);
@@ -1727,7 +1924,9 @@ async function showMap(route) {
   const categoryKey = route.params.get("cat");
   const exact = route.params.get("exact") === "1";
   const deal = route.params.get("deal") === "1" ? state.pendingDeal : null;
-  const key = `${state.campus.name}|${query}|${categoryKey}|${exact}|${deal?.id || ""}`;
+  const room = route.params.get("room");
+  state.room = query && room ? { building: query, room } : null;
+  const key = `${state.campus.name}|${query}|${categoryKey}|${exact}|${deal?.id || ""}|${room || ""}`;
   document.querySelectorAll("#map-chips .chip").forEach(chip => chip.classList.toggle("is-active", chip.dataset.cat === categoryKey));
   if (key === state.lastSearchKey) return;
   state.lastSearchKey = key;
@@ -1843,6 +2042,21 @@ async function performSearch({ query, categoryKey, exact }) {
   if (!campus.region) { showStatus("This campus doesn't have a map location yet."); return; }
 
   resetSearch();
+  // "MCCL 214", "Lee 101", "SWLM": a building code or a building with a room number opens that building.
+  if (!categoryKey && !exact && query) {
+    const hit = resolveBuilding(query, campus.buildings, await codeIndexFor(campus));
+    if (parseRoute().params.get("q") !== query || state.campus !== campus) return; // the person moved on
+    if (hit?.choices) { trackEvent("search-code", "choices"); showCodeChoices(hit); return; }
+    if (hit?.building) {
+      trackEvent("search-code", hit.how);
+      const href = `#/map?q=${encodeURIComponent(hit.building)}&exact=1${hit.room ? `&room=${encodeURIComponent(hit.room)}` : ""}`;
+      history.replaceState(null, "", href);
+      state.room = hit.room ? { building: hit.building, room: hit.room } : null;
+      state.lastSearchKey = `${campus.name}|${hit.building}|null|true||${hit.room || ""}`;
+      searchInput.value = hit.room ? `${hit.building} ${hit.room}` : hit.building;
+      return performSearch({ query: hit.building, exact: true });
+    }
+  }
   // Typed words that mean a kind of place ("coffee", "fitness", "where can I eat") search
   // that category, the same as its quick button, instead of matching names.
   // Problems ("headache", "flat tire", "locked out") search what helps, with a line saying why.
@@ -1951,19 +2165,122 @@ function nearCampus() {
 /** Where distances are measured from: the person on or near campus, otherwise the campus center. */
 const distanceReference = () => (nearCampus() ? state.userPosition : state.campus.region.center);
 
-function distanceLine(item) {
-  const fromUser = nearCampus();
-  const meters = distanceMeters(item, distanceReference());
-  return `${formatDistance(meters)} ${fromUser ? "away" : "from campus center"} · about ${walkMinutes(meters)} min walk`;
+/** "about 6 min drive" from a straight-line distance (paths and roads add about 30%). */
+function estimateText(meters, mode) {
+  if (mode === "drive") return `about ${Math.max(1, Math.round(meters * 1.3 / 11 / 60))} min drive`;
+  if (mode === "bike") return `about ${Math.max(1, Math.round(meters * 1.3 / 4.5 / 60))} min by bike`;
+  return `about ${walkMinutes(meters)} min walk`;
 }
 
-/** The route button's words: from my location, with how far away that is when it's off campus. */
-function routeButtonLabel() {
-  const verb = { drive: "Driving", bike: "Biking", walk: "Walking" }[travelMode()];
-  if (state.userPosition && !nearCampus()) {
-    return `${verb === "Walking" ? "Driving" : verb} route from my location · ${formatDistance(distanceMeters(state.userPosition, state.campus.region.center))} away`;
+// Named campus buildings from the weekly campus prefetch, for "next to Lee Hall".
+let landmarks = { campus: null, list: [] };
+function loadLandmarks() {
+  const campus = state.campus;
+  if (!campus?.region || landmarks.campus === campus.name) return Promise.resolve(landmarks.list);
+  return prefetchCampus(config, campus.region).then(data => {
+    landmarks = { campus: campus.name, list: (data?.landmarks || []).filter(l => l.name && Number.isFinite(l.lat)) };
+    return landmarks.list;
+  }).catch(() => []);
+}
+
+/** "next to Lee Hall": the closest other named building within 150 m. */
+function nearbyLandmark(item) {
+  if (landmarks.campus !== state.campus?.name) return null;
+  let best = null, bestMeters = Infinity;
+  for (const l of landmarks.list) {
+    if (sameBuilding(l.name, item.name)) continue;
+    const m = distanceMeters(l, item);
+    if (m < 12 || m >= bestMeters) continue; // under 12 m is the same place under another name
+    best = l; bestMeters = m;
   }
-  return `${verb} route from my location`;
+  if (!best || bestMeters > 150) return null;
+  return `${bestMeters < 60 ? "next to" : "near"} ${best.name}`;
+}
+
+/** A class of theirs that meets in this building: the next meeting, today first. */
+function classHere(item) {
+  if (isVisitor() || !item?.name) return null;
+  const now = new Date();
+  const today = now.getDay(), nowMinutes = now.getHours() * 60 + now.getMinutes();
+  let best = null;
+  for (const cls of store.classes) {
+    if (!cls.building || !sameBuilding(cls.building, item.name)) continue;
+    const [hh, mm] = cls.time.split(":").map(Number);
+    for (const day of cls.days) {
+      const ahead = (day - today + 7) % 7 || (hh * 60 + mm > nowMinutes ? 0 : 7);
+      const score = ahead * 1440 + hh * 60 + mm;
+      if (!best || score < best.score) best = { cls, ahead, day, score };
+    }
+  }
+  return best;
+}
+
+/**
+ * The line under the travel modes before a route is on the map. It never measures from the
+ * campus center (nobody stands there):
+ *  - their own location when GradWay knows it: "0.3 mi away · about 7 min walk"
+ *  - one of their classes meets here: "Your 9:00 AM CHEM 1213 is here"
+ *  - on campus: "On campus · next to Lee Hall"
+ *  - off campus: "2.3 mi from campus · about 6 min drive" (driving time once it's too far to walk comfortably)
+ */
+function placeLine(item) {
+  const mode = travelMode();
+  if (nearCampus()) {
+    const meters = distanceMeters(item, state.userPosition);
+    return { icon: MODE_ICONS[mode], text: `${formatDistance(meters)} away · ${estimateText(meters, mode)}` };
+  }
+  const meeting = classHere(item);
+  if (meeting) {
+    const when = meeting.ahead === 0 ? formatTime(meeting.cls.time) : `${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][meeting.day]} ${formatTime(meeting.cls.time)}`;
+    return { icon: "calendar", text: meeting.ahead === 0 ? `Your ${when} ${meeting.cls.name} is here` : `Your ${meeting.cls.name} class meets here · ${when}` };
+  }
+  if (isInsideCampus(item)) {
+    const near = nearbyLandmark(item);
+    return { icon: "building", text: near ? `On campus · ${near}` : "On campus" };
+  }
+  const meters = distanceMeters(item, state.campus.region.center);
+  const shown = mode === "walk" && meters > 2400 ? "drive" : mode; // past 1.5 miles, walking time isn't the useful number
+  return { icon: MODE_ICONS[shown], text: `${formatDistance(meters)} from campus · ${estimateText(meters, shown)}` };
+}
+
+/** Shows placeLine until a route replaces it (and refreshes it when the mode changes or buildings load). */
+function showPlaceLine(item) {
+  const line = document.querySelector("#route-line");
+  if (!line || state.selected !== item) return;
+  if (line.dataset.kind === "route") return;
+  const { icon: glyph, text } = placeLine(item);
+  line.dataset.kind = "place";
+  line.querySelector(".route-text").textContent = text;
+  const holder = line.querySelector(".route-icon");
+  holder.innerHTML = icon(glyph);
+  holder.className = `route-icon is-${MODE_ICONS[travelMode()] === glyph ? travelMode() : "place"}`;
+}
+
+/** The route button's words: "See walking route", with how far away the person is when they're off campus. */
+function routeButtonLabel() {
+  const verb = { drive: "driving", bike: "biking", walk: "walking" }[travelMode()];
+  if (state.userPosition && !nearCampus()) {
+    return `See ${verb === "walking" ? "driving" : verb} route · ${formatDistance(distanceMeters(state.userPosition, state.campus.region.center))} away`;
+  }
+  return `See ${verb} route`;
+}
+
+/**
+ * The button that leaves for Apple or Google Maps. It is secondary (and names the app) until GradWay
+ * has nothing better to offer: GradWay's own route comes first, then Start for walking and biking.
+ * It becomes the gold button only for a driving route on the map (GradWay doesn't drive turn by turn)
+ * or when no route could be found.
+ */
+function setMapsButton(primary) {
+  const button = document.querySelector(".directions-btn");
+  if (!button) return;
+  const app = isIOS ? "Apple Maps" : "Google Maps";
+  button.classList.toggle("btn-gold", primary);
+  button.classList.toggle("btn-glass", !primary);
+  button.closest(".detail-actions")?.classList.toggle("is-compact", !primary);
+  button.innerHTML = primary
+    ? `${icon(isIOS ? "apple" : "pin")} ${travelMode() === "drive" ? `Drive with ${app}` : `Directions in ${app}`}`
+    : `${icon(isIOS ? "apple" : "pin")} ${app}`;
 }
 
 function showResultsList() {
@@ -2065,6 +2382,9 @@ function setTravelMode(mode) {
   document.querySelector(".directions-btn")?.setAttribute("href", directionsURL(item));
   const alt = document.querySelector(".maps-links");
   if (alt) alt.innerHTML = altMapsLinks(item);
+  const maps = document.querySelector(".directions-btn");
+  if (maps?.classList.contains("btn-gold")) setMapsButton(true);
+  showPlaceLine(item);
   const routeMe = document.querySelector(".route-me");
   if (routeMe) routeMe.lastChild.textContent = ` ${routeButtonLabel()}`;
   // Re-route whenever a route is (or was being) shown for this place, near campus or not.
@@ -2087,6 +2407,7 @@ function selectItem(item, { zoomMeters } = {}) {
           <p class="eyebrow accent">${h(item.kind || "Place")}</p>
           <h2 class="detail-name">${h(item.name)}</h2>
           ${item.address ? `<p class="muted small">${h(item.address)}</p>` : ""}
+          ${state.room && sameBuilding(item.name, state.room.building) ? `<p class="room-hint">${icon("building")} ${h(roomLine(state.room.room))}</p>` : ""}
           ${item.offer ? `<p class="deal-offer">${icon("tag")} ${h(item.offer)}</p>` : ""}
           ${item.url ? `<a class="muted small alt-maps" href="${h(item.url)}" target="_blank" rel="noopener sponsored" data-sponsor-link="${h(item.name)}">Visit website</a>` : ""}
         </div>
@@ -2094,10 +2415,10 @@ function selectItem(item, { zoomMeters } = {}) {
         <button class="icon-btn subtle" data-action="close-selection" aria-label="Close">${icon("close")}</button>
       </div>
       ${travelToggle()}
-      <p class="detail-distance" id="route-line" aria-live="polite"><span class="route-icon is-${travelMode()}">${icon(MODE_ICONS[travelMode()])}</span> <span class="route-text">${distanceLine(item)}</span></p>
-      ${nearCampus() ? "" : `<button class="btn btn-glass btn-block route-me" data-action="route-me">${icon("locate")} ${routeButtonLabel()}</button>`}
-      <div class="detail-actions">
-        <a class="btn btn-gold directions-btn" href="${directionsURL(item)}" target="_blank" rel="noopener" ${item.sponsored ? `data-sponsor-link="${h(item.name)}"` : ""}>${icon("directions")} Directions</a>
+      <p class="detail-distance" id="route-line" aria-live="polite"><span class="route-icon"></span> <span class="route-text"></span></p>
+      ${nearCampus() ? "" : `<button class="btn btn-gold btn-block route-me" data-action="route-me">${icon("directions")} ${routeButtonLabel()}</button>`}
+      <div class="detail-actions is-compact">
+        <a class="btn btn-glass directions-btn" href="${directionsURL(item)}" target="_blank" rel="noopener" ${item.sponsored ? `data-sponsor-link="${h(item.name)}"` : ""}>${icon(isIOS ? "apple" : "pin")} ${isIOS ? "Apple Maps" : "Google Maps"}</a>
         <a class="btn btn-glass streetview-btn" href="${streetViewURL(item)}" target="_blank" rel="noopener" data-streetview="1">${icon("streetview")} Street View</a>
         <button class="btn btn-glass" data-action="share-place">${icon("share")} Share</button>
       </div>
@@ -2105,6 +2426,8 @@ function selectItem(item, { zoomMeters } = {}) {
       <div class="place-info" id="place-info" hidden></div>
     </div>`;
   expandSheet();
+  showPlaceLine(item);
+  if (isInsideCampus(item) && landmarks.campus !== state.campus.name) loadLandmarks().then(() => showPlaceLine(item));
   showPlaceInfo(item);
   aimStreetView(item);
   const region = regionAround(item, zoomMeters || 700);
@@ -2239,12 +2562,7 @@ function setPreviewButton(show) {
 /** The Start button: GradWay's own turn-by-turn directions, for walking and biking routes. */
 function setStartButton(show) {
   let button = document.querySelector(".start-nav");
-  const directions = document.querySelector(".directions-btn");
-  // With Start offered, the other map apps step back to a secondary button.
-  directions?.classList.toggle("btn-gold", !show);
-  directions?.classList.toggle("btn-glass", show);
-  // Beside Start, the button says which app it opens.
-  if (directions) directions.innerHTML = `${icon(show ? (isIOS ? "apple" : "pin") : "directions")} ${show ? (isIOS ? "Apple Maps" : "Google Maps") : "Directions"}`;
+  if (show) setMapsButton(false);
   if (!show) { button?.remove(); return; }
   if (button) return;
   button = document.createElement("button");
@@ -2252,6 +2570,7 @@ function setStartButton(show) {
   button.dataset.action = "start-nav";
   button.innerHTML = `${icon("navigate")} Start`;
   document.querySelector("#route-line")?.after(button);
+  queueTips("start", [{ target: ".start-nav", eyebrow: "New here?", title: "Tap Start to go", body: `GradWay gives you turn-by-turn directions right in your browser. Prefer ${isIOS ? "Apple Maps" : "Google Maps"}? It's one tap below.`, pad: 5 }]);
 }
 
 function startNavigation() {
@@ -2291,6 +2610,8 @@ function cancelRoute() {
 }
 
 function setRouteLine(text, mode = travelMode()) {
+  const holder = document.querySelector("#route-line");
+  if (holder) holder.dataset.kind = "route";
   const line = document.querySelector("#route-line .route-text");
   if (line) line.textContent = text;
   const glyph = document.querySelector("#route-line .route-icon");
@@ -2318,6 +2639,7 @@ async function requestRoute(item) {
   cancelRoute();
   setPreviewButton(false);
   setStartButton(false);
+  setMapsButton(false);
   document.querySelector(".route-me")?.remove();
   const from = state.userPosition;
   const straight = distanceMeters(from, item);
@@ -2355,7 +2677,7 @@ async function requestRoute(item) {
     if (mode !== "drive" && !tooFarToWalk && route.coordinates.length > 1) {
       state.navPlan = { route, item, mode, stepFree: Boolean(stepFree && route.stepFree) };
       setStartButton(true);
-    }
+    } else setMapsButton(true);
     record("route", {
       mode, meters: Math.round(route.meters / 50) * 50, minutes: Math.round(route.seconds / 60),
       dest: item.unnamed ? null : String(item.name).slice(0, 80), kind: String(item.categoryKey || item.kind || "").slice(0, 40),
@@ -2371,6 +2693,7 @@ async function requestRoute(item) {
     setRouteLine(`Route servers didn't answer · ${formatDistance(straight)} straight line, ${estimate}`, mode);
     state.map?.showRoute([[from.lng, from.lat], [item.lng, item.lat]], { mode, straight: true, padding });
     finish();
+    setMapsButton(true);
   }
 }
 
@@ -2383,7 +2706,9 @@ async function routeFromMyLocation() {
     await locate();
     requestRoute(item);
   } catch {
-    if (button) { button.disabled = false; button.lastChild.textContent = ` ${routeButtonLabel()}`; }
+    if (button) { button.disabled = false; button.lastChild.textContent = ` ${routeButtonLabel()}`; button.classList.replace("btn-gold", "btn-glass"); }
+    // Without location GradWay can't draw the route, so the other map app becomes the way to go.
+    setMapsButton(true);
     showStatus("Location is off for this site. Allow it in your browser's settings to get a route.");
   }
 }
@@ -2525,6 +2850,9 @@ function onClick(event) {
       break;
     }
     case "calendar-reminders": downloadCalendarReminders(target); break;
+    case "calendar-feed": startCalendarFeed(target); break;
+    case "calendar-feed-off": stopCalendarFeed(target); break;
+    case "copy-calendar": copyCalendarLink(target); break;
     case "tour": startTour(); break;
     case "step-free": {
       store.stepFree = !store.stepFree;

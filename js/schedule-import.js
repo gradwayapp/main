@@ -152,7 +152,11 @@ export function parsePasted(text) {
   const blocks = [];
   let block = null;
   for (const line of lines) {
-    const code = COURSE.exec(line);
+    // A code after the class time is the room ("MWF 9:00-9:50am MCCL 214"), not a new class.
+    TIME.lastIndex = 0;
+    const firstTime = [...line.matchAll(TIME)].find(m => m[2] || m[3]);
+    const found = COURSE.exec(line);
+    const code = found && !(firstTime && found.index > firstTime.index) ? found : null;
     if (code && !(block && !block.lines.some(l => parseStartTime(l)) && block.code === `${code[1]} ${code[2]}`)) {
       block = { code: `${code[1]} ${code[2]}`, lines: [] };
       blocks.push(block);

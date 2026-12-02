@@ -1,6 +1,11 @@
 // Walking and driving routes from the user's location, using the free
 // routing servers openstreetmap.org itself uses (OSRM first, Valhalla if that
 // fails; the OSRM demo server as a last resort for driving). No API key.
+//
+// Stored routes, so each trip is worked out once:
+//  1. This device keeps its last 60 routes for a week (a start within about 10 m counts as the same trip).
+//  2. With config.routeCacheURL (the GradWay Worker), routes come through Cloudflare's edge, where
+//     a trip anyone has taken is already stored. If the Worker can't answer, the routing servers are asked directly.
 
 function timeoutSignal(parent, ms) {
   const controller = new AbortController();
@@ -140,13 +145,62 @@ async function valhallaRoute(config, costing, from, to, signal, costingOptions =
   }
 }
 
+// MARK: - Routes kept on this device
+
+const ROUTE_KEY = "gradway.routes";
+const ROUTE_MAX = 60;
+const ROUTE_TTL = 7 * 86_400_000;
+let routeMemory = null;
+
+function loadRoutes() {
+  if (routeMemory) return routeMemory;
+  try { routeMemory = new Map(Object.entries(JSON.parse(localStorage.getItem(ROUTE_KEY)) || {})); } catch { routeMemory = new Map(); }
+  return routeMemory;
+}
+function saveRoutes() {
+  try { localStorage.setItem(ROUTE_KEY, JSON.stringify(Object.fromEntries(routeMemory))); }
+  catch { // storage full: keep the newer half
+    [...routeMemory.keys()].slice(0, Math.floor(routeMemory.size / 2)).forEach(k => routeMemory.delete(k));
+    try { localStorage.setItem(ROUTE_KEY, JSON.stringify(Object.fromEntries(routeMemory))); } catch { /* memory only */ }
+  }
+}
+const routeKey = (mode, stepFree, from, to) =>
+  `${mode}|${stepFree ? 1 : 0}|${from.lat.toFixed(4)},${from.lng.toFixed(4)}|${to.lat.toFixed(5)},${to.lng.toFixed(5)}`;
+
+function storedRoute(key) {
+  const routes = loadRoutes();
+  const hit = routes.get(key);
+  if (!hit) return null;
+  if (Date.now() - hit.at > ROUTE_TTL) { routes.delete(key); return null; }
+  return hit.route;
+}
+function storeRoute(key, route) {
+  const routes = loadRoutes();
+  routes.delete(key); // newest last
+  routes.set(key, { at: Date.now(), route });
+  while (routes.size > ROUTE_MAX) routes.delete(routes.keys().next().value);
+  saveRoutes();
+}
+/** Forget stored routes (for testing, or after a campus's paths change). */
+export function clearStoredRoutes() { routeMemory = new Map(); try { localStorage.removeItem(ROUTE_KEY); } catch {} }
+
 /**
  * mode: "walk" | "bike" | "drive". With `stepFree` (walking), Valhalla's wheelchair profile
  * avoids steps and stairs; if it can't route, the standard walking route comes back with
  * `stepFree: false` so the card can say so.
  * Returns { coordinates: [[lng, lat], ...], meters, seconds, steps, stepFree }, or throws when no server can route.
  */
-export async function travelRoute(config, mode, from, to, signal, { stepFree = false } = {}) {
+export async function travelRoute(config, mode, from, to, signal, { stepFree = false, fresh = false } = {}) {
+  const key = routeKey(mode, stepFree, from, to);
+  const kept = !fresh && storedRoute(key);
+  if (kept) return { ...kept, stored: true };
+  const route = await findRoute(config, mode, from, to, signal, stepFree);
+  // A step-free request that fell back to the standard route isn't kept, so it's tried again next time.
+  if (!(stepFree && !route.stepFree)) storeRoute(key, route);
+  return route;
+}
+
+async function findRoute(config, mode, from, to, signal, stepFree) {
   if (mode === "walk" && stepFree && config.valhallaURL) {
     try {
       return { ...(await valhallaRoute(config, "pedestrian", from, to, signal, { type: "wheelchair", step_penalty: 1800 })), stepFree: true };
@@ -155,18 +209,23 @@ export async function travelRoute(config, mode, from, to, signal, { stepFree = f
       console.warn("GradWay: no step-free route; showing the standard walking route.", error?.message || error);
     }
   }
+  const edge = config.routeCacheURL?.replace(/\/$/, "");
+  const viaEdge = profile => edge && (() => osrmRoute(`${edge}/osrm/${profile}`, from, to, signal));
   const providers = (mode === "drive"
     ? [
+        viaEdge("car"),
         config.osrmCarURL && (() => osrmRoute(config.osrmCarURL, from, to, signal)),
         config.valhallaURL && (() => valhallaRoute(config, "auto", from, to, signal)),
         config.osrmDemoURL && (() => osrmRoute(config.osrmDemoURL, from, to, signal))
       ]
     : mode === "bike"
     ? [
+        viaEdge("bike"),
         config.osrmBikeURL && (() => osrmRoute(config.osrmBikeURL, from, to, signal)),
         config.valhallaURL && (() => valhallaRoute(config, "bicycle", from, to, signal, { bicycle_type: "hybrid", use_roads: 0.3, use_hills: 0.3 }))
       ]
     : [
+        viaEdge("foot"),
         config.osrmFootURL && (() => osrmRoute(config.osrmFootURL, from, to, signal)),
         config.valhallaURL && (() => valhallaRoute(config, "pedestrian", from, to, signal))
       ]).filter(Boolean);
@@ -189,7 +248,8 @@ export async function travelRoute(config, mode, from, to, signal, { stepFree = f
  */
 export async function nearestStreet(config, point, signal) {
   const coords = `${point.lng.toFixed(6)},${point.lat.toFixed(6)}`;
-  for (const base of [config.osrmCarURL, config.osrmDemoURL].filter(Boolean)) {
+  const edge = config.routeCacheURL?.replace(/\/$/, "");
+  for (const base of [edge && `${edge}/osrm/car`, config.osrmCarURL, config.osrmDemoURL].filter(Boolean)) {
     const t = timeoutSignal(signal, 5000);
     try {
       const response = await fetch(`${base}/nearest/v1/driving/${coords}?number=1`, { signal: t.signal });

@@ -1,7 +1,20 @@
-# GradWay Campus Insights server (Cloudflare Worker + D1)
+# GradWay server (Cloudflare Worker + D1)
 
-This small server receives GradWay's anonymous campus activity and gives each university its own numbers
-on `insights.html`. Cloudflare's free plan is enough to start (100,000 events a day, 5 GB of storage).
+This small server does three jobs:
+
+1. **Campus Insights:** receives GradWay's anonymous campus activity and gives each university its own numbers on `insights.html`.
+2. **Stored routes:** walking, biking and driving routes pass through it and are kept at Cloudflare's edge for a week,
+   so a trip anyone has taken (dorm to McCool Hall) is instant for everyone after, and the free routing servers
+   get far fewer requests. Later, point it at a private routing server with the secrets `OSRM_FOOT_URL`,
+   `OSRM_BIKE_URL` and `OSRM_CAR_URL`; the site doesn't change.
+3. **Class calendar feeds:** a student taps "Add my classes to my calendar" once; Apple, Google or Outlook Calendar
+   subscribes to `/calendar/<id>.ics`, which changes whenever they change their classes in GradWay.
+   Only the class list is stored (class names, buildings, rooms, times, leave-by minutes), never who the student is.
+
+Cloudflare's free plan is enough to start (100,000 requests a day, 5 GB of storage).
+
+`insights-worker.js` is one self-contained file, so it can be deployed with `wrangler deploy` or pasted into
+the Worker's code editor on the Cloudflare dashboard.
 
 ## What it stores
 
@@ -55,3 +68,20 @@ wrangler d1 execute gradway-insights --remote --command "ALTER TABLE events ADD 
 wrangler d1 execute gradway-insights --remote --file=schema.sql
 wrangler deploy
 ```
+
+## Adding stored routes and calendar feeds (December 2026 update)
+
+Already set up the server? Two steps:
+
+1. Add the calendars table. In the Cloudflare dashboard's D1 console, paste this one line (no comments):
+
+```
+CREATE TABLE IF NOT EXISTS calendars (id TEXT PRIMARY KEY, token TEXT NOT NULL, campus TEXT, data TEXT NOT NULL, created TEXT NOT NULL, updated TEXT NOT NULL);
+```
+
+   Or from this folder: `wrangler d1 execute gradway-insights --remote --file=calendar.sql`
+
+2. Deploy the new `insights-worker.js` (`wrangler deploy`, or paste it into the dashboard editor and press Deploy).
+
+Nothing changes in `config.js`: `routeCacheURL` and `calendarFeedURL` are `"auto"`, which uses `insightsEndpoint`.
+Until `insightsEndpoint` is set, routes go straight to the routing servers and the schedule offers a one-time calendar file.

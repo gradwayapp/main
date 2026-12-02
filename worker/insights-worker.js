@@ -3,17 +3,21 @@
 //   GET  /insights   a campus's numbers for insights.html, with that campus's key
 //   POST /lead       a message from partners.html (a university, business or investor)
 //   GET  /leads      every message, newest first, with the admin key ("*")
+//   POST /calendar            a student's class calendar feed: returns { id, token }
+//   PUT/DELETE /calendar/:id  update or turn off that feed (with its token)
+//   GET  /calendar/:id.ics    the feed itself, which Apple, Google and Outlook calendars subscribe to
+//   GET  /osrm/:profile/...   walking, biking and driving routes, kept at Cloudflare's edge so each route is worked out once
 // Keys live in the KEYS secret as JSON: {"Mississippi State University": "long-random-key", "*": "admin-key"}.
 
 const SMALL_GROUP = 10;   // destinations, grid squares and searches seen fewer times than this are left out
 const CELL_LAT = 0.00135, CELL_LNG = 0.0016;
 const TYPES = new Set(["visit", "route", "search", "place", "action", "nav"]);
 const MODES = ["walk", "bike", "drive"];
-const ACTIONS = new Set(["schedule-import", "leave-notify-on", "leave-calendar", "tour-finish", "route-preview", "street-view",
+const ACTIONS = new Set(["schedule-import", "leave-notify-on", "leave-calendar", "calendar-feed-on", "tour-finish", "route-preview", "street-view",
   "safety-open", "share-location", "map-place", "hours-lookup", "recenter", "sponsor-click", "alert-view", "alert-click"]);
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const cors = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
@@ -22,6 +26,12 @@ export default {
       if (url.pathname === "/insights" && request.method === "GET") return await insights(request, env, url, cors);
       if (url.pathname === "/lead" && request.method === "POST") return await lead(request, env, cors);
       if (url.pathname === "/leads" && request.method === "GET") return await leads(request, env, cors);
+      if (url.pathname === "/calendar" && request.method === "POST") return await createCalendar(request, env, cors);
+      const cal = /^\/calendar\/([a-f0-9]{32})(\.ics)?$/.exec(url.pathname);
+      if (cal && cal[2] && request.method === "GET") return await serveCalendar(cal[1], env, cors);
+      if (cal && !cal[2] && request.method === "PUT") return await updateCalendar(cal[1], request, env, cors);
+      if (cal && !cal[2] && request.method === "DELETE") return await deleteCalendar(cal[1], request, env, cors);
+      if (url.pathname.startsWith("/osrm/") && request.method === "GET") return await osrm(url, env, ctx, cors);
       return new Response("GradWay Insights", { status: 404, headers: cors });
     } catch (error) {
       return json({ error: "Something went wrong." }, 500, cors);
@@ -34,7 +44,7 @@ function corsHeaders(request, env) {
   const allowed = (env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim());
   return {
     "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : allowed[0] || "*",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
     "Vary": "Origin"
   };
@@ -204,4 +214,178 @@ async function leads(request, env, cors) {
   if (!given || given !== keys["*"]) return json({ error: "Not authorized." }, 401, cors);
   const rows = await env.DB.prepare("SELECT * FROM leads ORDER BY created DESC LIMIT 500").all();
   return json({ leads: rows.results }, 200, cors);
+}
+
+// MARK: - Class calendar feeds
+// The site sends the class list (names, buildings, rooms, times, minutes to leave early), never who the student is.
+// The feed's id is a long random number, so only someone with the link can read it; changes need the token.
+// The calendar file is built here from that list, so a feed can only ever be a class schedule.
+
+const hex = bytes => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
+const randomHex = n => hex(crypto.getRandomValues(new Uint8Array(n)));
+const sha256 = async text => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+const noLinks = v => (v && !/https?:|www\.|\.com\b|\.net\b|\.org\b/i.test(v) ? v : null);
+
+/** Checks and trims the class list from the site. Returns { campus, entries } or null. */
+function cleanSchedule(e) {
+  const campus = noLinks(str(e?.campus, 120));
+  if (e?.v !== 1 || !campus || !Array.isArray(e.classes) || e.classes.length > 150) return null;
+  const entries = [];
+  for (const c of e.classes) {
+    const name = noLinks(str(c?.name, 60));
+    if (!name || !/^([01]\d|2[0-3]):[0-5]\d$/.test(c.time || "") || int(c.day, 0, 6) === null) return null;
+    entries.push({
+      cls: { id: String(c.id || "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 40) || randomHex(6), name, time: c.time,
+        building: noLinks(str(c.building, 80)) || "", room: noLinks(str(c.room, 20)) || "" },
+      day: int(c.day, 0, 6), leadMinutes: int(c.lead, 0, 120) ?? 15,
+      walkMinutes: int(c.walk, 0, 120), fromLabel: noLinks(str(c.from, 80))
+    });
+  }
+  return { campus, entries };
+}
+
+async function readSchedule(request) {
+  const text = await request.text();
+  if (text.length > 40_000) return null;
+  try { return cleanSchedule(JSON.parse(text)); } catch { return null; }
+}
+
+async function createCalendar(request, env, cors) {
+  const schedule = await readSchedule(request);
+  if (!schedule) return json({ error: "That isn't a class schedule GradWay can use." }, 400, cors);
+  const id = randomHex(16), token = randomHex(24), now = new Date().toISOString();
+  await env.DB.prepare("INSERT INTO calendars (id, token, campus, data, created, updated) VALUES (?1, ?2, ?3, ?4, ?5, ?5)")
+    .bind(id, await sha256(token), schedule.campus, JSON.stringify(schedule.entries), now).run();
+  return json({ id, token }, 200, cors);
+}
+
+async function owns(id, request, env) {
+  const given = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  const row = await env.DB.prepare("SELECT token FROM calendars WHERE id = ?1").bind(id).first();
+  if (!row) return "missing";
+  return given && row.token === (await sha256(given)) ? "yes" : "no";
+}
+
+async function updateCalendar(id, request, env, cors) {
+  const who = await owns(id, request, env);
+  if (who === "missing") return json({ error: "Not found." }, 404, cors);
+  if (who !== "yes") return json({ error: "Not authorized." }, 401, cors);
+  const schedule = await readSchedule(request);
+  if (!schedule) return json({ error: "That isn't a class schedule GradWay can use." }, 400, cors);
+  await env.DB.prepare("UPDATE calendars SET campus = ?2, data = ?3, updated = ?4 WHERE id = ?1")
+    .bind(id, schedule.campus, JSON.stringify(schedule.entries), new Date().toISOString()).run();
+  return json({ ok: true }, 200, cors);
+}
+
+async function deleteCalendar(id, request, env, cors) {
+  const who = await owns(id, request, env);
+  if (who === "no") return json({ error: "Not authorized." }, 401, cors);
+  if (who === "yes") await env.DB.prepare("DELETE FROM calendars WHERE id = ?1").bind(id).run();
+  return new Response(null, { status: 204, headers: cors });
+}
+
+async function serveCalendar(id, env, cors) {
+  const row = await env.DB.prepare("SELECT campus, data FROM calendars WHERE id = ?1").bind(id).first();
+  if (!row) return new Response("This GradWay calendar was turned off.", { status: 404, headers: cors });
+  const ics = buildICS(JSON.parse(row.data), row.campus, { feed: true });
+  return new Response(ics, { headers: { ...cors, "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "public, max-age=900",
+    "Content-Disposition": 'inline; filename="gradway-classes.ics"' } });
+}
+
+// MARK: - Stored routes
+// The site asks here first. Each route is fetched from the routing server once, then kept at
+// Cloudflare's edge for a week, so the same trip (dorm to McCool Hall) is instant for everyone after.
+// Starting points are rounded to about 10 m and destinations to about 1 m, so nearby requests share a route.
+// Point OSRM_FOOT_URL / OSRM_BIKE_URL / OSRM_CAR_URL at a private routing server later; the site doesn't change.
+
+const OSRM_DEFAULTS = { foot: "https://routing.openstreetmap.de/routed-foot", bike: "https://routing.openstreetmap.de/routed-bike", car: "https://routing.openstreetmap.de/routed-car" };
+const ROUTE_TTL = 7 * 86_400;
+
+async function osrm(url, env, ctx, cors) {
+  const m = /^\/osrm\/(foot|bike|car)\/(route|nearest)\/v1\/driving\/(-?\d{1,3}\.\d+,-?\d{1,2}\.\d+(?:;-?\d{1,3}\.\d+,-?\d{1,2}\.\d+)?)$/.exec(url.pathname);
+  if (!m) return json({ code: "InvalidUrl" }, 400, cors);
+  const [, profile, service, raw] = m;
+  const points = raw.split(";").map(p => p.split(",").map(Number));
+  if (points.some(([lng, lat]) => Math.abs(lng) > 180 || Math.abs(lat) > 90)) return json({ code: "InvalidValue" }, 400, cors);
+  if (service === "route" && points.length !== 2) return json({ code: "InvalidValue" }, 400, cors);
+  const coords = points.map(([lng, lat], i) => { const d = i === 0 && points.length > 1 ? 4 : 5; return `${lng.toFixed(d)},${lat.toFixed(d)}`; }).join(";");
+  const base = env[`OSRM_${profile.toUpperCase()}_URL`] || OSRM_DEFAULTS[profile];
+  const upstream = `${base}/${service}/v1/driving/${coords}?${service === "route" ? "overview=full&geometries=geojson&steps=true" : "number=1"}`;
+  const headers = { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" };
+
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const key = new Request(upstream);
+  const hit = cache && await cache.match(key);
+  if (hit) return new Response(hit.body, { headers: { ...headers, "X-GradWay-Route": "stored" } });
+
+  const response = await fetch(upstream, { headers: { "User-Agent": env.ROUTE_USER_AGENT || "GradWay campus navigation (gradwayapp.com)" } });
+  const body = await response.text();
+  let ok = false;
+  try { ok = response.ok && JSON.parse(body).code === "Ok"; } catch {}
+  if (!ok) return new Response(body, { status: response.ok ? 502 : response.status, headers });
+  if (cache) {
+    const stored = new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${ROUTE_TTL}` } });
+    const put = cache.put(key, stored);
+    if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
+  }
+  return new Response(body, { headers: { ...headers, "X-GradWay-Route": "new" } });
+}
+
+// MARK: - Calendar file (a copy of js/ics.js, so this Worker is one file you can paste into Cloudflare's editor)
+// Keep the two the same; the site's tests check they make identical calendars.
+
+const DAY_CODES = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+
+const minutesOf = time => { const [hh, mm] = String(time).split(":").map(Number); return hh * 60 + mm; };
+const pad = n => String(n).padStart(2, "0");
+const icsDate = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+const icsText = s => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+function fold(line) {
+  const out = [];
+  let rest = line;
+  while (rest.length > 74) { out.push(rest.slice(0, 74)); rest = " " + rest.slice(74); }
+  out.push(rest);
+  return out.join("\r\n");
+}
+
+/**
+ * One weekly event per class meeting, each with an alarm at its leave-by time.
+ * entries: [{ cls: { id, name, building, room }, day: 0-6, leadMinutes, walkMinutes, fromLabel }]
+ * Times are "floating", so each calendar uses the phone's own time zone.
+ * feed: true adds refresh hints for calendars that subscribe to it.
+ */
+function buildICS(entries, campusName, { now = new Date(), feed = false } = {}) {
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Oakland Software Co.//GradWay//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    fold(`X-WR-CALNAME:${icsText(`GradWay classes · ${campusName}`)}`),
+    ...(feed ? ["REFRESH-INTERVAL;VALUE=DURATION:PT2H", "X-PUBLISHED-TTL:PT2H"] : [])];
+  const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  for (const e of entries) {
+    const first = new Date(now);
+    first.setHours(0, 0, 0, 0);
+    while (first.getDay() !== e.day) first.setDate(first.getDate() + 1);
+    const start = minutesOf(e.cls.time);
+    first.setHours(Math.floor(start / 60), start % 60, 0, 0);
+    const end = new Date(first.getTime() + 50 * 60_000);
+    const where = [e.cls.building, e.cls.room].filter(Boolean).join(" ");
+    const walk = e.walkMinutes != null ? `${e.walkMinutes} min walk${e.fromLabel ? ` from ${e.fromLabel}` : ""}` : "your walk";
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:gradway-${e.cls.id}-${DAY_CODES[e.day]}@gradwayapp.com`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART:${icsDate(first)}`,
+      `DTEND:${icsDate(end)}`,
+      `RRULE:FREQ=WEEKLY;BYDAY=${DAY_CODES[e.day]}`,
+      fold(`SUMMARY:${icsText(e.cls.name + (where ? ` · ${where}` : ""))}`),
+      ...(e.cls.building ? [fold(`LOCATION:${icsText(`${where}, ${campusName}`)}`)] : []),
+      fold(`DESCRIPTION:${icsText(`Leave ${e.leadMinutes} minutes before class (${walk}, plus a few minutes to spare). From GradWay.`)}`),
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      fold(`DESCRIPTION:${icsText(`Leave now for ${e.cls.name}${where ? ` in ${where}` : ""}`)}`),
+      `TRIGGER:-PT${e.leadMinutes}M`,
+      "END:VALARM",
+      "END:VEVENT"
+    );
+  }
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n") + "\r\n";
 }

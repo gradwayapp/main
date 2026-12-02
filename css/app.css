@@ -676,12 +676,12 @@ body:not([data-route="map"]) .map-pane:not([hidden]) { display: none; }
 }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
 
-.route-me { min-height: 42px; font-size: 14.5px; }
+.route-me { min-height: 48px; }
 .preview-route { min-height: 42px; font-size: 14.5px; }
 .preview-route .icon { color: var(--sky); }
 .preview-route.is-playing .icon { color: var(--muted, currentColor); }
 .route-head.is-preview { width: 34px; height: 34px; }
-.route-me .icon { color: var(--sky); }
+/* "See walking route" is the main button until a route is on the map. */
 
 /* Walk / Drive toggle and the animated route */
 .travel-toggle {
@@ -708,7 +708,7 @@ body:not([data-route="map"]) .map-pane:not([hidden]) { display: none; }
 .travel-toggle button.is-on[data-travel="drive"] .icon { color: var(--gold); }
 .route-icon { display: inline-grid; color: var(--sky); }
 .route-icon .icon { width: 18px; height: 18px; }
-.route-icon.is-drive { color: var(--gold); }
+.route-icon.is-drive, .route-icon.is-place { color: var(--gold); }
 
 .route-head {
   width: 30px; height: 30px;
@@ -1454,7 +1454,7 @@ html.theme-switching, html.theme-switching * { transition: background-color .35s
 .travel-toggle.three { grid-template-columns: repeat(3, 1fr); }
 .travel-toggle button.is-on[data-travel="bike"] .icon, .route-icon.is-bike { color: #3fcf7c; }
 html[data-theme="light"] .travel-toggle button.is-on[data-travel="bike"] .icon, html[data-theme="light"] .route-icon.is-bike { color: #13893f; }
-.route-icon.is-drive { color: var(--gold); }
+.route-icon.is-drive, .route-icon.is-place { color: var(--gold); }
 .route-head.is-bike { background: #16a34a; color: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / 0.45), 0 0 0 6px rgb(22 163 74 / 0.25); }
 .step-free {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 0 14px; margin-top: -2px;
@@ -1703,3 +1703,64 @@ html[data-theme="light"] .nav-toast { background: rgb(15 23 41 / 0.88); }
 .start-nav ~ .detail-actions .directions-btn { grid-column: auto; }
 .start-nav ~ .detail-actions .btn { padding-inline: 8px; font-size: 14px; gap: 6px; white-space: nowrap; }
 .start-nav ~ .detail-actions .btn .icon { width: 18px; height: 18px; }
+
+/* MARK: First-time tips (js/tips.js): dim the screen, ring one real button, explain it in a card. */
+.tips { position: fixed; inset: 0; z-index: 9000; animation: tips-fade .25s ease both; }
+.tips.is-out { animation: tips-fade .2s ease reverse both; }
+@keyframes tips-fade { from { opacity: 0; } }
+.tips-block { position: absolute; inset: 0; }
+.tips-spot { position: fixed; border-radius: 18px; box-shadow: 0 0 0 200vmax rgb(5 8 18 / .74); outline: 2px solid #e4b463; outline-offset: 3px; pointer-events: none;
+  transition: left .35s cubic-bezier(.2, .9, .3, 1), top .35s cubic-bezier(.2, .9, .3, 1), width .35s cubic-bezier(.2, .9, .3, 1), height .35s cubic-bezier(.2, .9, .3, 1); }
+.tips-spot::after { content: ""; position: absolute; inset: -9px; border-radius: inherit; border: 2px solid rgb(228 180 99 / .45); animation: tips-pulse 1.8s ease-out infinite; }
+@keyframes tips-pulse { from { transform: scale(.96); opacity: 1; } to { transform: scale(1.08); opacity: 0; } }
+.tips-card { position: fixed; padding: 16px 16px 14px; border-radius: 20px; background: #f6f1e7; color: #1b2238; box-shadow: 0 18px 50px rgb(0 0 0 / .45); font-family: var(--ui); }
+.tips-card.is-in { animation: tips-rise .3s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes tips-rise { from { opacity: 0; translate: 0 8px; } }
+.tips-card::before { content: ""; position: absolute; left: var(--arrow, 50%); width: 18px; height: 18px; background: inherit; border-radius: 3px; transform: translateX(-50%) rotate(45deg); }
+.tips-card.is-below::before { top: -7px; }
+.tips-card.is-above::before { bottom: -7px; }
+.tips-eyebrow { position: relative; margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8f6214; }
+.tips-title { position: relative; margin: 0 0 6px; font: 700 21px/1.15 var(--display); color: #1b2238; text-wrap: balance; }
+.tips-body { margin: 0; font-size: 15.5px; line-height: 1.45; color: #3a4160; }
+.tips-body b { color: #1b2238; }
+.tips-foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.tips-dots { display: flex; gap: 5px; margin-right: auto; }
+.tips-dots i { width: 7px; height: 7px; border-radius: 4px; background: #d3ccbd; transition: width .25s, background .25s; }
+.tips-dots i.is-on { width: 20px; background: #8f6214; }
+.tips-skip { min-height: 44px; border: 0; background: none; padding: 0 8px; font: 600 15px var(--ui); color: #4a526f; cursor: pointer; }
+.tips-next { min-height: 44px; border: 0; border-radius: 999px; background: #1b2238; color: #fff; padding: 0 20px; font: 700 15px var(--ui); cursor: pointer; }
+.tips-card:focus { outline: none; }
+.tips-skip:focus-visible, .tips-next:focus-visible { outline: 2px solid #1b2238; outline-offset: 2px; border-radius: 999px; }
+.tips-toast { position: fixed; z-index: 9000; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); max-width: 400px; margin: 0 auto; display: flex; align-items: center; gap: 12px;
+  padding: 12px 12px 12px 14px; border-radius: 18px; background: #f6f1e7; color: #1b2238; box-shadow: 0 18px 50px rgb(0 0 0 / .45); font: 14.5px/1.4 var(--ui); animation: tips-rise .3s ease both; }
+.tips-toast.is-out { animation: tips-fade .25s ease reverse both; }
+.tips-toast-text { display: flex; flex-direction: column; min-width: 0; color: #3a4160; }
+.tips-toast b { font: 700 17px/1.2 var(--display); color: #1b2238; }
+.tips-toast .tips-next { flex: none; margin-left: auto; padding: 0 16px; }
+.tips-check { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #e4b463; color: #1b2238; font-weight: 800; font-size: 18px; }
+@media (prefers-reduced-motion: reduce) {
+  .tips, .tips.is-out, .tips-card.is-in, .tips-toast, .tips-toast.is-out { animation: none; }
+  .tips-spot { transition: none; }
+  .tips-spot::after { animation: none; opacity: .6; }
+}
+@media (forced-colors: active) { .tips-spot { outline-color: Highlight; } .tips-card, .tips-toast { border: 2px solid CanvasText; } }
+
+/* Room hint on a building's place card ("Room 214 · usually on the 2nd floor"), from js/building-codes.js */
+.room-hint { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 0; padding: 4px 10px; border-radius: 999px; background: rgb(var(--campus-rgb, 110 30 40) / .22); border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; }
+.room-hint .icon { width: 15px; height: 15px; color: var(--gold); }
+
+/* Class calendar feed (schedule page) */
+.cal-feed { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.cal-feed-title { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 700; font-size: 16px; }
+.cal-feed-title .icon { width: 18px; height: 18px; color: var(--gold); }
+.cal-feed .muted.small { margin: 0; line-height: 1.5; }
+.cal-feed-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cal-feed-link { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; overflow-wrap: anywhere; user-select: all; padding: 8px 10px; border-radius: 10px; background: var(--glass); }
+.link-btn { align-self: flex-start; border: 0; background: none; padding: 6px 0; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: inherit; }
+
+/* Apple/Google Maps, Street View and Share as one row of secondary buttons while GradWay's own route
+   (or Start) is the main action. */
+.detail-actions.is-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.detail-actions.is-compact .directions-btn { grid-column: auto; }
+.detail-actions.is-compact .btn { padding-inline: 8px; font-size: 14px; gap: 6px; white-space: nowrap; }
+.detail-actions.is-compact .btn .icon { width: 18px; height: 18px; }

@@ -18,12 +18,15 @@ function write(key, value) {
   try { localStorage.setItem(PREFIX + key, JSON.stringify(value)); } catch { /* storage unavailable */ }
 }
 
+/** Lets the app react to changes (the calendar feed updates itself when classes change). */
+const changed = what => { try { dispatchEvent(new CustomEvent("gradway:change", { detail: what })); } catch { /* no window */ } };
+
 export const store = {
   get campusName() { return read("campus", null); },
 
   /** Leave-by reminders: start ("location" or a building name), buffer minutes, notify while open. */
   get reminders() { return { start: "location", buffer: 5, notify: false, ...read("reminders", {}) }; },
-  set reminders(value) { write("reminders", value); },
+  set reminders(value) { write("reminders", value); changed("reminders"); },
   /** Where each building is, found once by search: { "McCool Hall": { lat, lng } } per campus. */
   spotsFor(campusName) { return read("spots", {})[campusName] || {}; },
   saveSpot(campusName, building, spot) { const all = read("spots", {}); all[campusName] = { ...(all[campusName] || {}), [building]: spot }; write("spots", all); },
@@ -49,7 +52,11 @@ export const store = {
 
   /** [{ id, name, building, days: [1..5], time: "HH:MM" }] */
   get classes() { return read("classes", []); },
-  set classes(list) { write("classes", list); },
+  set classes(list) { write("classes", list); changed("classes"); },
+
+  /** The class calendar feed this device keeps up to date: { id, token, url, synced } or null. */
+  get calendarFeed() { return read("calendarFeed", null); },
+  set calendarFeed(value) { write("calendarFeed", value); },
 
   /** "walk" | "drive" for routes in the place card. */
   /** Walking routes that avoid steps and stairs (wheelchairs, strollers, crutches). */

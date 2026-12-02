@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GradWay University · Learn GradWay in a few minutes</title>
+  <meta name="description" content="Short animated lessons for students, parents and first-time visitors: find a building, Smart Search, your class schedule, turn-by-turn walking directions, switching campuses and staying safe.">
+  <meta name="theme-color" content="#0d1322">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/university.css">
+  <script>
+    try { if (JSON.parse(localStorage.getItem("gradway.theme")) === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}
+  </script>
+</head>
+<body class="gu-page">
+  <div class="glow" aria-hidden="true"></div>
+  <main class="gu-main">
+    <a class="gu-back" href="./">← Back to GradWay</a>
+
+    <header class="gu-hero">
+      <div class="gu-crest" id="gu-crest" aria-hidden="true"></div>
+      <div class="gu-hero-text">
+        <p class="eyebrow gold">GradWay University</p>
+        <h1>Learn GradWay in a few minutes</h1>
+        <p class="gu-lede">Short, animated lessons for first-time users, students and parents. Watch one, then tap <b>Try it in GradWay</b> to do it for real. No account needed.</p>
+      </div>
+      <div class="gu-progress" id="gu-progress" aria-live="polite"></div>
+    </header>
+
+    <section class="gu-section" aria-labelledby="gu-lessons-title">
+      <div class="gu-section-head">
+        <h2 id="gu-lessons-title">Lessons</h2>
+        <div class="gu-audience" role="radiogroup" aria-label="Show lessons for">
+          <button type="button" role="radio" data-audience="all" aria-checked="true">Everyone</button>
+          <button type="button" role="radio" data-audience="new" aria-checked="false">New to GradWay</button>
+          <button type="button" role="radio" data-audience="student" aria-checked="false">Students</button>
+          <button type="button" role="radio" data-audience="parent" aria-checked="false">Parents &amp; visitors</button>
+        </div>
+      </div>
+      <p class="muted gu-audience-note" id="gu-audience-note"></p>
+      <ol class="gu-grid" id="gu-grid"></ol>
+    </section>
+
+    <section class="gu-section" aria-labelledby="gu-tips-title">
+      <h2 id="gu-tips-title">Quick tips</h2>
+      <ul class="gu-tips" id="gu-tips"></ul>
+    </section>
+
+    <section class="gu-section" aria-labelledby="gu-faq-title">
+      <h2 id="gu-faq-title">Questions students and parents ask</h2>
+      <div class="gu-faq" id="gu-faq"></div>
+    </section>
+
+    <section class="gu-cta card glass">
+      <div>
+        <h2>Ready to find your way?</h2>
+        <p class="muted">Open GradWay and choose your campus. It takes about ten seconds.</p>
+      </div>
+      <div class="gu-cta-actions">
+        <a class="btn btn-gold" href="./#/campuses">Open GradWay</a>
+        <button class="btn btn-glass" type="button" id="gu-replay-tips">Show the app tips again</button>
+      </div>
+    </section>
+
+    <footer class="footer gu-footer">
+      <p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="partners.html">Partner with GradWay</a> · <a href="./">GradWay</a></p>
+      <p>© <span id="gu-year"></span> Oakland Software Co. · GradWay is not affiliated with any university.</p>
+    </footer>
+  </main>
+
+  <dialog class="gu-player" id="gu-player" aria-labelledby="gu-player-title">
+    <div class="gu-player-head">
+      <div>
+        <p class="eyebrow gold" id="gu-player-kicker"></p>
+        <h2 id="gu-player-title"></h2>
+      </div>
+      <button class="icon-btn subtle" type="button" data-player="close" aria-label="Close lesson"></button>
+    </div>
+    <div class="gu-player-body">
+      <div class="gu-stage">
+        <div class="gu-phone" aria-hidden="true">
+          <div class="gu-notch"></div>
+          <div class="gu-screen" id="gu-screen"></div>
+          <div class="gu-finger" id="gu-finger"></div>
+        </div>
+        <p class="gu-caption" id="gu-caption" aria-live="polite"></p>
+        <div class="gu-controls">
+          <button class="icon-btn" type="button" data-player="prev" aria-label="Previous step"></button>
+          <button class="gu-play btn btn-gold" type="button" data-player="toggle"></button>
+          <button class="icon-btn" type="button" data-player="next" aria-label="Next step"></button>
+        </div>
+        <div class="gu-dots" id="gu-dots" aria-hidden="true"></div>
+      </div>
+      <div class="gu-side">
+        <ol class="gu-steps" id="gu-steps"></ol>
+        <div class="gu-side-actions">
+          <a class="btn btn-gold btn-block" id="gu-try" href="./">Try it in GradWay</a>
+          <button class="btn btn-glass btn-block" type="button" data-player="next-lesson" id="gu-next-lesson"></button>
+          <button class="gu-share" type="button" data-player="share" id="gu-share">Copy a link to this lesson</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script type="module" src="js/university.js"></script>
+</body>
+</html>
