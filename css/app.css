@@ -1875,3 +1875,8 @@ html[data-theme="light"] .nav-toast { background: rgb(15 23 41 / 0.88); }
 .parking-note > span:first-child .icon { color: var(--gold); }
 .parking-note > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .parking-note .btn { flex: none; padding-inline: 14px; }
+.garage-code { font-size: .75rem; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; margin-left: 4px; vertical-align: middle; }
+.zone-list summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.zone-list .zone-num { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.parking-where-title { margin: 6px 0 0; font-weight: 600; }
+.garage-rates tbody th { font-weight: 500; }

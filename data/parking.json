@@ -5,7 +5,11 @@
       "checked": "2026-12-02",
       "tz": "America/Chicago",
       "source": "https://www.transportation.msstate.edu/parking/visitor",
-      "office": { "name": "MSU Parking & Transit Services", "phone": "(662) 325-3526", "email": "parkingservices@parkingtransit.msstate.edu" },
+      "office": {
+        "name": "MSU Parking & Transit Services",
+        "phone": "(662) 325-3526",
+        "email": "parkingservices@parkingtransit.msstate.edu"
+      },
       "intro": "Every car on campus needs a permit or must use timed parking. Visitors can use timed spaces (paid with ParkMobile) or the two parking garages.",
       "payByPhone": {
         "provider": "ParkMobile",
@@ -14,10 +18,22 @@
         "payURL": "https://app.parkmobile.io/zone/start",
         "appURL": "https://parkmobile.io/",
         "rates": [
-          ["First hour", "$2.00"],
-          ["Each extra hour", "$3.00"],
-          ["Longest stay", "3 hours"],
-          ["ParkMobile fee", "$0.35 per session"]
+          [
+            "First hour",
+            "$2.00"
+          ],
+          [
+            "Each extra hour",
+            "$3.00"
+          ],
+          [
+            "Longest stay",
+            "3 hours"
+          ],
+          [
+            "ParkMobile fee",
+            "$0.35 per session"
+          ]
         ],
         "hours": "Enforced 24 hours a day, weekends too"
       },
@@ -27,23 +43,842 @@
           "search": "North Parking Garage, Mississippi State University",
           "where": "Off Bailey Howell Drive, between the Howell Building and Deavenport Hall",
           "spaces": 500,
-          "rates": { "peakFirst": "$1.50", "peakExtra": "$2.50", "offFirst": "$1.00", "offExtra": "$2.00", "max": "$25.00" }
+          "rates": {
+            "peakFirst": "$1.50",
+            "peakExtra": "$2.50",
+            "offFirst": "$1.00",
+            "offExtra": "$2.00",
+            "max": "$25.00"
+          }
         },
         {
           "name": "Old Main Academic Center Garage",
           "search": "Old Main Academic Center, Mississippi State University",
           "where": "Bottom two floors of Old Main, 560 Barr Avenue (George Perry Boulevard and Barr Avenue)",
           "spaces": 148,
-          "rates": { "peakFirst": "$2.00", "peakExtra": "$3.00", "offFirst": "$1.00", "offExtra": "$2.00", "max": "$25.00" }
+          "rates": {
+            "peakFirst": "$2.00",
+            "peakExtra": "$3.00",
+            "offFirst": "$1.00",
+            "offExtra": "$2.00",
+            "max": "$25.00"
+          }
         }
       ],
-      "garageNotes": ["Open 24 hours, weekends too", "Cards only (no cash)", "Peak is 7:00 AM–5:00 PM", "A lost ticket is charged the 24-hour maximum"],
-      "peak": { "from": "07:00", "to": "17:00" },
+      "garageNotes": [
+        "Open 24 hours, weekends too",
+        "Cards only (no cash)",
+        "Peak is 7:00 AM–5:00 PM",
+        "A lost ticket is charged the 24-hour maximum"
+      ],
+      "peak": {
+        "from": "07:00",
+        "to": "17:00"
+      },
       "links": [
-        ["Visitor & daily parking", "https://www.transportation.msstate.edu/parking/visitor"],
-        ["ParkMobile zone map (PDF)", "https://www.transportation.msstate.edu/sites/www.parkingservices.msstate.edu/files/2026-07/ParkMobile26272_11x17.pdf"],
-        ["Interactive parking zone map", "https://experience.arcgis.com/experience/18fb04cd79a5440a86940cec9fc797b2/page/2025-2026-Updated-Parking"],
-        ["Game day parking", "https://www.transportation.msstate.edu/gameday"]
+        [
+          "Visitor & daily parking",
+          "https://www.transportation.msstate.edu/parking/visitor"
+        ],
+        [
+          "ParkMobile zone map (PDF)",
+          "https://www.transportation.msstate.edu/sites/www.parkingservices.msstate.edu/files/2026-07/ParkMobile26272_11x17.pdf"
+        ],
+        [
+          "Interactive parking zone map",
+          "https://experience.arcgis.com/experience/18fb04cd79a5440a86940cec9fc797b2/page/2025-2026-Updated-Parking"
+        ],
+        [
+          "Game day parking",
+          "https://www.transportation.msstate.edu/gameday"
+        ]
+      ]
+    },
+    "University of Alabama": {
+      "checked": "2026-12-02",
+      "tz": "America/Chicago",
+      "source": "https://parking.ua.edu/parkmobile/",
+      "office": {
+        "name": "UA Parking Services",
+        "phone": "(205) 348-5471",
+        "email": "uapark@ua.edu"
+      },
+      "intro": "Visitors pay by the hour with ParkMobile in visitor parking areas marked with crimson-and-white ParkMobile signs.",
+      "payByPhone": {
+        "provider": "ParkMobile",
+        "payURL": "https://app.parkmobile.io/zone/start",
+        "appURL": "https://parkmobile.app.link/SYLSYDYShR",
+        "zoneNote": "Each lot has its own zone number, shown on its ParkMobile sign. The app's parking locator shows it too.",
+        "rates": [
+          [
+            "First hour",
+            "$2.00"
+          ],
+          [
+            "Each extra hour",
+            "$3.00"
+          ],
+          [
+            "ParkMobile fee",
+            "$0.45 per session"
+          ]
+        ],
+        "hours": "Start once you're parked; a session covers one zone. ParkMobile can text you 15 minutes before time runs out"
+      },
+      "links": [
+        [
+          "Visitor parking",
+          "https://parking.ua.edu/visitor-information/"
+        ],
+        [
+          "ParkMobile at UA",
+          "https://parking.ua.edu/parkmobile/"
+        ],
+        [
+          "Parking rules",
+          "https://parking.ua.edu/regulations/"
+        ],
+        [
+          "Campus map",
+          "https://www.ua.edu/map/"
+        ]
+      ]
+    },
+    "Auburn University": {
+      "checked": "2026-12-02",
+      "tz": "America/Chicago",
+      "source": "https://auburn.edu/administration/parking/visitors/",
+      "office": {
+        "name": "Auburn Parking Services",
+        "phone": "(334) 844-4143",
+        "email": "parking@auburn.edu"
+      },
+      "intro": "Visitor spaces around campus are paid with ParkMobile. Look for the blue ParkMobile sign at each visitor space; its QR code opens the app.",
+      "payByPhone": {
+        "provider": "ParkMobile",
+        "payURL": "https://app.parkmobile.io/zone/start",
+        "appURL": "https://parkmobile.app.link/SYLSYDYShR",
+        "zoneNote": "The zone number is on the blue ParkMobile sign. You can also pay by calling 866-727-5044. The app shows the rate before you pay.",
+        "hours": "Parking Services is open 7:15 AM–4:15 PM, Monday–Friday"
+      },
+      "places": {
+        "title": "Visitor spaces",
+        "items": [
+          {
+            "name": "Stadium Parking Deck",
+            "note": "4th level, facing Jordan-Hare Stadium"
+          },
+          {
+            "name": "Library Parking Deck",
+            "note": "1st level · 2 spaces"
+          },
+          {
+            "name": "South Quad Parking Deck",
+            "note": "2nd level · 5 spaces"
+          },
+          {
+            "name": "South College Lot",
+            "note": "3 spaces"
+          },
+          {
+            "name": "Lowder Lot",
+            "note": "2 spaces"
+          },
+          {
+            "name": "College of Veterinary Medicine",
+            "note": "4 spaces"
+          },
+          {
+            "name": "North Park Deck",
+            "note": "1st level"
+          }
+        ]
+      },
+      "links": [
+        [
+          "Visitor parking",
+          "https://auburn.edu/administration/parking/visitors/"
+        ],
+        [
+          "AU Parking app",
+          "https://au-parking.com/"
+        ],
+        [
+          "Campus map",
+          "https://map.auburn.edu"
+        ]
+      ]
+    },
+    "University of Georgia": {
+      "checked": "2026-12-02",
+      "tz": "America/New_York",
+      "source": "https://tps.uga.edu/parking/visitors",
+      "office": {
+        "name": "UGA Transportation & Parking Services",
+        "phone": "(706) 542-7275"
+      },
+      "intro": "Visitors can park in any pay lot or pay deck. Pay at the kiosk or with ParkMobile, and park with your plate facing the driving lane.",
+      "payByPhone": {
+        "provider": "ParkMobile",
+        "payURL": "https://app.parkmobile.io/zone/start",
+        "appURL": "https://parkmobile.io/",
+        "zoneNote": "The zone is posted at each deck and lot. ParkMobile may add a small fee.",
+        "rates": [
+          [
+            "Remote and Park & Ride lots",
+            "$5 a day, ParkMobile only"
+          ]
+        ],
+        "where": [
+          "E25 Intramural Fields (Redcoat Band area)",
+          "E23 College Station Park & Ride",
+          "E26 East Side Park & Ride",
+          "S26 University Village Park & Ride"
+        ]
+      },
+      "garageTitle": "Visitor parking decks",
+      "garages": [
+        {
+          "name": "Tate Center Deck",
+          "code": "N11",
+          "rateRows": [
+            [
+              "First 30 minutes",
+              "$1.50"
+            ],
+            [
+              "30 minutes–1 hour",
+              "$4.50"
+            ],
+            [
+              "1–2 hours",
+              "$7.50"
+            ],
+            [
+              "Each extra hour",
+              "$1.50"
+            ],
+            [
+              "Most for a day",
+              "$15.00"
+            ]
+          ]
+        },
+        {
+          "name": "North Campus Deck",
+          "code": "N06",
+          "rateRows": [
+            [
+              "First 30 minutes",
+              "$1.50"
+            ],
+            [
+              "30 minutes–1 hour",
+              "$4.50"
+            ],
+            [
+              "1–2 hours",
+              "$7.50"
+            ],
+            [
+              "Each extra hour",
+              "$1.50"
+            ],
+            [
+              "Most for a day",
+              "$15.00"
+            ]
+          ]
+        },
+        {
+          "name": "South Campus Deck",
+          "code": "S11",
+          "rateRows": [
+            [
+              "First 30 minutes",
+              "$1.50"
+            ],
+            [
+              "30 minutes–1 hour",
+              "$4.50"
+            ],
+            [
+              "1–2 hours",
+              "$7.50"
+            ],
+            [
+              "Each extra hour",
+              "$1.50"
+            ],
+            [
+              "Most for a day",
+              "$15.00"
+            ]
+          ]
+        },
+        {
+          "name": "Performing Arts Center Deck",
+          "code": "E20",
+          "rateRows": [
+            [
+              "First 30 minutes",
+              "$1.50"
+            ],
+            [
+              "30 minutes–1 hour",
+              "$4.50"
+            ],
+            [
+              "1–2 hours",
+              "$7.50"
+            ],
+            [
+              "Each extra hour",
+              "$1.50"
+            ],
+            [
+              "Most for a day",
+              "$15.00"
+            ]
+          ],
+          "note": "No hourly parking Monday–Thursday, 8 AM–1 PM"
+        },
+        {
+          "name": "Carlton Street Deck",
+          "code": "S15",
+          "rateRows": [
+            [
+              "First 30 minutes",
+              "$1.50"
+            ],
+            [
+              "30 minutes–1 hour",
+              "$4.50"
+            ],
+            [
+              "1–2 hours",
+              "$7.50"
+            ],
+            [
+              "Each extra hour",
+              "$1.50"
+            ],
+            [
+              "Most for a day",
+              "$15.00"
+            ]
+          ],
+          "note": "No hourly parking Monday–Thursday, 8 AM–1 PM"
+        },
+        {
+          "name": "Hull Street Deck",
+          "code": "W05",
+          "rateRows": [
+            [
+              "First 30 minutes",
+              "$1.50"
+            ],
+            [
+              "30 minutes–1 hour",
+              "$4.50"
+            ],
+            [
+              "1–2 hours",
+              "$7.50"
+            ],
+            [
+              "Each extra hour",
+              "$1.50"
+            ],
+            [
+              "Most for a day",
+              "$15.00"
+            ]
+          ],
+          "note": "No hourly parking Monday–Thursday, 8 AM–1 PM"
+        },
+        {
+          "name": "East Campus Deck",
+          "code": "E04",
+          "rateRows": [
+            [
+              "First 30 minutes",
+              "$1.00"
+            ],
+            [
+              "30 minutes–1 hour",
+              "$3.00"
+            ],
+            [
+              "1–2 hours",
+              "$5.00"
+            ],
+            [
+              "Each extra hour",
+              "$1.00"
+            ],
+            [
+              "Most for a day",
+              "$10.00"
+            ]
+          ]
+        }
+      ],
+      "garageNotes": [
+        "Cards only: American Express, MasterCard, Visa, Discover (no checks)",
+        "Pay at the deck's kiosk or with ParkMobile"
+      ],
+      "links": [
+        [
+          "Visitor parking",
+          "https://tps.uga.edu/parking/visitors/"
+        ],
+        [
+          "Enforcement hours",
+          "https://tps.uga.edu/parking/enforcement/"
+        ],
+        [
+          "Football parking",
+          "https://tps.uga.edu/parking/football"
+        ],
+        [
+          "Contact TPS",
+          "https://tps.uga.edu/about/contact/"
+        ]
+      ]
+    },
+    "University of Arkansas": {
+      "checked": "2026-12-02",
+      "tz": "America/Chicago",
+      "source": "https://parking.uark.edu/parking/hourly-parking.php",
+      "office": {
+        "name": "U of A Transit and Parking"
+      },
+      "intro": "Every pay-to-park space on campus uses ParkMobile (since March 2026), paid in 15-minute steps. Text2Park also works.",
+      "payByPhone": {
+        "provider": "ParkMobile",
+        "payURL": "https://app.parkmobile.io/zone/start",
+        "appURL": "https://parkmobile.io/",
+        "zoneNote": "Your zone number is on the ParkMobile or Text2Park sign in your parking area.",
+        "rates": [
+          [
+            "Garages",
+            "$2–$5 an hour"
+          ],
+          [
+            "Pay in steps of",
+            "15 minutes"
+          ],
+          [
+            "ParkMobile fee",
+            "$0.35 per session"
+          ]
+        ],
+        "hours": "Start once you're parked; ParkMobile doesn't take reservations"
+      },
+      "garageTitle": "Parking garages",
+      "garages": [
+        {
+          "name": "Garland Avenue Garage",
+          "where": "650 N Garland Ave.",
+          "spaces": 1500,
+          "note": "Hourly parking · free 30-minute retail parking in marked spaces"
+        },
+        {
+          "name": "Harmon Avenue Garage",
+          "where": "146 N Harmon Ave.",
+          "spaces": 2149,
+          "note": "Hourly parking on levels 1–3 only"
+        },
+        {
+          "name": "Meadow Street Garage",
+          "where": "1308 W Meadow St., near HPER",
+          "spaces": 216,
+          "note": "Hourly parking"
+        },
+        {
+          "name": "Stadium Drive Garage",
+          "where": "380 N Stadium Dr., connects to the Student Union",
+          "spaces": 586,
+          "note": "Hourly parking"
+        }
+      ],
+      "garageNotes": [
+        "Hourly rates run $2–$5 depending on the garage; the sign at the entrance is final"
+      ],
+      "links": [
+        [
+          "Hourly parking",
+          "https://parking.uark.edu/parking/hourly-parking.php"
+        ],
+        [
+          "Parking garages",
+          "https://parking.uark.edu/parking-services/parking-garages"
+        ],
+        [
+          "Visitor parking",
+          "https://parking.uark.edu/parking-services/parking-permits/how-to-obtain-a-visitor-parking-permit"
+        ],
+        [
+          "Campus map",
+          "https://campusmaps.uark.edu/"
+        ]
+      ]
+    },
+    "University of Missouri": {
+      "checked": "2026-12-02",
+      "tz": "America/Chicago",
+      "source": "https://parking.missouri.edu/locations/visitor-parking",
+      "office": {
+        "name": "MU Parking & Transportation",
+        "phone": "(573) 882-4568",
+        "email": "muparking@umsystem.edu"
+      },
+      "intro": "Metered and kiosk spaces are paid with ParkMobile. For longer visits, buy a visitor permit online before you come.",
+      "payByPhone": {
+        "provider": "ParkMobile",
+        "payURL": "https://app.parkmobile.io/zone/start",
+        "appURL": "https://parkmobile.io/",
+        "zoneNote": "Your zone number is on the signs at each meter or kiosk.",
+        "rates": [
+          [
+            "Meters",
+            "$1.25 an hour"
+          ]
+        ],
+        "hours": "Enforced 7 AM–6 PM, Monday–Friday, all year. Housing, MU Health Care and reserved spaces: around the clock",
+        "where": [
+          "Lot MUVL, near Memorial Student Union",
+          "Lot HSVL, north of the MU Student Center",
+          "Virginia Avenue Surface Lot"
+        ]
+      },
+      "permit": {
+        "title": "Visitor permits",
+        "rates": [
+          [
+            "Parking lot",
+            "$8 a day"
+          ],
+          [
+            "Garage",
+            "$10 a day"
+          ]
+        ],
+        "note": "Register your car in the parking portal and buy up to 7 days ahead.",
+        "buyURL": "https://missouri.aimsparking.com/login/index.php",
+        "buyLabel": "Parking portal"
+      },
+      "links": [
+        [
+          "Visitor parking",
+          "https://parking.missouri.edu/locations/visitor-parking"
+        ],
+        [
+          "Metered parking",
+          "https://parking.missouri.edu/locations/metered-parking/"
+        ],
+        [
+          "Interactive parking map",
+          "https://arcg.is/vjGHr0"
+        ],
+        [
+          "Game day parking",
+          "https://parking.missouri.edu/locations/game-day-parking/"
+        ]
+      ]
+    },
+    "Louisiana State University": {
+      "checked": "2026-12-02",
+      "tz": "America/Chicago",
+      "source": "https://lsu.edu/parking/permit/visitor.php",
+      "office": {
+        "name": "LSU Parking & Transportation Services",
+        "phone": "(225) 578-5000",
+        "email": "parking@lsu.edu"
+      },
+      "intro": "LSU's visitor parking is paid through Offstreet: by the hour in pay-to-park areas, or with a day permit for commuter lots.",
+      "payByPhone": {
+        "provider": "Offstreet",
+        "payURL": "https://www.offstreet.io/",
+        "appURL": null,
+        "zoneNote": "Pay-to-park areas are signed. Note your space and license plate when you pay.",
+        "rates": [
+          [
+            "Pay to park",
+            "$3.00 an hour"
+          ],
+          [
+            "Payment",
+            "Debit or credit card"
+          ]
+        ],
+        "hours": "Weekdays, 7 AM–8 PM",
+        "where": [
+          "Ag Center Lot (designated areas)",
+          "Beach Volleyball Lot",
+          "South and West Stadium Lots (designated areas)",
+          "Thomas Boyd Visitor Lot",
+          "Touchdown Village West Lot (designated areas)",
+          "Union Square Garage (2nd floor only)",
+          "Welcome Center Lot (Highland Road and Dalrymple Drive)"
+        ]
+      },
+      "permit": {
+        "title": "Visitor day permit",
+        "rates": [
+          [
+            "Any Commuter or X lot",
+            "$12 a day"
+          ],
+          [
+            "Longest",
+            "10 days in a row"
+          ]
+        ],
+        "buyURL": "https://www.offstreet.io/location/MWC7CAY6",
+        "buyLabel": "Buy a day permit"
+      },
+      "garageTitle": "Parking garage",
+      "garages": [
+        {
+          "name": "Union Square Garage",
+          "where": "Entrance on East Campus Drive",
+          "spaces": 750,
+          "spacesAbout": true,
+          "rateRows": [
+            [
+              "Visitors, 2nd floor",
+              "$3.00 an hour"
+            ],
+            [
+              "When",
+              "Weekdays, 7 AM–8 PM"
+            ]
+          ]
+        }
+      ],
+      "links": [
+        [
+          "Visitor parking",
+          "https://lsu.edu/parking/permit/visitor.php"
+        ],
+        [
+          "Pay-to-park map",
+          "https://map.lsu.edu/?id=743#!ce/81108?ct/24241?s/?mc/30.414540808534838,-91.17667530637306?z/15.35278175754104?lvl/0?share"
+        ],
+        [
+          "Game day parking",
+          "https://lsusports.net/gameday/parking/"
+        ]
+      ]
+    },
+    "University of North Texas": {
+      "checked": "2026-12-02",
+      "tz": "America/Chicago",
+      "source": "https://transportation.unt.edu/guests.html",
+      "office": {
+        "name": "UNT Transportation Services",
+        "phone": "(940) 565-3020",
+        "email": "transportation.services@unt.edu"
+      },
+      "intro": "Hourly parking on UNT's Denton campus uses Premium Parking: pay with its app, the QR code or the phone number on the sign.",
+      "payByPhone": {
+        "provider": "Premium Parking",
+        "payURL": "https://transportation.unt.edu/guests.html",
+        "payLabel": "How to pay",
+        "appURL": null,
+        "zoneNote": "Each lot's QR code and details are on its signs. You pay for the whole time you'll be parked.",
+        "hours": "Enforced 24 hours a day, 7 days a week, unless the university is closed"
+      },
+      "permit": {
+        "title": "Daily permit",
+        "rates": [],
+        "note": "Buy online in the parking portal or at the Transportation Services office in the Highland Street Garage. Day permits aren't valid in visitor or hourly lots.",
+        "buyURL": "https://unt.aimsparking.com/",
+        "buyLabel": "Parking portal"
+      },
+      "garageTitle": "Hourly garages",
+      "garages": [
+        {
+          "name": "Union Circle Garage",
+          "note": "Hourly parking on the 3rd floor"
+        },
+        {
+          "name": "Highland Street Garage",
+          "where": "621 Ave A, home of Transportation Services",
+          "note": "Hourly parking"
+        }
+      ],
+      "links": [
+        [
+          "Visitors and guests",
+          "https://transportation.unt.edu/guests.html"
+        ],
+        [
+          "Parking portal",
+          "https://unt.aimsparking.com/"
+        ],
+        [
+          "Interactive parking map",
+          "https://experience.arcgis.com/experience/5b6f7d38a75b4f6e84c81eae31216267/"
+        ]
+      ]
+    },
+    "The University of Arizona": {
+      "checked": "2026-12-02",
+      "tz": "America/Phoenix",
+      "source": "https://parking.arizona.edu/visitors",
+      "office": {
+        "name": "UA Parking & Transportation",
+        "phone": "(520) 626-7275",
+        "email": "transportation@arizona.edu"
+      },
+      "intro": "Visitors can park in garages and lots any day, around the clock. Gated garages take cards at the exit; gateless garages and hourly lots are paid with the Passport app, using the zone below.",
+      "payByPhone": {
+        "provider": "Passport",
+        "payURL": "https://parking.arizona.edu/parking/passport-parking-app/",
+        "payLabel": "Get Passport",
+        "appURL": null,
+        "zoneNote": "Enter the zone for where you parked:",
+        "zoneList": [
+          [
+            "Health Sciences Garage",
+            "52019"
+          ],
+          [
+            "Highland Avenue Garage",
+            "52028"
+          ],
+          [
+            "South Stadium Garage",
+            "52026"
+          ],
+          [
+            "Foundation",
+            "52014"
+          ],
+          [
+            "Lot 1224",
+            "52021"
+          ],
+          [
+            "Lot 1225",
+            "52018"
+          ],
+          [
+            "Lot 2030",
+            "52003"
+          ],
+          [
+            "Lot 2241",
+            "52023"
+          ],
+          [
+            "Lot 3038",
+            "52005"
+          ],
+          [
+            "Lot 3140",
+            "52010"
+          ],
+          [
+            "Lot 3141",
+            "52006"
+          ],
+          [
+            "Lot 3175",
+            "52004"
+          ],
+          [
+            "Lot 4063",
+            "52007"
+          ],
+          [
+            "Lot 5072",
+            "52012"
+          ],
+          [
+            "Lot 5073",
+            "52013"
+          ],
+          [
+            "Lot 5161",
+            "52011"
+          ],
+          [
+            "Lot 8106",
+            "52017"
+          ],
+          [
+            "Tech Park at the Bridges",
+            "52024"
+          ],
+          [
+            "4th Street, 1400 block",
+            "52025"
+          ],
+          [
+            "Cherry Avenue",
+            "52016"
+          ],
+          [
+            "Enke Drive",
+            "52015"
+          ],
+          [
+            "First Street",
+            "52009"
+          ],
+          [
+            "Hawthorne Street",
+            "52020"
+          ],
+          [
+            "Second Street",
+            "52008"
+          ]
+        ],
+        "hours": "No refunds or in-and-out privileges. Rates are posted at each garage and lot"
+      },
+      "places": {
+        "title": "Gated garages (pay at the exit)",
+        "items": [
+          {
+            "name": "Cherry Avenue Garage"
+          },
+          {
+            "name": "Main Gate Garage"
+          },
+          {
+            "name": "Park Avenue Garage"
+          },
+          {
+            "name": "Sixth Street Garage"
+          },
+          {
+            "name": "Tyndall Avenue Garage"
+          },
+          {
+            "name": "Second Street Garage",
+            "note": "Cashier 7 AM–10 PM; exit gates and pay station 24/7"
+          }
+        ],
+        "footnote": "Cards, Apple Pay and Google Pay; no cash or checks."
+      },
+      "links": [
+        [
+          "Visitor parking",
+          "https://parking.arizona.edu/visitors"
+        ],
+        [
+          "Garage rates",
+          "https://parking.arizona.edu/parking/garages/garage-rates"
+        ],
+        [
+          "Passport app",
+          "https://parking.arizona.edu/parking/passport-parking-app/"
+        ]
       ]
     }
   }

@@ -429,7 +429,8 @@ function classMapHref(cls) {
 
 // Taps on "Pay with ParkMobile" are counted (no plate, zone or payment details ever reach GradWay).
 document.addEventListener("click", event => {
-  if (event.target.closest("[data-parkmobile]")) trackEvent("parkmobile-open", state.campus?.name || "");
+  const pay = event.target.closest("[data-parkmobile]");
+  if (pay) trackEvent("parkmobile-open", state.campus?.name || "", pay.dataset.parkmobile || "");
 });
 
 /** The dashboard row for parking: filled in once the campus's parking info has loaded (it's a small file). */
@@ -439,7 +440,13 @@ function parkingSlot() {
 }
 function parkingRow(info) {
   const pay = info.payByPhone;
-  const sub = [pay && `${pay.provider} zones ${pay.zones}`, info.garages?.length && `${info.garages.length} garage${info.garages.length === 1 ? "" : "s"}`, "rates"].filter(Boolean).join(", ");
+  const parts = [pay && (pay.zones ? `${pay.provider} zones ${pay.zones}` : `Pay with ${pay.provider}`),
+    info.garages?.length && `${info.garages.length} ${info.garages.length === 1 ? "garage" : (info.garageTitle || "").toLowerCase().includes("deck") ? "decks" : "garages"}`,
+    pay?.zoneList && `zones for ${pay.zoneList.length} locations`,
+    info.places?.items?.length && `${info.places.items.length} visitor locations`,
+    info.permit && "day permits",
+    (pay?.rates?.length || info.permit?.rates?.length || info.garages?.some(g => g.rates || g.rateRows?.length)) && "rates"].filter(Boolean);
+  const sub = parts.join(", ");
   return `<a class="row row-middle" href="#/parking"><span class="row-icon">${icon("parking")}</span><span class="row-text"><span class="row-title">Visitor &amp; hourly parking</span><span class="row-sub">${h(sub.charAt(0).toUpperCase() + sub.slice(1))}</span></span>${icon("chevronRight", "row-chevron")}</a>`;
 }
 function fillParkingSlot() {
@@ -448,23 +455,37 @@ function fillParkingSlot() {
   if (slot && info && !slot.childElementCount) slot.innerHTML = parkingRow(info);
 }
 
-const parkMobileButton = (pay, label = "Pay with ParkMobile") =>
-  `<a class="btn btn-gold" href="${h(pay.payURL)}" target="_blank" rel="noopener" data-parkmobile="1">${icon("parking")} ${label}</a>`;
+const payLabel = pay => pay.payLabel || `Pay with ${pay.provider}`;
+const payButton = (pay, label = payLabel(pay)) =>
+  `<a class="btn btn-gold" href="${h(pay.payURL)}" target="_blank" rel="noopener" data-parkmobile="${h(pay.provider)}">${icon("parking")} ${h(label)}</a>`;
+const rateGrid = rows => rows?.length ? `<dl class="parking-rates">${rows.map(([k, v]) => `<div><dt>${h(k)}</dt><dd>${h(v)}</dd></div>`).join("")}</dl>` : "";
+const mapSearch = (name, campus) => `#/map?q=${encodeURIComponent(`${name}, ${campus.name}`)}`;
+const zoneFor = (info, name) => {
+  const n = String(name || "").toLowerCase();
+  return n ? info.payByPhone?.zoneList?.find(([place]) => n.includes(place.toLowerCase()) || place.toLowerCase().includes(n.replace(/\b(parking )?garage\b/, "").trim() || "\u0000")) : null;
+};
 
-/** On a parking place's card: this garage's rates, or the campus's pay-by-phone zones. */
+/** On a parking place's card: this garage's rates, its zone, or the campus's pay-by-phone basics. */
 function parkingNote(item) {
   const info = parkingNow(state.campus?.name);
   if (!info || !isParkingPlace(item) || !isInsideCampus(item)) return "";
+  const pay = info.payByPhone;
   const garage = garageFor(info, item.name);
-  if (garage) {
+  if (garage?.rates) {
     const now = peakNow(info);
     const r = garage.rates;
     const [first, extra] = now?.peak ? [r.peakFirst, r.peakExtra] : [r.offFirst, r.offExtra];
     return `<a class="parking-note" href="#/parking"><span>${icon("parking")}</span><span><b>${now ? (now.peak ? "Peak" : "Off-peak") + " now:" : ""} ${h(first)} first hour, ${h(extra)} each extra hour</b><span class="muted small">${garage.spaces} spaces · ${h(r.max)} a day max · cards only · all rates</span></span></a>`;
   }
-  const pay = info.payByPhone;
+  if (garage?.rateRows?.length) {
+    const [k, v] = garage.rateRows[0];
+    return `<a class="parking-note" href="#/parking"><span>${icon("parking")}</span><span><b>${h(k)}: ${h(v)}</b><span class="muted small">${garage.note ? `${h(garage.note)} · ` : ""}all rates</span></span></a>`;
+  }
   if (!pay) return "";
-  return `<div class="parking-note"><span>${icon("parking")}</span><span><b>Timed parking: ${h(pay.provider)} zones ${h(pay.zones)}</b><span class="muted small">${h(pay.rates[0][1])} first hour · ${h(pay.zoneNote)} <a href="#/parking">Rates</a></span></span>${parkMobileButton(pay, "Pay")}</div>`;
+  const zone = zoneFor(info, item.name);
+  const headline = zone ? `${pay.provider} zone ${zone[1]}` : pay.zones ? `Timed parking: ${pay.provider} zones ${pay.zones}` : `Pay with ${pay.provider}`;
+  const detail = [pay.rates?.[0] && `${pay.rates[0][1]} ${pay.rates[0][0].toLowerCase()}`, zone ? "" : pay.zoneNote].filter(Boolean).join(" · ");
+  return `<div class="parking-note"><span>${icon("parking")}</span><span><b>${h(headline)}</b><span class="muted small">${h(detail)} <a href="#/parking">Rates</a></span></span>${payButton(pay, pay.payLabel || "Pay")}</div>`;
 }
 
 function renderParking() {
@@ -486,36 +507,52 @@ function renderParking() {
   const pay = info.payByPhone;
   const now = peakNow(info);
   const checked = new Date(`${info.checked}T12:00:00`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+  const office = info.office?.name || "the parking office";
+  const garageCard = g => `<article class="card glass garage">
+        <div class="garage-head"><span class="row-icon">${icon("parking")}</span><div><p class="garage-name">${h(g.name)}${g.code ? ` <span class="garage-code">${h(g.code)}</span>` : ""}</p>${g.where || g.spaces ? `<p class="muted small">${[g.where && h(g.where), g.spaces && `${g.spacesAbout ? "About " : ""}${g.spaces.toLocaleString()} spaces`].filter(Boolean).join(" · ")}</p>` : ""}</div></div>
+        ${g.rates ? `<table class="garage-rates"><thead><tr><th></th><th scope="col">First hour</th><th scope="col">Each extra hour</th></tr></thead><tbody>
+          <tr class="${now?.peak ? "is-now" : ""}"><th scope="row">Peak</th><td>${h(g.rates.peakFirst)}</td><td>${h(g.rates.peakExtra)}</td></tr>
+          <tr class="${now && !now.peak ? "is-now" : ""}"><th scope="row">Off-peak</th><td>${h(g.rates.offFirst)}</td><td>${h(g.rates.offExtra)}</td></tr>
+        </tbody></table><p class="muted small">${h(g.rates.max)} for 24 hours.</p>` : ""}
+        ${g.rateRows?.length ? `<table class="garage-rates"><tbody>${g.rateRows.map(([k, v]) => `<tr><th scope="row">${h(k)}</th><td>${h(v)}</td></tr>`).join("")}</tbody></table>` : ""}
+        ${g.note ? `<p class="muted small">${h(g.note)}</p>` : ""}
+        <a class="btn btn-glass btn-block" href="${g.search ? `#/map?q=${encodeURIComponent(g.search)}` : mapSearch(g.name, campus)}">${icon("directions")} Directions</a>
+      </article>`;
   view.innerHTML = `${header}
     <p class="muted parking-intro">${h(info.intro)}</p>
     ${pay ? `<section class="card glass parking-card">
-      <p class="eyebrow accent">Timed spaces · pay by phone</p>
-      <p class="parking-zone"><span class="muted small">${h(pay.provider)} zones</span><b>${h(pay.zones)}</b></p>
+      <p class="eyebrow accent">${pay.zones || pay.zoneList ? "Pay by phone" : "Hourly parking · pay by phone"}</p>
+      ${pay.zones ? `<p class="parking-zone"><span class="muted small">${h(pay.provider)} zones</span><b>${h(pay.zones)}</b></p>` : `<p class="parking-zone"><span class="muted small">Pay with</span><b>${h(pay.provider)}</b></p>`}
       <p class="muted small">${h(pay.zoneNote)}</p>
-      <dl class="parking-rates">${pay.rates.map(([k, v]) => `<div><dt>${h(k)}</dt><dd>${h(v)}</dd></div>`).join("")}</dl>
-      <p class="muted small">${h(pay.hours)}.</p>
-      <div class="parking-actions">${parkMobileButton(pay)}<a class="btn btn-glass" href="${h(pay.appURL)}" target="_blank" rel="noopener">Get the app</a></div>
-      <p class="muted small">Opens ParkMobile, where you enter your zone and plate. GradWay never handles payments.</p>
+      ${pay.zoneList ? `<details class="zone-list" ${pay.zoneList.length <= 8 ? "open" : ""}><summary>${pay.zoneList.length} zones by location</summary><table class="garage-rates"><tbody>${pay.zoneList.map(([place, zone]) => `<tr><th scope="row">${h(place)}</th><td class="zone-num">${h(zone)}</td></tr>`).join("")}</tbody></table></details>` : ""}
+      ${rateGrid(pay.rates)}
+      ${pay.hours ? `<p class="muted small">${h(pay.hours)}.</p>` : ""}
+      ${pay.where?.length ? `<p class="small parking-where-title">Where</p><ul class="parking-notes">${pay.where.map(w => `<li>${h(w)}</li>`).join("")}</ul>` : ""}
+      <div class="parking-actions">${payButton(pay)}${pay.appURL ? `<a class="btn btn-glass" href="${h(pay.appURL)}" target="_blank" rel="noopener">Get the app</a>` : ""}</div>
+      <p class="muted small">Opens ${h(pay.provider)}${pay.payLabel ? "'s instructions" : ""}. GradWay never handles payments.</p>
+    </section>` : ""}
+    ${info.permit ? `<section class="card glass parking-card">
+      <p class="eyebrow accent">${h(info.permit.title)}</p>
+      ${rateGrid(info.permit.rates)}
+      ${info.permit.note ? `<p class="muted small">${h(info.permit.note)}</p>` : ""}
+      ${info.permit.buyURL ? `<a class="btn btn-glass btn-block" href="${h(info.permit.buyURL)}" target="_blank" rel="noopener">${h(info.permit.buyLabel || "Buy a permit")}</a>` : ""}
+    </section>` : ""}
+    ${info.places?.items?.length ? `<section class="section">
+      <h2 class="section-title">${h(info.places.title)}</h2>
+      <div class="rows">${info.places.items.map((p, i, all) => `<a class="row ${all.length === 1 ? "row-only" : i === 0 ? "row-first" : i === all.length - 1 ? "row-last" : "row-middle"}" href="${mapSearch(p.name, campus)}"><span class="row-icon">${icon("parking")}</span><span class="row-text"><span class="row-title">${h(p.name)}</span>${p.note ? `<span class="row-sub">${h(p.note)}</span>` : ""}</span>${icon("directions", "row-chevron")}</a>`).join("")}</div>
+      ${info.places.footnote ? `<p class="muted small parking-checked">${h(info.places.footnote)}</p>` : ""}
     </section>` : ""}
     ${info.garages?.length ? `<section class="section">
-      <h2 class="section-title">Parking garages</h2>
+      <h2 class="section-title">${h(info.garageTitle || "Parking garages")}</h2>
       ${now ? `<p class="parking-peak ${now.peak ? "is-peak" : ""}">${icon("clock")} ${now.peak ? "Peak rates now" : "Off-peak rates now"} · it's ${h(now.time)} on campus (peak ${h(now.from)}–${h(now.to)})</p>` : ""}
-      ${info.garages.map(g => `<article class="card glass garage">
-        <div class="garage-head"><span class="row-icon">${icon("parking")}</span><div><p class="garage-name">${h(g.name)}</p><p class="muted small">${h(g.where)} · ${g.spaces} spaces</p></div></div>
-        <table class="garage-rates"><thead><tr><th></th><th scope="col">First hour</th><th scope="col">Each extra hour</th></tr></thead><tbody>
-          <tr class="${now?.peak ? "is-now" : ""}"><th scope="row">Peak</th><td>${h(g.rates.peakFirst)}</td><td>${h(g.rates.peakExtra)}</td></tr>
-          <tr class="${now && !now.peak ? "is-now" : ""}"><th scope="row">Off-peak</th><td>${h(g.rates.offFirst)}</td><td>${h(g.rates.offExtra)}</td></tr>
-        </tbody></table>
-        <p class="muted small">${h(g.rates.max)} for 24 hours.</p>
-        <a class="btn btn-glass btn-block" href="#/map?q=${encodeURIComponent(g.search)}">${icon("directions")} Directions</a>
-      </article>`).join("")}
-      <ul class="parking-notes">${(info.garageNotes || []).map(n => `<li>${h(n)}</li>`).join("")}</ul>
+      ${info.garages.map(garageCard).join("")}
+      ${info.garageNotes?.length ? `<ul class="parking-notes">${info.garageNotes.map(n => `<li>${h(n)}</li>`).join("")}</ul>` : ""}
     </section>` : ""}
     <section class="section">
-      <h2 class="section-title">From ${h(info.office?.name || "the parking office")}</h2>
-      <div class="rows">${info.links.map(([title, url], i) => `<a class="row ${i === 0 ? "row-first" : "row-middle"}" href="${h(url)}" target="_blank" rel="noopener"><span class="row-icon">${icon("globe")}</span><span class="row-text"><span class="row-title">${h(title)}</span></span>${icon("chevronRight", "row-chevron")}</a>`).join("")}
-      ${info.office?.phone ? `<a class="row row-last" href="tel:${h(info.office.phone.replace(/[^\d+]/g, ""))}"><span class="row-icon">${icon("phone")}</span><span class="row-text"><span class="row-title">Call ${h(info.office.phone)}</span><span class="row-sub">${h(info.office.email || "")}</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}</div>
-      <p class="muted small parking-checked">Rates checked ${h(checked)} with ${h(info.office?.name || "the parking office")}. Signs in the lot are final.</p>
+      <h2 class="section-title">From ${h(office)}</h2>
+      <div class="rows">${info.links.map(([title, url], i) => `<a class="row ${i === 0 ? "row-first" : !info.office?.phone && i === info.links.length - 1 ? "row-last" : "row-middle"}" href="${h(url)}" target="_blank" rel="noopener"><span class="row-icon">${icon("globe")}</span><span class="row-text"><span class="row-title">${h(title)}</span></span>${icon("chevronRight", "row-chevron")}</a>`).join("")}
+      ${info.office?.phone ? `<a class="row row-last" href="tel:${h(info.office.phone.replace(/[^\d+]/g, ""))}"><span class="row-icon">${icon("phone")}</span><span class="row-text"><span class="row-title">Call ${h(info.office.phone)}</span>${info.office.email ? `<span class="row-sub">${h(info.office.email)}</span>` : ""}</span>${icon("chevronRight", "row-chevron")}</a>` : ""}</div>
+      <p class="muted small parking-checked">Checked ${h(checked)} with ${h(office)}. Signs in the lot are final.</p>
     </section>
     ${footer()}`;
   trackEvent("parking-view", campus.name, pay?.provider || "");
