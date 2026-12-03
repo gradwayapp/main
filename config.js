@@ -68,6 +68,9 @@ window.GRADWAY_CONFIG = {
   buildingCodesURL: "data/building-codes.json",
   // Visitor and hourly parking per campus (rates, ParkMobile zones, garages).
   parkingURL: "data/parking.json",
+  // Weekly files of each campus's map details and quick categories (built by the GitHub Action in
+  // .github/workflows/places.yml). Phones load these first, so the map doesn't wait on busy Overpass servers.
+  placesURL: "data/places",
   // Where partners.html sends messages if insightsEndpoint isn't set: a form service that takes JSON,
   // such as Formspree ("https://formspree.io/f/your-id"). null = the person emails contactEmail instead.
   partnerFormURL: null,

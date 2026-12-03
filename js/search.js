@@ -529,22 +529,16 @@ export const DETAIL_LAYERS = {
 
 // MARK: - Campus prefetch
 
-const PREFETCH_DAYS = 7;
+const PREFETCH_DAYS = 7;          // a saved copy is refreshed (quietly, in the background) after this
+const KEEP_DAYS = 120;            // ...but kept and used until this, so a busy server never empties the map
+const SNAPSHOT_FRESH_DAYS = 14;   // the site's weekly file counts as current for this long
 const prefetches = new Map();
+const refreshing = new Set();
 const campusKey = region => `${region.center.lat.toFixed(4)},${region.center.lng.toFixed(4)}`;
+export const placesFileKey = campusKey;
 
-/**
- * One Overpass request per campus per week that fetches every quick category
- * and every map detail inside the campus box. After that, tapping Library or
- * Coffee answers from this device with no network wait.
- * Returns { [key]: places[] } for CATEGORIES and DETAIL_LAYERS keys.
- */
-export function prefetchCampus(config, campusRegion) {
-  const key = campusKey(campusRegion);
-  if (prefetches.has(key)) return prefetches.get(key);
-  const cached = cacheGet(`poi3.${key}`, PREFETCH_DAYS * 86_400_000);
-  if (cached) { const p = Promise.resolve(cached); prefetches.set(key, p); return p; }
-
+/** The Overpass request for everything a campus prefetch needs, and the groups to sort the answer into. */
+export function prefetchQuery(campusRegion) {
   const groups = [
     ...QUICK_CATEGORIES.map(k => [k, CATEGORIES[k].label, CATEGORIES[k].tags]),
     ...Object.entries(DETAIL_LAYERS).map(([k, d]) => [k, d.label, d.tags])
@@ -554,29 +548,125 @@ export function prefetchCampus(config, campusRegion) {
   const allTags = [...new Map(groups.flatMap(([, , tags]) => tags).map(t => [JSON.stringify(t), t])).values()];
   // Named buildings come along too; they're used to name unnamed lots and stops.
   const body = `[out:json][timeout:25][maxsize:67108864];(${allTags.map(t => `nwr${tagSelector(t)}${area};`).join("")}way["building"]["name"]${area};);out center 3000;`;
+  return { body, groups };
+}
 
-  const promise = overpassQuery(config, body, null, { timeoutMs: 20000, hedgeMs: 4000 }).then(json => {
-    const byKey = Object.fromEntries(groups.map(([k]) => [k, []]));
-    byKey.landmarks = [];
-    for (const el of json.elements || []) {
-      const tags = el.tags || {};
-      if (tags.building && tags.name) {
-        const lat = el.lat ?? el.center?.lat, lng = el.lon ?? el.center?.lon;
-        if (Number.isFinite(lat) && Number.isFinite(lng)) byKey.landmarks.push({ name: tags.name, lat, lng, kind: "Building", osm: { type: el.type, id: el.id }, id: `${el.type}${el.id}` });
-      }
-      for (const [k, label, groupTags] of groups) {
-        const hit = groupTags.find(t => matches(tags, t));
-        if (!hit) continue;
-        const kind = kindFor(tags, label.replace(/s$/, ""));
-        const place = elementToPlace(el, kind);
-        if (Number.isFinite(place.lat) && Number.isFinite(place.lng)) byKey[k].push(place);
+/** Sorts an Overpass answer into { [category or map detail]: places[], landmarks: named buildings[] }. */
+export function prefetchFromOverpass(json, groups) {
+  const byKey = Object.fromEntries(groups.map(([k]) => [k, []]));
+  byKey.landmarks = [];
+  for (const el of json.elements || []) {
+    const tags = el.tags || {};
+    if (tags.building && tags.name) {
+      const lat = el.lat ?? el.center?.lat, lng = el.lon ?? el.center?.lon;
+      if (Number.isFinite(lat) && Number.isFinite(lng)) byKey.landmarks.push({ name: tags.name, lat, lng, kind: "Building", osm: { type: el.type, id: el.id }, id: `${el.type}${el.id}` });
+    }
+    for (const [k, label, groupTags] of groups) {
+      const hit = groupTags.find(t => matches(tags, t));
+      if (!hit) continue;
+      const kind = kindFor(tags, label.replace(/s$/, ""));
+      const place = elementToPlace(el, kind);
+      if (Number.isFinite(place.lat) && Number.isFinite(place.lng)) byKey[k].push(place);
+    }
+  }
+  for (const k of Object.keys(byKey)) if (k !== "landmarks") byKey[k] = dedupe(nameUnnamed(byKey[k], byKey.landmarks));
+  return byKey;
+}
+
+/**
+ * The site's weekly file for this campus (data/places/<campus>.json), built by a GitHub Action from the
+ * same Overpass request. It comes from GradWay's own site, so it loads even when Overpass is overloaded.
+ * Returns { byKey, built } or null.
+ */
+async function snapshotFor(config, campusRegion, slug) {
+  if (!slug || !config.placesURL || typeof fetch === "undefined") return null;
+  try {
+    const response = await fetch(`${config.placesURL.replace(/\/$/, "")}/${encodeURIComponent(slug)}.json`, { cache: "no-cache" });
+    if (!response.ok) return null;
+    const file = await response.json();
+    // The campus's box can change (a new center or size); an old file for another box isn't used.
+    if (file?.v !== 1 || file.key !== campusKey(campusRegion) || !file.byKey) return null;
+    return { byKey: file.byKey, built: Date.parse(file.built) || 0 };
+  } catch {
+    return null;
+  }
+}
+
+function readSaved(key) {
+  try {
+    const entry = JSON.parse(localStorage.getItem(CACHE_PREFIX + key));
+    return entry && entry.v ? entry : null;
+  } catch { return null; }
+}
+
+/** Saves a campus's places. If the phone's storage is full, older search results make room first. */
+function savePlaces(key, byKey, t = Date.now()) {
+  const text = JSON.stringify({ t, v: byKey });
+  try { localStorage.setItem(CACHE_PREFIX + key, text); return; } catch { /* full: make room */ }
+  try {
+    const mine = CACHE_PREFIX + key;
+    const others = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(CACHE_PREFIX) && k !== mine) {
+        let age = 0;
+        try { age = JSON.parse(localStorage.getItem(k))?.t || 0; } catch { /* unreadable: remove first */ }
+        others.push([age, k]);
       }
     }
-    for (const k of Object.keys(byKey)) if (k !== "landmarks") byKey[k] = dedupe(nameUnnamed(byKey[k], byKey.landmarks));
-    cacheSet(`poi3.${key}`, byKey);
+    others.sort((a, b) => a[0] - b[0]);
+    for (const [, k] of others) {
+      localStorage.removeItem(k);
+      try { localStorage.setItem(mine, text); return; } catch { /* still full: remove another */ }
+    }
+  } catch { /* storage blocked: the copy in memory still works this visit */ }
+}
+
+/** Gets fresh places: the site's weekly file if it's current, otherwise Overpass, otherwise an older weekly file. */
+async function fetchPlaces(config, campusRegion, slug) {
+  const snapshot = await snapshotFor(config, campusRegion, slug);
+  if (snapshot && Date.now() - snapshot.built < SNAPSHOT_FRESH_DAYS * 86_400_000) return snapshot;
+  try {
+    const { body, groups } = prefetchQuery(campusRegion);
+    const json = await overpassQuery(config, body, null, { timeoutMs: 20000, hedgeMs: 4000 });
+    return { byKey: prefetchFromOverpass(json, groups), built: Date.now() };
+  } catch (error) {
+    if (snapshot) return snapshot; // older, but far better than nothing
+    throw error;
+  }
+}
+
+/**
+ * Every quick category and map detail inside the campus box, saved on this device.
+ * A saved copy is used at once; once it's a week old, a fresh one is fetched in the background,
+ * and the old copy stays until the new one arrives. With nothing saved, it waits for
+ * the site's weekly file (or Overpass). Returns { [key]: places[] } for CATEGORIES and DETAIL_LAYERS keys.
+ */
+export function prefetchCampus(config, campusRegion, slug) {
+  const key = campusKey(campusRegion);
+  if (prefetches.has(key)) return prefetches.get(key);
+  const saved = readSaved(`poi3.${key}`);
+  const age = saved ? Date.now() - saved.t : Infinity;
+  const refresh = () => fetchPlaces(config, campusRegion, slug).then(({ byKey, built }) => {
+    savePlaces(`poi3.${key}`, byKey, Math.min(Date.now(), built || Date.now()));
     return byKey;
-  }).catch(error => {
+  });
+
+  if (saved && age < KEEP_DAYS * 86_400_000) {
+    const p = Promise.resolve(saved.v);
+    prefetches.set(key, p);
+    if (age >= PREFETCH_DAYS * 86_400_000 && !refreshing.has(key)) {
+      refreshing.add(key);
+      refresh().then(byKey => { prefetches.set(key, Promise.resolve(byKey)); })
+        .catch(() => { /* keep the saved copy; try again next visit */ })
+        .finally(() => refreshing.delete(key));
+    }
+    return p;
+  }
+
+  const promise = refresh().catch(error => {
     prefetches.delete(key); // try again next time
+    if (saved) return saved.v; // very old, but still better than an empty map
     throw error;
   });
   prefetches.set(key, promise);
@@ -631,7 +721,7 @@ export async function runSearch(config, { query, categoryKey, campusRegion, isEx
   };
 
   // Buildings and places already saved on this device answer name searches instantly and offline.
-  const prefetched = cacheGet(`poi3.${campusKey(campusRegion)}`, PREFETCH_DAYS * 86_400_000);
+  const prefetched = cacheGet(`poi3.${campusKey(campusRegion)}`, KEEP_DAYS * 86_400_000);
   const local = query ? localNameMatches(prefetched, query) : [];
 
   // A class's building: campus only, so a same-named building elsewhere never wins.

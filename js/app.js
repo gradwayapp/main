@@ -2,7 +2,7 @@
 // building directory and a campus map with the app's search behaviour.
 
 import { loadCampuses, resolveBuildings, regionAround, formatDistance, walkMinutes, distanceMeters } from "./data.js";
-import { runSearch, sortByDistance, bestNameMatch, nameMatchScore, prefetchCampus, placeDetails, intentFor, understand, CATEGORIES, QUICK_CATEGORIES, DETAIL_LAYERS, SEARCH_RADIUS_MILES } from "./search.js";
+import { runSearch, sortByDistance, bestNameMatch, nameMatchScore, prefetchCampus, placesFileKey, placeDetails, intentFor, understand, CATEGORIES, QUICK_CATEGORIES, DETAIL_LAYERS, SEARCH_RADIUS_MILES } from "./search.js";
 import { parseOpeningHours, openStatus, formatWeek } from "./hours.js";
 import { initAnalytics, trackPage, trackEvent as countEvent, totalVisits } from "./analytics.js";
 import { initInsights, record, recordVisit, cellOf } from "./insights-client.js";
@@ -267,7 +267,7 @@ function applyCampus(campus) {
   resolveBuildings(campus).then(() => { if (routeName() === "buildings") render(); });
   state.weather = null;
   // Fetch every quick category and map detail for this campus once a week, in the background.
-  if (campus.region) setTimeout(() => prefetchCampus(config, campus.region).then(() => applyOverlays()).catch(() => {}), 1200);
+  if (campus.region) setTimeout(() => prefetchCampus(config, campus.region, campus.slug).then(() => applyOverlays()).catch(() => {}), 1200);
 }
 
 // MARK: - Routing
@@ -2606,9 +2606,11 @@ async function applyOverlays() {
   let byKey;
   try {
     if (!prefetchReady(campus)) showStatus("Loading map details…");
-    byKey = await prefetchCampus(config, campus.region);
+    byKey = await prefetchCampus(config, campus.region, campus.slug);
   } catch {
-    showStatus("Map details couldn't load right now. Try again in a minute.");
+    // Nothing saved, no weekly file and the servers are busy: say so, and try once more on our own.
+    showStatus("Map details couldn't load right now. Trying again shortly…");
+    if (!state.overlayRetry) state.overlayRetry = setTimeout(() => { state.overlayRetry = null; if (state.campus === campus && store.mapDetails.length) applyOverlays(); }, 20000);
     return;
   }
   if (state.campus !== campus) return;
@@ -2622,7 +2624,7 @@ async function applyOverlays() {
   }
 }
 
-const prefetchReady = campus => { try { return Boolean(localStorage.getItem(`gradway.cache.poi3.${campus.region.center.lat.toFixed(4)},${campus.region.center.lng.toFixed(4)}`)); } catch { return false; } };
+const prefetchReady = campus => { try { return Boolean(localStorage.getItem(`gradway.cache.poi3.${placesFileKey(campus.region)}`)); } catch { return false; } };
 
 async function ensureMap() {
   if (!state.map) {
@@ -3065,7 +3067,7 @@ let landmarks = { campus: null, list: [] };
 function loadLandmarks() {
   const campus = state.campus;
   if (!campus?.region || landmarks.campus === campus.name) return Promise.resolve(landmarks.list);
-  return prefetchCampus(config, campus.region).then(data => {
+  return prefetchCampus(config, campus.region, campus.slug).then(data => {
     landmarks = { campus: campus.name, list: (data?.landmarks || []).filter(l => l.name && Number.isFinite(l.lat)) };
     return landmarks.list;
   }).catch(() => []);

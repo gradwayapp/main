@@ -250,3 +250,20 @@ data/campus.sample.json  two sample campuses, used only if campus.json can't loa
 data/sponsors.json    sponsored places by campus (empty to start; see the example inside)
 sw.js, manifest.webmanifest, icons/   home-screen install and offline shell
 ```
+
+
+## Campus map details (weekly files)
+
+Emergency phones, bus stops, bike racks, restrooms, water, AEDs, accessible parking and entrances,
+elevators, the quick categories and named buildings come from OpenStreetMap. The public Overpass
+servers that answer those requests are often busy, so a GitHub Action builds one file per campus every
+Monday and saves it in `data/places/<campus-slug>.json`:
+
+- Workflow: `.github/workflows/places.yml` (runs `node tools/build-places.mjs`).
+- Run it any time: GitHub → **Actions** → **Campus map details** → **Run workflow** (optionally one campus's slug).
+- A campus whose request fails keeps last week's file; a run fails (and GitHub emails you) only if no campus could be built.
+- `data/places/index.json` shows when each campus was last built and how many places it has.
+
+Phones load the weekly file first, keep their own copy for up to 120 days, refresh it in the background
+once it's a week old, and only ask Overpass directly when there's no current file. Set `placesURL` in
+`config.js` to change where the files live.
