@@ -1,0 +1,46 @@
+# Every Monday, rebuild each campus's map details (emergency phones, bus stops, bike racks, ...) from
+# OpenStreetMap and save them in data/places/, so phones load them from GradWay's own site.
+# Run it by hand any time: GitHub → Actions → "Campus map details" → Run workflow.
+name: Campus map details
+
+on:
+  schedule:
+    - cron: "23 8 * * 1" # Mondays at 8:23 UTC (2:23 AM Central)
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Just one campus (its slug, e.g. mississippi-state-university). Leave empty for all."
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: campus-map-details
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build the campus files
+        run: node tools/build-places.mjs ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
+
+      - name: Save them to the site
+        run: |
+          git config user.name "GradWay bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/places
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            git commit -m "Update campus map details"
+            git push
+          fi
