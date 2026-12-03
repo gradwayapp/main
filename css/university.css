@@ -386,3 +386,4 @@ html[data-theme="light"] .gu-voice-field select { background: #fff; color: #1b22
 .m-home-app.is-new .m-home-icon { box-shadow: 0 0 0 2px #e4b463, 0 6px 18px rgb(228 180 99 / .45); }
 .m-home-dock { margin: auto 12px 18px; padding: 10px; border-radius: 22px; background: rgb(255 255 255 / .14); display: flex; justify-content: space-around; }
 .gu-player-head:has(.gu-browsers:not([hidden])) { position: static; }
+.gu-narration.is-unavailable .gu-narrate, .gu-narration.is-unavailable .gu-voice { display: none; }

@@ -525,7 +525,13 @@ let audience = "all";
 $("#gu-year").textContent = new Date().getFullYear();
 $("#gu-crest").innerHTML = crest();
 $("[data-player=close]").innerHTML = I("close");
-if (typeof speechSynthesis !== "undefined") { document.getElementById("gu-narration").hidden = false; }
+// Narration needs the browser's speech voices. Some browsers (DuckDuckGo and in-app browsers on Android)
+// have none, so say so instead of leaving the control missing.
+document.getElementById("gu-narration").hidden = false;
+if (typeof speechSynthesis === "undefined" || typeof SpeechSynthesisUtterance === "undefined") {
+  document.getElementById("gu-narration").classList.add("is-unavailable");
+  $("#gu-narrate-note").textContent = "Narration isn't available in this browser. Open GradWay University in Chrome, Safari, Samsung Internet, Edge or Firefox to have lessons read aloud.";
+}
 $("[data-player=prev]").innerHTML = I("chevronLeft");
 $("[data-player=next]").innerHTML = I("chevronRight");
 
@@ -628,7 +634,8 @@ function setNarrateButton() {
   const b = document.querySelector("[data-player=narrate]");
   if (!b) return;
   const settings = document.getElementById("gu-voice");
-  if (settings) { settings.hidden = !narrating; if (narrating) { fillVoiceSelect(); setSpeedRadios(); } }
+  // Voice and speed are always there to explore; they apply once narration is on.
+  if (settings) { settings.hidden = !synth; if (synth) { fillVoiceSelect(); setSpeedRadios(); } }
   b.setAttribute("aria-pressed", String(narrating));
   b.classList.toggle("is-on", narrating);
   b.innerHTML = narrating
