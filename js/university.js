@@ -465,18 +465,54 @@ const NARRATION_KEY = "gradway.guNarration";
 const synth = typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined" ? speechSynthesis : null;
 let narrating = false;
 try { narrating = Boolean(synth) && localStorage.getItem(NARRATION_KEY) === "1"; } catch { /* storage unavailable */ }
+// Voice and speed: chosen in the player, remembered on this device. "auto" picks a natural American English voice.
+const VOICE_KEY = "gradway.guVoice", RATE_KEY = "gradway.guRate";
+const RATES = [0.8, 1, 1.25, 1.5];
+let voiceChoice = "auto", rate = 1;
+try { voiceChoice = localStorage.getItem(VOICE_KEY) || "auto"; rate = RATES.includes(+localStorage.getItem(RATE_KEY)) ? +localStorage.getItem(RATE_KEY) : 1; } catch { /* storage unavailable */ }
 let voice = null;
-function pickVoice() {
-  const voices = synth?.getVoices?.() || [];
-  voice = voices.find(v => /^en[-_]US/i.test(v.lang) && /samantha|google us|natural|aria|jenny|ava|allison/i.test(v.name))
-    || voices.find(v => /^en[-_]US/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) || null;
+const ACCENTS = { US: "American", GB: "British", AU: "Australian", IE: "Irish", IN: "Indian", ZA: "South African", NZ: "New Zealand", CA: "Canadian", SG: "Singaporean", NG: "Nigerian", KE: "Kenyan", PH: "Philippine", HK: "Hong Kong", SC: "Scottish" };
+const QUALITY = /natural|neural|premium|enhanced|online|wavenet|studio/i;
+const englishVoices = () => (synth?.getVoices?.() || []).filter(v => /^en([-_]|$)/i.test(v.lang));
+const accentOf = v => ACCENTS[(v.lang.split(/[-_]/)[1] || "").toUpperCase()] || "English";
+/** "Ava · American, enhanced" */
+const voiceLabel = v => `${v.name.replace(/^(Microsoft|Google|Apple)\s+/i, "").replace(/\s*\((Natural|Enhanced|Premium)\)/i, "").replace(/\s+Online.*$/i, "").replace(/\s*-\s*English.*$/i, "").trim()} · ${accentOf(v)}${QUALITY.test(v.name) ? ", enhanced" : ""}`;
+function autoVoice(voices) {
+  return voices.find(v => /^en[-_]US/i.test(v.lang) && QUALITY.test(v.name))
+    || voices.find(v => /^en[-_]US/i.test(v.lang) && /samantha|google us|aria|jenny|ava|allison/i.test(v.name))
+    || voices.find(v => /^en[-_]US/i.test(v.lang)) || voices[0] || null;
 }
+function pickVoice() {
+  const voices = englishVoices();
+  voice = (voiceChoice !== "auto" && voices.find(v => v.voiceURI === voiceChoice)) || autoVoice(voices);
+  fillVoiceSelect(voices);
+}
+
+/** The Voice list: Automatic first, then this device's English voices, American and enhanced ones first. */
+function fillVoiceSelect(voices = englishVoices()) {
+  const select = document.getElementById("gu-voice-select");
+  if (!select) return;
+  const sorted = [...voices].sort((a, b) =>
+    (accentOf(a) === "American" ? 0 : 1) - (accentOf(b) === "American" ? 0 : 1) ||
+    (QUALITY.test(b.name) ? 1 : 0) - (QUALITY.test(a.name) ? 1 : 0) ||
+    voiceLabel(a).localeCompare(voiceLabel(b)));
+  const seen = new Set();
+  const options = sorted.filter(v => !seen.has(v.voiceURI) && seen.add(v.voiceURI));
+  const auto = autoVoice(voices);
+  const chosenHere = options.some(v => v.voiceURI === voiceChoice);
+  select.innerHTML = `<option value="auto">Automatic${auto ? ` (${voiceLabel(auto).split(" · ")[0]})` : ""}</option>` +
+    options.map(v => `<option value="${v.voiceURI.replace(/"/g, "&quot;")}">${voiceLabel(v).replace(/</g, "&lt;")}</option>`).join("");
+  select.value = chosenHere ? voiceChoice : "auto"; // a voice picked on another device falls back to Automatic
+}
+function setSpeedRadios() { document.querySelectorAll("input[name=gu-speed]").forEach(r => { r.checked = +r.value === rate; }); }
 if (synth) { pickVoice(); synth.addEventListener?.("voiceschanged", pickVoice); }
 
 const SPEAKER = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>`;
 function setNarrateButton() {
   const b = document.querySelector("[data-player=narrate]");
   if (!b) return;
+  const settings = document.getElementById("gu-voice");
+  if (settings) { settings.hidden = !narrating; if (narrating) { fillVoiceSelect(); setSpeedRadios(); } }
   b.setAttribute("aria-pressed", String(narrating));
   b.classList.toggle("is-on", narrating);
   b.innerHTML = narrating
@@ -496,13 +532,13 @@ function speak(text, onEnd) {
     const u = new SpeechSynthesisUtterance(spoken);
     if (voice) u.voice = voice;
     u.lang = voice?.lang || "en-US";
-    u.rate = 1;
+    u.rate = rate;
     u.onend = finish;
     u.onerror = finish;
     synth.speak(u);
   } catch { finish(); return; }
   // Some browsers never report the end; don't let the lesson stall.
-  setTimeout(finish, 2500 + spoken.split(/\s+/).length * 450);
+  setTimeout(finish, 2500 + (spoken.split(/\s+/).length * 450) / rate);
 }
 
 // MARK: - Player
@@ -630,6 +666,20 @@ function markDone(id) {
   trackEvent("university-complete", id);
 }
 
+dialog.addEventListener("change", e => {
+  if (e.target.id === "gu-voice-select") {
+    voiceChoice = e.target.value;
+    try { localStorage.setItem(VOICE_KEY, voiceChoice); } catch { /* storage unavailable */ }
+    pickVoice();
+  } else if (e.target.name === "gu-speed") {
+    rate = +e.target.value;
+    try { localStorage.setItem(RATE_KEY, String(rate)); } catch { /* storage unavailable */ }
+  } else return;
+  trackEvent("university-voice", `${voiceChoice === "auto" ? "auto" : "picked"}@${rate}`);
+  // Let them hear the new choice on the current step.
+  showStep(player.step);
+});
+
 dialog.addEventListener("click", e => {
   if (e.target === dialog) return closePlayer();
   const step = e.target.closest("[data-step]");
@@ -653,6 +703,12 @@ dialog.addEventListener("click", e => {
     trackEvent("university-narration", narrating ? "on" : "off");
     // Read the current step now (or stop), keeping the lesson where it is.
     showStep(player.step);
+  } else if (action === "sample") {
+    clearTimers();
+    player.playing = false;
+    setPlayButton();
+    speak(`Hi! I'll read each step of the lesson${rate === 1 ? "" : rate < 1 ? ", a little slower" : ", a little faster"}.`);
+    trackEvent("university-voice-sample", voice ? voiceLabel(voice) : "auto");
   } else if (action === "next-lesson") {
     const next = LESSONS[LESSONS.indexOf(player.lesson) + 1];
     if (next) openLesson(next.id);

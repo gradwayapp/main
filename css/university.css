@@ -314,3 +314,17 @@ html[data-theme="light"] .gu-lesson-play { color: #8a5e12; }
 .gu-narrate:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .gu-narrate-note { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
 html[data-theme="light"] .gu-narrate.is-on .icon { color: #8a5e12; }
+
+/* Voice and speed for narration */
+.gu-voice { display: grid; gap: 10px; width: 100%; margin-top: 4px; padding: 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--glass); text-align: left; }
+.gu-voice[hidden] { display: none; }
+.gu-voice-field { display: grid; gap: 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.gu-voice-field select { min-height: 44px; width: 100%; min-width: 0; padding: 0 10px; border-radius: 12px; border: 1px solid var(--field-line, rgb(246 241 231 / .45)); background: var(--bg, #0d1322); color: var(--paper); font: inherit; font-weight: 500; font-size: 15px; }
+.gu-speed { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0; padding: 0; border: 0; }
+.gu-speed legend { font-size: 13px; font-weight: 700; color: var(--muted); padding: 0; margin-bottom: 4px; }
+.gu-speed label { position: relative; display: grid; place-items: center; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); font-size: 13px; font-weight: 600; cursor: pointer; }
+.gu-speed input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.gu-speed label:has(input:checked) { border-color: var(--gold); background: rgb(228 180 99 / .14); }
+.gu-speed label:has(input:focus-visible), .gu-voice-sample:focus-visible, .gu-voice-field select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.gu-voice-sample { justify-self: start; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--paper); font: inherit; font-weight: 600; cursor: pointer; }
+html[data-theme="light"] .gu-voice-field select { background: #fff; color: #1b2238; border-color: rgb(27 34 56 / .55); }
