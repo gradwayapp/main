@@ -28,6 +28,7 @@ import { initTips, queueTips, dismissTip } from "./tips.js";
 import { newTourId, bestOrder, encodeTour, decodeTour, googleMapsLinks, PATH_FACTOR, walkMinutesFor, ROAD_FACTOR, driveMinutesFor, tourMode } from "./tours.js";
 import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, roomLine } from "./building-codes.js";
 import { icon } from "./icons.js";
+import { warmParking, parkingNow, peakNow, garageFor, isParkingPlace } from "./parking.js";
 
 const config = window.GRADWAY_CONFIG;
 // "auto": the Campus Insights Worker also stores routes and serves calendar feeds.
@@ -248,6 +249,8 @@ function applyCampus(campus) {
   state.campus = campus;
   store.campusName = campus.name;
   recordVisit();
+  // Visitor and hourly parking (rates, ParkMobile zones), for the dashboard row and parking place cards.
+  warmParking(campus.name, config.parkingURL).then(info => { if (info && state.campus?.name === campus.name) fillParkingSlot(); });
   if (store.calendarFeed && store.calendarFeed.v !== 2) queueFeedUpdate(); // add the time zone to feeds made before it was sent
   const root = document.documentElement.style;
   root.setProperty("--campus", campus.theme);
@@ -318,7 +321,7 @@ function render() {
 
   // The list the person came from (dashboard, buildings, classes) stays where it was:
   // beside the map on a wide screen, and one tap back on a phone.
-  const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, tour: () => renderTour(route.arg) };
+  const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, tour: () => renderTour(route.arg), parking: renderParking };
   trackPage(route.name === "confirm" ? state.campuses.find(c => c.slug === route.arg) : state.campus,
     route.name === "map" ? (route.params.get("cat") ? `map/${route.params.get("cat")}` : route.params.get("q") ? "map/search" : "map") : route.name);
   const cameFrom = state.lastRouteName;
@@ -420,6 +423,102 @@ function nextClass() {
 /** The map link for a class's building, with its room for the floor hint. */
 function classMapHref(cls) {
   return `#/map?q=${encodeURIComponent(cls.building)}&exact=1${cls.room ? `&room=${encodeURIComponent(cls.room)}` : ""}`;
+}
+
+// MARK: - Visitor and hourly parking: js/parking.js
+
+// Taps on "Pay with ParkMobile" are counted (no plate, zone or payment details ever reach GradWay).
+document.addEventListener("click", event => {
+  if (event.target.closest("[data-parkmobile]")) trackEvent("parkmobile-open", state.campus?.name || "");
+});
+
+/** The dashboard row for parking: filled in once the campus's parking info has loaded (it's a small file). */
+function parkingSlot() {
+  const info = parkingNow(state.campus.name);
+  return `<span id="parking-slot" class="parking-slot">${info ? parkingRow(info) : ""}</span>`;
+}
+function parkingRow(info) {
+  const pay = info.payByPhone;
+  const sub = [pay && `${pay.provider} zones ${pay.zones}`, info.garages?.length && `${info.garages.length} garage${info.garages.length === 1 ? "" : "s"}`, "rates"].filter(Boolean).join(", ");
+  return `<a class="row row-middle" href="#/parking"><span class="row-icon">${icon("parking")}</span><span class="row-text"><span class="row-title">Visitor &amp; hourly parking</span><span class="row-sub">${h(sub.charAt(0).toUpperCase() + sub.slice(1))}</span></span>${icon("chevronRight", "row-chevron")}</a>`;
+}
+function fillParkingSlot() {
+  const slot = document.getElementById("parking-slot");
+  const info = parkingNow(state.campus?.name);
+  if (slot && info && !slot.childElementCount) slot.innerHTML = parkingRow(info);
+}
+
+const parkMobileButton = (pay, label = "Pay with ParkMobile") =>
+  `<a class="btn btn-gold" href="${h(pay.payURL)}" target="_blank" rel="noopener" data-parkmobile="1">${icon("parking")} ${label}</a>`;
+
+/** On a parking place's card: this garage's rates, or the campus's pay-by-phone zones. */
+function parkingNote(item) {
+  const info = parkingNow(state.campus?.name);
+  if (!info || !isParkingPlace(item) || !isInsideCampus(item)) return "";
+  const garage = garageFor(info, item.name);
+  if (garage) {
+    const now = peakNow(info);
+    const r = garage.rates;
+    const [first, extra] = now?.peak ? [r.peakFirst, r.peakExtra] : [r.offFirst, r.offExtra];
+    return `<a class="parking-note" href="#/parking"><span>${icon("parking")}</span><span><b>${now ? (now.peak ? "Peak" : "Off-peak") + " now:" : ""} ${h(first)} first hour, ${h(extra)} each extra hour</b><span class="muted small">${garage.spaces} spaces · ${h(r.max)} a day max · cards only · all rates</span></span></a>`;
+  }
+  const pay = info.payByPhone;
+  if (!pay) return "";
+  return `<div class="parking-note"><span>${icon("parking")}</span><span><b>Timed parking: ${h(pay.provider)} zones ${h(pay.zones)}</b><span class="muted small">${h(pay.rates[0][1])} first hour · ${h(pay.zoneNote)} <a href="#/parking">Rates</a></span></span>${parkMobileButton(pay, "Pay")}</div>`;
+}
+
+function renderParking() {
+  const campus = state.campus;
+  const info = parkingNow(campus.name);
+  if (info === undefined) { // still loading: show the page once it's in
+    view.innerHTML = `<header class="page-header"><a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a><div><p class="eyebrow accent">${h(campus.name)}</p><h1 class="page-title">Parking</h1></div></header><p class="muted">Loading…</p>`;
+    warmParking(campus.name, config.parkingURL).then(() => { if (parseRoute().name === "parking") renderParking(); });
+    return;
+  }
+  const header = `<header class="page-header">
+      <a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a>
+      <div><p class="eyebrow accent">${h(campus.name)}</p><h1 class="page-title">Visitor &amp; hourly parking</h1></div>
+    </header>`;
+  if (!info) {
+    view.innerHTML = `${header}<section class="card glass"><p>GradWay doesn't have ${h(campus.name)}'s parking rates yet. Search <b>Parking</b> on the map to find lots and garages.</p><a class="btn btn-glass btn-block" href="#/map?cat=parking">${icon("parking")} Parking on the map</a></section>${footer()}`;
+    return;
+  }
+  const pay = info.payByPhone;
+  const now = peakNow(info);
+  const checked = new Date(`${info.checked}T12:00:00`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+  view.innerHTML = `${header}
+    <p class="muted parking-intro">${h(info.intro)}</p>
+    ${pay ? `<section class="card glass parking-card">
+      <p class="eyebrow accent">Timed spaces · pay by phone</p>
+      <p class="parking-zone"><span class="muted small">${h(pay.provider)} zones</span><b>${h(pay.zones)}</b></p>
+      <p class="muted small">${h(pay.zoneNote)}</p>
+      <dl class="parking-rates">${pay.rates.map(([k, v]) => `<div><dt>${h(k)}</dt><dd>${h(v)}</dd></div>`).join("")}</dl>
+      <p class="muted small">${h(pay.hours)}.</p>
+      <div class="parking-actions">${parkMobileButton(pay)}<a class="btn btn-glass" href="${h(pay.appURL)}" target="_blank" rel="noopener">Get the app</a></div>
+      <p class="muted small">Opens ParkMobile, where you enter your zone and plate. GradWay never handles payments.</p>
+    </section>` : ""}
+    ${info.garages?.length ? `<section class="section">
+      <h2 class="section-title">Parking garages</h2>
+      ${now ? `<p class="parking-peak ${now.peak ? "is-peak" : ""}">${icon("clock")} ${now.peak ? "Peak rates now" : "Off-peak rates now"} · it's ${h(now.time)} on campus (peak ${h(now.from)}–${h(now.to)})</p>` : ""}
+      ${info.garages.map(g => `<article class="card glass garage">
+        <div class="garage-head"><span class="row-icon">${icon("parking")}</span><div><p class="garage-name">${h(g.name)}</p><p class="muted small">${h(g.where)} · ${g.spaces} spaces</p></div></div>
+        <table class="garage-rates"><thead><tr><th></th><th scope="col">First hour</th><th scope="col">Each extra hour</th></tr></thead><tbody>
+          <tr class="${now?.peak ? "is-now" : ""}"><th scope="row">Peak</th><td>${h(g.rates.peakFirst)}</td><td>${h(g.rates.peakExtra)}</td></tr>
+          <tr class="${now && !now.peak ? "is-now" : ""}"><th scope="row">Off-peak</th><td>${h(g.rates.offFirst)}</td><td>${h(g.rates.offExtra)}</td></tr>
+        </tbody></table>
+        <p class="muted small">${h(g.rates.max)} for 24 hours.</p>
+        <a class="btn btn-glass btn-block" href="#/map?q=${encodeURIComponent(g.search)}">${icon("directions")} Directions</a>
+      </article>`).join("")}
+      <ul class="parking-notes">${(info.garageNotes || []).map(n => `<li>${h(n)}</li>`).join("")}</ul>
+    </section>` : ""}
+    <section class="section">
+      <h2 class="section-title">From ${h(info.office?.name || "the parking office")}</h2>
+      <div class="rows">${info.links.map(([title, url], i) => `<a class="row ${i === 0 ? "row-first" : "row-middle"}" href="${h(url)}" target="_blank" rel="noopener"><span class="row-icon">${icon("globe")}</span><span class="row-text"><span class="row-title">${h(title)}</span></span>${icon("chevronRight", "row-chevron")}</a>`).join("")}
+      ${info.office?.phone ? `<a class="row row-last" href="tel:${h(info.office.phone.replace(/[^\d+]/g, ""))}"><span class="row-icon">${icon("phone")}</span><span class="row-text"><span class="row-title">Call ${h(info.office.phone)}</span><span class="row-sub">${h(info.office.email || "")}</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}</div>
+      <p class="muted small parking-checked">Rates checked ${h(checked)} with ${h(info.office?.name || "the parking office")}. Signs in the lot are final.</p>
+    </section>
+    ${footer()}`;
+  trackEvent("parking-view", campus.name, pay?.provider || "");
 }
 
 // MARK: - Building codes ("MCCL 214"): js/building-codes.js
@@ -609,7 +708,7 @@ function renderDashboard() {
 
     ${visitor
       // Visitors: the custom tour leads Campus Info.
-      ? section("Campus Info", `<div class="rows">${tourRow(academic.length ? "first" : "only", "Take a campus tour", "Pick the buildings you want to see; GradWay walks you through them")}${academic.map((item, i) => linkRow(item, i + 1, academic.length + 1)).join("")}</div>`)
+      ? section("Campus Info", `<div class="rows">${tourRow(academic.length ? "first" : "only", "Take a campus tour", "Pick the buildings you want to see; GradWay walks you through them")}${parkingSlot()}${academic.map((item, i) => linkRow(item, i + 1, academic.length + 1)).join("")}</div>`)
       : section("Academic", academic.length ? `<div class="rows">${academic.map((item, i) => linkRow(item, i, academic.length)).join("")}</div>` : "")}
 
     ${section("Campus", tiles.length ? `<div class="grid">${tiles.map(([title, iconName, url, sub]) => `
@@ -625,6 +724,7 @@ function renderDashboard() {
       ${visitor ? "" : tourRow("middle", "Create your own tour", "Pick buildings, play an animated walking or driving tour, share it")}
       ${config.universityURL ? `<a class="row row-middle" href="${h(config.universityURL)}"><span class="row-icon">${icon("book")}</span><span class="row-text"><span class="row-title">GradWay University</span><span class="row-sub">Short animated lessons for students and parents</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
       ${!visitor ? `<a class="row row-middle" href="#/schedule"><span class="row-icon">${icon("clock")}</span><span class="row-text"><span class="row-title">Plan your class day</span><span class="row-sub">My classes, imports and leave-by reminders</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
+      ${visitor ? "" : parkingSlot()}
       <button class="row row-middle" data-action="safety"><span class="row-icon">${icon("help")}</span><span class="row-text"><span class="row-title">Get help fast</span><span class="row-sub">Call 911, campus safety, share your location</span></span>${icon("chevronRight", "row-chevron")}</button>
       <a class="row row-last" href="${h(config.feedbackURL)}" target="_blank" rel="noopener"><span class="row-icon">${icon("feedback")}</span><span class="row-text"><span class="row-title">Tell us what to improve</span><span class="row-sub">Send feedback to the GradWay team</span></span>${icon("chevronRight", "row-chevron")}</a>
     </div>`)}
@@ -2954,6 +3054,7 @@ function selectItem(item, { zoomMeters } = {}) {
       ${state.addingToTour && findTour(state.addingToTour) && !item.tourId ? (findTour(state.addingToTour).stops.some(s => s.name === item.name)
         ? `<button class="btn btn-glass btn-block" data-action="tour-add-place" disabled>${icon("checkmark")} In ${h(findTour(state.addingToTour).name)}</button>`
         : `<button class="btn btn-gold btn-block" data-action="tour-add-place">${icon("plus")} Add to ${h(findTour(state.addingToTour).name)}</button>`) : ""}
+      ${parkingNote(item)}
       <div class="place-info" id="place-info" hidden></div>
     </div>`;
   expandSheet();

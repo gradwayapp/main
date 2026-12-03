@@ -66,6 +66,8 @@ window.GRADWAY_CONFIG = {
   universityURL: "university.html",
   // Official building codes ("MCCL" → McCool Hall) by campus. Campuses not listed use codes worked out from building names.
   buildingCodesURL: "data/building-codes.json",
+  // Visitor and hourly parking per campus (rates, ParkMobile zones, garages).
+  parkingURL: "data/parking.json",
   // Where partners.html sends messages if insightsEndpoint isn't set: a form service that takes JSON,
   // such as Formspree ("https://formspree.io/f/your-id"). null = the person emails contactEmail instead.
   partnerFormURL: null,
