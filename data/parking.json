@@ -1,5 +1,5 @@
 {
-  "about": "Visitor and hourly parking per campus, from each university's parking office. Checked by hand; 'checked' is the date the rates were last compared with the source.",
+  "about": "Visitor and hourly parking per campus, from each university's parking office. Checked by hand; 'checked' is the date the rates were last compared with the source. Optional per campus: 'preferredParking' maps a building to the lot or garage the school wants drivers sent to; otherwise the nearest visitor parking within about a 10-minute walk is used. 'preferWhere' lets the pay-by-phone 'where' list count as visitor parking.",
   "campuses": {
     "Mississippi State University": {
       "checked": "2026-12-02",
@@ -586,7 +586,8 @@
           "Game day parking",
           "https://parking.missouri.edu/locations/game-day-parking/"
         ]
-      ]
+      ],
+      "preferWhere": true
     },
     "Louisiana State University": {
       "checked": "2026-12-02",
@@ -671,7 +672,8 @@
           "Game day parking",
           "https://lsusports.net/gameday/parking/"
         ]
-      ]
+      ],
+      "preferWhere": true
     },
     "University of North Texas": {
       "checked": "2026-12-02",

@@ -2,7 +2,7 @@
 // building directory and a campus map with the app's search behaviour.
 
 import { loadCampuses, resolveBuildings, regionAround, formatDistance, walkMinutes, distanceMeters } from "./data.js";
-import { runSearch, sortByDistance, bestNameMatch, prefetchCampus, placeDetails, intentFor, understand, CATEGORIES, QUICK_CATEGORIES, DETAIL_LAYERS, SEARCH_RADIUS_MILES } from "./search.js";
+import { runSearch, sortByDistance, bestNameMatch, nameMatchScore, prefetchCampus, placeDetails, intentFor, understand, CATEGORIES, QUICK_CATEGORIES, DETAIL_LAYERS, SEARCH_RADIUS_MILES } from "./search.js";
 import { parseOpeningHours, openStatus, formatWeek } from "./hours.js";
 import { initAnalytics, trackPage, trackEvent as countEvent, totalVisits } from "./analytics.js";
 import { initInsights, record, recordVisit, cellOf } from "./insights-client.js";
@@ -28,6 +28,7 @@ import { initTips, queueTips, dismissTip } from "./tips.js";
 import { newTourId, bestOrder, encodeTour, decodeTour, googleMapsLinks, PATH_FACTOR, walkMinutesFor, ROAD_FACTOR, driveMinutesFor, tourMode } from "./tours.js";
 import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, roomLine } from "./building-codes.js";
 import { icon } from "./icons.js";
+import { qrSVG, qrPNG } from "./qr.js";
 import { warmParking, parkingNow, peakNow, garageFor, isParkingPlace } from "./parking.js";
 
 const config = window.GRADWAY_CONFIG;
@@ -303,6 +304,18 @@ function render() {
     return render();
   }
 
+  // Directions link: #/go?c=<campus>&to=<name>&at=<lat,lng>&m=walk|bike|drive&sf=1&from=<name>&fat=<lat,lng>
+  // (from orientation emails, event pages and QR codes on signs). It picks the campus, then opens the route.
+  if (route.name === "go") {
+    const campus = state.campuses.find(c => c.slug === route.params.get("c")) || state.campus;
+    if (!campus) { history.replaceState(null, "", "#/campuses"); return render(); }
+    if (state.campus?.name !== campus.name) applyCampus(campus);
+    const params = new URLSearchParams(route.params);
+    params.delete("c");
+    history.replaceState(null, "", `#/map?${params}`);
+    return render();
+  }
+
   if (!state.campus && !["campuses", "welcome", "confirm"].includes(route.name)) {
     history.replaceState(null, "", "#/welcome");
     return render();
@@ -313,6 +326,9 @@ function render() {
   }
 
   document.body.dataset.route = route.name;
+  // WCAG 2.4.2: the tab title names the screen, so a screen reader (and the tab bar) says where you are.
+  const screenTitles = { map: "Map", buildings: "Buildings", schedule: "My classes", import: "Import classes", tours: "Your tours", tour: "Tour", parking: "Visitor & hourly parking", campuses: "Choose your campus", welcome: "Welcome", confirm: "Your campus" };
+  document.title = [screenTitles[route.name], state.campus?.name, "GradWay"].filter(Boolean).join(" · ");
   const showsMap = route.name === "map" || (desktop.matches && state.campus && route.name !== "confirm");
   mapPane.hidden = !showsMap;
   // Leaving the map ends the trip; the place card is back, with its route, on return.
@@ -426,6 +442,12 @@ function classMapHref(cls) {
 }
 
 // MARK: - Visitor and hourly parking: js/parking.js
+
+// 2.4.11 Focus not obscured: a focused chip in a sideways-scrolling row moves out from under the edge fade.
+document.addEventListener("focusin", event => {
+  const chip = event.target.closest?.(".scroller > *, .scroller .chip");
+  if (chip && event.target.matches(":focus-visible")) chip.scrollIntoView({ inline: "center", block: "nearest", behavior: reducedMotion.matches ? "auto" : "smooth" });
+});
 
 // Taps on "Pay with ParkMobile" are counted (no plate, zone or payment details ever reach GradWay).
 document.addEventListener("click", event => {
@@ -556,6 +578,77 @@ function renderParking() {
     </section>
     ${footer()}`;
   trackEvent("parking-view", campus.name, pay?.provider || "");
+}
+
+// MARK: - Preferred parking: driving to a campus building goes to the best visitor lot or garage, then walks
+
+/** The places a visitor can pay to park, from the campus's parking info. */
+function parkingCandidates(info) {
+  const list = [];
+  for (const g of info.garages || []) list.push({ name: g.name, search: g.search, garage: g });
+  for (const p of info.places?.items || []) list.push({ name: p.name, note: p.note });
+  for (const [place, zone] of info.payByPhone?.zoneList || []) if (/garage/i.test(place)) list.push({ name: place, zone });
+  if (info.preferWhere) for (const w of info.payByPhone?.where || []) list.push({ name: w.split(/[,(]/)[0].trim(), note: w });
+  return list;
+}
+
+/** Where a parking place is: searched once on the campus map, checked by name, then remembered on this device. */
+async function parkingSpot(candidate, campus) {
+  const key = `parking:${candidate.name}`;
+  const known = store.spotsFor(campus.name)[key];
+  if (known !== undefined) return known; // null means it isn't on the map
+  const { items } = await runSearch(config, { query: candidate.search || candidate.name, campusRegion: campus.region, isExactLookup: true });
+  const match = items
+    .filter(i => isInsideCampus(i) && nameMatchScore(i.name, candidate.name) >= 0.8)
+    .sort((x, y) => nameMatchScore(y.name, candidate.name) - nameMatchScore(x.name, candidate.name))[0];
+  const spot = match ? { lat: +match.lat.toFixed(6), lng: +match.lng.toFixed(6) } : null;
+  store.saveSpot(campus.name, key, spot);
+  return spot;
+}
+
+/**
+ * The visitor parking to use for a campus building: the school's own choice for that building if it has one
+ * ("preferredParking" in the parking data), otherwise the nearest visitor lot or garage within about a 10-minute walk.
+ */
+async function preferredParking(item) {
+  const campus = state.campus;
+  const info = parkingNow(campus?.name);
+  if (!info || !campus.region || !isInsideCampus(item) || isParkingPlace(item)) return null;
+  const candidates = parkingCandidates(info);
+  if (!candidates.length) return null;
+  const chosen = Object.entries(info.preferredParking || {}).find(([building]) => sameBuilding(building, item.name))?.[1];
+  const pool = chosen ? candidates.filter(c => c.name === chosen) : candidates;
+  const located = await Promise.race([
+    Promise.all(pool.map(async c => ({ ...c, at: await parkingSpot(c, campus).catch(() => null) }))),
+    new Promise(resolve => setTimeout(() => resolve([]), 3500))
+  ]);
+  const best = located.filter(c => c.at).map(c => ({ ...c, meters: distanceMeters(c.at, item) })).sort((x, y) => x.meters - y.meters)[0];
+  return best && (chosen || best.meters <= 900) ? best : null;
+}
+
+/** What parking here costs, in a few words. */
+function parkingCost(info, spot) {
+  const g = spot.garage;
+  if (g?.rates) { const now = peakNow(info); return `${now?.peak === false ? g.rates.offFirst : g.rates.peakFirst} first hour`; }
+  if (g?.rateRows?.length) return `${g.rateRows[0][1]} ${g.rateRows[0][0].toLowerCase()}`;
+  const pay = info.payByPhone;
+  if (spot.zone) return `${pay.provider} zone ${spot.zone}`;
+  return pay ? [pay.rates?.[0] && `${pay.rates[0][1]} ${pay.rates[0][0].toLowerCase()}`, `pay with ${pay.provider}`].filter(Boolean).join(", ") : "";
+}
+
+function showParkingPlan(item, spot, walkMinutes) {
+  document.querySelector(".parking-plan")?.remove();
+  const info = parkingNow(state.campus.name);
+  const line = document.querySelector("#route-line");
+  if (!line || !info) return;
+  line.insertAdjacentHTML("afterend", `<div class="parking-plan" role="group" aria-label="Parking for this trip">
+    <span class="parking-plan-icon">${icon("parking")}</span>
+    <span class="parking-plan-text"><b>Park at ${h(spot.name)}</b><span class="muted small">${h([parkingCost(info, spot), `then a ${walkMinutes} min walk`].filter(Boolean).join(" · "))}</span></span>
+    <span class="parking-plan-actions">
+      <button type="button" class="btn btn-glass btn-small" data-action="walk-from-parking">${icon("walk")} Walk from there</button>
+      <button type="button" class="link-btn" data-action="drive-to-door">Drive to the door instead</button>
+    </span>
+  </div>`);
 }
 
 // MARK: - Building codes ("MCCL 214"): js/building-codes.js
@@ -2355,6 +2448,10 @@ function buildMapChrome() {
   $("#map-locate").innerHTML = icon("locate");
   $("#map-layers").innerHTML = icon("layers");
   $("#map-campus").innerHTML = icon("building");
+  $("#map-zoom-in").innerHTML = icon("plus");
+  $("#map-zoom-out").innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>`;
+  $("#map-zoom-in").addEventListener("click", () => state.map?.zoomBy(1));
+  $("#map-zoom-out").addEventListener("click", () => state.map?.zoomBy(-1));
   $("#map-campus").addEventListener("click", () => {
     const campus = state.campus;
     if (!campus?.region || !state.map) return;
@@ -2589,6 +2686,14 @@ async function showMap(route) {
     return;
   }
   if (state.tourView) { state.tourView = null; state.map?.clearTour(); $("#tour-caption")?.remove(); }
+  const linkAt = parseLatLng(route.params.get("at"));
+  if (linkAt) {
+    const linkKey = `link|${state.campus.name}|${route.params}`;
+    if (linkKey === state.lastSearchKey) return;
+    state.lastSearchKey = linkKey;
+    openDirectionsLink(route.params, linkAt);
+    return;
+  }
   const key = `${state.campus.name}|${query}|${categoryKey}|${exact}|${deal?.id || ""}|${room || ""}`;
   document.querySelectorAll("#map-chips .chip").forEach(chip => chip.classList.toggle("is-active", chip.dataset.cat === categoryKey));
   if (key === state.lastSearchKey) return;
@@ -2612,6 +2717,123 @@ async function showMap(route) {
     showIdlePanel();
   }
   $("#map-clear").hidden = !searchInput.value;
+}
+
+// MARK: - Directions links and QR codes
+
+/** "33.45,-88.79" → { lat, lng }, or null. */
+function parseLatLng(text) {
+  const m = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(text || "");
+  if (!m) return null;
+  const lat = +m[1], lng = +m[2];
+  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
+}
+
+/** A GradWay link that opens this place with its route ready. */
+function directionsLink(item, { mode = "walk", stepFree = false, from = null } = {}) {
+  const p = new URLSearchParams({ c: state.campus.slug, to: String(item.name).slice(0, 120), at: `${(+item.lat).toFixed(6)},${(+item.lng).toFixed(6)}`, m: mode });
+  if (mode === "walk" && stepFree) p.set("sf", "1");
+  if (from) { p.set("from", String(from.name).slice(0, 80)); p.set("fat", `${(+from.lat).toFixed(6)},${(+from.lng).toFixed(6)}`); }
+  return `${location.origin}${location.pathname}#/go?${String(p).replace(/%2C/g, ",")}`;
+}
+
+/** Opens a directions link: the place, the travel mode and step-free choice it carries, and its fixed start if it has one. */
+function openDirectionsLink(params, at) {
+  const name = (params.get("to") || "Shared place").slice(0, 120);
+  const item = { id: `link:${at.lat},${at.lng}`, name, lat: at.lat, lng: at.lng, kind: "Directions" };
+  const mode = params.get("m");
+  if (["walk", "bike", "drive"].includes(mode)) store.travelMode = mode;
+  if (params.has("sf")) store.stepFree = params.get("sf") === "1";
+  const start = parseLatLng(params.get("fat"));
+  searchInput.value = name;
+  resetSearch();
+  state.results = [];
+  state.linkStart = start ? { ...start, name: (params.get("from") || "the start").slice(0, 80), item } : null;
+  state.map?.setPins([item], selectItem);
+  $("#map-clear").hidden = false;
+  selectItem(item, { zoomMeters: 600 });
+  if (state.linkStart && !nearCampus()) requestRoute(item);
+  trackEvent("link-open", state.campus.name, `${mode || ""}${start ? "+from" : ""}`);
+}
+
+function shareDialog() {
+  let dialog = document.getElementById("share-dialog");
+  if (dialog) return dialog;
+  dialog = document.createElement("dialog");
+  dialog.id = "share-dialog";
+  dialog.className = "sheet-dialog share-dialog";
+  dialog.setAttribute("aria-labelledby", "share-title");
+  document.body.append(dialog);
+  dialog.addEventListener("change", async event => {
+    const opts = state.shareOpts;
+    const t = event.target;
+    if (t.name === "share-mode") opts.mode = t.value;
+    if (t.dataset.share === "sf") opts.stepFree = t.checked;
+    if (t.dataset.share === "here") {
+      opts.fromHere = t.checked;
+      if (t.checked && !state.userPosition) {
+        drawShare("Finding where you are…");
+        try { await locate(); } catch { opts.fromHere = false; return drawShare("Location is off for this site, so the link starts wherever each person is."); }
+      }
+    }
+    drawShare();
+  });
+  dialog.addEventListener("click", async event => {
+    const act = event.target.closest("[data-share-act]")?.dataset.shareAct;
+    if (!act) return;
+    const { url, item } = state.shareOpts;
+    const status = dialog.querySelector(".share-status");
+    if (act === "close") { dialog.close(); return; }
+    if (act === "copy") {
+      try { await navigator.clipboard.writeText(url); status.textContent = "Link copied."; }
+      catch { const input = dialog.querySelector("#share-link"); input.focus(); input.select(); status.textContent = "Select the link and copy it."; }
+      trackEvent("share-link", state.campus.name, "copy");
+    }
+    if (act === "share") {
+      try { await navigator.share({ title: `Directions to ${item.name}`, text: `Directions to ${item.name} at ${state.campus.name}`, url }); trackEvent("share-link", state.campus.name, "share"); } catch { /* closed */ }
+    }
+    if (act === "png") {
+      const blob = await qrPNG(url, { caption: `Directions to ${item.name}` });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `gradway-directions-${String(item.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "place"}.png`;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      status.textContent = "QR code saved. Print it at least 2 inches (5 cm) wide.";
+      trackEvent("share-link", state.campus.name, "qr");
+    }
+  });
+  return dialog;
+}
+
+function drawShare(message = "") {
+  const dialog = shareDialog();
+  const opts = state.shareOpts;
+  const { item, mode, stepFree, fromHere } = opts;
+  const from = fromHere && state.userPosition ? { ...state.userPosition, name: "this sign" } : null;
+  opts.url = directionsLink(item, { mode, stepFree, from });
+  const modes = [["walk", "Walk", "walk"], ["bike", "Bike", "bike"], ["drive", "Drive", "car"]];
+  dialog.innerHTML = `
+    <div class="dialog-head"><h2 id="share-title" class="dialog-title">Share directions</h2>
+      <button type="button" class="icon-btn subtle" data-share-act="close" aria-label="Close">${icon("close")}</button></div>
+    <p class="muted share-to">To <b>${h(item.name)}</b>, ${h(state.campus.name)}</p>
+    <fieldset class="share-modes"><legend class="sr-only">How they'll travel</legend>
+      ${modes.map(([value, label, ic]) => `<label class="share-mode ${mode === value ? "is-on" : ""}"><input type="radio" name="share-mode" value="${value}" ${mode === value ? "checked" : ""}>${icon(ic)}<span>${label}</span></label>`).join("")}
+    </fieldset>
+    <label class="share-check"><input type="checkbox" data-share="sf" ${stepFree && mode === "walk" ? "checked" : ""} ${mode === "walk" ? "" : "disabled"}><span><b>Step-free route</b><span class="muted small">Avoids stairs where the map knows how</span></span></label>
+    <label class="share-check"><input type="checkbox" data-share="here" ${fromHere ? "checked" : ""}><span><b>Start from where I am now</b><span class="muted small">For a sign or a door: everyone who scans the code gets directions from this spot</span></span></label>
+    <div class="share-qr">${qrSVG(opts.url, { label: `QR code with directions to ${item.name}` })}</div>
+    <label class="share-link-label" for="share-link">Link</label>
+    <input id="share-link" class="share-link" readonly value="${h(opts.url)}">
+    <div class="share-actions">
+      <button type="button" class="btn btn-gold" data-share-act="copy">${icon("share")} Copy link</button>
+      ${navigator.share ? `<button type="button" class="btn btn-glass" data-share-act="share">Share…</button>` : ""}
+      <button type="button" class="btn btn-glass" data-share-act="png">Save QR code</button>
+    </div>
+    <p class="muted small share-status" role="status" aria-live="polite">${h(message)}</p>`;
+  if (!dialog.open) dialog.showModal();
 }
 
 /** Laptop only: when the map has no search, offer the next class and a few buildings. */
@@ -3058,6 +3280,7 @@ function setTravelMode(mode) {
 
 function selectItem(item, { zoomMeters } = {}) {
   if (!item) return;
+  if (state.linkStart && state.linkStart.item !== item) state.linkStart = null;
   if (state.selected !== item) record("place", { name: item.unnamed ? null : String(item.name).slice(0, 80), kind: String(item.categoryKey || item.kind || "").slice(0, 40), cell: cellOf(item) });
   state.selected = item;
   state.map?.select(item);
@@ -3195,16 +3418,19 @@ function toggleSheet() {
   else collapseSheet();
 }
 
+// The card's expanded state is announced on its toggle buttons (a plain div can't carry aria-expanded).
+const markSheetToggles = expanded => sheet.querySelectorAll('[data-action="toggle-sheet"]').forEach(b => b.setAttribute("aria-expanded", String(expanded)));
+
 function collapseSheet() {
   if (sheet.hidden || sheet.classList.contains("is-collapsed")) return;
   sheet.classList.add("is-collapsed");
   sheet.scrollTop = 0;
-  sheet.setAttribute("aria-expanded", "false");
+  markSheetToggles(false);
 }
 
 function expandSheet() {
   sheet.classList.remove("is-collapsed");
-  sheet.setAttribute("aria-expanded", "true");
+  markSheetToggles(true);
 }
 
 // MARK: - Walking route and ETA
@@ -3304,15 +3530,24 @@ function arrivalTime(seconds) {
  * If no routing server answers, a straight dashed line still shows the way.
  */
 async function requestRoute(item) {
-  if (!state.userPosition || state.selected !== item || navigation?.active) return;
+  // A directions link can carry a fixed start (a sign, a door); otherwise routes start where the person is.
+  const fixed = state.linkStart?.item === item ? state.linkStart : null;
+  if (!(fixed || state.userPosition) || state.selected !== item || navigation?.active) return;
   cancelRoute();
   setPreviewButton(false);
   setStartButton(false);
   setMapsButton(false);
   document.querySelector(".route-me")?.remove();
-  const from = state.userPosition;
+  const from = fixed || state.userPosition;
   const straight = distanceMeters(from, item);
-  state.map?.showUser(from);
+  document.querySelector(".parking-plan")?.remove();
+  if (state.parkingPlan) {
+    state.parkingPlan = null;
+    document.querySelector(".directions-btn")?.setAttribute("href", directionsURL(item));
+    const alt = document.querySelector(".maps-links");
+    if (alt) alt.innerHTML = altMapsLinks(item);
+  }
+  if (!fixed) state.map?.showUser(from);
   if (state.campus.region && distanceMeters(from, state.campus.region.center) > 8000) state.map?.relaxLimits();
 
   // Too far to walk or bike: route it as a drive, without changing the person's choice.
@@ -3334,16 +3569,44 @@ async function requestRoute(item) {
   trackEvent("route", mode);
   setRouteLine(`Finding a ${stepFree ? "step-free " : ""}${{ drive: "driving", bike: "biking", walk: "walking" }[mode]} route…`, mode);
   try {
+    // Driving to a campus building: to the best visitor parking, then the walk to the door.
+    const parking = mode === "drive" && state.driveToDoor !== item ? await preferredParking(item) : null;
+    if (controller.signal.aborted || state.selected !== item) return;
+    if (parking) {
+      const lot = { name: parking.name, lat: parking.at.lat, lng: parking.at.lng };
+      const [drive, walk] = await Promise.all([
+        travelRoute(config, "drive", from, lot, controller.signal),
+        travelRoute(config, "walk", lot, item, controller.signal, { stepFree: store.stepFree }).catch(() => null)
+      ]);
+      if (controller.signal.aborted || state.selected !== item) return;
+      const walkSeconds = walk ? walk.seconds : walkMinutes(distanceMeters(lot, item)) * 60;
+      const walkMins = Math.max(1, Math.round(walkSeconds / 60));
+      setRouteLine(`${fixed ? `From ${fixed.name} · ` : ""}${formatDuration(drive.seconds)} drive · ${walkMins} min walk · arrive ${arrivalTime(drive.seconds + walkSeconds)}`, "drive");
+      state.map?.showRoute(drive.coordinates, { mode: "drive", padding, tail: walk?.coordinates?.length > 1 ? walk.coordinates : [[lot.lng, lot.lat], [item.lng, item.lat]] });
+      finish();
+      state.parkingPlan = { item, lot, spot: parking };
+      setMapsButton(true);
+      // The maps app drives to the parking, not to the building's front door.
+      document.querySelector(".directions-btn")?.setAttribute("href", directionsURL(lot, isIOS, "drive"));
+      const alt = document.querySelector(".maps-links");
+      if (alt) alt.innerHTML = altMapsLinks(lot);
+      showParkingPlan(item, parking, walkMins);
+      trackEvent("route-parking", state.campus.name, parking.name);
+      record("route", { mode: "drive", meters: Math.round(drive.meters / 50) * 50, minutes: Math.round((drive.seconds + walkSeconds) / 60), dest: String(item.name).slice(0, 80), kind: "parking-then-walk", cell: cellOf(item), onCampus: 1 });
+      return;
+    }
     const route = await travelRoute(config, mode, from, item, controller.signal, { stepFree });
     if (controller.signal.aborted || state.selected !== item) return;
     const verb = { drive: "drive", bike: "by bike", walk: "walk" }[mode];
-    const prefix = tooFarToWalk ? `Too far to ${chosen === "bike" ? "bike" : "walk"} · ` : stepFree ? (route.stepFree ? "Step-free · " : "No step-free route found · standard route · ") : "";
+    const prefix = (fixed ? `From ${fixed.name} · ` : "") + (tooFarToWalk ? `Too far to ${chosen === "bike" ? "bike" : "walk"} · ` : stepFree ? (route.stepFree ? "Step-free · " : "No step-free route found · standard route · ") : "");
     setRouteLine(`${prefix}${formatDuration(route.seconds)} ${verb} · ${formatDistance(route.meters)} · arrive ${arrivalTime(route.seconds)}`, mode);
     state.map?.showRoute(route.coordinates, { mode, padding });
     finish();
     setPreviewButton(route.meters <= PREVIEW_MAX_METERS && route.coordinates.length > 1);
     // Walking and biking get GradWay's own directions; driving keeps Apple Maps, Google Maps and Waze.
-    if (mode !== "drive" && !tooFarToWalk && route.coordinates.length > 1) {
+    // Guided directions follow the phone, so a fixed start only gets them when the person is standing at it.
+    const atStart = !fixed || (state.userPosition && distanceMeters(state.userPosition, fixed) < 150);
+    if (mode !== "drive" && !tooFarToWalk && route.coordinates.length > 1 && atStart) {
       state.navPlan = { route, item, mode, stepFree: Boolean(stepFree && route.stepFree) };
       setStartButton(true);
     } else setMapsButton(true);
@@ -3406,14 +3669,13 @@ function closeSelection() {
   showIdlePanel();
 }
 
-async function sharePlace() {
+/** Share: a GradWay directions link and QR code, with the mode, step-free and an optional fixed start. */
+function sharePlace() {
   const item = state.selected;
   if (!item) return;
-  const url = directionsURL(item, false);
-  try {
-    if (navigator.share) await navigator.share({ title: item.name, text: `${item.name} at ${state.campus.name}`, url });
-    else { await navigator.clipboard.writeText(url); showStatus("Directions link copied"); }
-  } catch { /* the person closed the share sheet */ }
+  state.shareOpts = { item, mode: travelMode(), stepFree: store.stepFree, fromHere: false };
+  drawShare();
+  trackEvent("share-open", state.campus.name);
 }
 
 // MARK: - Clicks
@@ -3573,6 +3835,23 @@ function onClick(event) {
     case "close-selection": closeSelection(); break;
     case "preview-route": previewRoute(); break;
     case "share-place": sharePlace(); break;
+    case "walk-from-parking": {
+      const plan = state.parkingPlan;
+      if (!plan || state.selected !== plan.item) break;
+      state.linkStart = { lat: plan.lot.lat, lng: plan.lot.lng, name: plan.lot.name, item: plan.item };
+      trackEvent("walk-from-parking", state.campus.name, plan.lot.name);
+      setTravelMode("walk");
+      requestRoute(plan.item);
+      break;
+    }
+    case "drive-to-door": {
+      const item = state.selected;
+      if (!item) break;
+      state.driveToDoor = item;
+      trackEvent("drive-to-door", state.campus.name);
+      requestRoute(item);
+      break;
+    }
     case "reload": location.reload(); break;
     case "close-dialog": target.closest("dialog")?.close(); break;
   }

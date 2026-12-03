@@ -283,6 +283,13 @@ export class CampusMap {
   }
 
   /** Centers exactly on the campus's center point, zoomed to show the campus. */
+  /** Zoom buttons (WCAG 2.5.1: zooming without a pinch or a double tap). */
+  zoomBy(delta) {
+    if (!this.map) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.map.zoomTo(this.map.getZoom() + delta, { duration: reduce ? 0 : 250 });
+  }
+
   recenter(region, padding = {}) {
     if (!this.map || !region?.center) return;
     const pad = { top: 16, bottom: 16, left: 16, right: 16, ...padding };
@@ -355,12 +362,14 @@ export class CampusMap {
    * The map canvas is darkened with a CSS invert filter, so the colors here are
    * the inverse of what shows: navy casing, sky-blue walking, gold driving.
    */
-  showRoute(coordinates, { mode = "walk", straight = false, padding = {} } = {}) {
+  showRoute(coordinates, { mode = "walk", straight = false, padding = {}, tail = null } = {}) {
     if (!this.map || !coordinates?.length) return;
     this.clearRoute();
     const token = (this.routeToken = (this.routeToken || 0) + 1);
 
-    const lngs = coordinates.map(c => c[0]), lats = coordinates.map(c => c[1]);
+    // A "tail" is the walk after a drive (from the parking to the door), drawn as walking dots.
+    const all = tail?.length ? [...coordinates, ...tail] : coordinates;
+    const lngs = all.map(c => c[0]), lats = all.map(c => c[1]);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], {
       padding: { top: 80, bottom: 80, left: 70, right: 70, ...padding },
@@ -372,7 +381,7 @@ export class CampusMap {
     const lineColor = straight ? colors.straight : colors[mode] || colors.walk;
     // Walking: dots. Biking: short dashes. Driving: solid.
     const dash = straight ? [1.2, 1.2] : mode === "drive" ? null : mode === "bike" ? [1.6, 1] : [0.1, 1.8];
-    this.lastRoute = { coordinates, mode, straight };
+    this.lastRoute = { coordinates, mode, straight, tail };
     const empty = { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [coordinates[0], coordinates[0]] } };
 
     const addLayers = () => {
@@ -397,6 +406,7 @@ export class CampusMap {
 
     const start = () => {
       if (token !== this.routeToken) return;
+      if (tail?.length) this.#drawTail(tail);
       this.#animateRoute(coordinates, { mode, straight, token, reduce });
     };
 
@@ -412,6 +422,17 @@ export class CampusMap {
       this.map.once("styledata", retry);
       setTimeout(retry, 250);
     }
+  }
+
+  #drawTail(tail) {
+    const colors = ROUTE_COLORS[this.styleName] || ROUTE_COLORS.dark;
+    try {
+      const data = { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: tail } };
+      if (this.map.getSource("gw-route-tail")) this.map.getSource("gw-route-tail").setData(data);
+      else this.map.addSource("gw-route-tail", { type: "geojson", data });
+      const before = this.map.getLayer("gw-route-casing") ? "gw-route-casing" : undefined;
+      if (!this.map.getLayer("gw-route-tail")) this.map.addLayer({ id: "gw-route-tail", type: "line", source: "gw-route-tail", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.walk, "line-width": 6.5, "line-dasharray": [0.1, 1.8] } }, before);
+    } catch { /* style reloading */ }
   }
 
   #animateRoute(coordinates, { mode, straight, token, reduce }) {
@@ -494,6 +515,7 @@ export class CampusMap {
       this.map.addSource("gw-route", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: last.coordinates } } });
       this.map.addLayer({ id: "gw-route-casing", type: "line", source: "gw-route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.casing, "line-width": last.mode === "drive" ? 12 : 11, "line-opacity": 0.85 } });
       this.map.addLayer({ id: "gw-route-line", type: "line", source: "gw-route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": last.straight ? colors.straight : colors[last.mode] || colors.walk, "line-width": 6.5, ...(dash ? { "line-dasharray": dash } : {}) } });
+      if (last.tail?.length) this.#drawTail(last.tail);
     } catch (error) {
       console.warn("GradWay: couldn't redraw route", error);
     }
@@ -505,6 +527,7 @@ export class CampusMap {
     const colors = ROUTE_COLORS[this.styleName] || ROUTE_COLORS.dark;
     this.map.setPaintProperty("gw-route-casing", "line-color", colors.casing);
     this.map.setPaintProperty("gw-route-line", "line-color", last.straight ? colors.straight : colors[last.mode] || colors.walk);
+    if (this.map.getLayer("gw-route-tail")) this.map.setPaintProperty("gw-route-tail", "line-color", colors.walk);
   }
 
   // MARK: Map details (emergency phones, bus stops, ...): small HTML markers so colors stay exact on every look.
@@ -654,8 +677,8 @@ export class CampusMap {
     this.routeHead = null;
     if (!this.map) return;
     try {
-      for (const id of ["gw-route-line", "gw-route-casing"]) if (this.map.getLayer(id)) this.map.removeLayer(id);
-      if (this.map.getSource("gw-route")) this.map.removeSource("gw-route");
+      for (const id of ["gw-route-line", "gw-route-casing", "gw-route-tail"]) if (this.map.getLayer(id)) this.map.removeLayer(id);
+      for (const id of ["gw-route", "gw-route-tail"]) if (this.map.getSource(id)) this.map.removeSource(id);
     } catch { /* style reloading */ }
   }
 

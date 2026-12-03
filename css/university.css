@@ -66,7 +66,7 @@ body.gu-page { min-height: 100dvh; background: var(--bg); color: var(--paper); f
 .gu-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 22px; border: 1px solid var(--line); }
 .gu-cta p { margin: 6px 0 0; }
 .gu-cta .btn { padding-inline: 26px; }
-.gu-footer a { color: inherit; }
+.gu-footer, .gu-footer a { color: var(--muted); }
 
 /* MARK: Lesson player */
 .gu-player { width: min(1000px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line); border-radius: 26px;
@@ -300,3 +300,6 @@ html[data-theme="light"] .gu-audience button[aria-checked="true"] { background: 
 html[data-theme="light"] .gu-lesson.is-done .gu-lesson-badge { color: #fff; }
 html[data-theme="light"] .gu-player::backdrop { background: rgb(27 34 56 / .5); }
 .gu-cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* WCAG 1.4.3: the gold "Play" label is darker on light backgrounds so it reads at 4.5:1 or more */
+html[data-theme="light"] .gu-lesson-play { color: #8a5e12; }

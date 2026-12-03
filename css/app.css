@@ -12,6 +12,7 @@
   --paper: #f6f1e7;
   --muted: rgb(246 241 231 / 0.62);
   --faint: rgb(246 241 231 / 0.42);
+  --field-line: rgb(246 241 231 / 0.45); /* text-field edges: at least 3:1 against the page (WCAG 1.4.11) */
   --gold: #e4b463;
   --gold-deep: #c98a2c;
   --sky: #4fb3ff;
@@ -385,7 +386,7 @@ body:not([data-route="map"]) .map-pane:not([hidden]) { display: none; }
 
 .footer { margin-top: 18px; display: flex; flex-direction: column; gap: 4px; color: var(--faint); font-size: 12.5px; text-align: center; }
 .footer p { margin: 0; }
-.footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgb(246 241 231 / 0.3); }
+.footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgb(246 241 231 / 0.3); display: inline-block; padding-block: 5px; }
 
 /* MARK: Buttons */
 
@@ -845,12 +846,12 @@ body:not([data-route="map"]) .map-pane:not([hidden]) { display: none; }
 .art-quad { fill: rgb(var(--campus-rgb) / 0.35); stroke: rgb(228 180 99 / 0.35); stroke-dasharray: 3 5; }
 .art-path {
   fill: none; stroke: var(--gold); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0.1 12;
-  animation: art-walk 2.4s linear infinite;
+  animation: art-walk 2.4s linear 2;
 }
 @keyframes art-walk { to { stroke-dashoffset: -24.2; } }
 .art-you circle:first-child { fill: rgb(79 179 255 / 0.3); }
 .art-you circle:last-child { fill: var(--sky); stroke: #fff; stroke-width: 2.5; }
-.art-pin circle:first-child { fill: var(--gold); stroke: #fff; stroke-width: 3; animation: art-pulse 2.4s ease-out infinite; transform-origin: 312px 62px; }
+.art-pin circle:first-child { fill: var(--gold); stroke: #fff; stroke-width: 3; animation: art-pulse 2.4s ease-out 2; transform-origin: 312px 62px; }
 .art-pin circle:last-child { fill: #fff; }
 @keyframes art-pulse { 0%, 70% { transform: scale(1); } 85% { transform: scale(1.18); } 100% { transform: scale(1); } }
 .art-label rect { fill: var(--paper); }
@@ -1149,7 +1150,7 @@ body:not([data-route="map"]) .map-pane:not([hidden]) { display: none; }
 .leave-line[data-state="soon"] b { color: var(--gold); }
 .leave-line[data-state="now"] { color: #6fdca5; }
 .leave-line[data-state="now"] b { color: #6fdca5; }
-.leave-line[data-state="now"] .icon { animation: leave-pulse 1.2s ease-in-out infinite; }
+.leave-line[data-state="now"] .icon { animation: leave-pulse 1.2s ease-in-out 4; }
 @keyframes leave-pulse { 50% { transform: scale(1.2); } }
 @media (prefers-reduced-motion: reduce) { .leave-line .icon { animation: none !important; } }
 .reminders-card { display: flex; flex-direction: column; gap: 14px; }
@@ -1368,6 +1369,7 @@ html[data-theme="light"] {
   --line: rgb(27 34 56 / 0.12);
   --paper: #1b2238;
   --muted: rgb(27 34 56 / 0.68);
+  --field-line: rgb(27 34 56 / 0.55);
   --faint: rgb(27 34 56 / 0.5);
   --gold: #a8731a;
   --gold-deep: #8a5d10;
@@ -1880,3 +1882,53 @@ html[data-theme="light"] .nav-toast { background: rgb(15 23 41 / 0.88); }
 .zone-list .zone-num { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 .parking-where-title { margin: 6px 0 0; font-weight: 600; }
 .garage-rates tbody th { font-weight: 500; }
+
+/* Share directions: link and QR code */
+.share-dialog { display: flex; flex-direction: column; gap: 12px; }
+.share-dialog:not([open]) { display: none; }
+.share-dialog .dialog-head { margin-bottom: 0; }
+.share-to { margin: 0; }
+.share-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; padding: 4px; border: 0; border-radius: 16px; background: var(--glass); }
+.share-mode { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 12px; font-weight: 600; cursor: pointer; }
+.share-mode input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.share-mode.is-on { background: var(--glass-strong); box-shadow: inset 0 0 0 1px var(--line); }
+.share-mode:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+.share-check { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--glass); cursor: pointer; }
+.share-check input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--gold); }
+.share-check > span { display: flex; flex-direction: column; gap: 2px; }
+.share-check:has(input:disabled) { opacity: 0.55; cursor: default; }
+.share-qr { align-self: center; width: min(220px, 62vw); padding: 0; border-radius: 14px; overflow: hidden; background: #fff; }
+.share-qr .qr { display: block; width: 100%; height: auto; }
+.share-link-label { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); margin-bottom: -6px; }
+.share-link { width: 100%; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass); color: var(--paper); font: inherit; font-size: 13px; }
+.share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-actions .btn { flex: 1 1 140px; }
+.share-status { margin: 0; min-height: 1.2em; }
+.share-dialog > * { flex: none; }
+.share-qr { aspect-ratio: 1; }
+
+/* Preferred parking on a driving route */
+.parking-plan { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; margin: 8px 0 4px; padding: 12px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); }
+.parking-plan-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: rgb(228 180 99 / 0.14); color: var(--gold); }
+.parking-plan-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.parking-plan-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.parking-plan-actions .btn { min-height: 44px; }
+.parking-plan-actions .link-btn { min-height: 44px; }
+
+/* Accessibility (WCAG 2.2 AA pre-audit) */
+/* 1.4.11: text fields show their edges at 3:1 or more */
+.dash-search, .map-search { border: 1px solid var(--field-line); }
+#import-text, .share-link, .field input, .field select, .field textarea { border-color: var(--field-line); }
+/* 2.4.7: a clear focus ring on search fields (their inputs hide the browser's own) */
+.dash-search:focus-within, .map-search:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; border-color: var(--gold); }
+/* 2.4.11: room after the last chip, so it can scroll clear of the row's edge fade */
+.chips.scroller::after { content: ""; flex: 0 0 28px; }
+/* 2.5.1: zoom buttons under the campus button */
+.zoom-btns { position: absolute; top: calc(var(--safe-top) + 268px); right: var(--gutter-r); z-index: 3; display: flex; flex-direction: column; gap: 8px; }
+.zoom-btns .icon-btn { background: rgb(16 22 38 / 0.82); border: 1px solid rgb(255 255 255 / 0.14); color: var(--paper); box-shadow: 0 6px 18px rgb(0 0 0 / 0.28); }
+html[data-theme="light"] .zoom-btns .icon-btn { background: var(--glass); border-color: var(--line); box-shadow: 0 6px 18px rgb(27 34 56 / 0.18); }
+.map-pane.is-navigating > .zoom-btns { display: none !important; }
+@media (max-height: 820px) {
+  /* Short screens: + and − sit in a row beside the campus button, clear of the place card */
+  .zoom-btns { top: calc(var(--safe-top) + 216px); right: calc(var(--gutter-r) + 52px); flex-direction: row; }
+}

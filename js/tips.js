@@ -179,7 +179,14 @@ function toast({ title, body }) {
   note.setAttribute("role", "status");
   note.innerHTML = `<span class="tips-check" aria-hidden="true">✓</span><span class="tips-toast-text"><b>${title}</b><span>${body}</span></span><button type="button" class="tips-next">Got it</button>`;
   document.body.append(note);
-  const close = () => { note.classList.add("is-out"); setTimeout(() => note.remove(), 250); };
+  const close = () => { clearTimeout(timer); note.classList.add("is-out"); setTimeout(() => note.remove(), 250); };
   note.querySelector("button").addEventListener("click", close);
-  setTimeout(close, 7000);
+  // WCAG 2.2.1: enough time to read it. It waits while hovered or focused, and "Got it" closes it any time.
+  let timer = setTimeout(close, 12000);
+  const hold = () => clearTimeout(timer);
+  const resume = () => { clearTimeout(timer); timer = setTimeout(close, 6000); };
+  note.addEventListener("pointerenter", hold);
+  note.addEventListener("focusin", hold);
+  note.addEventListener("pointerleave", resume);
+  note.addEventListener("focusout", resume);
 }
