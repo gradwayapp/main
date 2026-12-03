@@ -100,6 +100,7 @@ window.GRADWAY_CONFIG = {
   contactEmail: "oaklandsoftwareco@gmail.com",
   privacyURL: "privacy.html",
   termsURL: "terms.html",
+  accessibilityURL: "accessibility.html",
 
   // Visitor counts (goatcounter.com, free, no cookies). Sign up, pick a code such as "gradway",
   // and put it here. In GoatCounter's settings, turn on "Allow adding visitor counts on your

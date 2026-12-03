@@ -412,6 +412,7 @@ let audience = "all";
 $("#gu-year").textContent = new Date().getFullYear();
 $("#gu-crest").innerHTML = crest();
 $("[data-player=close]").innerHTML = I("close");
+if (typeof speechSynthesis !== "undefined") { document.getElementById("gu-narration").hidden = false; }
 $("[data-player=prev]").innerHTML = I("chevronLeft");
 $("[data-player=next]").innerHTML = I("chevronRight");
 
@@ -458,6 +459,52 @@ $("#gu-grid").addEventListener("click", e => {
 renderProgress();
 renderGrid();
 
+// MARK: - Narration: the device's own voice reads each caption (off until someone turns it on)
+
+const NARRATION_KEY = "gradway.guNarration";
+const synth = typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined" ? speechSynthesis : null;
+let narrating = false;
+try { narrating = Boolean(synth) && localStorage.getItem(NARRATION_KEY) === "1"; } catch { /* storage unavailable */ }
+let voice = null;
+function pickVoice() {
+  const voices = synth?.getVoices?.() || [];
+  voice = voices.find(v => /^en[-_]US/i.test(v.lang) && /samantha|google us|natural|aria|jenny|ava|allison/i.test(v.name))
+    || voices.find(v => /^en[-_]US/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang)) || null;
+}
+if (synth) { pickVoice(); synth.addEventListener?.("voiceschanged", pickVoice); }
+
+const SPEAKER = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>`;
+function setNarrateButton() {
+  const b = document.querySelector("[data-player=narrate]");
+  if (!b) return;
+  b.setAttribute("aria-pressed", String(narrating));
+  b.classList.toggle("is-on", narrating);
+  b.innerHTML = narrating
+    ? `${SPEAKER}<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Narration on</span>`
+    : `${SPEAKER}<path d="m16 9.5 5 5m0-5-5 5"/></svg><span>Narration off</span>`;
+}
+
+function stopSpeaking() { try { synth?.cancel(); } catch { /* nothing playing */ } }
+
+/** Reads a caption aloud; onEnd runs when it finishes (or after a safe estimate, if the browser never says). */
+function speak(text, onEnd) {
+  stopSpeaking();
+  const spoken = String(text).replace(/…/g, ", ").replace(/"/g, "");
+  let finished = false;
+  const finish = () => { if (!finished) { finished = true; onEnd?.(); } };
+  try {
+    const u = new SpeechSynthesisUtterance(spoken);
+    if (voice) u.voice = voice;
+    u.lang = voice?.lang || "en-US";
+    u.rate = 1;
+    u.onend = finish;
+    u.onerror = finish;
+    synth.speak(u);
+  } catch { finish(); return; }
+  // Some browsers never report the end; don't let the lesson stall.
+  setTimeout(finish, 2500 + spoken.split(/\s+/).length * 450);
+}
+
 // MARK: - Player
 
 const player = { lesson: null, step: 0, playing: false, timers: [], token: 0 };
@@ -481,10 +528,11 @@ function openLesson(id, { autoplay = true } = {}) {
   try { history.replaceState(null, "", `#${id}`); } catch { /* file preview */ }
   trackEvent("university-lesson", id);
   player.playing = autoplay && !reduceMotion;
+  setNarrateButton();
   showStep(0);
 }
 
-function clearTimers() { player.timers.forEach(clearTimeout); player.timers = []; player.token++; }
+function clearTimers() { player.timers.forEach(clearTimeout); player.timers = []; player.token++; stopSpeaking(); }
 const later = (fn, ms) => { const token = player.token; player.timers.push(setTimeout(() => { if (token === player.token) fn(); }, ms)); };
 
 function showStep(i) {
@@ -524,7 +572,14 @@ function showStep(i) {
     later(() => tapAt(step.tap), t + (reduceMotion ? 0 : 750));
     t += reduceMotion ? 0 : 1300;
   }
-  if (player.playing) later(() => advance(), Math.max(t + 1400, step.hold || 3400));
+  // With narration on, the step waits for the voice to finish (and for its animation), then moves on.
+  let animDone = false, speechDone = !narrating;
+  const maybeAdvance = () => { if (player.playing && animDone && speechDone) advance(); };
+  if (narrating) {
+    const token = player.token;
+    later(() => speak(step.caption, () => { if (token === player.token) { speechDone = true; later(maybeAdvance, 700); } }), reduceMotion ? 0 : 250);
+  }
+  if (player.playing) later(() => { animDone = true; maybeAdvance(); }, Math.max(t + 1400, narrating ? t + 600 : (step.hold || 3400)));
 }
 
 function targetEl(name) { return $("#gu-screen").querySelector(`[data-t="${name}"]`); }
@@ -591,6 +646,13 @@ dialog.addEventListener("click", e => {
     if (player.playing && last) showStep(0);
     else if (player.playing) showStep(player.step);
     else { clearTimers(); setPlayButton(); }
+  } else if (action === "narrate") {
+    narrating = !narrating;
+    try { localStorage.setItem(NARRATION_KEY, narrating ? "1" : "0"); } catch { /* storage unavailable */ }
+    setNarrateButton();
+    trackEvent("university-narration", narrating ? "on" : "off");
+    // Read the current step now (or stop), keeping the lesson where it is.
+    showStep(player.step);
   } else if (action === "next-lesson") {
     const next = LESSONS[LESSONS.indexOf(player.lesson) + 1];
     if (next) openLesson(next.id);

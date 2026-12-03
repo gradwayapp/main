@@ -303,3 +303,14 @@ html[data-theme="light"] .gu-player::backdrop { background: rgb(27 34 56 / .5); 
 
 /* WCAG 1.4.3: the gold "Play" label is darker on light backgrounds so it reads at 4.5:1 or more */
 html[data-theme="light"] .gu-lesson-play { color: #8a5e12; }
+
+/* Narration toggle under the lesson controls */
+.gu-narration { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 360px; text-align: center; }
+.gu-narration[hidden] { display: none; }
+.gu-narrate { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); color: var(--paper); font: inherit; font-weight: 600; cursor: pointer; }
+.gu-narrate .icon { width: 20px; height: 20px; color: var(--muted); }
+.gu-narrate.is-on { border-color: var(--gold); background: rgb(228 180 99 / .14); }
+.gu-narrate.is-on .icon { color: var(--gold); }
+.gu-narrate:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.gu-narrate-note { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+html[data-theme="light"] .gu-narrate.is-on .icon { color: #8a5e12; }

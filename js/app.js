@@ -1220,6 +1220,7 @@ function footer() {
   const legal = [
     config.privacyURL && `<a href="${h(config.privacyURL)}" target="_blank" rel="noopener">Privacy Policy</a>`,
     config.termsURL && `<a href="${h(config.termsURL)}" target="_blank" rel="noopener">Terms of Use</a>`,
+    config.accessibilityURL && `<a href="${h(config.accessibilityURL)}" target="_blank" rel="noopener">Accessibility</a>`,
     `<a href="${h(config.appStoreURL)}" target="_blank" rel="noopener">GradWay on the App Store</a>`
   ].filter(Boolean).join("<span aria-hidden=\"true\"> · </span>");
   return `<footer class="footer">
