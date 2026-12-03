@@ -36,3 +36,25 @@
 #form-card .alerts .alert-close { pointer-events: none; }
 #alert-form { display: flex; flex-direction: column; gap: 14px; }
 #alert-form .eyebrow { margin: 0; }
+
+/* Rewards register (register.html) and admin (rewards-admin.html) */
+.reg-form { display: flex; flex-direction: column; gap: 10px; }
+.reg-form p { margin: 0; }
+.admin-page .reg-code-input { font: 600 24px "IBM Plex Mono", ui-monospace, Menlo, monospace !important; letter-spacing: .08em; text-transform: uppercase; height: 58px !important; }
+.reg-result { flex-direction: column; }
+.reg-label { font-size: 19px; }
+.reg-code { font: 600 22px "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: .08em; color: var(--gold); overflow-wrap: anywhere; user-select: all; margin: 0; }
+.reg-use { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.rwa-form { display: flex; flex-direction: column; gap: 14px; }
+.rwa-form p { margin: 0; }
+.rwa-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.rwa-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+.rwa-stat b { font: 700 24px var(--display); }
+.rwa-flag { color: #ffb36b; font-weight: 700; }
+.rwa-table-wrap { overflow-x: auto; }
+.rwa-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rwa-table th, .rwa-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.rwa-table th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.rwa-mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+#status.warn, #key-status.warn, #csv-status.warn, #connect-status.warn { color: #ff9f9f; }
+#panels:not([hidden]) { display: flex; flex-direction: column; gap: 18px; margin-top: 18px; }

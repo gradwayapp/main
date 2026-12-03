@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rewards Admin · GradWay</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d1322">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@600&display=swap">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/advertise.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="ad-page admin-page">
+  <div class="glow" aria-hidden="true"></div>
+  <main class="ad-main admin-main">
+    <a class="ad-back" href="./">← GradWay</a>
+    <header>
+      <p class="eyebrow gold">GradWay team</p>
+      <h1 class="admin-title">Rewards</h1>
+      <p class="muted">Turn Rewards on for a campus, approve gift cards, and see what was given out (for settling with the bookstore).</p>
+    </header>
+
+    <section class="ad-step card glass">
+      <h2><span class="import-num">1</span> Sign in</h2>
+      <div class="ad-two">
+        <label class="field"><span>Campus</span><select id="campus"></select></label>
+        <label class="field"><span>Admin key <em>the "*" key in KEYS</em></span><input id="key" type="password" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <label class="admin-check"><input type="checkbox" id="remember"> Remember the key on this device</label>
+      <div class="admin-row"><button class="btn btn-gold" id="load" type="button">Load</button><span class="muted small" id="status" role="status"></span></div>
+    </section>
+
+    <div id="panels" hidden>
+      <section class="ad-step card glass" aria-labelledby="month-title">
+        <h2 id="month-title">This month</h2>
+        <div class="rwa-stats" id="stats"></div>
+        <div id="trips"></div>
+      </section>
+
+      <section class="ad-step card glass" aria-labelledby="pending-title">
+        <h2 id="pending-title">Gift cards waiting for approval</h2>
+        <p class="muted">Approve a card if the walks look real: steady trips over days, few rejected trips. Denying returns the student's points.</p>
+        <div class="admin-list" id="pending"></div>
+      </section>
+
+      <section class="ad-step card glass" aria-labelledby="settings-title">
+        <h2 id="settings-title">Campus settings</h2>
+        <form id="settings" novalidate class="rwa-form">
+          <label class="admin-check"><input type="checkbox" name="enabled"> Rewards are on at this campus</label>
+          <div class="ad-two">
+            <label class="field"><span>School email domains <em>comma-separated</em></span><input name="domains" placeholder="msstate.edu"></label>
+            <label class="field"><span>Time zone</span><input name="tz" placeholder="America/Chicago"></label>
+          </div>
+          <div class="ad-two">
+            <label class="field"><span>Bookstore name</span><input name="store" placeholder="Campus Bookstore"></label>
+            <label class="field"><span>Coffee reward place <em>blank = no coffee reward</em></span><input name="coffeePlace" placeholder="the Union coffee bar"></label>
+          </div>
+          <div class="ad-two">
+            <label class="field"><span>Bookstore discount (%)</span><input name="discountPercent" type="number" min="5" max="50" inputmode="numeric"></label>
+            <label class="field"><span>Gift card amount ($)</span><input name="cardAmount" type="number" min="5" max="200" inputmode="numeric"></label>
+            <label class="field"><span>Gift cards per month <em>budget cap</em></span><input name="cardsPerMonth" type="number" min="0" max="1000" inputmode="numeric"></label>
+          </div>
+          <p class="muted small" id="budget"></p>
+          <label class="field"><span>Residence halls for the Hall Cup <em>one per line; blank = no Hall Cup</em></span><textarea name="teams" rows="4"></textarea></label>
+          <label class="field"><span>Sponsor line <em>optional</em></span><input name="sponsor" maxlength="120" placeholder="Prizes funded by local businesses"></label>
+          <p class="form-error" id="settings-error" role="alert" hidden></p>
+          <div class="admin-row"><button class="btn btn-gold" type="submit">Save settings</button><span class="muted small" id="settings-status" role="status"></span></div>
+        </form>
+      </section>
+
+      <section class="ad-step card glass" aria-labelledby="key-title">
+        <h2 id="key-title">Register key</h2>
+        <p class="muted">Staff at the bookstore and coffee bar use this on <a href="register.html">register.html</a>. Making a new key stops the old one.</p>
+        <div class="admin-row"><button class="btn btn-glass" id="new-key" type="button">Make a new register key</button><span class="muted small" id="key-status" role="status"></span></div>
+        <p class="reg-code" id="new-key-value" hidden></p>
+      </section>
+
+      <section class="ad-step card glass" aria-labelledby="used-title">
+        <h2 id="used-title">Given out (last 60 days)</h2>
+        <div class="admin-row"><button class="btn btn-glass" id="copy-csv" type="button">Copy as CSV</button><span class="muted small" id="csv-status" role="status"></span></div>
+        <div class="rwa-table-wrap"><table class="rwa-table" id="used"></table></div>
+      </section>
+    </div>
+  </main>
+  <script src="config.js"></script>
+  <script type="module" src="js/rewards-admin.js"></script>
+</body>
+</html>

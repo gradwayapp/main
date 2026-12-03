@@ -24,16 +24,19 @@ import { parseICS, parsePasted } from "./schedule-import.js";
 import { ALERT_TYPES, alertsFor, loadAlerts } from "./alerts.js";
 import { leaveInfo, walkMinutesBetween, previousClass, buildICS } from "./reminders.js";
 import { playTour } from "./tour.js";
+import { storyPages } from "./story.js";
 import { initTips, queueTips, dismissTip } from "./tips.js";
 import { newTourId, bestOrder, encodeTour, decodeTour, googleMapsLinks, PATH_FACTOR, walkMinutesFor, ROAD_FACTOR, driveMinutesFor, tourMode } from "./tours.js";
 import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, roomLine } from "./building-codes.js";
 import { icon } from "./icons.js";
 import { qrSVG, qrPNG } from "./qr.js";
 import { warmParking, parkingNow, peakNow, garageFor, isParkingPlace } from "./parking.js";
+import { setupRewards, warmRewards, rewardsNow, rewardsCard, renderRewards, refreshMe, tripStarted, tripArrived, signedIn as rewardsSignedIn } from "./rewards.js";
 
 const config = window.GRADWAY_CONFIG;
 // "auto": the Campus Insights Worker also stores routes and serves calendar feeds.
-for (const key of ["routeCacheURL", "calendarFeedURL"]) if (config[key] === "auto" || config[key] === undefined) config[key] = config.insightsEndpoint || null;
+for (const key of ["routeCacheURL", "calendarFeedURL", "rewardsURL"]) if (config[key] === "auto" || config[key] === undefined) config[key] = config.insightsEndpoint || null;
+setupRewards(config.rewardsURL);
 const desktop = matchMedia("(min-width: 1000px)");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -63,7 +66,10 @@ const searchInput = $("#map-q");
 // MARK: - Boot
 
 async function boot() {
-  applyTheme(store.theme);
+  applyTheme(themeNow().mode);
+  // Light by day, dark from sunset to sunrise: check each minute and whenever GradWay comes back on screen.
+  setInterval(followSky, 60_000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) followSky(); });
   view.innerHTML = `<div class="loading" role="status"><div class="spinner"></div><p>Loading campuses…</p></div>`;
   const [{ campuses, isSample }] = await Promise.all([loadCampuses(config), loadSponsors(), loadDeals()]);
   state.campuses = campuses;
@@ -235,6 +241,18 @@ function pickMapPlace(place) {
   trackEvent("map-place", state.campus.name, place.name);
 }
 
+/** "The GradWay story": from Bully Walk at Mississippi State to GradWay. */
+const storyLook = () => state.campus || state.campuses?.find(c => /Mississippi State/.test(c.name)) || state.campuses?.[0];
+function startStory(campus = storyLook()) {
+  if (!campus || document.querySelector(".tour")) return Promise.resolve();
+  trackEvent("story-start", campus.name);
+  return playTour({
+    campus, reducedMotion: reducedMotion.matches, className: "is-story",
+    list: storyPages(state.campuses || []), label: "The GradWay story", closeLabel: "Close the story", lastLabel: "Explore GradWay",
+    track: (event, detail) => trackEvent(event.replace(/^tour/, "story"), campus.name, detail)
+  });
+}
+
 function startTour(campus = state.campus) {
   if (!campus || document.querySelector(".tour")) return Promise.resolve();
   trackEvent("tour-start", campus.name);
@@ -249,9 +267,13 @@ function startTour(campus = state.campus) {
 function applyCampus(campus) {
   state.campus = campus;
   store.campusName = campus.name;
+  // The theme follows this campus's sunrise and sunset.
+  if (campus.center) { try { localStorage.setItem("gradway.sunAt", JSON.stringify([campus.center.lat, campus.center.lng])); } catch { /* private mode */ } followSky(); }
   recordVisit();
   // Visitor and hourly parking (rates, ParkMobile zones), for the dashboard row and parking place cards.
   warmParking(campus.name, config.parkingURL).then(info => { if (info && state.campus?.name === campus.name) fillParkingSlot(); });
+  // GradWay Rewards: whether this campus has it (a small, cached request), for the dashboard card and arrivals.
+  warmRewards(campus.name).then(() => { if (state.campus?.name === campus.name) fillRewardsSlot(); });
   if (store.calendarFeed && store.calendarFeed.v !== 2) queueFeedUpdate(); // add the time zone to feeds made before it was sent
   const root = document.documentElement.style;
   root.setProperty("--campus", campus.theme);
@@ -316,6 +338,15 @@ function render() {
     return render();
   }
 
+  // The GradWay story link (#/story), for the partners page, emails and pitches. Works before a campus is picked.
+  if (route.name === "story") {
+    const look = storyLook();
+    history.replaceState(null, "", state.campus ? "#/" : "#/welcome");
+    render();
+    if (look) startStory(look);
+    return;
+  }
+
   if (!state.campus && !["campuses", "welcome", "confirm"].includes(route.name)) {
     history.replaceState(null, "", "#/welcome");
     return render();
@@ -327,7 +358,7 @@ function render() {
 
   document.body.dataset.route = route.name;
   // WCAG 2.4.2: the tab title names the screen, so a screen reader (and the tab bar) says where you are.
-  const screenTitles = { map: "Map", buildings: "Buildings", schedule: "My classes", import: "Import classes", tours: "Your tours", tour: "Tour", parking: "Visitor & hourly parking", campuses: "Choose your campus", welcome: "Welcome", confirm: "Your campus" };
+  const screenTitles = { map: "Map", buildings: "Buildings", schedule: "My classes", import: "Import classes", tours: "Your tours", tour: "Tour", parking: (state.campus && parkingNow(state.campus.name)?.title) || "Visitor & hourly parking", rewards: "Rewards", campuses: "Choose your campus", welcome: "Welcome", confirm: "Your campus" };
   document.title = [screenTitles[route.name], state.campus?.name, "GradWay"].filter(Boolean).join(" · ");
   const showsMap = route.name === "map" || (desktop.matches && state.campus && route.name !== "confirm");
   mapPane.hidden = !showsMap;
@@ -337,7 +368,8 @@ function render() {
 
   // The list the person came from (dashboard, buildings, classes) stays where it was:
   // beside the map on a wide screen, and one tap back on a phone.
-  const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, tour: () => renderTour(route.arg), parking: renderParking };
+  const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, tour: () => renderTour(route.arg), parking: renderParking,
+    rewards: () => renderRewards({ view, campus: state.campus, footer, track: trackEvent, isCurrent: () => state.renderedLeft === "rewards" && state.campus?.name === store.campusName }) };
   trackPage(route.name === "confirm" ? state.campuses.find(c => c.slug === route.arg) : state.campus,
     route.name === "map" ? (route.params.get("cat") ? `map/${route.params.get("cat")}` : route.params.get("q") ? "map/search" : "map") : route.name);
   const cameFrom = state.lastRouteName;
@@ -465,12 +497,25 @@ function parkingRow(info) {
   const parts = [pay && (pay.zones ? `${pay.provider} zones ${pay.zones}` : `Pay with ${pay.provider}`),
     info.garages?.length && `${info.garages.length} ${info.garages.length === 1 ? "garage" : (info.garageTitle || "").toLowerCase().includes("deck") ? "decks" : "garages"}`,
     pay?.zoneList && `zones for ${pay.zoneList.length} locations`,
-    info.places?.items?.length && `${info.places.items.length} visitor locations`,
+    info.places?.items?.length && `${info.places.items.length} visitor ${info.places.items.length === 1 ? "location" : "locations"}`,
+    info.summary,
     info.permit && "day permits",
     (pay?.rates?.length || info.permit?.rates?.length || info.garages?.some(g => g.rates || g.rateRows?.length)) && "rates"].filter(Boolean);
   const sub = parts.join(", ");
-  return `<a class="row row-middle" href="#/parking"><span class="row-icon">${icon("parking")}</span><span class="row-text"><span class="row-title">Visitor &amp; hourly parking</span><span class="row-sub">${h(sub.charAt(0).toUpperCase() + sub.slice(1))}</span></span>${icon("chevronRight", "row-chevron")}</a>`;
+  return `<a class="row row-middle" href="#/parking"><span class="row-icon">${icon("parking")}</span><span class="row-text"><span class="row-title">${h(info.title || "Visitor & hourly parking")}</span><span class="row-sub">${h(sub.charAt(0).toUpperCase() + sub.slice(1))}</span></span>${icon("chevronRight", "row-chevron")}</a>`;
 }
+/** The Rewards card: shown once the campus's Rewards settings are in, with fresh points when signed in. */
+let meCheckedAt = 0;
+function fillRewardsSlot() {
+  const slot = document.getElementById("rewards-slot");
+  if (!slot || !state.campus) return;
+  slot.innerHTML = rewardsCard(state.campus.name);
+  if (rewardsNow(state.campus.name)?.enabled && rewardsSignedIn() && Date.now() - meCheckedAt > 60_000) {
+    meCheckedAt = Date.now();
+    refreshMe().then(() => { const again = document.getElementById("rewards-slot"); if (again && state.campus) again.innerHTML = rewardsCard(state.campus.name); }).catch(() => {});
+  }
+}
+
 function fillParkingSlot() {
   const slot = document.getElementById("parking-slot");
   const info = parkingNow(state.campus?.name);
@@ -520,7 +565,7 @@ function renderParking() {
   }
   const header = `<header class="page-header">
       <a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a>
-      <div><p class="eyebrow accent">${h(campus.name)}</p><h1 class="page-title">Visitor &amp; hourly parking</h1></div>
+      <div><p class="eyebrow accent">${h(campus.name)}</p><h1 class="page-title">${h(info?.title || "Visitor & hourly parking")}</h1></div>
     </header>`;
   if (!info) {
     view.innerHTML = `${header}<section class="card glass"><p>GradWay doesn't have ${h(campus.name)}'s parking rates yet. Search <b>Parking</b> on the map to find lots and garages.</p><a class="btn btn-glass btn-block" href="#/map?cat=parking">${icon("parking")} Parking on the map</a></section>${footer()}`;
@@ -691,9 +736,29 @@ function showCodeChoices(hit) {
 
 // MARK: - Light and dark
 
+// Auto by default: light from sunrise to sunset at the campus, dark after (js/theme-boot.js does the sky math).
+// Tapping the button switches to the other look until the next sunrise or sunset.
+const themeNow = () => window.gradwayTheme?.current() || { mode: "dark", auto: true, nextName: "sunrise" };
+function themeLabel(c = themeNow()) {
+  const other = c.mode === "light" ? "dark" : "light";
+  return c.auto ? `Switch to ${other} theme until ${c.nextName}` : `Switch back to automatic ${other === "light" ? "light" : "dark"} theme`;
+}
+/** Tells screen readers about a change that has no other text on screen. */
+function announce(text) {
+  let live = document.getElementById("gw-announce");
+  if (!live) { live = document.createElement("p"); live.id = "gw-announce"; live.className = "sr-only"; live.setAttribute("role", "status"); document.body.append(live); }
+  live.textContent = "";
+  setTimeout(() => { live.textContent = text; }, 50);
+}
+function followSky() {
+  const mode = themeNow().mode;
+  if ((document.documentElement.dataset.theme === "light" ? "light" : "dark") !== mode) applyTheme(mode, true);
+  else document.querySelectorAll(".theme-btn").forEach(b => { b.setAttribute("aria-label", themeLabel()); b.title = themeLabel(); });
+}
+
 function themeButton() {
-  const light = store.theme === "light";
-  return `<button class="theme-btn" data-action="theme" aria-label="${light ? "Switch to dark theme" : "Switch to light theme"}" title="${light ? "Dark theme" : "Light theme"}">
+  const label = themeLabel();
+  return `<button class="theme-btn" data-action="theme" aria-label="${label}" title="${label}">
     <span class="icon theme-moon">${icon("moon")}</span><span class="icon theme-sun">${icon("sun")}</span></button>`;
 }
 
@@ -706,10 +771,7 @@ function applyTheme(theme, animate = false) {
   if (theme === "light") root.dataset.theme = "light"; else delete root.dataset.theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#fbf9f4" : "#0d1322");
   document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", theme === "light" ? "light" : "dark");
-  document.querySelectorAll(".theme-btn").forEach(b => {
-    b.setAttribute("aria-label", theme === "light" ? "Switch to dark theme" : "Switch to light theme");
-    b.title = theme === "light" ? "Dark theme" : "Light theme";
-  });
+  document.querySelectorAll(".theme-btn").forEach(b => { b.setAttribute("aria-label", themeLabel()); b.title = themeLabel(); });
 }
 
 /** "Find breakfast" in the morning, "Find lunch" at midday, and so on. */
@@ -756,14 +818,15 @@ function installCard() {
       <div><p class="eyebrow">No app store needed</p>
       <p class="install-title">Add GradWay to your home screen</p>
       <p class="muted">It opens full screen like an app. The Android app is on the way.</p>
-      <button class="btn btn-gold" data-action="install">${icon("install")} Install</button></div></div>`;
+      <div class="install-actions"><button class="btn btn-gold" data-action="install">${icon("install")} Install</button><a class="btn btn-glass" href="university.html#install-app">How it works</a></div></div></div>`;
   }
   if (isAndroid) {
     return `<div class="card install">${close}
       <span class="install-icon">${icon("install")}</span>
       <div><p class="eyebrow">Using Android?</p>
       <p class="install-title">Keep GradWay on your home screen</p>
-      <p class="muted">Open your browser menu and choose <strong>Add to Home screen</strong> or <strong>Install app</strong>.</p></div></div>`;
+      <p class="muted">It takes a few taps in your browser's menu, and it's a little different in each browser.</p>
+      <a class="btn btn-gold" href="university.html#install-app">${icon("play")} Show me how</a></div></div>`;
   }
   return `<div class="card install">${close}
     <span class="install-icon">${icon("apple")}</span>
@@ -832,6 +895,8 @@ function renderDashboard() {
 
     ${installCard()}
 
+    ${visitor ? "" : `<div id="rewards-slot" class="rewards-slot">${rewardsCard(campus.name)}</div>`}
+
     ${dealsOfMonthCard()}
 
     ${dealsSection(campus)}
@@ -851,6 +916,7 @@ function renderDashboard() {
 
     ${section(visitor ? "Help" : "Student Help", `<div class="rows">
       <button class="row row-first" data-action="tour"><span class="row-icon">${icon("play")}</span><span class="row-text"><span class="row-title">See how GradWay works</span><span class="row-sub">A one-minute tour of the dashboard and map</span></span>${icon("chevronRight", "row-chevron")}</button>
+      <button class="row row-middle" data-action="story"><span class="row-icon">${icon("sparkle")}</span><span class="row-text"><span class="row-title">The GradWay story</span><span class="row-sub">From Bully Walk at Mississippi State to GradWay, made in Mississippi</span></span>${icon("chevronRight", "row-chevron")}</button>
       ${visitor ? "" : tourRow("middle", "Create your own tour", "Pick buildings, play an animated walking or driving tour, share it")}
       ${config.universityURL ? `<a class="row row-middle" href="${h(config.universityURL)}"><span class="row-icon">${icon("book")}</span><span class="row-text"><span class="row-title">GradWay University</span><span class="row-sub">Short animated lessons for students and parents</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
       ${!visitor ? `<a class="row row-middle" href="#/schedule"><span class="row-icon">${icon("clock")}</span><span class="row-text"><span class="row-title">Plan your class day</span><span class="row-sub">My classes, imports and leave-by reminders</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
@@ -866,6 +932,7 @@ function renderDashboard() {
   showWeather();
   showAlerts();
   if (next.cls) updateLeaveLine(next.cls);
+  if (!visitor) fillRewardsSlot();
 }
 
 // MARK: - Leave-by reminders
@@ -1911,7 +1978,8 @@ function renderWelcome() {
     <ul class="welcome-features">${features.map(([iconName, title, text]) => `
       <li class="glass"><span class="row-icon gold-icon">${icon(iconName)}</span><strong>${title}</strong><span class="muted small">${text}</span></li>`).join("")}
     </ul>
-    <p class="muted small center">Using Android? Open GradWay in Chrome and choose <strong>Install app</strong> to keep it on your home screen.</p>
+    <p class="center"><button class="link-btn" type="button" data-action="story">${icon("sparkle")} Watch the GradWay story: from Bully Walk at MSU to today</button></p>
+    <p class="muted small center">Using Android? <a href="university.html#install-app">See how to put GradWay on your home screen</a> in Chrome, Samsung Internet, Firefox, Edge or DuckDuckGo.</p>
     ${footer()}
   `;
 }
@@ -2417,6 +2485,8 @@ function setupNavigation() {
       state.userPosition = from;
       return travelRoute(config, plan.mode, from, plan.item, signal, { stepFree: plan.stepFree });
     },
+    onStart: info => tripStarted({ ...info, campusName: state.campus?.name }),
+    onArrive: info => tripArrived({ ...info, campusName: state.campus?.name }),
     onEnd: ({ arrived, position }) => {
       const item = state.navPlan?.item;
       if (position) { state.userPosition = position; state.userPositionAt = Date.now(); state.map?.showUser(position); }
@@ -3797,6 +3867,7 @@ function onClick(event) {
     case "calendar-feed-off": stopCalendarFeed(target); break;
     case "copy-calendar": copyCalendarLink(target); break;
     case "tour": startTour(); break;
+    case "story": startStory(); break;
     case "step-free": {
       store.stepFree = !store.stepFree;
       target.classList.toggle("is-on", store.stepFree);
@@ -3812,10 +3883,10 @@ function onClick(event) {
       break;
     }
     case "theme": {
-      const next = store.theme === "light" ? "dark" : "light";
-      store.theme = next;
-      applyTheme(next, true);
-      trackEvent("theme", next);
+      const now = window.gradwayTheme ? window.gradwayTheme.toggle() : { mode: "dark", auto: true };
+      applyTheme(now.mode, true);
+      announce(now.auto ? `${now.mode === "light" ? "Light" : "Dark"} theme. Automatic: it changes at ${now.nextName}.` : `${now.mode === "light" ? "Light" : "Dark"} theme until ${now.nextName}.`);
+      trackEvent("theme", now.auto ? `auto-${now.mode}` : now.mode);
       break;
     }
     case "dismiss-alert": {

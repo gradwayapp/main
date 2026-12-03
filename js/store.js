@@ -83,6 +83,12 @@ export const store = {
   get navVoice() { return read("navVoice", true); },
   set navVoice(value) { write("navVoice", Boolean(value)); },
 
+  /** GradWay Rewards: this device's sign-in token, and the last numbers seen (shown while new ones load). */
+  get rewardsToken() { return read("rewardsToken", null); },
+  set rewardsToken(value) { write("rewardsToken", value); },
+  get rewardsMe() { return read("rewardsMe", null); },
+  set rewardsMe(value) { write("rewardsMe", value); },
+
   get installDismissed() { return read("installDismissed", false); },
   set installDismissed(value) { write("installDismissed", value); }
 };

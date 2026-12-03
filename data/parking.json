@@ -882,6 +882,115 @@
           "https://parking.arizona.edu/parking/passport-parking-app/"
         ]
       ]
+    },
+    "Hinds Community College": {
+      "checked": "2026-12-03",
+      "tz": "America/Chicago",
+      "title": "Visitor parking",
+      "source": "https://www.hindscc.edu/visit/campus-visit/visit-the-raymond-campus",
+      "office": {
+        "name": "Hinds Campus Police (Raymond)",
+        "phone": "601-708-3331"
+      },
+      "intro": "On the Raymond campus, visitors park in the lots marked V on the campus map. For an appointment or a tour, park in front of the Enrollment Center in Jenkins Hall or in front of Cain-Cochran Hall, and arrive 15 minutes early to check in.",
+      "summary": "lots marked V",
+      "places": {
+        "title": "Where visitors park",
+        "items": [
+          {
+            "name": "Adam Jenkins Jr. Hall",
+            "note": "Enrollment Center · check in at the front desk"
+          },
+          {
+            "name": "Cain-Cochran Hall",
+            "note": "Parking in front of the building"
+          }
+        ],
+        "footnote": "On the campus map, V is visitor parking, C commuter, S faculty and staff, and W and M residence halls. Campus Police is on the lower level of the Student Union; emergencies 601-857-3911."
+      },
+      "links": [
+        [
+          "Visit the Raymond Campus",
+          "https://www.hindscc.edu/visit/campus-visit/visit-the-raymond-campus"
+        ],
+        [
+          "Raymond campus map (PDF)",
+          "https://hub.hindscc.edu/hubfs/Documents/Campus_Maps/RY.pdf"
+        ],
+        [
+          "Campus Police",
+          "https://www.hindscc.edu/offices/campus-police"
+        ]
+      ]
+    },
+    "Tougaloo College": {
+      "checked": "2026-12-03",
+      "tz": "America/Chicago",
+      "title": "Visitor parking",
+      "source": "https://www.tougaloo.edu/node/174",
+      "office": {
+        "name": "Tougaloo Public Safety",
+        "phone": "601-977-7829"
+      },
+      "intro": "Visitor parking is Lot S at the Robert O. Wilder Building (the Mansion). The college's traffic rules apply to visitors and say every vehicle on campus needs a current decal, so call Public Safety before a long visit.",
+      "summary": "Lot S",
+      "places": {
+        "title": "Where visitors park",
+        "items": [
+          {
+            "name": "Robert O. Wilder Building",
+            "note": "Lot S · visitor parking"
+          }
+        ],
+        "footnote": "Unregistered or unauthorized vehicles can be towed at the owner's cost. Fines run $25–$50 and are paid at the Cashier's window in the Blackmon Administration Building. Public Safety emergencies: 601-977-7857, 24 hours."
+      },
+      "links": [
+        [
+          "Traffic rules & regulations",
+          "https://www.tougaloo.edu/node/174"
+        ],
+        [
+          "Public Safety",
+          "https://www.tougaloo.edu/department-public-safety"
+        ],
+        [
+          "Campus map",
+          "https://www.tougaloo.edu/campus-map"
+        ]
+      ]
+    },
+    "Mississippi University for Women": {
+      "checked": "2026-12-03",
+      "tz": "America/Chicago",
+      "title": "Visitor parking",
+      "source": "https://www.muw.edu/police/traffic/",
+      "office": {
+        "name": "MUW Police Department",
+        "phone": "(662) 241-7777",
+        "email": "muwpolice@muw.edu"
+      },
+      "intro": "The W doesn't publish visitor lots, and a space isn't guaranteed. Stay out of reserved spaces, accessible spaces without a placard, fire lanes and no-parking zones. Staying 8 hours or longer? Get a temporary decal from the MUW Police Department in McDevitt Hall.",
+      "summary": "temporary decals",
+      "places": {
+        "title": "Temporary decals",
+        "items": [
+          {
+            "name": "McDevitt Hall",
+            "note": "MUW Police · for stays from 8 hours up to 14 days, two a school year"
+          }
+        ],
+        "footnote": "Traffic fines range from $50 to $200."
+      },
+      "links": [
+        [
+          "Traffic & parking",
+          "https://www.muw.edu/police/traffic/"
+        ],
+        [
+          "Campus map",
+          "https://www.muw.edu/campusmap"
+        ]
+      ]
     }
   }
 }

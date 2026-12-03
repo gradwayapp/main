@@ -136,16 +136,16 @@ function pages(campus, visitor) {
  * Shows the walkthrough. Resolves when it closes, with how far they got.
  * options: { campus, visitor, reducedMotion: boolean, track(event, detail) }
  */
-export function playTour({ campus, visitor = false, reducedMotion = false, track = () => {} }) {
+export function playTour({ campus, visitor = false, reducedMotion = false, track = () => {}, list: custom, label = "How GradWay works", closeLabel = "Close the tour", lastLabel = "Get started", pageMs = PAGE_MS, className = "" }) {
   return new Promise(resolve => {
-    const list = pages(campus, visitor);
+    const list = custom || pages(campus, visitor);
     let index = 0, timer = null, startedAt = 0, elapsed = 0, paused = false, holding = null;
     const opener = document.activeElement;
     const root = document.createElement("div");
-    root.className = `tour${reducedMotion ? " is-still" : ""}`;
+    root.className = `tour${className ? ` ${className}` : ""}${reducedMotion ? " is-still" : ""}`;
     root.setAttribute("role", "dialog");
     root.setAttribute("aria-modal", "true");
-    root.setAttribute("aria-label", "How GradWay works");
+    root.setAttribute("aria-label", label);
     root.style.cssText = `--campus:${campus.theme};--campus-rgb:${campus.themeRGB};--accent:${campus.accent}`;
     root.innerHTML = `
       <div class="tour-story">
@@ -153,7 +153,7 @@ export function playTour({ campus, visitor = false, reducedMotion = false, track
         <div class="tour-top">
           <span class="tour-brand"><img src="icons/icon-192.png" alt="">GradWay</span>
           <button class="tour-pause" type="button" aria-label="Pause">${icon("pause")}</button>
-          <button class="tour-close" type="button" aria-label="Close the tour">${icon("close")}</button>
+          <button class="tour-close" type="button" aria-label="${h(closeLabel)}">${icon("close")}</button>
         </div>
         <div class="tour-stage" aria-hidden="true"></div>
         <div class="tour-copy" aria-live="polite"></div>
@@ -178,7 +178,8 @@ export function playTour({ campus, visitor = false, reducedMotion = false, track
       const page = list[index];
       stage.innerHTML = page.scene;
       copy.innerHTML = `<p class="eyebrow gold">${h(page.eyebrow)}</p><h2>${h(page.title)}</h2><p>${h(page.body)}</p>`;
-      nextButton.textContent = page.last ? "Get started" : "Next";
+      nextButton.textContent = page.last ? lastLabel : "Next";
+      root.dataset.page = page.id || String(index + 1);
       root.querySelector(".tour-prev").disabled = index === 0;
       bars.forEach((bar, k) => { bar.style.transition = "none"; bar.style.width = k < index ? "100%" : "0%"; });
       const typing = stage.querySelector(".typing");
@@ -193,9 +194,18 @@ export function playTour({ campus, visitor = false, reducedMotion = false, track
           if (n <= 9) clearInterval(t);
         }, 1600);
       }
+      for (const counter of stage.querySelectorAll("[data-count]")) countUp(counter);
       track("tour-page", String(index + 1));
       elapsed = 0;
       start();
+    }
+
+    function countUp(el) {
+      const to = Number(el.dataset.count), fmt = n => Math.round(n).toLocaleString("en-US");
+      if (reducedMotion) { el.textContent = fmt(to) + (el.dataset.suffix || ""); return; }
+      const began = performance.now(), ms = 2200;
+      const step = now => { if (!document.body.contains(el)) return; const t = Math.min(1, (now - began) / ms); el.textContent = fmt(to * (1 - Math.pow(1 - t, 3))) + (t === 1 ? el.dataset.suffix || "" : ""); if (t < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
     }
 
     function typeText(el) {
@@ -210,7 +220,7 @@ export function playTour({ campus, visitor = false, reducedMotion = false, track
       clearTimeout(timer);
       if (paused) return;
       const bar = bars[index];
-      const remaining = PAGE_MS - elapsed;
+      const remaining = (list[index].ms || pageMs) - elapsed;
       startedAt = performance.now();
       requestAnimationFrame(() => {
         bar.style.transition = `width ${remaining}ms linear`;

@@ -85,3 +85,31 @@ CREATE TABLE IF NOT EXISTS calendars (id TEXT PRIMARY KEY, token TEXT NOT NULL, 
 
 Nothing changes in `config.js`: `routeCacheURL` and `calendarFeedURL` are `"auto"`, which uses `insightsEndpoint`.
 Until `insightsEndpoint` is set, routes go straight to the routing servers and the schedule offers a one-time calendar file.
+
+## GradWay Rewards
+
+Students earn points for walks they finish with GradWay's directions and trade them in at the campus bookstore.
+The points are kept here, in D1, so they can't be edited on a phone. Each trip is checked with the server's
+own clock (it must start 0.15 mi or more away, end within 120 m of the place, take 2+ minutes and go at
+walking speed), and its starting point is deleted when it ends.
+
+**The rules** (top of the "GradWay Rewards" section in `insights-worker.js`): 50 points a walk + 100 a mile,
+bikes half; 3 earning walks and 250 points a day; each place once a day; +100 every 7-day streak.
+Rewards: free coffee 1,500 (only if a coffee place is set), bookstore discount 4,000, gift card 12,000
+(once a term, after 20 walks and 14 days, approved by you, capped per campus per month).
+
+### Turn it on
+
+1. Add the tables (once): Cloudflare dashboard → **D1** → `gradway-insights` → **Console**, paste all of
+   `rewards.sql`, **Execute**. (Or `wrangler d1 execute gradway-insights --remote --file=rewards.sql`.)
+2. Worker → **Settings → Variables and Secrets**, add:
+   - `REWARDS_PEPPER` (Secret): a long random string. Set it once and never change it; it scrambles emails.
+   - For testing: `REWARDS_DEV` = `1`. Sign-in codes then show on screen instead of being emailed.
+     **Remove it before real students use Rewards**, or anyone could sign in with any school address.
+   - For real email: `RESEND_API_KEY` (Secret) from resend.com, and `REWARDS_FROM` like
+     `GradWay Rewards <rewards@gradwayapp.com>`. Resend needs your own domain, so this comes after the
+     domain and Cloudflare setup. With these set, test mode turns off by itself.
+3. Paste the new `insights-worker.js` into the Worker and **Deploy**.
+4. Open `rewards-admin.html`, sign in with your `*` admin key, pick the campus, fill in the settings
+   (school email domain, bookstore, gift cards per month) and tick "Rewards are on".
+5. Make a register key there and give it to the bookstore for `register.html`.

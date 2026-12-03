@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rewards Register · GradWay</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d1322">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@600&display=swap">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/advertise.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="ad-page admin-page">
+  <div class="glow" aria-hidden="true"></div>
+  <main class="ad-main admin-main">
+    <header>
+      <p class="eyebrow gold">GradWay Rewards</p>
+      <h1 class="admin-title">Register</h1>
+      <p class="muted">For bookstore and coffee bar staff: check a student's GradWay Rewards code, give the reward, then mark the code as used.</p>
+    </header>
+
+    <section class="ad-step card glass" id="connect">
+      <h2><span class="import-num">1</span> Connect this register</h2>
+      <label class="field"><span>Campus</span><select id="campus"></select></label>
+      <label class="field"><span>Register key <em>from GradWay</em></span><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="reg_…"></label>
+      <label class="admin-check"><input type="checkbox" id="remember" checked> Remember on this device</label>
+      <div class="admin-row"><button class="btn btn-gold" id="connect-btn" type="button">Connect</button><span class="muted small" id="connect-status" role="status"></span></div>
+    </section>
+
+    <section class="ad-step card glass" id="check" hidden>
+      <h2><span class="import-num">2</span> Check a code</h2>
+      <form id="check-form" class="reg-form" novalidate>
+        <label class="field"><span>Code on the student's phone</span><input id="code" class="reg-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="GW-XXXX-XXXX" aria-describedby="check-hint"></label>
+        <p class="muted small" id="check-hint">Letters and numbers only; dashes and spaces don't matter.</p>
+        <button class="btn btn-gold btn-block" type="submit">Check code</button>
+      </form>
+      <div id="result" aria-live="polite"></div>
+    </section>
+
+    <section class="ad-step card glass" id="how">
+      <h2>Giving a reward</h2>
+      <ol class="admin-steps">
+        <li>Ask the student to open <b>GradWay → Rewards</b> and show the code under "Your codes".</li>
+        <li>Check it here. Only a code marked <b>Ready</b> can be used, once.</li>
+        <li>Give the reward: the discount at checkout, the coffee, or a store gift card for the amount shown.</li>
+        <li>Tap <b>Mark as used</b>. GradWay settles gift cards and coffee with your store each month from this record, as in your partner agreement.</li>
+      </ol>
+      <p class="muted small">Rewards have no cash value and can't be exchanged for cash. Questions: oaklandsoftwareco@gmail.com</p>
+    </section>
+    <p class="muted small center" id="used-here" hidden></p>
+  </main>
+  <script src="config.js"></script>
+  <script type="module" src="js/register.js"></script>
+</body>
+</html>

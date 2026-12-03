@@ -328,3 +328,61 @@ html[data-theme="light"] .gu-narrate.is-on .icon { color: #8a5e12; }
 .gu-speed label:has(input:focus-visible), .gu-voice-sample:focus-visible, .gu-voice-field select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .gu-voice-sample { justify-self: start; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--paper); font: inherit; font-weight: 600; cursor: pointer; }
 html[data-theme="light"] .gu-voice-field select { background: #fff; color: #1b2238; border-color: rgb(27 34 56 / .55); }
+
+/* MARK: Browser picker (the home screen lesson) */
+.gu-player-head > div:first-child { min-width: 0; }
+.gu-browsers { margin: 10px 0 0; padding: 0; border: 0; min-width: 0; }
+.gu-browsers[hidden] { display: none; }
+.gu-browsers legend { font-size: 13px; font-weight: 700; color: var(--muted); padding: 0; margin-bottom: 6px; }
+.gu-browser-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.gu-browser-list label { position: relative; display: inline-grid; place-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.gu-browser-list input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.gu-browser-list label:has(input:checked) { border-color: var(--gold); background: rgb(228 180 99 / .14); color: var(--paper); }
+.gu-browser-list label:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* MARK: Mock browser, install dialog and home screen */
+.m-inbrowser { background: #0d1322; display: flex; flex-direction: column; }
+.m-bstatus { background: #f4f2ec; color: #1b2238; }
+.m-bbar { display: flex; align-items: center; gap: 6px; padding: 4px 8px 8px; background: #f4f2ec; }
+.m-burl { flex: 1; min-width: 0; padding: 6px 9px; border-radius: 999px; background: #e3e0d8; color: #1b2238; font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-burl .icon { color: #2a8a52; width: 11px; height: 11px; }
+.m-bbtn { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; color: #1b2238; }
+.m-kebab, .m-dots { display: flex; gap: 2.5px; }
+.m-kebab { flex-direction: column; }
+.m-kebab i, .m-dots i { width: 3.5px; height: 3.5px; border-radius: 50%; background: currentColor; display: block; }
+.m-burger { display: flex; flex-direction: column; gap: 3px; }
+.m-burger i { width: 13px; height: 2px; border-radius: 1px; background: currentColor; display: block; }
+.m-bpage { position: relative; flex: 1; overflow: hidden; }
+.m-embedded { position: absolute; inset: 0; overflow: hidden; color: #f6f1e7; background: linear-gradient(180deg, color-mix(in srgb, var(--m-campus, #6e1e28) 55%, #0d1322) 0%, #0d1322 34%, #0a0f1c 100%); }
+.m-embedded .m-status { display: none; }
+.m-btool { display: flex; justify-content: space-around; align-items: center; padding: 6px 8px 16px; background: #f4f2ec; color: #1b2238; }
+.m-btool > span { display: grid; place-items: center; width: 26px; height: 26px; }
+.m-btabs { border: 1.5px solid #1b2238; border-radius: 6px; width: 17px !important; height: 17px !important; font-size: 9px; font-weight: 700; }
+.m-scrim.light { background: rgb(5 8 18 / .35); }
+.m-bmenu { position: absolute; top: 44px; right: 8px; width: 62%; padding: 6px 0; border-radius: 12px; background: #fff; color: #1b2238; box-shadow: 0 10px 30px rgb(0 0 0 / .35); animation: m-fade .25s ease both; }
+.m-bsheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 8px 22px; border-radius: 18px 18px 0 0; background: #fff; color: #1b2238; animation: m-up .35s cubic-bezier(.2, .9, .3, 1) both; }
+.m-bsheet-title { margin: 0 8px 6px; font-weight: 700; font-size: 11px; color: #5b6478; }
+.m-bitem { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 11px; border-radius: 8px; }
+.m-bitem.is-target { background: rgb(228 180 99 / .28); font-weight: 700; }
+.m-bdialog { position: absolute; left: 18px; right: 18px; top: 34%; padding: 14px; border-radius: 18px; background: #fff; color: #1b2238; box-shadow: 0 16px 40px rgb(0 0 0 / .4); animation: m-fade .25s ease both; display: flex; flex-direction: column; gap: 8px; }
+.m-bdialog-title { margin: 0; font-weight: 700; font-size: 13px; }
+.m-bdialog-app, .m-iosadd-card { display: flex; align-items: center; gap: 9px; }
+.m-bdialog-app small, .m-iosadd-card small { display: block; color: #5b6478; font-size: 9.5px; }
+.m-appicon { width: 34px; height: 34px; border-radius: 9px; flex: none; }
+.m-bdialog-btns { display: flex; justify-content: flex-end; gap: 16px; font-weight: 700; font-size: 11.5px; color: #2f5fd0; padding-top: 4px; }
+.m-bdialog-ok { padding: 4px 8px; border-radius: 8px; }
+.m-iosadd { position: absolute; inset: 0; background: #eef0f4; color: #1b2238; padding-top: 36px; display: flex; flex-direction: column; gap: 10px; animation: m-up .35s cubic-bezier(.2, .9, .3, 1) both; }
+.m-iosadd-bar { display: flex; justify-content: space-between; align-items: center; padding: 0 12px; font-size: 11px; color: #2f5fd0; }
+.m-iosadd-bar b { color: #1b2238; }
+.m-iosadd-add { font-weight: 700; padding: 3px 6px; border-radius: 8px; }
+.m-iosadd-card { margin: 0 12px; padding: 10px; border-radius: 12px; background: #fff; }
+.m-iosadd-row { justify-content: space-between; font-size: 11px; }
+.m-home { background: radial-gradient(120% 70% at 30% 10%, #2c4a7a 0%, #16213b 45%, #0b1020 100%); display: flex; flex-direction: column; }
+.m-home-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 6px; padding: 26px 14px; }
+.m-home-app { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.m-home-app small { font-size: 9px; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / .5); }
+.m-home-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: rgb(255 255 255 / .16); color: #fff; }
+.m-home-icon.img { padding: 0; object-fit: cover; }
+.m-home-app.is-new .m-home-icon { box-shadow: 0 0 0 2px #e4b463, 0 6px 18px rgb(228 180 99 / .45); }
+.m-home-dock { margin: auto 12px 18px; padding: 10px; border-radius: 22px; background: rgb(255 255 255 / .14); display: flex; justify-content: space-around; }
+.gu-player-head:has(.gu-browsers:not([hidden])) { position: static; }

@@ -2,18 +2,20 @@
 // online (like the iPhone app) and falls back to the last copy offline.
 // Map tiles and searches are never cached here.
 
-const VERSION = "gradway-web-v46";
+const VERSION = "gradway-web-v50";
 const SHELL = [
   "./",
   "index.html",
   "config.js",
   "css/app.css",
   "js/app.js",
+  "js/theme-boot.js",
   "js/data.js",
   "js/search.js",
   "js/map.js",
   "js/route.js",
   "js/nav.js",
+  "js/rewards.js",
   "data/enrollment.json",
   "js/weather.js",
   "js/hours.js",
@@ -37,6 +39,7 @@ const SHELL = [
   "js/alerts.js",
   "js/reminders.js",
   "js/tour.js",
+  "js/story.js",
   "js/tips.js",
   "js/tours.js",
   "js/ics.js",

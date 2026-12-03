@@ -24,10 +24,8 @@
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
   <link rel="stylesheet" href="css/app.css">
-  <script>
-    // Light or dark before the page draws, so it never flashes the wrong theme.
-    try { if (JSON.parse(localStorage.getItem("gradway.theme")) === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}
-  </script>
+  <!-- Light by day, dark from sunset to sunrise, before the page draws. -->
+  <script src="js/theme-boot.js"></script>
 </head>
 <body data-route="dashboard">
   <div class="glow" aria-hidden="true"></div>

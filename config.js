@@ -50,6 +50,8 @@ window.GRADWAY_CONFIG = {
   // and the schedule offers a one-time calendar file instead of a feed); or another Worker's address.
   routeCacheURL: "auto",
   calendarFeedURL: "auto",
+  // GradWay Rewards (points for walks, bookstore rewards): "auto" = the same Worker; null = off. Turn it on per campus in rewards-admin.html.
+  rewardsURL: "auto",
 
   // Campus alerts at the top of the dashboard. Edit them with alerts-editor.html, which
   // publishes this file to the GitHub repository below.

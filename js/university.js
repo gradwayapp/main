@@ -250,6 +250,112 @@ function portal() {
   </div>`;
 }
 
+// MARK: - Installing GradWay: the browser around the app, its menu, the install question, the home screen
+
+const BROWSERS = {
+  chrome: { label: "Chrome", menu: "kebab", place: "top", items: ["New tab", "New Incognito tab", "History", "Downloads", "Bookmarks", "Share…", "Add to home screen", "Desktop site"], add: "Add to home screen" },
+  samsung: { label: "Samsung Internet", menu: "burger", place: "bottom", items: ["Bookmarks", "Downloads", "History", "Add page to", "Share", "Settings"], add: "Add page to", sub: ["Bookmarks", "Quick access", "Home screen"], subAdd: "Home screen" },
+  firefox: { label: "Firefox", menu: "kebab", place: "top", items: ["Bookmarks", "History", "Downloads", "Find in page", "Add to Home screen", "Settings"], add: "Add to Home screen" },
+  edge: { label: "Edge", menu: "dots", place: "bottom", items: ["Favorites", "History", "Downloads", "Share", "Add to phone", "Settings"], add: "Add to phone" },
+  duckduckgo: { label: "DuckDuckGo", menu: "kebab", place: "top", items: ["New tab", "Bookmarks", "Add bookmark", "Share", "Add to Home Screen", "Settings"], add: "Add to Home Screen" },
+  safari: { label: "iPhone & iPad", menu: "share", place: "bottom", items: ["Copy", "Add to Reading List", "Add Bookmark", "Add to Favorites", "Find on Page", "Add to Home Screen"], add: "Add to Home Screen", ios: true }
+};
+const BROWSER_ORDER = ["chrome", "samsung", "firefox", "edge", "duckduckgo", "safari"];
+
+/** Which browser this is, so the install lesson starts on the right steps. */
+function detectBrowser() {
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "safari";
+  if (/SamsungBrowser/.test(ua)) return "samsung";
+  if (/DuckDuckGo/i.test(ua)) return "duckduckgo";
+  if (/EdgA|Edg\//.test(ua)) return "edge";
+  if (/Firefox|FxiOS/.test(ua)) return "firefox";
+  return "chrome";
+}
+
+const menuButton = b => b.menu === "share" ? `<span class="m-bbtn" data-t="menu">${I("share")}</span>`
+  : `<span class="m-bbtn" data-t="menu"><span class="m-${b.menu}" aria-hidden="true"><i></i><i></i><i></i></span></span>`;
+
+/** GradWay open in a phone browser. o: menu (show its menu), sub (Samsung's second menu), dialog, ios */
+function browserScreen(id, o = {}) {
+  const b = BROWSERS[id];
+  const urlBar = `<div class="m-bbar"><span class="m-burl">${I("shield")} gradwayapp.github.io/main</span>${b.place === "top" ? menuButton(b) : ""}</div>`;
+  const toolbar = b.place === "bottom" ? `<div class="m-btool"><span>${I("chevronLeft")}</span><span>${I("chevronRight")}</span>${b.ios ? menuButton(b) : "<span>" + I("plus") + "</span>"}<span class="m-btabs">2</span>${b.ios ? `<span class="m-bbtn"><span class="m-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>` : menuButton(b)}</div>` : "";
+  const list = (items, add) => items.map(x => `<div class="m-bitem ${x === add ? "is-target" : ""}" ${x === add ? 'data-t="add"' : ""}>${h(x)}</div>`).join("");
+  const menu = !o.menu ? "" : b.place === "top" && !b.ios
+    ? `<div class="m-scrim light"></div><div class="m-bmenu">${list(b.items, b.add)}</div>`
+    : `<div class="m-scrim light"></div><div class="m-bsheet">${b.ios ? `<p class="m-bsheet-title">gradwayapp.github.io</p>` : ""}${list(o.sub ? b.sub : b.items, o.sub ? b.subAdd : b.add)}</div>`;
+  const icon192 = `<img class="m-appicon" src="icons/icon-192.png" alt="">`;
+  const dialog = !o.dialog ? "" : b.ios
+    ? `<div class="m-iosadd"><div class="m-iosadd-bar"><span>Cancel</span><b>Add to Home Screen</b><span class="m-iosadd-add" data-t="confirm">Add</span></div>
+        <div class="m-iosadd-card">${icon192}<span><b>GradWay</b><small>gradwayapp.github.io</small></span></div>
+        <div class="m-iosadd-card m-iosadd-row"><span>Open as Web App</span><span class="m-switch is-on"></span></div></div>`
+    : `<div class="m-scrim"></div><div class="m-bdialog">
+        <p class="m-bdialog-title">${id === "chrome" ? "Add to home screen" : id === "edge" ? "Install app" : "Add to home screen"}</p>
+        <div class="m-bdialog-app">${icon192}<span><b>GradWay</b><small>gradwayapp.github.io</small></span></div>
+        ${id === "chrome" ? `<div class="m-bitem is-target" data-t="confirm">${I("install")} Install</div><div class="m-bitem">${I("plus")} Create shortcut</div>`
+          : `<div class="m-bdialog-btns"><span>Cancel</span><span class="m-bdialog-ok" data-t="confirm">${id === "edge" ? "Install" : "Add"}</span></div>`}
+      </div>`;
+  return `<div class="m-app m-inbrowser ${b.place === "bottom" ? "has-toolbar" : ""}">
+    <div class="m-bstatus">${statusBar()}</div>
+    ${urlBar}
+    <div class="m-bpage">${dash().replace('class="m-app m-dash', 'class="m-embedded m-dash')}</div>
+    ${toolbar}${menu}${dialog}
+  </div>`;
+}
+
+/** The phone's home screen with GradWay on it. */
+function homeScreen() {
+  const apps = [["phone", "Phone"], ["calendar", "Calendar"], ["clock", "Clock"], ["cloud", "Weather"], ["globe", "Browser"], ["bell", "Alerts"], ["coffee", "Café"], ["book", "Books"], ["pin", "Maps"], ["tag", "Shop"], ["shield", "Settings"]];
+  return `<div class="m-app m-home">
+    ${statusBar()}
+    <div class="m-home-grid">${apps.map(([ic, name]) => `<span class="m-home-app"><span class="m-home-icon">${I(ic)}</span><small>${name}</small></span>`).join("")}
+      <span class="m-home-app is-new" data-t="gradway"><img class="m-home-icon img" src="icons/icon-192.png" alt=""><small>GradWay</small></span></div>
+    <div class="m-home-dock">${["phone", "globe", "calendar", "pin"].map(ic => `<span class="m-home-icon">${I(ic)}</span>`).join("")}</div>
+  </div>`;
+}
+
+function installSteps(id) {
+  const b = BROWSERS[id];
+  const s = (screen, caption, more = {}) => ({ screen, caption, ...more });
+  const open = s(() => browserScreen(id), "", { tap: "menu" });
+  const home = s(() => homeScreen(), "GradWay is on your home screen now. If you don't see it, swipe up to your list of apps.", { tap: "gradway" });
+  const done = s(() => dash(), "Tap it and GradWay opens full screen, without the address bar, like any other app. Your classes and settings come with it.", { hold: 4200 });
+  if (id === "chrome") return [
+    { ...open, caption: "Open GradWay in Chrome and tap the three-dot menu at the top right." },
+    s(() => browserScreen(id, { menu: true }), "Tap Add to home screen. Some versions of Chrome call it Install app.", { tap: "add" }),
+    s(() => browserScreen(id, { dialog: true }), "Choose Install, not Create shortcut, so GradWay opens like an app. Then confirm.", { tap: "confirm" }),
+    home, done];
+  if (id === "samsung") return [
+    { ...open, caption: "Open GradWay in Samsung Internet and tap the menu button, the three lines at the bottom right. If you see an install icon in the address bar, you can tap that instead." },
+    s(() => browserScreen(id, { menu: true }), "Tap Add page to.", { tap: "add" }),
+    s(() => browserScreen(id, { menu: true, sub: true }), "Tap Home screen.", { tap: "add" }),
+    s(() => browserScreen(id, { dialog: true }), "Tap Add.", { tap: "confirm" }),
+    home, done];
+  if (id === "firefox") return [
+    { ...open, caption: "Open GradWay in Firefox and tap the three-dot menu next to the address bar." },
+    s(() => browserScreen(id, { menu: true }), "Tap Add to Home screen. It may say Add app to Home screen or Install.", { tap: "add" }),
+    s(() => browserScreen(id, { dialog: true }), "Tap Add. If your phone asks, tap Add again or Add automatically.", { tap: "confirm" }),
+    home, done];
+  if (id === "edge") return [
+    { ...open, caption: "Open GradWay in Edge and tap the three-dot menu at the bottom of the screen." },
+    s(() => browserScreen(id, { menu: true }), "Tap Add to phone. Some versions call it Add to home screen.", { tap: "add" }),
+    s(() => browserScreen(id, { dialog: true }), "Tap Install.", { tap: "confirm" }),
+    home, done];
+  if (id === "duckduckgo") return [
+    { ...open, caption: "Open GradWay in DuckDuckGo and tap the three-dot menu at the top right." },
+    s(() => browserScreen(id, { menu: true }), "Tap Add to Home Screen.", { tap: "add" }),
+    s(() => browserScreen(id, { dialog: true }), "Tap Add. If your phone asks, tap Add again or Add automatically.", { tap: "confirm" }),
+    home,
+    s(() => browserScreen(id), "DuckDuckGo adds a shortcut, so GradWay opens in DuckDuckGo with its address bar. For the full-screen app, add it from Chrome or Samsung Internet instead.", { hold: 5200 })];
+  return [ // iPhone and iPad
+    { ...open, caption: "Open GradWay in Safari and tap the Share button. If you don't see it, tap the three dots first, then Share." },
+    s(() => browserScreen(id, { menu: true }), "Scroll down and tap Add to Home Screen.", { tap: "add" }),
+    s(() => browserScreen(id, { dialog: true }), "Tap Add. On newer iPhones, leave Open as Web App on.", { tap: "confirm" }),
+    home,
+    s(() => dash(), "It opens full screen like an app. Want even more? The GradWay iPhone app is free on the App Store.", { hold: 4200 })];
+}
+
 const safetySheet = `<div class="m-scrim"></div><div class="m-sheet">
   <p class="m-sheet-title">Safety &amp; Emergency</p>
   <span class="m-btn danger block">${I("phone")} Call 911</span>
@@ -283,6 +389,13 @@ const LESSONS = [
       { screen: () => dash({ sheet: modeSheet() }), tap: "student", caption: "Tell GradWay who you are. Students see classes and the student portal. Parents and guests: choose I'm visiting." },
       { screen: () => dash(), caption: "This is your campus dashboard: weather, your next class, search, and everything nearby. You're ready to go.", hold: 4200 }
     ]
+  },
+  {
+    id: "install-app", title: "Put GradWay on your home screen", minutes: 1, icon: "install", audiences: ["new", "student", "parent"],
+    blurb: "Install GradWay from Chrome, Samsung Internet, Firefox, Edge, DuckDuckGo or Safari so it opens like an app.",
+    try: "./",
+    browsers: BROWSER_ORDER,
+    stepsFor: installSteps
   },
   {
     id: "find-building", title: "Find a building", minutes: 1, icon: "building", audiences: ["new", "student", "parent"],
@@ -373,13 +486,13 @@ const LESSONS = [
 
 const AUDIENCES = {
   all: { note: "" },
-  new: { note: "Start here: the five lessons that get you going on your first day." },
+  new: { note: "Start here: the lessons that get you going on your first day." },
   student: { note: "Everything a student uses week to week." },
   parent: { note: "For parents, families and campus visitors: finding your way, getting there and staying safe." }
 };
 
 const TIPS = [
-  ["install", "Keep it on your home screen", "In your browser menu, choose Add to Home Screen. GradWay then opens like an app."],
+  ["install", "Keep it on your home screen", "Watch the home screen lesson for your browser. GradWay then opens like an app."],
   ["clock", "Tap your next class", "The Next class card opens the building and the route in one tap."],
   ["bell", "Leave-by reminders", "Turn them on in My classes to get a heads-up when it's time to walk."],
   ["tag", "Deals of the Month", "Student discounts on food, books and digital tools, updated monthly."],
@@ -393,7 +506,7 @@ const FAQ = [
   ["Does GradWay cost anything?", "No. GradWay is free for students, families and visitors."],
   ["Do students need to make an account?", "No. GradWay works without a sign-up. For registration, grades and fees, GradWay opens the university's own student portal, and students sign in there."],
   ["Is my location tracked?", "GradWay uses your location only on your phone, to show where you are and find routes. It never stores where you've been. Campus reports count trips anonymously, in totals only."],
-  ["Does it work on iPhone and Android?", "Yes. The web app works in any modern browser, and there's also a GradWay app on the App Store for iPhone."],
+  ["Does it work on iPhone and Android?", "Yes. The web app works in any modern browser, and there's also a GradWay app on the App Store for iPhone. To keep the web app on your home screen, watch the lesson Put GradWay on your home screen and pick your browser."],
   ["Is it official for my university?", "GradWay is independent and isn't affiliated with any university. It uses public campus information and maps. Universities can partner with us for checked building data and campus alerts."],
   ["Which campuses does it cover?", "23 campuses across Mississippi, Alabama, Louisiana, Georgia, Texas and more. You can see the full list when you choose your campus."],
   ["What if something looks wrong?", "Tap Tell us what to improve on the dashboard, and we'll fix it."]
@@ -474,6 +587,7 @@ let voice = null;
 const ACCENTS = { US: "American", GB: "British", AU: "Australian", IE: "Irish", IN: "Indian", ZA: "South African", NZ: "New Zealand", CA: "Canadian", SG: "Singaporean", NG: "Nigerian", KE: "Kenyan", PH: "Philippine", HK: "Hong Kong", SC: "Scottish" };
 const QUALITY = /natural|neural|premium|enhanced|online|wavenet|studio/i;
 const englishVoices = () => (synth?.getVoices?.() || []).filter(v => /^en([-_]|$)/i.test(v.lang));
+const uriOf = v => String(v.voiceURI || v.name || "");
 const accentOf = v => ACCENTS[(v.lang.split(/[-_]/)[1] || "").toUpperCase()] || "English";
 /** "Ava · American, enhanced" */
 const voiceLabel = v => `${v.name.replace(/^(Microsoft|Google|Apple)\s+/i, "").replace(/\s*\((Natural|Enhanced|Premium)\)/i, "").replace(/\s+Online.*$/i, "").replace(/\s*-\s*English.*$/i, "").trim()} · ${accentOf(v)}${QUALITY.test(v.name) ? ", enhanced" : ""}`;
@@ -484,7 +598,7 @@ function autoVoice(voices) {
 }
 function pickVoice() {
   const voices = englishVoices();
-  voice = (voiceChoice !== "auto" && voices.find(v => v.voiceURI === voiceChoice)) || autoVoice(voices);
+  voice = (voiceChoice !== "auto" && voices.find(v => uriOf(v) === voiceChoice)) || autoVoice(voices);
   fillVoiceSelect(voices);
 }
 
@@ -497,15 +611,17 @@ function fillVoiceSelect(voices = englishVoices()) {
     (QUALITY.test(b.name) ? 1 : 0) - (QUALITY.test(a.name) ? 1 : 0) ||
     voiceLabel(a).localeCompare(voiceLabel(b)));
   const seen = new Set();
-  const options = sorted.filter(v => !seen.has(v.voiceURI) && seen.add(v.voiceURI));
+  const options = sorted.filter(v => !seen.has(uriOf(v)) && seen.add(uriOf(v)));
   const auto = autoVoice(voices);
-  const chosenHere = options.some(v => v.voiceURI === voiceChoice);
+  const chosenHere = options.some(v => uriOf(v) === voiceChoice);
   select.innerHTML = `<option value="auto">Automatic${auto ? ` (${voiceLabel(auto).split(" · ")[0]})` : ""}</option>` +
-    options.map(v => `<option value="${v.voiceURI.replace(/"/g, "&quot;")}">${voiceLabel(v).replace(/</g, "&lt;")}</option>`).join("");
+    options.map(v => `<option value="${uriOf(v).replace(/"/g, "&quot;")}">${voiceLabel(v).replace(/</g, "&lt;")}</option>`).join("");
   select.value = chosenHere ? voiceChoice : "auto"; // a voice picked on another device falls back to Automatic
 }
 function setSpeedRadios() { document.querySelectorAll("input[name=gu-speed]").forEach(r => { r.checked = +r.value === rate; }); }
-if (synth) { pickVoice(); synth.addEventListener?.("voiceschanged", pickVoice); }
+// A device's odd voice list must never stop the lessons from working.
+const safePick = () => { try { pickVoice(); } catch (error) { console.warn("GradWay: voices", error); } };
+if (synth) { safePick(); synth.addEventListener?.("voiceschanged", safePick); }
 
 const SPEAKER = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>`;
 function setNarrateButton() {
@@ -546,11 +662,25 @@ function speak(text, onEnd) {
 const player = { lesson: null, step: 0, playing: false, timers: [], token: 0 };
 const dialog = $("#gu-player");
 
-function openLesson(id, { autoplay = true } = {}) {
+/** A lesson's steps; the install lesson has a set for each browser. */
+const stepsOf = lesson => lesson.stepsFor ? lesson.stepsFor(player.browser) : lesson.steps;
+player.browser = detectBrowser();
+
+/** The browser picker, shown only for lessons that differ by browser. */
+function drawBrowsers(lesson) {
+  const box = $("#gu-browsers");
+  box.hidden = !lesson.browsers;
+  if (!lesson.browsers) return;
+  box.querySelector(".gu-browser-list").innerHTML = lesson.browsers.map(id => `<label><input type="radio" name="gu-browser" value="${id}" ${id === player.browser ? "checked" : ""}><span>${h(BROWSERS[id].label)}</span></label>`).join("");
+}
+
+function openLesson(id, { autoplay = true, browser } = {}) {
   const lesson = LESSONS.find(l => l.id === id);
   if (!lesson) return;
+  if (browser && BROWSERS[browser]) player.browser = browser;
   player.lesson = lesson;
   player.step = 0;
+  drawBrowsers(lesson);
   const n = LESSONS.indexOf(lesson) + 1;
   $("#gu-player-kicker").textContent = `Lesson ${n} of ${LESSONS.length} · ${lesson.minutes} min`;
   $("#gu-player-title").textContent = lesson.title;
@@ -558,14 +688,18 @@ function openLesson(id, { autoplay = true } = {}) {
   const next = LESSONS[n];
   $("#gu-next-lesson").hidden = !next;
   if (next) $("#gu-next-lesson").textContent = `Next lesson: ${next.title}`;
-  $("#gu-steps").innerHTML = lesson.steps.map((s, i) => `<li><button type="button" data-step="${i}"><span class="gu-step-n">${i + 1}</span><span>${h(s.caption)}</span></button></li>`).join("");
-  $("#gu-dots").innerHTML = lesson.steps.map(() => "<span></span>").join("");
+  drawSteps(lesson);
   if (!dialog.open) dialog.showModal();
   try { history.replaceState(null, "", `#${id}`); } catch { /* file preview */ }
-  trackEvent("university-lesson", id);
+  trackEvent("university-lesson", lesson.browsers ? `${id}:${player.browser}` : id);
   player.playing = autoplay && !reduceMotion;
   setNarrateButton();
   showStep(0);
+}
+
+function drawSteps(lesson) {
+  $("#gu-steps").innerHTML = stepsOf(lesson).map((s, i) => `<li><button type="button" data-step="${i}"><span class="gu-step-n">${i + 1}</span><span>${h(s.caption)}</span></button></li>`).join("");
+  $("#gu-dots").innerHTML = stepsOf(lesson).map(() => "<span></span>").join("");
 }
 
 function clearTimers() { player.timers.forEach(clearTimeout); player.timers = []; player.token++; stopSpeaking(); }
@@ -573,7 +707,7 @@ const later = (fn, ms) => { const token = player.token; player.timers.push(setTi
 
 function showStep(i) {
   clearTimers();
-  const lesson = player.lesson, steps = lesson.steps;
+  const lesson = player.lesson, steps = stepsOf(lesson);
   player.step = Math.max(0, Math.min(steps.length - 1, i));
   const step = steps[player.step];
   const screen = $("#gu-screen");
@@ -645,13 +779,13 @@ function tapAt(name) {
 }
 
 function advance() {
-  const steps = player.lesson.steps;
+  const steps = stepsOf(player.lesson);
   if (player.step < steps.length - 1) showStep(player.step + 1);
   else { player.playing = false; setPlayButton(); $("#gu-try").focus({ preventScroll: true }); }
 }
 
 function setPlayButton() {
-  const last = player.step === player.lesson.steps.length - 1;
+  const last = player.step === stepsOf(player.lesson).length - 1;
   const b = document.querySelector("[data-player=toggle]");
   b.innerHTML = player.playing ? `${I("pause")} Pause` : last && !player.playing ? `${I("play")} Watch again` : `${I("play")} Play`;
   b.setAttribute("aria-label", player.playing ? "Pause lesson" : "Play lesson");
@@ -667,6 +801,13 @@ function markDone(id) {
 }
 
 dialog.addEventListener("change", e => {
+  if (e.target.name === "gu-browser") {
+    player.browser = e.target.value;
+    drawSteps(player.lesson);
+    trackEvent("university-browser", player.browser);
+    showStep(0);
+    return;
+  }
   if (e.target.id === "gu-voice-select") {
     voiceChoice = e.target.value;
     try { localStorage.setItem(VOICE_KEY, voiceChoice); } catch { /* storage unavailable */ }
@@ -691,7 +832,7 @@ dialog.addEventListener("click", e => {
   else if (action === "prev") { player.playing = false; showStep(player.step - 1); }
   else if (action === "next") { player.playing = false; showStep(player.step + 1); }
   else if (action === "toggle") {
-    const last = player.step === player.lesson.steps.length - 1;
+    const last = player.step === stepsOf(player.lesson).length - 1;
     player.playing = !player.playing;
     if (player.playing && last) showStep(0);
     else if (player.playing) showStep(player.step);
@@ -731,9 +872,10 @@ async function share(button) {
 }
 
 // A link like university.html#navigation opens that lesson.
+// The install lesson can name a browser too: university.html#install-app/samsung
 function openLinked() {
-  const linked = location.hash.slice(1);
-  if (LESSONS.some(l => l.id === linked) && !(dialog.open && player.lesson?.id === linked)) openLesson(linked, { autoplay: false });
+  const [linked, browser] = location.hash.slice(1).split("/");
+  if (LESSONS.some(l => l.id === linked) && !(dialog.open && player.lesson?.id === linked)) openLesson(linked, { autoplay: false, browser });
 }
 openLinked();
 addEventListener("hashchange", openLinked);

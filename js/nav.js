@@ -175,6 +175,7 @@ function speaker() {
  *   pane, getMap, store, track(event, ...), record(type, data),
  *   reroute(from: {lat,lng}, signal) → route,       // a new route from here to the destination
  *   onEnd({ arrived }),                              // back to the place card
+ *   onStart({ destination, mode, from, routeMeters, stepFree }), onArrive({ destination, mode, position, burst, slot }) // GradWay Rewards
  *   classesAt(destination) → [{ name, time }]        // classes in the destination building today
  * }
  */
@@ -337,7 +338,8 @@ export function createNavigation(deps) {
       route, prepared, destination, mode, stepFree,
       startedAt: performance.now(), startedClock: Date.now(),
       along: 0, offCount: 0, lastFixAt: performance.now(), lastRerouteAt: -Infinity, rerouting: null,
-      spoken: new Set(), stepIndex: 1, lastPosition: from, heading: null, compass: null, walked: 0
+      spoken: new Set(), stepIndex: 1, lastPosition: from, heading: null, compass: null, walked: 0,
+      trail: [], burst: 0
     };
     deps.pane.classList.add("is-navigating");
     document.body.classList.add("is-navigating");
@@ -371,6 +373,7 @@ export function createNavigation(deps) {
     if (deps.store.navVoice) voice.say(opening);
     toast(navigator.wakeLock ? "Your screen will stay on. Keep GradWay open while you go." : "Keep your screen on and GradWay open while you go.");
     deps.track?.("nav-start", mode, destination.name);
+    try { deps.onStart?.({ destination, mode, from, routeMeters: route.meters, stepFree }); } catch (error) { console.warn("GradWay: rewards start", error); }
 
     // Draw the first frame right away from the last known position.
     if (from) update({ lat: from.lat, lng: from.lng, accuracy: 15, heading: null, speed: null }, { instant: true });
@@ -430,6 +433,7 @@ export function createNavigation(deps) {
     if (moving && fix.heading != null && !Number.isNaN(fix.heading)) { s.course = fix.heading; s.courseAt = now; }
     if (s.lastPosition) s.walked += Math.min(200, distance(s.lastPosition, fix));
     s.lastPosition = { lat: fix.lat, lng: fix.lng };
+    trackBurst(s, fix, now);
 
     // GPS that's off by more than 50 m isn't trusted to decide the person left the route.
     const weak = fix.accuracy > 50;
@@ -586,6 +590,7 @@ export function createNavigation(deps) {
         <h2 id="nav-arrived-title" class="nav-arrived-name">${escape(s.destination.name)}</h2>
         <p class="nav-arrived-stats"><span><b>${minutes}</b> min</span><span><b>${navDistance(meters).replace(/ (ft|mi)$/, "</b> $1")}</span><span>${s.mode === "bike" ? "by bike" : "on foot"}</span></p>
         ${classes.length ? `<p class="nav-arrived-class">${icon("calendar")} <span>${classes.map(c => `<b>${escape(c.name)}</b> at ${escape(c.when)}`).join(" · ")}</span></p>` : ""}
+        <div class="nav-arrived-reward" hidden aria-live="polite"></div>
         <button class="btn btn-gold btn-block" type="button" data-nav="done">Done</button>
       </div>`;
     box.hidden = false;
@@ -596,6 +601,8 @@ export function createNavigation(deps) {
     if (s.watch != null) { navigator.geolocation?.clearWatch(s.watch); s.watch = null; }
     clearInterval(s.stallTimer);
     box.querySelector('[data-nav="done"]').focus({ preventScroll: true });
+    try { deps.onArrive?.({ destination: s.destination, mode: s.mode, position: { lat: lngLat[1], lng: lngLat[0] }, burst: s.burst, slot: box.querySelector(".nav-arrived-reward") }); }
+    catch (error) { console.warn("GradWay: rewards arrive", error); }
   }
 
   // MARK: The steps list
@@ -670,6 +677,20 @@ export function createNavigation(deps) {
 }
 
 // MARK: - Small helpers
+
+/** The fastest stretch of about a minute, from good GPS fixes (m/s): a car ride shows up here even if the average looks slow. */
+function trackBurst(s, fix, now) {
+  if (fix.accuracy > 35) return;
+  s.trail.push({ t: now, lat: fix.lat, lng: fix.lng });
+  while (s.trail.length && now - s.trail[0].t > 180_000) s.trail.shift();
+  for (let i = s.trail.length - 2; i >= 0; i--) {
+    const dt = (now - s.trail[i].t) / 1000;
+    if (dt < 45) continue;
+    if (dt > 90) break;
+    s.burst = Math.max(s.burst, distance(s.trail[i], fix) / dt);
+    break;
+  }
+}
 
 const ARROW_SVG = body => `<svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

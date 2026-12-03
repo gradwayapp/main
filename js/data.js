@@ -178,7 +178,8 @@ export function normalizeCampus(raw) {
   return {
     name,
     slug: slugify(name),
-    initials: initials(name),
+    // A campus can set its own (like "NWCC"); otherwise they come from the capital letters of its name.
+    initials: (clean(raw.Initials) || "").replace(/[^A-Za-z&]/g, "").slice(0, 5).toUpperCase() || initials(name),
     logoURL: logo && /^https?:\/\//i.test(logo) ? logo : null,
     // The Campus field holds the campus photo shown on the confirmation page.
     photoURL: clean(raw.Campus) && /^https?:\/\//i.test(clean(raw.Campus)) ? clean(raw.Campus) : null,

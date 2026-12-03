@@ -71,3 +71,5 @@
 html[data-theme="light"] .pt-kind-options input:checked + span { background: rgb(228 180 99 / .22); }
 html[data-theme="light"] .pt-stats b { color: #9a6416; }
 html[data-theme="light"] .pt-form a { color: #9a6416; }
+.pt-story { margin: 4px 0 0; color: var(--muted); }
+.pt-story a { color: var(--gold); font-weight: 700; }

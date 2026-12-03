@@ -14,9 +14,8 @@
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/advertise.css">
   <link rel="stylesheet" href="css/partners.css">
-  <script>
-    try { if (JSON.parse(localStorage.getItem("gradway.theme")) === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}
-  </script>
+  <!-- Light by day, dark from sunset to sunrise, before the page draws. -->
+  <script src="js/theme-boot.js"></script>
 </head>
 <body class="ad-page pt-page">
   <div class="glow" aria-hidden="true"></div>
@@ -33,6 +32,7 @@
         <li><b>4.8★</b><span>App Store rating</span></li>
         <li><b>2016</b><span>recognized at Apple's WWDC</span></li>
       </ul>
+      <p class="pt-story"><a href="./#/story">Watch the GradWay story</a>: how a student app at Mississippi State became GradWay. Made in Mississippi.</p>
       <nav class="pt-jump" aria-label="Partner types">
         <a class="pt-jump-card card glass" href="#universities"><span class="ad-point-icon" data-icon="building"></span><span><b>For universities</b><span class="muted">Campus licenses and Campus Insights</span></span></a>
         <a class="pt-jump-card card glass" href="#businesses"><span class="ad-point-icon" data-icon="tag"></span><span><b>For local businesses</b><span class="muted">Sponsored listings and student deals</span></span></a>
