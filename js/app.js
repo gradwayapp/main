@@ -2969,9 +2969,24 @@ function showIdlePanel() {
     </div>`;
 }
 
-function showStatus(text) {
+/** The line over the map. busy: a search is still running (spinner in the line, a moving bar under the search box). */
+function showStatus(text, busy = false) {
   statusEl.textContent = text || "";
   statusEl.hidden = !text;
+  statusEl.classList.toggle("is-busy", Boolean(busy && text));
+  $("#map-search")?.classList.toggle("is-busy", Boolean(busy && text));
+  statusEl.setAttribute("aria-busy", busy && text ? "true" : "false");
+}
+
+/** Placeholder rows in the results panel while the first results load. */
+function showSearchingSheet(label) {
+  sheet.hidden = false;
+  expandSheet();
+  sheet.innerHTML = `
+    ${sheetHandle()}
+    <div class="sheet-head"><p class="sheet-title">${h(label)}</p></div>
+    <ol class="result-list is-loading" aria-hidden="true">${Array.from({ length: 4 }, (_, i) => `
+      <li><div class="result"><span class="result-pin skeleton"></span><span class="result-text"><span class="skeleton-line" style="width:${[62, 48, 70, 54][i]}%"></span><span class="skeleton-line small" style="width:${[34, 40, 28, 36][i]}%"></span></span></div></li>`).join("")}</ol>`;
 }
 
 const normalizeName = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
@@ -3072,7 +3087,9 @@ async function performSearch({ query, categoryKey, exact }) {
   const controller = new AbortController();
   state.searchAbort = controller;
   if (categoryKey) trackEvent("category", categoryKey);
-  showStatus(meaning?.reason ? `${meaning.reason}…` : understood ? `Looking for ${CATEGORIES[categoryKey].label.toLowerCase()}…` : "Searching…");
+  const lookingFor = meaning?.reason ? `${meaning.reason}…` : categoryKey ? `Looking for ${CATEGORIES[categoryKey].label.toLowerCase()}…` : "Searching…";
+  showStatus(lookingFor, true);
+  if (!exact) showSearchingSheet(lookingFor);
 
   const present = (result, { partial = false } = {}) => {
     if (generation !== state.searchGeneration) return;
@@ -3117,7 +3134,7 @@ async function performSearch({ query, categoryKey, exact }) {
       : `${desktop.matches ? "Zoom" : "Pinch"} to explore, or pick from the list`;
     // Partial matches: say what was searched instead ("Closest match for “barnes and noble”").
     const closest = result.closestTo && sorted.length && !partial ? `No exact match · closest results for “${result.closestTo}”` : "";
-    showStatus(closest || (meaning?.reason && sorted.length && !partial ? `${meaning.reason} · ${sorted.length} found` : status));
+    showStatus(closest || (meaning?.reason && sorted.length && !partial ? `${meaning.reason} · ${sorted.length} found` : status), partial);
 
     if (keepSelection) { state.map?.select(state.selected); return; }
     if (!sorted.length) {

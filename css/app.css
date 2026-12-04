@@ -2112,3 +2112,23 @@ html[data-theme="light"] .pick-tag { background: rgb(15 118 110 / .12); color: #
 .maps-fallback p { margin: 0; }
 .maps-fallback-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .maps-fallback-actions .btn { flex: 1 1 160px; }
+
+/* Searching: a spinner in the status line, a moving bar under the search box, placeholder rows */
+.map-status.is-busy { display: flex; align-items: center; gap: 8px; }
+.map-status.is-busy::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; opacity: .85; animation: gw-spin .8s linear infinite; }
+.map-search { position: relative; }
+.map-search.is-busy::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--gold), transparent) no-repeat; background-size: 40% 100%; animation: gw-slide 1.1s ease-in-out infinite; pointer-events: none; }
+@keyframes gw-spin { to { transform: rotate(360deg); } }
+@keyframes gw-slide { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+.result-list.is-loading .result { cursor: default; }
+.skeleton, .skeleton-line { background: linear-gradient(90deg, var(--glass-strong) 25%, rgb(255 255 255 / .16) 50%, var(--glass-strong) 75%); background-size: 200% 100%; animation: gw-shimmer 1.3s ease-in-out infinite; }
+html[data-theme="light"] .skeleton, html[data-theme="light"] .skeleton-line { background: linear-gradient(90deg, rgb(27 34 56 / .07) 25%, rgb(27 34 56 / .13) 50%, rgb(27 34 56 / .07) 75%); background-size: 200% 100%; }
+.skeleton-line { display: block; height: 11px; border-radius: 6px; margin: 4px 0; }
+.skeleton-line.small { height: 8px; }
+.result-pin.skeleton { border: 0; box-shadow: none; }
+@keyframes gw-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .map-status.is-busy::before { animation-duration: 2.4s; }
+  .map-search.is-busy::after { animation: none; background-size: 100% 100%; opacity: .5; }
+  .skeleton, .skeleton-line { animation: none; }
+}
