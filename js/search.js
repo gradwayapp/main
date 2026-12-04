@@ -9,6 +9,8 @@
 import { bboxOf, distanceMeters, isInside, regionAround, METERS_PER_MILE } from "./data.js";
 
 export const SEARCH_RADIUS_MILES = 6;
+/** Small towns: when nothing is within 6 miles, look this far before giving up. */
+export const WIDE_RADIUS_MILES = 15;
 
 /**
  * Categories. Each maps to OpenStreetMap tags, the web stand-in for the Apple Maps
@@ -747,8 +749,20 @@ export async function runSearch(config, { query, categoryKey, campusRegion, isEx
       if (signal?.aborted || !campusItems.length) throw error;
       console.warn("GradWay: nearby search failed; showing campus results only.", error?.message || error);
     }
-    const result = finish(nameUnnamed([...campusItems, ...near], prefetched?.landmarks));
-    if (near.length) cacheSet(key, result);
+    let result = finish(nameUnnamed([...campusItems, ...near], prefetched?.landmarks));
+    // Nothing within 6 miles (a small town, or a place OpenStreetMap hasn't mapped yet): look further.
+    if (!result.items.length && !signal?.aborted) {
+      try {
+        const far = await categorySearch(config, { category, region: regionAround(campusRegion.center, WIDE_RADIUS_MILES * METERS_PER_MILE * 2), radiusMiles: WIDE_RADIUS_MILES, signal });
+        const wide = WIDE_RADIUS_MILES * METERS_PER_MILE;
+        const items = dedupe(far).filter(item => distanceMeters(item, campusRegion.center) <= wide);
+        result = { items, onCampus: 0, radiusMiles: WIDE_RADIUS_MILES, widenedFrom: SEARCH_RADIUS_MILES };
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        console.warn("GradWay: wider search failed.", error?.message || error);
+      }
+    }
+    if (result.items.length) cacheSet(key, result);
     return result;
   }
 

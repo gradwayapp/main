@@ -1,0 +1,18 @@
+{
+  "about": "Campus picks: places added by hand for what the map is missing, like a restaurant inside a building. Each campus is listed by its exact name from campus.json. Fields: name, category (a quick-search key such as coffee, food, books, library, health), lat, lng, and optionally categories (more keys), kind (the label shown), where, hours, phone, url, aliases (other names people search for). Coordinates: in Google Maps, press and hold the spot, then copy the numbers.",
+  "campuses": {
+    "Northwest Mississippi Community College": [
+      {
+        "name": "Chick-fil-A",
+        "category": "food",
+        "categories": ["chicken"],
+        "kind": "Campus dining",
+        "where": "McLendon Center",
+        "phone": "662-562-3509",
+        "lat": 34.62359,
+        "lng": -89.97312,
+        "aliases": ["chick fil a", "chickfila", "cfa", "dining"]
+      }
+    ]
+  }
+}

@@ -2104,3 +2104,11 @@ html[data-theme="light"] .rw-error { color: #b42318; }
 .tour.is-still .story-old { opacity: 0; }
 .tour.is-still .story-new { opacity: 1; transform: none; }
 .tour.is-still .story-traveler { display: none; }
+
+/* Campus picks and the map-app handoff when nothing is found */
+.pick-tag { display: inline-block; padding: 1px 7px; border-radius: 999px; background: rgb(95 211 196 / .16); color: #5fd3c4; font-size: 11px; font-weight: 700; }
+html[data-theme="light"] .pick-tag { background: rgb(15 118 110 / .12); color: #0f766e; }
+.maps-fallback { display: flex; flex-direction: column; gap: 12px; padding: 4px 4px 12px; }
+.maps-fallback p { margin: 0; }
+.maps-fallback-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.maps-fallback-actions .btn { flex: 1 1 160px; }

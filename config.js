@@ -60,6 +60,8 @@ window.GRADWAY_CONFIG = {
 
   // Sponsored places shown under "Local deals" and at the top of matching categories.
   sponsorsURL: "data/sponsors.json",
+  // Campus picks: places added by hand for what the map is missing (see data/curated.json).
+  curatedURL: "data/curated.json",
   // Deals of the Month: national student discounts and campus-only ones. Update monthly.
   dealsURL: "data/deals.json",
   // "Partner with GradWay" (universities, businesses, investors). null hides the footer link.

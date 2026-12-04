@@ -71,7 +71,7 @@ async function boot() {
   setInterval(followSky, 60_000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) followSky(); });
   view.innerHTML = `<div class="loading" role="status"><div class="spinner"></div><p>Loading campuses…</p></div>`;
-  const [{ campuses, isSample }] = await Promise.all([loadCampuses(config), loadSponsors(), loadDeals()]);
+  const [{ campuses, isSample }] = await Promise.all([loadCampuses(config), loadSponsors(), loadDeals(), loadCurated()]);
   state.campuses = campuses;
   state.isSample = isSample;
   const saved = campuses.find(c => c.name === store.campusName);
@@ -111,6 +111,36 @@ async function loadSponsors() {
     const json = await response.json();
     state.sponsors = json.campuses || {};
   } catch { /* no sponsors */ }
+}
+
+/** Campus picks (data/curated.json): places a campus or the GradWay team adds by hand, Bully Walk style,
+ * for what the map is missing (a cafeteria inside a building, the coffee counter in the student center). */
+async function loadCurated() {
+  state.curated = {};
+  if (!config.curatedURL) return;
+  try {
+    const response = await fetch(config.curatedURL, { cache: "no-cache" });
+    if (response.ok) state.curated = (await response.json()).campuses || {};
+  } catch { /* none */ }
+}
+function curatedFor(campus) {
+  return (state.curated?.[campus?.name] || []).filter(c => c.name && Number.isFinite(c.lat) && Number.isFinite(c.lng));
+}
+/** Campus picks for a quick search (by category) or a typed search (by name, alias or category word). */
+function curatedMatches(campus, categoryKey, query) {
+  const q = query ? normalizeName(query) : "";
+  return curatedFor(campus).map((c, i) => ({ c, i })).filter(({ c }) => {
+    const cats = [c.category, ...(c.categories || [])].filter(Boolean);
+    if (categoryKey) return cats.includes(categoryKey);
+    if (q.length < 3) return false;
+    return [c.name, ...(c.aliases || [])].some(n => normalizeName(n).includes(q)) || cats.some(k => normalizeName(CATEGORIES[k]?.label || k) === q);
+  }).map(({ c, i }) => ({
+    id: `pick-${i}-${c.name}`, name: c.name, lat: c.lat, lng: c.lng,
+    kind: c.kind || CATEGORIES[c.category]?.label || "Campus place",
+    address: c.where || null,
+    info: (c.hours || c.phone || c.url) ? { phone: c.phone || null, hours: c.hours || null, website: c.url || null } : null,
+    curated: true
+  }));
 }
 
 /** Deals of the Month (data/deals.json): national student discounts plus campus-only ones. */
@@ -3046,6 +3076,14 @@ async function performSearch({ query, categoryKey, exact }) {
 
   const present = (result, { partial = false } = {}) => {
     if (generation !== state.searchGeneration) return;
+    const picks = exact ? [] : curatedMatches(campus, categoryKey, query);
+    if (picks.length) {
+      const names = new Set(picks.map(p => normalizeName(p.name)));
+      const items = [...picks, ...result.items.filter(i => !names.has(normalizeName(i.name)))];
+      const onCampusNow = items.filter(i => isInsideCampus(i)).length;
+      // A pick on campus means the search didn't come up empty, whatever the map had.
+      result = { ...result, items, onCampus: onCampusNow, widenedFrom: onCampusNow ? null : result.widenedFrom };
+    }
     const reference = distanceReference();
     let sorted = sortByDistance(result.items, reference);
     if (categoryKey) {
@@ -3072,7 +3110,8 @@ async function performSearch({ query, categoryKey, exact }) {
     if (nearbyCount > 0) state.map?.relaxLimits();
     const radius = result.radiusMiles || SEARCH_RADIUS_MILES;
     const status = partial ? `${onCampus} on campus · finding more nearby…`
-      : !sorted.length ? (understood ? `No ${CATEGORIES[categoryKey].label.toLowerCase()} found within ${radius} mi` : `Nothing found within ${radius} mi`)
+      : result.widenedFrom && sorted.length ? `Nothing within ${result.widenedFrom} mi · ${sorted.length} within ${radius} mi`
+      : !sorted.length ? (categoryKey ? `No ${CATEGORIES[categoryKey].label.toLowerCase()} found within ${radius} mi` : `Nothing found within ${radius} mi`)
       : !onCampus && nearbyCount ? `Nothing on campus · ${nearbyCount} within ${radius} mi`
       : nearbyCount ? `${onCampus} on campus · ${nearbyCount} nearby`
       : `${desktop.matches ? "Zoom" : "Pinch"} to explore, or pick from the list`;
@@ -3081,7 +3120,11 @@ async function performSearch({ query, categoryKey, exact }) {
     showStatus(closest || (meaning?.reason && sorted.length && !partial ? `${meaning.reason} · ${sorted.length} found` : status));
 
     if (keepSelection) { state.map?.select(state.selected); return; }
-    if (!sorted.length) { state.map?.setRegion(regionAround(campus.region.center, 2500)); return; }
+    if (!sorted.length) {
+      state.map?.setRegion(regionAround(campus.region.center, 2500));
+      if (!partial) showMapAppsFallback(categoryKey, query, radius);
+      return;
+    }
     if (sorted.length === 1) { selectItem(sorted[0], { zoomMeters: 1000 }); return; }
     showResultsList();
     // Frame campus results when there are some; otherwise the nearest few off campus.
@@ -3103,7 +3146,7 @@ async function performSearch({ query, categoryKey, exact }) {
   } catch (error) {
     if (error?.name === "AbortError" || generation !== state.searchGeneration) return;
     console.warn("GradWay search:", error);
-    if (!state.results.length) showStatus("Search isn't responding right now. Try again in a moment.");
+    if (!state.results.length) { showStatus("Search isn't responding right now. Try again in a moment."); showMapAppsFallback(categoryKey, query, null); }
     else showStatus("Showing campus results · nearby places didn't load");
   }
 }
@@ -3243,6 +3286,30 @@ function setMapsButton(primary) {
     : `${icon(isIOS ? "apple" : "pin")} ${app}`;
 }
 
+/** Nothing on GradWay's map: hand off to Google Maps or Apple Maps, which know more small-town places. */
+function showMapAppsFallback(categoryKey, query, radius) {
+  const campus = state.campus;
+  if (!campus) return;
+  const words = categoryKey ? (categoryKey === "food" ? "restaurants" : CATEGORIES[categoryKey]?.query || CATEGORIES[categoryKey]?.label.toLowerCase()) : String(query || "").trim();
+  if (!words) return;
+  const { lat, lng } = campus.region.center;
+  const q = encodeURIComponent(words);
+  const google = `<a class="btn ${isIOS ? "btn-glass" : "btn-gold"}" href="https://www.google.com/maps/search/${q}/@${lat.toFixed(5)},${lng.toFixed(5)},14z" target="_blank" rel="noopener" data-maps-fallback="google">${icon("search")} Search Google Maps</a>`;
+  const apple = `<a class="btn ${isIOS ? "btn-gold" : "btn-glass"}" href="https://maps.apple.com/?q=${q}&sll=${lat.toFixed(5)},${lng.toFixed(5)}" target="_blank" rel="noopener" data-maps-fallback="apple">${icon("search")} Search Apple Maps</a>`;
+  sheet.hidden = false;
+  expandSheet();
+  sheet.innerHTML = `
+    ${sheetHandle()}
+    <div class="sheet-head"><p class="sheet-title">Not on GradWay's map yet</p>
+      <button class="icon-btn subtle sheet-min" data-action="toggle-sheet" aria-label="Minimize">${icon("chevronDown")}</button></div>
+    <div class="maps-fallback">
+      <p class="muted">${radius ? `GradWay's map doesn't show ${h(categoryKey ? CATEGORIES[categoryKey].label.toLowerCase() : `“${words}”`)} within ${radius} miles of ${h(campus.name)}.` : "GradWay's search isn't answering right now."} These map apps may know more nearby:</p>
+      <div class="maps-fallback-actions">${isIOS ? apple + google : google + apple}</div>
+      <p class="muted small">Know a spot that's missing? <a href="${h(config.feedbackURL)}" target="_blank" rel="noopener">Tell us</a> and we'll add it.</p>
+    </div>`;
+  trackEvent("maps-fallback", campus.name, categoryKey || "query");
+}
+
 function showResultsList() {
   const items = state.results;
   sheet.hidden = false;
@@ -3255,7 +3322,7 @@ function showResultsList() {
       <li><button class="result" data-result="${h(item.id)}">
         <span class="result-pin" aria-hidden="true"></span>
         <span class="result-text"><span class="result-name">${h(item.name)}</span>
-        <span class="muted small">${item.sponsored ? `<span class="sponsored-tag">Sponsored</span> ` : ""}${h([item.sponsored ? item.offer : item.kind, formatDistance(item.distance)].filter(Boolean).join(" · "))}</span></span>
+        <span class="muted small">${item.sponsored ? `<span class="sponsored-tag">Sponsored</span> ` : item.curated ? `<span class="pick-tag">Campus pick</span> ` : ""}${h([item.sponsored ? item.offer : item.kind, formatDistance(item.distance)].filter(Boolean).join(" · "))}</span></span>
         ${icon("chevronRight", "row-chevron")}
       </button></li>`).join("")}</ol>`;
   state.selected = null;
