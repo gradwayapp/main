@@ -9,6 +9,21 @@
 import { bboxOf, distanceMeters, isInside, regionAround, METERS_PER_MILE } from "./data.js";
 
 export const SEARCH_RADIUS_MILES = 6;
+
+/**
+ * Tidies building codes that some campuses' map data appends to names (copied from the campus PDF map):
+ * "Cafeteria- CFT" → "Cafeteria (CFT)", "Vo-Tech Complex-VTA" → "Vo-Tech Complex (VTA)",
+ * "Brooks Theatre- THEA in BRH" → "Brooks Theatre (THEA in BRH)". Names like "Chick-fil-A" or "UNT-DC" stay as they are.
+ */
+export function tidyName(name) {
+  if (typeof name !== "string") return name;
+  return name
+    .replace(/\s*-\s+([A-Z]{2,5}(?: in [A-Z]{2,5})?)\s*$/, " ($1)")        // "Hall- BRH", "Hall - BRH"
+    .replace(/(?<=[a-z])-([A-Z]{3,5})\s*$/, " ($1)")                         // "Complex-VTA"
+    .replace(/\s*-\s+\(/g, " (")                                            // "Porter Hall- (Meat Merchandising)"
+    .replace(/\s{2,}/g, " ").trim();
+}
+const tidyItems = list => (Array.isArray(list) ? list.map(item => (item && item.name ? { ...item, name: tidyName(item.name) } : item)) : list);
 /** Small towns: when nothing is within 6 miles, look this far before giving up. */
 export const WIDE_RADIUS_MILES = 15;
 
@@ -253,7 +268,7 @@ async function photonSearch(config, { query, region, signal, tags = [] }) {
     const [lng, lat] = feature.geometry?.coordinates || [];
     return {
       id: `${props.osm_type || "x"}${props.osm_id || `${lat},${lng}`}`,
-      name: placeName(props),
+      name: tidyName(placeName(props)),
       address: photonAddress(props),
       kind: props.osm_value ? props.osm_value.replace(/_/g, " ") : null,
       osm: props.osm_type && props.osm_id ? { type: props.osm_type, id: props.osm_id } : null,
@@ -405,7 +420,7 @@ function elementToPlace(el, kind) {
   const unnamed = !tags.name && !tags.ref;
   return {
     id: `${el.type}${el.id}`,
-    name: tags.name || (tags.ref ? `${label} ${tags.ref}` : tags.operator ? `${label} · ${tags.operator}` : street ? `${label} · ${tags["addr:street"]}` : label),
+    name: tidyName(tags.name) || (tags.ref ? `${label} ${tags.ref}` : tags.operator ? `${label} · ${tags.operator}` : street ? `${label} · ${tags["addr:street"]}` : label),
     address: street || null,
     kind: label,
     unnamed,
@@ -561,7 +576,7 @@ export function prefetchFromOverpass(json, groups) {
     const tags = el.tags || {};
     if (tags.building && tags.name) {
       const lat = el.lat ?? el.center?.lat, lng = el.lon ?? el.center?.lon;
-      if (Number.isFinite(lat) && Number.isFinite(lng)) byKey.landmarks.push({ name: tags.name, lat, lng, kind: "Building", osm: { type: el.type, id: el.id }, id: `${el.type}${el.id}` });
+      if (Number.isFinite(lat) && Number.isFinite(lng)) byKey.landmarks.push({ name: tidyName(tags.name), lat, lng, kind: "Building", osm: { type: el.type, id: el.id }, id: `${el.type}${el.id}` });
     }
     for (const [k, label, groupTags] of groups) {
       const hit = groupTags.find(t => matches(tags, t));
@@ -588,7 +603,8 @@ async function snapshotFor(config, campusRegion, slug) {
     const file = await response.json();
     // The campus's box can change (a new center or size); an old file for another box isn't used.
     if (file?.v !== 1 || file.key !== campusKey(campusRegion) || !file.byKey) return null;
-    return { byKey: file.byKey, built: Date.parse(file.built) || 0 };
+    // Files built before names were tidied still carry "Cafeteria- CFT".
+    return { byKey: Object.fromEntries(Object.entries(file.byKey).map(([k, list]) => [k, tidyItems(list)])), built: Date.parse(file.built) || 0 };
   } catch {
     return null;
   }
