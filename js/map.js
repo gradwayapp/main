@@ -330,7 +330,9 @@ export class CampusMap {
       el.setAttribute("aria-label", item.name);
       el.innerHTML = `<span class="pin-dot"></span><span class="pin-label">${escapeHTML(item.name)}</span>`;
       el.addEventListener("click", event => { event.stopPropagation(); onSelect(item); });
-      const marker = new window.maplibregl.Marker({ element: el, anchor: "bottom" })
+      // Centered: the dot's middle is the place, so it stays on it at every zoom (a bottom anchor left it
+      // 9 px above the spot, which looked like the pins sliding across the streets while zooming).
+      const marker = new window.maplibregl.Marker({ element: el, anchor: "center" })
         .setLngLat([item.lng, item.lat])
         .addTo(this.map);
       this.markers.push({ id: item.id, marker, el });
