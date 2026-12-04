@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Missing Places · GradWay</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d1322">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@600&display=swap">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/advertise.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="ad-page admin-page">
+  <div class="glow" aria-hidden="true"></div>
+  <main class="ad-main admin-main">
+    <a class="ad-back" href="./">← GradWay</a>
+    <header>
+      <p class="eyebrow gold">GradWay team</p>
+      <h1 class="admin-title">Missing places</h1>
+      <p class="muted">What students looked for and didn't find, and the places they suggested. Add a campus pick here and it shows up in GradWay within 5 minutes, no file changes needed.</p>
+    </header>
+
+    <section class="ad-step card glass">
+      <h2><span class="import-num">1</span> Sign in</h2>
+      <div class="ad-two">
+        <label class="field"><span>Campus</span><select id="campus"><option value="*">All campuses</option></select></label>
+        <label class="field"><span>Month</span><input id="month" type="month"></label>
+      </div>
+      <label class="field"><span>Admin key <em>the "*" key in KEYS</em></span><input id="key" type="password" autocomplete="off" spellcheck="false"></label>
+      <label class="admin-check"><input type="checkbox" id="remember"> Remember the key on this device</label>
+      <div class="admin-row"><button class="btn btn-gold" id="load" type="button">Load</button><span class="muted small" id="status" role="status"></span></div>
+    </section>
+
+    <div id="panels" hidden>
+      <section class="ad-step card glass" aria-labelledby="sum-title">
+        <h2 id="sum-title">This month</h2>
+        <div class="rwa-stats" id="stats"></div>
+        <div class="rwa-table-wrap" id="by-campus"></div>
+      </section>
+
+      <section class="ad-step card glass" aria-labelledby="sug-title">
+        <h2 id="sug-title">Suggestions from students</h2>
+        <p class="muted">Check each one on the map first. Approving opens it as a campus pick you can tidy before saving.</p>
+        <div class="admin-list" id="suggestions"></div>
+      </section>
+
+      <section class="ad-step card glass" aria-labelledby="miss-title">
+        <h2 id="miss-title">Searched for, found nothing</h2>
+        <p class="muted">Typed searches with no results, most common first. Often it's a nickname for a place GradWay already has: add a pick with that nickname as another name.</p>
+        <div class="admin-row">
+          <label class="field pa-min"><span>At least</span><select id="min"><option value="1">1 time</option><option value="2" selected>2 times</option><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option></select></label>
+          <button class="btn btn-glass" id="copy-csv" type="button">Copy as CSV</button><span class="muted small" id="csv-status" role="status"></span>
+        </div>
+        <div class="rwa-table-wrap"><table class="rwa-table" id="missing"></table></div>
+      </section>
+
+      <section class="ad-step card glass" aria-labelledby="cat-title">
+        <h2 id="cat-title">Quick searches with nothing nearby</h2>
+        <p class="muted">A quick search (Coffee, Food…) that found nothing within 15 miles. Adding a campus pick for that kind fixes it.</p>
+        <div class="rwa-table-wrap"><table class="rwa-table" id="categories"></table></div>
+      </section>
+
+      <section class="ad-step card glass" aria-labelledby="pick-title" id="pick-card">
+        <h2 id="pick-title">Add a campus pick</h2>
+        <form id="pick" class="rwa-form" novalidate>
+          <input type="hidden" name="id"><input type="hidden" name="suggestion">
+          <div class="ad-two">
+            <label class="field"><span>Name</span><input name="name" maxlength="80" required></label>
+            <label class="field"><span>Kind</span><select name="category"></select></label>
+          </div>
+          <label class="field" id="pick-campus-field" hidden><span>Campus</span><select name="campus"></select></label>
+          <label class="field"><span>Latitude, longitude <em>in Google Maps, press and hold the spot, then copy the numbers</em></span><input name="coords" placeholder="34.62359, -89.97312" inputmode="decimal"></label>
+          <div class="ad-two">
+            <label class="field"><span>Where <em>optional</em></span><input name="where" maxlength="80" placeholder="McLendon Center"></label>
+            <label class="field"><span>Hours <em>optional</em></span><input name="hours" maxlength="120" placeholder="Mon–Fri 7 AM–2 PM"></label>
+          </div>
+          <div class="ad-two">
+            <label class="field"><span>Phone <em>optional</em></span><input name="phone" maxlength="30" inputmode="tel"></label>
+            <label class="field"><span>Website <em>optional, https</em></span><input name="url" maxlength="200" inputmode="url"></label>
+          </div>
+          <label class="field"><span>Other names people search for <em>comma-separated</em></span><input name="aliases" placeholder="soul food, mamas"></label>
+          <p class="form-error" id="pick-error" role="alert" hidden></p>
+          <div class="admin-row"><button class="btn btn-gold" type="submit">Save pick</button><button class="btn btn-glass" type="reset">Clear</button><span class="muted small" id="pick-status" role="status"></span></div>
+        </form>
+      </section>
+
+      <section class="ad-step card glass" aria-labelledby="live-title">
+        <h2 id="live-title">Picks added here</h2>
+        <p class="muted">Picks in <code>data/curated.json</code> are separate and don't show in this list.</p>
+        <div class="admin-list" id="picks"></div>
+      </section>
+    </div>
+
+    <details class="ad-step card glass pa-setup">
+      <summary><b>Set up leave-by notifications</b> <span class="muted small" id="push-state"></span></summary>
+      <p class="muted">Once only. This makes the key GradWay's server signs notifications with. It's made in this browser and never sent anywhere.</p>
+      <ol class="admin-steps">
+        <li>Tap <b>Make a key</b> and copy it.</li>
+        <li>In Cloudflare: Worker › Settings › Variables and Secrets › Add › Secret, named <code>VAPID_KEY</code>. Paste the key. Save it in your password manager too.</li>
+        <li>Worker › Settings › Triggers › Cron Triggers › Add: <code>* * * * *</code> (every minute).</li>
+      </ol>
+      <div class="admin-row"><button class="btn btn-glass" id="make-vapid" type="button">Make a key</button><button class="btn btn-glass" id="copy-vapid" type="button" hidden>Copy</button><span class="muted small" id="vapid-status" role="status"></span></div>
+      <p class="reg-code pa-key" id="vapid" hidden></p>
+      <p class="muted small">Making a new key later turns off notifications for everyone until they open GradWay again, so keep this one.</p>
+    </details>
+  </main>
+  <script src="config.js"></script>
+  <script type="module" src="js/places-admin.js"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 // online (like the iPhone app) and falls back to the last copy offline.
 // Map tiles and searches are never cached here.
 
-const VERSION = "gradway-web-v56";
+const VERSION = "gradway-web-v57";
 const SHELL = [
   "./",
   "index.html",
@@ -116,6 +116,16 @@ self.addEventListener("fetch", event => {
         .catch(() => caches.match(request).then(cached => cached || caches.match("index.html")))
     );
   }
+});
+
+// A leave-by notification from GradWay's server, which arrives even when GradWay is closed.
+// The tag matches the one the open app uses, so the same class never shows twice.
+self.addEventListener("push", event => {
+  let m = {};
+  try { m = event.data ? event.data.json() : {}; } catch { m = { title: "GradWay", body: event.data?.text() || "" }; }
+  event.waitUntil(self.registration.showNotification(m.title || "GradWay", {
+    body: m.body || "", tag: m.tag || undefined, icon: "icons/icon-192.png", badge: "icons/icon-192.png", data: { url: m.url || "./" }
+  }));
 });
 
 // Tapping a leave-by notification opens GradWay on the class's building.

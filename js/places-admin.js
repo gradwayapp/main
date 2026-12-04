@@ -1,0 +1,187 @@
+// Missing places (places-admin.html): searches that found nothing, student suggestions, and campus picks
+// served by the Worker. Uses the admin key ("*" in KEYS); it's sent only to GradWay's server.
+
+import { loadCampuses } from "./data.js";
+
+const config = window.GRADWAY_CONFIG;
+const base = String((config.picksURL && config.picksURL !== "auto" ? config.picksURL : config.insightsEndpoint) || "").replace(/\/$/, "");
+const $ = s => document.querySelector(s);
+const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => Number(n || 0).toLocaleString("en-US");
+const STORAGE = "gradway.placesAdmin";
+const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE) || "{}"); } catch { return {}; } })();
+const KINDS = { food: "Food", coffee: "Coffee", library: "Library or study spot", books: "Bookstore", atm: "ATM", parking: "Parking", gym: "Gym", pharmacy: "Pharmacy",
+  health: "Health clinic", restroom: "Restroom", printing: "Printing", groceries: "Groceries", gas: "Gas station", laundry: "Laundry", water: "Water", study: "Study spot", other: "Something else" };
+const QUICK = { food: "Food", coffee: "Coffee", library: "Library", books: "Bookstore", atm: "ATM", parking: "Parking", gym: "Gym", pharmacy: "Pharmacy", restroom: "Restroom" };
+let data = null, campuses = [];
+
+const status = (el, text, bad = false) => { el.textContent = text; el.classList.toggle("warn", bad); };
+const norm = s => String(s || "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const titleCase = s => String(s).replace(/\b[a-z]/g, c => c.toUpperCase());
+const day = d => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const mapsLink = (lat, lng) => `https://www.google.com/maps?q=${lat},${lng}`;
+
+async function call(path, { method = "GET", body } = {}) {
+  const response = await fetch(`${base}/places${path}`, {
+    method, headers: { "Content-Type": "application/json", Authorization: `Bearer ${$("#key").value.trim()}` }, body: body ? JSON.stringify(body) : undefined
+  });
+  const out = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(out.error || `Error ${response.status}`);
+  return out;
+}
+
+function monthRange() {
+  const [y, m] = ($("#month").value || new Date().toISOString().slice(0, 7)).split("-").map(Number);
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return { from: `${y}-${String(m).padStart(2, "0")}-01`, to: `${y}-${String(m).padStart(2, "0")}-${last}` };
+}
+
+async function load() {
+  status($("#status"), "Loading…");
+  try {
+    const { from, to } = monthRange();
+    data = await call(`/admin?campus=${encodeURIComponent($("#campus").value)}&from=${from}&to=${to}`);
+    try { localStorage.setItem(STORAGE, JSON.stringify($("#remember").checked ? { key: $("#key").value.trim(), campus: $("#campus").value } : { campus: $("#campus").value })); } catch { /* private mode */ }
+    status($("#status"), "");
+    draw();
+    $("#panels").hidden = false;
+  } catch (error) { status($("#status"), error.message, true); $("#panels").hidden = true; }
+}
+
+/** True when a pick already answers this search (its name or another name contains it). */
+function covered(query, campus) {
+  const q = norm(query);
+  return data.picks.some(p => (!campus || p.campus === campus) && [p.name, ...(p.aliases || [])].some(n => norm(n).includes(q) || q.includes(norm(n))));
+}
+
+function draw() {
+  const all = data.campus === "*";
+  const waiting = data.suggestions.filter(s => s.status === "new");
+  const share = data.totals.searches ? Math.round(100 * data.totals.empty / data.totals.searches) : 0;
+  $("#stats").innerHTML = [
+    [fmt(data.totals.searches), "searches", ""], [fmt(data.totals.empty), "found nothing", `${share}% of searches`],
+    [fmt(waiting.length), "suggestions waiting", ""], [fmt(data.picks.length), "picks added here", ""]
+  ].map(([n, label, sub]) => `<div class="rwa-stat"><b>${h(n)}</b><span>${h(label)}</span>${sub ? `<span class="muted small">${h(sub)}</span>` : ""}</div>`).join("");
+  $("#by-campus").innerHTML = all && data.byCampus.length ? `<table class="rwa-table"><thead><tr><th scope="col">Campus</th><th scope="col">Searches</th><th scope="col">Found nothing</th></tr></thead><tbody>${data.byCampus.map(r =>
+    `<tr><td>${h(r.campus)}</td><td>${fmt(r.searches)}</td><td>${fmt(r.empty)} (${r.searches ? Math.round(100 * r.empty / r.searches) : 0}%)</td></tr>`).join("")}</tbody></table>` : "";
+
+  $("#suggestions").innerHTML = data.suggestions.length ? data.suggestions.map(s => `
+    <div class="admin-item" data-id="${h(s.id)}">
+      <div class="admin-item-main"><p>${h(s.name)}</p>
+        <span class="muted small">${h(KINDS[s.category] || s.category)}${all ? ` · ${h(s.campus)}` : ""} · ${h(new Date(s.created).toLocaleDateString())}${s.query ? ` · searched "${h(s.query)}"` : ""}</span>
+        ${s.note ? `<span class="small">“${h(s.note)}”</span>` : ""}
+        <a class="linkish small" href="${h(mapsLink(s.lat, s.lng))}" target="_blank" rel="noopener">See the spot in Google Maps</a></div>
+      ${s.status === "new" ? `<div class="admin-item-actions"><button class="btn btn-gold btn-small" type="button" data-approve>Approve…</button><button class="btn btn-glass btn-small danger" type="button" data-decline>Decline</button></div>`
+        : `<span class="admin-badge ${s.status === "added" ? "st-live" : "st-ended"}">${s.status === "added" ? "Added" : "Declined"}</span>`}
+    </div>`).join("") : `<p class="muted">No suggestions this month.</p>`;
+  drawMissing();
+  $("#categories").innerHTML = data.categories.length ? `<thead><tr><th scope="col">Quick search</th>${all ? `<th scope="col">Campus</th>` : ""}<th scope="col">Times</th><th></th></tr></thead><tbody>${data.categories.map(c =>
+    `<tr><td>${h(QUICK[c.category] || c.category)}</td>${all ? `<td>${h(c.campus)}</td>` : ""}<td>${fmt(c.count)}</td><td><button class="linkish" type="button" data-add-kind="${h(c.category)}" data-campus="${h(c.campus || data.campus)}">Add a pick</button></td></tr>`).join("")}</tbody>`
+    : `<caption class="muted">Every quick search found something.</caption>`;
+  $("#picks").innerHTML = data.picks.length ? data.picks.map(p => `
+    <div class="admin-item" data-pick="${h(p.id)}">
+      <div class="admin-item-main"><p>${h(p.name)}</p>
+        <span class="muted small">${h(KINDS[p.category] || p.category)}${all ? ` · ${h(p.campus)}` : ""}${p.where ? ` · ${h(p.where)}` : ""}${p.aliases?.length ? ` · also "${h(p.aliases.join('", "'))}"` : ""}</span>
+        <a class="linkish small" href="${h(mapsLink(p.lat, p.lng))}" target="_blank" rel="noopener">See the spot in Google Maps</a></div>
+      <div class="admin-item-actions"><button class="btn btn-glass btn-small" type="button" data-edit>Edit</button><button class="btn btn-glass btn-small danger" type="button" data-remove>Remove</button></div>
+    </div>`).join("") : `<p class="muted">None yet.</p>`;
+  $("#pick-campus-field").hidden = !all;
+}
+
+function drawMissing() {
+  const all = data.campus === "*", min = +$("#min").value;
+  const rows = data.missing.filter(m => m.count >= min);
+  $("#missing").innerHTML = rows.length ? `<thead><tr><th scope="col">Searched for</th>${all ? `<th scope="col">Campus</th>` : ""}<th scope="col">Times</th><th scope="col">Last</th><th></th></tr></thead><tbody>${rows.map(m =>
+    `<tr><td>"${h(m.query)}"</td>${all ? `<td>${h(m.campus)}</td>` : ""}<td>${fmt(m.count)}</td><td>${h(day(m.last))}</td><td>${covered(m.query, m.campus || data.campus) ? `<span class="admin-badge st-live">Has a pick</span>`
+      : `<button class="linkish" type="button" data-add-query="${h(m.query)}" data-campus="${h(m.campus || data.campus)}">Add a pick</button>`}</td></tr>`).join("")}</tbody>`
+    : `<caption class="muted">${data.missing.length ? "Nothing searched that many times. Try a lower number." : "Every search found something this month."}</caption>`;
+}
+
+function openPick(values) {
+  const f = $("#pick");
+  f.reset();
+  for (const [k, v] of Object.entries(values)) if (f[k] && v != null) f[k].value = Array.isArray(v) ? v.join(", ") : v;
+  if (values.lat != null) f.coords.value = `${values.lat}, ${values.lng}`;
+  status($("#pick-status"), values.suggestion ? "From a suggestion: check the details, then save." : "");
+  $("#pick-error").hidden = true;
+  $("#pick-card").scrollIntoView({ behavior: "smooth", block: "start" });
+  f.name.focus({ preventScroll: true });
+}
+
+$("#load").addEventListener("click", load);
+$("#min").addEventListener("change", () => data && drawMissing());
+$("#panels").addEventListener("click", async event => {
+  const t = event.target.closest("button");
+  if (!t) return;
+  const item = t.closest("[data-id]"), pickItem = t.closest("[data-pick]");
+  if (t.matches("[data-approve]")) {
+    const s = data.suggestions.find(x => x.id === item.dataset.id);
+    openPick({ suggestion: s.id, campus: s.campus, name: s.name, category: s.category, lat: s.lat, lng: s.lng, aliases: s.query && s.query !== s.name.toLowerCase() ? [s.query] : [] });
+  } else if (t.matches("[data-decline]")) {
+    t.disabled = true;
+    try { await call("/admin/decline", { method: "POST", body: { id: item.dataset.id } }); await load(); } catch (error) { status($("#status"), error.message, true); }
+  } else if (t.dataset.addQuery) {
+    openPick({ campus: t.dataset.campus, name: titleCase(t.dataset.addQuery), aliases: [t.dataset.addQuery] });
+  } else if (t.dataset.addKind) {
+    openPick({ campus: t.dataset.campus, category: t.dataset.addKind });
+  } else if (t.matches("[data-edit]")) {
+    const p = data.picks.find(x => x.id === pickItem.dataset.pick);
+    openPick({ ...p });
+  } else if (t.matches("[data-remove]")) {
+    if (t.dataset.sure !== "1") { t.dataset.sure = "1"; t.textContent = "Yes, remove"; return; }
+    try { await call(`/admin/pick?id=${encodeURIComponent(pickItem.dataset.pick)}`, { method: "DELETE" }); await load(); } catch (error) { status($("#status"), error.message, true); }
+  }
+});
+$("#pick").addEventListener("submit", async event => {
+  event.preventDefault();
+  const f = event.target, err = $("#pick-error");
+  err.hidden = true;
+  const m = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(f.coords.value);
+  const campus = data.campus === "*" ? f.campus.value : data.campus;
+  if (!f.name.value.trim() || !m) { err.textContent = "A pick needs a name and its latitude and longitude, like 34.62359, -89.97312."; err.hidden = false; return; }
+  try {
+    await call("/admin/pick", { method: "POST", body: { id: f.id.value || undefined, suggestion: f.suggestion.value || undefined, campus, name: f.name.value, category: f.category.value,
+      lat: +m[1], lng: +m[2], where: f.where.value, hours: f.hours.value, phone: f.phone.value, url: f.url.value, aliases: f.aliases.value } });
+    f.reset();
+    await load();
+    status($("#pick-status"), `Saved. It shows up in GradWay at ${campus} within 5 minutes.`);
+  } catch (error) { err.textContent = error.message; err.hidden = false; }
+});
+
+// Leave-by notifications: the server's signing key (VAPID), made here once.
+async function pushState() {
+  if (!base) return;
+  try { const r = await fetch(`${base}/push/key`); status($("#push-state"), r.ok ? "· set up" : "· not set up yet", !r.ok); } catch { /* offline */ }
+}
+$("#make-vapid").addEventListener("click", async () => {
+  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const { kty, crv, x, y, d } = await crypto.subtle.exportKey("jwk", pair.privateKey);
+  const out = $("#vapid");
+  out.textContent = JSON.stringify({ kty, crv, x, y, d });
+  out.hidden = false;
+  $("#copy-vapid").hidden = false;
+  status($("#vapid-status"), "Copy it into the VAPID_KEY secret now; it isn't saved here.");
+});
+$("#copy-vapid").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("#vapid").textContent); status($("#vapid-status"), "Copied."); }
+  catch { const r = document.createRange(); r.selectNodeContents($("#vapid")); getSelection().removeAllRanges(); getSelection().addRange(r); status($("#vapid-status"), "Selected: copy it now."); }
+});
+$("#copy-csv").addEventListener("click", async () => {
+  const min = +$("#min").value;
+  const rows = [["searched_for", "campus", "times", "last"], ...(data?.missing || []).filter(m => m.count >= min).map(m => [m.query, m.campus || data.campus, m.count, m.last])];
+  const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  try { await navigator.clipboard.writeText(csv); status($("#csv-status"), `Copied ${rows.length - 1} rows.`); }
+  catch { status($("#csv-status"), "Copy didn't work in this browser.", true); }
+});
+
+$("#pick").category.innerHTML = Object.entries(KINDS).filter(([k]) => !["water", "study"].includes(k)).map(([k, label]) => `<option value="${k}">${h(label)}</option>`).join("");
+$("#month").value = new Date().toISOString().slice(0, 7);
+if (!base) status($("#status"), "Set insightsEndpoint in config.js first.", true);
+if (saved.key) { $("#key").value = saved.key; $("#remember").checked = true; }
+pushState();
+loadCampuses(config).then(result => {
+  campuses = result.campuses;
+  $("#campus").innerHTML = `<option value="*">All campuses</option>` + campuses.map(c => `<option ${c.name === saved.campus ? "selected" : ""}>${h(c.name)}</option>`).join("");
+  $("#pick").campus.innerHTML = campuses.map(c => `<option>${h(c.name)}</option>`).join("");
+  if (saved.key) load();
+}).catch(() => status($("#status"), "The campus list couldn't load.", true));

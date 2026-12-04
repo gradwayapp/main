@@ -59,6 +59,9 @@ export const store = {
   set tours(list) { write("tours", list); },
 
   /** The class calendar feed this device keeps up to date: { id, token, url, synced } or null. */
+  /** Leave-by notifications from GradWay's server: { id, token, endpoint, synced }. */
+  get pushReminders() { return read("pushReminders", null); },
+  set pushReminders(value) { write("pushReminders", value); },
   get calendarFeed() { return read("calendarFeed", null); },
   set calendarFeed(value) { write("calendarFeed", value); },
 

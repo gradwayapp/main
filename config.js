@@ -52,6 +52,8 @@ window.GRADWAY_CONFIG = {
   calendarFeedURL: "auto",
   // GradWay Rewards (points for walks, bookstore rewards): "auto" = the same Worker; null = off. Turn it on per campus in rewards-admin.html.
   rewardsURL: "auto",
+  // Campus picks added on places-admin.html, and students' "Suggest a place". "auto" = the same Worker; null = off.
+  picksURL: "auto",
 
   // Campus alerts at the top of the dashboard. Edit them with alerts-editor.html, which
   // publishes this file to the GitHub repository below.

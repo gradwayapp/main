@@ -113,3 +113,21 @@ Rewards: free coffee 1,500 (only if a coffee place is set), bookstore discount 4
 4. Open `rewards-admin.html`, sign in with your `*` admin key, pick the campus, fill in the settings
    (school email domain, bookstore, gift cards per month) and tick "Rewards are on".
 5. Make a register key there and give it to the bookstore for `register.html`.
+
+## Missing places, Suggest a place, and leave-by notifications
+
+Three things that share one setup:
+
+- **Missing places** (`places-admin.html`, admin `*` key): each month, the searches that found nothing, quick searches with nothing nearby, and students' suggestions. Approve a suggestion (or add a pick by hand) and it shows up in GradWay as a campus pick within 5 minutes, with no change to `data/curated.json`.
+- **Suggest a place**: an empty search offers "Suggest a place" (name, kind, where, an optional note). At most 5 a day from one connection; the address is kept only as a one-day hash.
+- **Leave-by notifications**: when a student turns on "Notify me when it's time to leave", their class list and their browser's push address go to the Worker, and a cron trigger sends each leave-by notification, even when GradWay is closed. On iPhone and iPad this works once GradWay is added to the Home Screen.
+
+### Set it up (once)
+
+1. **Tables:** D1 › gradway-insights › Console: paste all of `places.sql`, Execute.
+2. **Worker code:** paste `insights-worker.js` into the Worker and Deploy.
+3. **Signing key:** open `places-admin.html`, open **Set up leave-by notifications**, tap **Make a key** and copy it. Worker › Settings › Variables and Secrets › Add › Secret, name `VAPID_KEY`, paste. Keep a copy in your password manager. Never replace it: a new key turns off everyone's notifications until they open GradWay again.
+4. **Optional:** a plain-text variable `VAPID_SUBJECT` = `mailto:oaklandsoftwareco@gmail.com` (that's the default anyway; push services use it to reach you about problems).
+5. **Cron trigger:** Worker › Settings › Triggers › Cron Triggers › Add › `* * * * *` (every minute).
+
+Check: `places-admin.html` shows "set up" next to **Set up leave-by notifications**. Then in GradWay, Plan your class day › turn on notifications › **Send a test notification**.

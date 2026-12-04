@@ -36,7 +36,7 @@ import { setupRewards, warmRewards, rewardsNow, rewardsCard, renderRewards, refr
 
 const config = window.GRADWAY_CONFIG;
 // "auto": the Campus Insights Worker also stores routes and serves calendar feeds.
-for (const key of ["routeCacheURL", "calendarFeedURL", "rewardsURL"]) if (config[key] === "auto" || config[key] === undefined) config[key] = config.insightsEndpoint || null;
+for (const key of ["routeCacheURL", "calendarFeedURL", "rewardsURL", "picksURL"]) if (config[key] === "auto" || config[key] === undefined) config[key] = config.insightsEndpoint || null;
 setupRewards(config.rewardsURL);
 const desktop = matchMedia("(min-width: 1000px)");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -124,8 +124,17 @@ async function loadCurated() {
     if (response.ok) state.curated = (await response.json()).campuses || {};
   } catch { /* none */ }
 }
+/** Places the GradWay team approved on places-admin.html (often from students' suggestions), served by the Worker. */
+async function loadServerPicks(campus) {
+  state.serverPicks = state.serverPicks || {};
+  if (!config.picksURL || !campus || state.serverPicks[campus.name]) return;
+  try {
+    const response = await fetch(`${String(config.picksURL).replace(/\/$/, "")}/places/picks?campus=${encodeURIComponent(campus.name)}`);
+    if (response.ok) state.serverPicks[campus.name] = (await response.json()).picks || [];
+  } catch { /* offline: data/curated.json still works */ }
+}
 function curatedFor(campus) {
-  return (state.curated?.[campus?.name] || []).filter(c => c.name && Number.isFinite(c.lat) && Number.isFinite(c.lng));
+  return [...(state.curated?.[campus?.name] || []), ...(state.serverPicks?.[campus?.name] || [])].filter(c => c.name && Number.isFinite(c.lat) && Number.isFinite(c.lng));
 }
 /** Campus picks for a quick search (by category) or a typed search (by name, alias or category word). */
 function curatedMatches(campus, categoryKey, query) {
@@ -304,8 +313,10 @@ function applyCampus(campus) {
   // Visitor and hourly parking (rates, ParkMobile zones), for the dashboard row and parking place cards.
   warmParking(campus.name, config.parkingURL).then(info => { if (info && state.campus?.name === campus.name) fillParkingSlot(); });
   // GradWay Rewards: whether this campus has it (a small, cached request), for the dashboard card and arrivals.
+  loadServerPicks(campus);
   warmRewards(campus.name).then(() => { if (state.campus?.name === campus.name) fillRewardsSlot(); });
   if (store.calendarFeed && store.calendarFeed.v !== 2) queueFeedUpdate(); // add the time zone to feeds made before it was sent
+  setTimeout(checkPush, 2500); // leave-by notifications from the server: turn on for students who already allowed them, keep the class list fresh
   const root = document.documentElement.style;
   root.setProperty("--campus", campus.theme);
   root.setProperty("--campus-rgb", campus.themeRGB);
@@ -1088,8 +1099,12 @@ function remindersCard() {
       ${config.calendarFeedURL ? "" : `<button class="btn btn-glass" data-action="calendar-reminders">${icon("calendar")} Add reminders to my calendar</button>`}
     </div>
     ${config.calendarFeedURL ? calendarFeedHTML() : ""}
+    ${on && store.pushReminders ? `<button class="link-btn muted small" data-action="test-notify">Send a test notification</button>` : ""}
     <p class="muted small" id="rem-note">${permission === "denied" ? "Notifications are blocked for this site in your browser settings. The calendar reminders still work." :
-      "Notifications come while GradWay is open or installed on your home screen. For reminders that always arrive, add them to your calendar: each class gets an alarm at its leave-by time."}</p>
+      on && store.pushReminders ? "Notifications arrive at each leave-by time, even when GradWay is closed. Only your class list is sent, with no name or email."
+      : !canPush() && isIOS && feedBase() ? "On iPhone and iPad, add GradWay to your Home Screen first (Share › Add to Home Screen), then turn this on there, so notifications arrive even when GradWay is closed."
+      : canPush() ? "Notifications arrive at each leave-by time, even when GradWay is closed. You can also add your classes to your calendar."
+      : "Notifications come while GradWay is open or installed on your home screen. For reminders that always arrive, add them to your calendar: each class gets an alarm at its leave-by time."}</p>
   </section>`;
 }
 
@@ -1239,7 +1254,90 @@ async function copyCalendarLink(button) {
   }
 }
 
-addEventListener("gradway:change", event => { if (["classes", "reminders"].includes(event.detail)) queueFeedUpdate(); });
+addEventListener("gradway:change", event => { if (["classes", "reminders"].includes(event.detail)) { queueFeedUpdate(); queuePushUpdate(); } });
+
+// MARK: - Leave-by notifications from GradWay's server (Web Push, sent by the Worker's cron trigger)
+// They arrive even when GradWay is closed. Only the class list goes to the server (as for the calendar feed),
+// with the browser's push address. Needs the Worker's VAPID_KEY; without it, the open-app reminders above still work.
+
+const canPush = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && Boolean(feedBase());
+const keyBytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const sameBytes = (a, b) => a && b && a.byteLength === b.byteLength && new Uint8Array(a).every((v, i) => v === b[i]);
+/** The service worker, or null if it isn't running (it never registers on plain http, and can fail). */
+const swRegistration = async () => (await navigator.serviceWorker.getRegistration().catch(() => null))
+  || Promise.race([navigator.serviceWorker.ready, new Promise(resolve => setTimeout(() => resolve(null), 4000))]);
+const pushOptions = token => ({ "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) });
+
+/** Subscribes this browser (or refreshes its class list). True when the server has it. */
+async function startPush() {
+  if (!canPush() || !state.campus || !store.classes.length || Notification.permission !== "granted") return false;
+  try {
+    const reg = await swRegistration();
+    if (!reg?.pushManager) return false;
+    const keyResponse = await fetch(`${feedBase()}/push/key`);
+    if (!keyResponse.ok) return false; // not set up on the server yet
+    const key = keyBytes((await keyResponse.json()).key);
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && sub.options?.applicationServerKey && !sameBytes(sub.options.applicationServerKey, key)) { await sub.unsubscribe(); sub = null; }
+    sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    const body = JSON.stringify({ subscription: sub.toJSON(), schedule: JSON.parse(await feedPayload()) });
+    const saved = store.pushReminders;
+    let response = saved ? await fetch(`${feedBase()}/push/${saved.id}`, { method: "PUT", headers: pushOptions(saved.token), body }) : null;
+    if (!response || response.status === 404 || response.status === 401) {
+      response = await fetch(`${feedBase()}/push`, { method: "POST", headers: pushOptions(), body });
+      if (!response.ok) return false;
+      const { id, token } = await response.json();
+      store.pushReminders = { id, token, endpoint: sub.endpoint, synced: Date.now() };
+      return true;
+    }
+    if (response.ok) store.pushReminders = { ...saved, endpoint: sub.endpoint, synced: Date.now() };
+    return response.ok;
+  } catch (error) {
+    console.warn("GradWay notifications:", error);
+    return false;
+  }
+}
+
+async function stopPush() {
+  const saved = store.pushReminders;
+  store.pushReminders = null;
+  if (saved && feedBase()) { try { await fetch(`${feedBase()}/push/${saved.id}`, { method: "DELETE", headers: pushOptions(saved.token) }); } catch { /* offline: it's removed when the browser stops accepting */ } }
+  try { await (await (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription())?.unsubscribe(); } catch { /* nothing to undo */ }
+}
+
+let pushTimer = null;
+function queuePushUpdate() {
+  if (!store.pushReminders) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => { if (!store.classes.length || !store.reminders.notify) stopPush(); else startPush(); }, 1600);
+}
+
+/** On opening: students who allowed notifications get the server's too; visitors and turned-off reminders stop them. */
+async function checkPush() {
+  if (!state.campus || !canPush()) return;
+  const wanted = store.reminders.notify && Notification.permission === "granted" && !isVisitor() && store.classes.length > 0;
+  const saved = store.pushReminders;
+  if (!wanted) { if (saved) stopPush(); return; }
+  let current = null;
+  try { current = await (await navigator.serviceWorker.getRegistration())?.pushManager?.getSubscription(); } catch { /* none */ }
+  if (!saved || !current || current.endpoint !== saved.endpoint || Date.now() - (saved.synced || 0) > 3 * 86_400_000) {
+    if (await startPush()) rerender();
+  }
+}
+
+async function testPush(button) {
+  const saved = store.pushReminders;
+  if (!saved) return;
+  button.disabled = true;
+  const note = $("#rem-note");
+  try {
+    const response = await fetch(`${feedBase()}/push/${saved.id}/test`, { method: "POST", headers: pushOptions(saved.token) });
+    if (response.status === 410 || response.status === 404) { store.pushReminders = null; await startPush(); }
+    if (note) note.innerHTML = response.ok ? "<b>Sent.</b> It should show up in a few seconds. If it doesn't, check that notifications are allowed for GradWay in your phone's settings."
+      : "<b>Couldn't send a test right now.</b> Try again in a minute.";
+  } catch { if (note) note.innerHTML = "<b>You're offline.</b> Try again when you're connected."; }
+  button.disabled = false;
+}
 
 // MARK: - Campus alerts (data/alerts.json)
 
@@ -1810,6 +1908,7 @@ async function resetAllData(button) {
     setTimeout(() => stop.abort(), 3000);
     try { await fetch(`${String(config.calendarFeedURL).replace(/\/$/, "")}/calendar/${feed.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${feed.token}` }, signal: stop.signal }); } catch { /* offline: the feed just stops updating */ }
   }
+  if (store.pushReminders) { await Promise.race([stopPush(), new Promise(r => setTimeout(r, 3000))]); }
   navigation?.stop?.();
   try {
     Object.keys(localStorage).filter(key => key.startsWith("gradway.")).forEach(key => localStorage.removeItem(key));
@@ -2990,7 +3089,7 @@ function showSearchingSheet(label) {
       <li><div class="result"><span class="result-pin skeleton"></span><span class="result-text"><span class="skeleton-line" style="width:${[62, 48, 70, 54][i]}%"></span><span class="skeleton-line small" style="width:${[34, 40, 28, 36][i]}%"></span></span></div></li>`).join("")}</ol>`;
 }
 
-const normalizeName = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const normalizeName = s => String(s || "").toLowerCase().normalize("NFKD").replace(/['’`]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 
 /** A card over the map for searches that sound urgent or hard: emergency, crisis or support. */
 function showNotice(kind) {
@@ -3332,9 +3431,121 @@ function showMapAppsFallback(categoryKey, query, radius) {
     <div class="maps-fallback">
       <p class="muted">${radius ? `GradWay's map doesn't show ${h(categoryKey ? CATEGORIES[categoryKey].label.toLowerCase() : `“${words}”`)} within ${radius} miles of ${h(campus.name)}.` : "GradWay's search isn't answering right now."} These map apps may know more nearby:</p>
       <div class="maps-fallback-actions">${isIOS ? apple + google : google + apple}</div>
-      <p class="muted small">Know a spot that's missing? <a href="${h(config.feedbackURL)}" target="_blank" rel="noopener">Tell us</a> and we'll add it.</p>
+      ${config.picksURL ? `<div class="suggest-cta"><p class="muted small">Know a spot that's missing? Tell us and we'll add it for everyone.</p>
+        <button class="btn btn-glass btn-small" type="button" data-action="suggest-place" data-query="${h(categoryKey ? "" : words)}" data-category="${h(categoryKey || "")}">${icon("plus")} Suggest a place</button></div>`
+        : `<p class="muted small">Know a spot that's missing? <a href="${h(config.feedbackURL)}" target="_blank" rel="noopener">Tell us</a> and we'll add it.</p>`}
     </div>`;
   trackEvent("maps-fallback", campus.name, categoryKey || "query");
+}
+
+// MARK: - Suggest a place
+// Students send a missing place (name, kind, where). It shows on GradWay only after the team approves it on places-admin.html.
+
+const SUGGEST_KINDS = [["food", "Food"], ["coffee", "Coffee"], ["library", "Library or study spot"], ["books", "Bookstore"], ["atm", "ATM"],
+  ["parking", "Parking"], ["gym", "Gym"], ["pharmacy", "Pharmacy"], ["health", "Health clinic"], ["restroom", "Restroom"], ["printing", "Printing"],
+  ["groceries", "Groceries"], ["gas", "Gas station"], ["laundry", "Laundry"], ["other", "Something else"]];
+const SUGGEST_MAX_MILES = 15;
+
+function showSuggestForm({ query = "", category = "" } = {}) {
+  const draft = state.suggest = { query, name: state.suggest?.name ?? query, category: category || state.suggest?.category || "", spot: state.suggest?.spot || null, note: state.suggest?.note || "" };
+  sheet.hidden = false;
+  expandSheet();
+  sheet.innerHTML = `
+    ${sheetHandle()}
+    <div class="sheet-head"><p class="sheet-title">Suggest a place</p>
+      <button class="icon-btn subtle sheet-min" data-action="toggle-sheet" aria-label="Minimize">${icon("chevronDown")}</button></div>
+    <div class="suggest-form">
+      <label class="field"><span>Name</span><input id="sg-name" maxlength="80" autocomplete="off" value="${h(draft.name)}" placeholder="Mama's Kitchen"></label>
+      <label class="field"><span>What is it?</span><select id="sg-kind"><option value="">Choose one</option>
+        ${SUGGEST_KINDS.map(([k, label]) => `<option value="${k}" ${draft.category === k ? "selected" : ""}>${label}</option>`).join("")}</select></label>
+      <div class="field"><span>Where is it?</span>
+        <div class="suggest-where">
+          <button class="btn btn-glass btn-small" type="button" data-action="suggest-here">${icon("locate")} I'm there now</button>
+          <button class="btn btn-glass btn-small" type="button" data-action="suggest-pick">${icon("pin")} Point to it on the map</button>
+        </div>
+        <p class="muted small suggest-spot" id="sg-spot" role="status">${draft.spot ? `${icon("checkmark")} Spot set · ${formatDistance(distanceMeters(state.campus.region.center, draft.spot))} from the middle of campus` : ""}</p></div>
+      <label class="field"><span>Anything that helps us find it <em>optional</em></span><textarea id="sg-note" rows="2" maxlength="200" placeholder="Inside the student union, 2nd floor">${h(draft.note)}</textarea></label>
+      <button class="btn btn-gold" type="button" data-action="suggest-send">Send suggestion</button>
+      <p class="muted small" id="sg-status" role="status">We check every suggestion before it shows up on GradWay. Nothing about you is sent.</p>
+    </div>`;
+  ["sg-name", "sg-note"].forEach(id => $(`#${id}`).addEventListener("input", e => { state.suggest[id === "sg-name" ? "name" : "note"] = e.target.value; }));
+  $("#sg-kind").addEventListener("change", e => { state.suggest.category = e.target.value; });
+  trackEvent("suggest-open", state.campus.name);
+}
+
+function setSuggestSpot(spot, how) {
+  const miles = distanceMeters(state.campus.region.center, spot) / 1609.34;
+  if (miles > SUGGEST_MAX_MILES) {
+    const el = $("#sg-spot") || $("#sg-status");
+    if (el) el.innerHTML = `That spot is ${Math.round(miles)} miles from ${h(state.campus.name)}. GradWay only adds places within ${SUGGEST_MAX_MILES} miles.`;
+    return;
+  }
+  state.suggest.spot = { lat: +spot.lat.toFixed(6), lng: +spot.lng.toFixed(6), how };
+  showSuggestForm({ query: state.suggest.query });
+}
+
+async function suggestHere(button) {
+  button.disabled = true;
+  const el = $("#sg-spot");
+  if (el) el.textContent = "Finding where you are…";
+  try { setSuggestSpot(await locate(), "here"); }
+  catch { if (el) el.textContent = "Location isn't available. Point to the place on the map instead."; button.disabled = false; }
+}
+
+/** Point to the place: the sheet steps aside, a pin stays in the middle of the map, and "Use this spot" sets it. */
+function startSuggestPick() {
+  collapseSheet();
+  sheet.hidden = true;
+  if (state.suggest?.spot) state.map?.flyTo(state.suggest.spot, 17.5);
+  else if (state.map?.map) state.map.map.easeTo({ zoom: Math.max(state.map.map.getZoom(), 16.5) });
+  $("#suggest-picker")?.remove();
+  mapPane.insertAdjacentHTML("beforeend", `
+    <div class="suggest-picker" id="suggest-picker">
+      <span class="suggest-crosshair" aria-hidden="true">${icon("pin")}</span>
+      <div class="suggest-picker-bar card glass" role="dialog" aria-label="Point to the place">
+        <p><b>Move the map</b> until the pin is on the place.</p>
+        <div class="suggest-picker-actions"><button class="btn btn-glass btn-small" type="button" data-action="suggest-pick-cancel">Cancel</button>
+          <button class="btn btn-gold btn-small" type="button" data-action="suggest-pick-use">Use this spot</button></div>
+      </div>
+    </div>`);
+  $("#suggest-picker .btn-gold").focus();
+}
+
+function endSuggestPick(use) {
+  const center = state.map?.map?.getCenter?.();
+  $("#suggest-picker")?.remove();
+  showSuggestForm({ query: state.suggest?.query });
+  if (use && center) setSuggestSpot({ lat: center.lat, lng: center.lng }, "map");
+}
+
+async function sendSuggestion(button) {
+  const d = state.suggest || {};
+  const status = $("#sg-status");
+  const name = String(d.name || "").trim(), note = String(d.note || "").trim();
+  const say = text => { status.innerHTML = text; status.classList.add("warn"); };
+  if (name.length < 2) return say("Add the place's name.");
+  if (!d.category) return say("Choose what kind of place it is.");
+  if (!d.spot) return say("Show us where it is: tap <b>I'm there now</b> or <b>Point to it on the map</b>.");
+  if (isBlockedQuery(name) || isBlockedQuery(note)) return say("Let's keep it campus-friendly. Try different words.");
+  button.disabled = true;
+  button.textContent = "Sending…";
+  try {
+    const response = await fetch(`${String(config.picksURL).replace(/\/$/, "")}/places/suggest`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ campus: state.campus.name, name, category: d.category, lat: d.spot.lat, lng: d.spot.lng, note, query: d.query || null }) });
+    const out = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(out.error || "Couldn't send it right now. Try again in a minute.");
+    state.suggest = null;
+    trackEvent("suggest-sent", state.campus.name, d.category);
+    sheet.innerHTML = `${sheetHandle()}
+      <div class="sheet-head"><p class="sheet-title">Thanks!</p>
+        <button class="icon-btn subtle sheet-min" data-action="toggle-sheet" aria-label="Minimize">${icon("chevronDown")}</button></div>
+      <div class="suggest-done"><span class="suggest-done-icon">${icon("checkmark")}</span>
+        <p><b>${h(name)}</b> is on its way to the GradWay team. Once it's checked, it shows up for everyone at ${h(state.campus.name)}.</p></div>`;
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = "Send suggestion";
+    say(h(error.message));
+  }
 }
 
 function showResultsList() {
@@ -3351,7 +3562,8 @@ function showResultsList() {
         <span class="result-text"><span class="result-name">${h(item.name)}</span>
         <span class="muted small">${item.sponsored ? `<span class="sponsored-tag">Sponsored</span> ` : item.curated ? `<span class="pick-tag">Campus pick</span> ` : ""}${h([item.sponsored ? item.offer : item.kind, formatDistance(item.distance)].filter(Boolean).join(" · "))}</span></span>
         ${icon("chevronRight", "row-chevron")}
-      </button></li>`).join("")}</ol>`;
+      </button></li>`).join("")}</ol>
+    ${config.picksURL ? `<p class="suggest-foot muted small">Missing a place? <button class="link-btn" type="button" data-action="suggest-place">Suggest one</button></p>` : ""}`;
   state.selected = null;
   state.map?.select(null);
 }
@@ -3918,6 +4130,7 @@ function onClick(event) {
     store.setMode(state.campus.name, target.dataset.mode);
     $("#mode-dialog").close();
     rerender();
+    checkPush(); // visitors don't get class reminders
     return;
   }
   if (target.hasAttribute("data-close-dialog")) {
@@ -3941,15 +4154,23 @@ function onClick(event) {
     case "import-save": saveImport(); break;
     case "toggle-notify": {
       const s = store.reminders;
-      if (s.notify && Notification.permission === "granted") { store.reminders = { ...s, notify: false }; render(); break; }
-      Notification.requestPermission().then(result => {
+      if (s.notify && Notification.permission === "granted") { store.reminders = { ...s, notify: false }; stopPush().then(render); render(); break; }
+      Notification.requestPermission().then(async result => {
         store.reminders = { ...store.reminders, notify: result === "granted" };
         if (result === "granted") trackEvent("leave-notify-on", state.campus?.name);
         render();
+        if (result === "granted" && await startPush()) render();
       });
       break;
     }
     case "calendar-reminders": downloadCalendarReminders(target); break;
+    case "test-notify": testPush(target); break;
+    case "suggest-place": state.suggest = null; showSuggestForm({ query: target.dataset.query || "", category: target.dataset.category || "" }); break;
+    case "suggest-here": suggestHere(target); break;
+    case "suggest-pick": startSuggestPick(); break;
+    case "suggest-pick-use": endSuggestPick(true); break;
+    case "suggest-pick-cancel": endSuggestPick(false); break;
+    case "suggest-send": sendSuggestion(target); break;
     case "calendar-feed": startCalendarFeed(target); break;
     case "reset-data": $("#reset-dialog").showModal(); break;
     case "tour-add-place": if (state.selected) addPlaceToTour(state.selected); break;

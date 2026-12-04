@@ -7,6 +7,8 @@
 //   PUT/DELETE /calendar/:id  update or turn off that feed (with its token)
 //   GET  /calendar/:id.ics    the feed itself, which Apple, Google and Outlook calendars subscribe to
 //   GET  /osrm/:profile/...   walking, biking and driving routes, kept at Cloudflare's edge so each route is worked out once
+//   /places/...               missing places: approved campus picks (public), student suggestions, the staff report ("*" key)
+//   /push/...                 leave-by notifications that arrive when GradWay is closed (Web Push; sent by the cron trigger)
 //   /rewards/...              GradWay Rewards: school-email sign-in, the points ledger, trip checks, redeeming at the bookstore
 //                             (tables in rewards.sql; see "GradWay Rewards" below and in README.md)
 // Keys live in the KEYS secret as JSON: {"Mississippi State University": "long-random-key", "*": "admin-key"}.
@@ -34,12 +36,20 @@ export default {
       if (cal && !cal[2] && request.method === "PUT") return await updateCalendar(cal[1], request, env, cors);
       if (cal && !cal[2] && request.method === "DELETE") return await deleteCalendar(cal[1], request, env, cors);
       if (url.pathname.startsWith("/rewards/")) return await rewards(request, env, url, cors);
+      if (url.pathname.startsWith("/places/")) return await places(request, env, url, cors);
+      if (url.pathname.startsWith("/push/") || url.pathname === "/push") return await push(request, env, url, cors);
       if (url.pathname.startsWith("/osrm/") && request.method === "GET") return await osrm(url, env, ctx, cors);
       return new Response("GradWay Insights", { status: 404, headers: cors });
     } catch (error) {
       console.error(error);
       return json({ error: "Something went wrong." }, 500, cors);
     }
+  },
+
+  // Cloudflare cron trigger (every minute): leave-by notifications that are due, and old rate-limit rows.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(sendDuePushes(env).catch(error => console.error("push", error)));
+    if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 7) ctx.waitUntil(env.DB.prepare("DELETE FROM pl_limits WHERE day < ?1").bind(new Date().toISOString().slice(0, 10)).run());
   }
 };
 
@@ -981,6 +991,299 @@ async function rwAdminRoute(path, request, env, url, cors) {
     if (row.account) statements.push(env.DB.prepare("INSERT INTO rw_ledger (account, created, points, kind, ref, note) VALUES (?1, ?2, ?3, 'refund', ?4, ?5)").bind(row.account, stamp, row.cost, row.id, `Returned: ${row.label}`));
     await env.DB.batch(statements);
     return json({ ok: true, status: "denied" }, 200, cors);
+  }
+  return json({ error: "Not found." }, 404, cors);
+}
+
+
+// MARK: - Missing places and suggestions
+//   GET    /places/picks?campus=        approved campus picks, merged into the site's data/curated.json
+//   POST   /places/suggest              { campus, name, category, lat, lng, note, query }: a student's suggestion
+//   GET    /places/admin?campus=&from=&to=   ("*" key) searches that found nothing, empty quick searches, suggestions, picks
+//   POST   /places/admin/pick           ("*" key) add or change a pick; with suggestion: that suggestion is marked added
+//   DELETE /places/admin/pick?id=       ("*" key)
+//   POST   /places/admin/decline        ("*" key) { id }: a suggestion that won't be added
+
+const PICK_CATEGORIES = new Set(["food", "coffee", "library", "books", "atm", "parking", "gym", "pharmacy", "health", "restroom", "water", "printing", "study", "groceries", "gas", "laundry", "other"]);
+const num = (v, min, max) => (Number.isFinite(+v) && v !== null && v !== "" && +v >= min && +v <= max ? +v : null);
+
+function cleanPick(p) {
+  const name = noLinks(str(p?.name, 80));
+  const lat = num(p?.lat, -90, 90), lng = num(p?.lng, -180, 180);
+  if (!name || lat === null || lng === null) return null;
+  const category = PICK_CATEGORIES.has(p.category) ? p.category : "other";
+  const url = str(p.url, 200);
+  return {
+    name, category, lat: +lat.toFixed(6), lng: +lng.toFixed(6),
+    kind: noLinks(str(p.kind, 40)) || undefined, where: noLinks(str(p.where, 80)) || undefined,
+    hours: noLinks(str(p.hours, 120)) || undefined, phone: str(p.phone, 30)?.replace(/[^\d+()\-. ]/g, "") || undefined,
+    url: url && /^https:\/\/[^\s"<>]+$/.test(url) ? url : undefined,
+    aliases: (Array.isArray(p.aliases) ? p.aliases : String(p.aliases || "").split(",")).map(a => str(String(a), 40)?.toLowerCase()).filter(Boolean).slice(0, 12)
+  };
+}
+
+async function places(request, env, url, cors) {
+  const path = url.pathname.slice("/places".length), method = request.method;
+  if (path === "/picks" && method === "GET") {
+    const campus = str(url.searchParams.get("campus"), 120);
+    if (!campus) return json({ error: "campus is required." }, 400, cors);
+    const rows = (await env.DB.prepare("SELECT id, data FROM pl_picks WHERE campus = ?1 ORDER BY created").bind(campus).all()).results;
+    return new Response(JSON.stringify({ picks: rows.map(r => ({ id: r.id, ...JSON.parse(r.data) })) }),
+      { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
+  }
+  if (path === "/suggest" && method === "POST") return suggestPlace(request, env, cors);
+  if (!path.startsWith("/admin")) return json({ error: "Not found." }, 404, cors);
+  if (!authorized(request, env, "*")) return json({ error: "Not authorized." }, 401, cors);
+  if (path === "/admin" && method === "GET") return placesReport(env, url, cors);
+  if (path === "/admin/pick" && method === "POST") {
+    const body = await request.json().catch(() => null);
+    const campus = str(body?.campus, 120), pick = cleanPick(body);
+    if (!campus || !pick) return json({ error: "A pick needs a campus, a name and its latitude and longitude." }, 400, cors);
+    const now = new Date().toISOString(), id = /^[a-f0-9]{16}$/.test(body.id || "") ? body.id : randomHex(8);
+    await env.DB.prepare("INSERT INTO pl_picks (id, campus, data, created, updated) VALUES (?1, ?2, ?3, ?4, ?4) ON CONFLICT(id) DO UPDATE SET data = ?3, updated = ?4")
+      .bind(id, campus, JSON.stringify(pick), now).run();
+    if (/^[a-f0-9]{16}$/.test(body.suggestion || "")) await env.DB.prepare("UPDATE pl_suggestions SET status = 'added', decided = ?2 WHERE id = ?1").bind(body.suggestion, now).run();
+    return json({ ok: true, id }, 200, cors);
+  }
+  if (path === "/admin/pick" && method === "DELETE") {
+    await env.DB.prepare("DELETE FROM pl_picks WHERE id = ?1").bind(String(url.searchParams.get("id") || "")).run();
+    return json({ ok: true }, 200, cors);
+  }
+  if (path === "/admin/decline" && method === "POST") {
+    const body = await request.json().catch(() => null);
+    await env.DB.prepare("UPDATE pl_suggestions SET status = 'declined', decided = ?2 WHERE id = ?1").bind(String(body?.id || ""), new Date().toISOString()).run();
+    return json({ ok: true }, 200, cors);
+  }
+  return json({ error: "Not found." }, 404, cors);
+}
+
+/** A few suggestions a day from one connection; the address is only kept as a one-day hash. */
+async function underLimit(request, env, what, max) {
+  const day = new Date().toISOString().slice(0, 10);
+  const key = await sha256(`${what}|${request.headers.get("CF-Connecting-IP") || "?"}|${day}|${env.REWARDS_PEPPER || "gradway"}`);
+  const row = await env.DB.prepare("INSERT INTO pl_limits (key, n, day) VALUES (?1, 1, ?2) ON CONFLICT(key) DO UPDATE SET n = n + 1 RETURNING n").bind(key, day).first();
+  return (row?.n || 1) <= max;
+}
+
+async function suggestPlace(request, env, cors) {
+  const text = await request.text();
+  if (text.length > 4000) return json({ error: "Too long." }, 400, cors);
+  let body; try { body = JSON.parse(text); } catch { return json({ error: "That isn't a suggestion GradWay can use." }, 400, cors); }
+  const campus = noLinks(str(body?.campus, 120)), name = noLinks(str(body?.name, 80));
+  const lat = num(body?.lat, -90, 90), lng = num(body?.lng, -180, 180);
+  if (!campus || !name || lat === null || lng === null) return json({ error: "Add the place's name and where it is." }, 400, cors);
+  if (!(await underLimit(request, env, "suggest", 5))) return json({ error: "Thanks! That's plenty for today. Try again tomorrow." }, 429, cors);
+  const waiting = await env.DB.prepare("SELECT COUNT(*) AS n FROM pl_suggestions WHERE campus = ?1 AND status = 'new'").bind(campus).first();
+  if ((waiting?.n || 0) >= 300) return json({ error: "We have a lot to look at for this campus right now. Please try again in a few days." }, 429, cors);
+  await env.DB.prepare("INSERT INTO pl_suggestions (id, campus, name, category, lat, lng, note, query, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)")
+    .bind(randomHex(8), campus, name, PICK_CATEGORIES.has(body.category) ? body.category : "other", +lat.toFixed(6), +lng.toFixed(6),
+      noLinks(str(body.note, 200)), str(body.query, 40)?.toLowerCase() || null, new Date().toISOString()).run();
+  return json({ ok: true }, 200, cors);
+}
+
+/** The staff report: what people looked for and didn't find, for one campus (or every campus) and a span of days. */
+async function placesReport(env, url, cors) {
+  const campus = url.searchParams.get("campus") || "*";
+  const from = url.searchParams.get("from"), to = url.searchParams.get("to");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from || "") || !/^\d{4}-\d{2}-\d{2}$/.test(to || "")) return json({ error: "from and to are required." }, 400, cors);
+  const all = campus === "*";
+  const where = `day BETWEEN ?1 AND ?2 AND (?3 = '*' OR campus = ?3) AND type = 'search'`;
+  const q = sql => env.DB.prepare(sql).bind(from, to, campus).all().then(r => r.results);
+  const [totals, missing, categories, byCampus, suggestions, picks] = await Promise.all([
+    q(`SELECT COUNT(*) AS searches, SUM(results = 0) AS empty FROM events WHERE ${where}`).then(r => r[0] || {}),
+    q(`SELECT query, ${all ? "campus," : ""} COUNT(*) AS count, MAX(day) AS last FROM events WHERE ${where} AND results = 0 AND query IS NOT NULL
+       GROUP BY query${all ? ", campus" : ""} ORDER BY count DESC, last DESC LIMIT 200`),
+    q(`SELECT category, ${all ? "campus," : ""} COUNT(*) AS count FROM events WHERE ${where} AND results = 0 AND category IS NOT NULL
+       GROUP BY category${all ? ", campus" : ""} ORDER BY count DESC LIMIT 100`),
+    all ? q(`SELECT campus, COUNT(*) AS searches, SUM(results = 0) AS empty FROM events WHERE ${where} GROUP BY campus ORDER BY empty DESC`) : Promise.resolve([]),
+    env.DB.prepare(`SELECT * FROM pl_suggestions WHERE (?1 = '*' OR campus = ?1) AND (status = 'new' OR decided >= ?2) ORDER BY status = 'new' DESC, created DESC LIMIT 200`)
+      .bind(campus, from).all().then(r => r.results),
+    env.DB.prepare(`SELECT id, campus, data, updated FROM pl_picks WHERE (?1 = '*' OR campus = ?1) ORDER BY updated DESC`).bind(campus).all()
+      .then(r => r.results.map(p => ({ id: p.id, campus: p.campus, updated: p.updated, ...JSON.parse(p.data) })))
+  ]);
+  return json({ campus, from, to, totals: { searches: totals.searches || 0, empty: totals.empty || 0 }, missing, categories, byCampus, suggestions, picks }, 200, cors);
+}
+
+// MARK: - Leave-by push notifications (Web Push)
+//   GET    /push/key                  the public key browsers subscribe with
+//   POST   /push                      { subscription, schedule }: returns { id, token }
+//   PUT    /push/:id                  (token) new classes or a new subscription
+//   DELETE /push/:id                  (token) stop
+//   POST   /push/:id/test             (token) one notification now, to check they arrive
+// Keys: VAPID_KEY secret, a P-256 private key as JWK (make one on places-admin.html). VAPID_SUBJECT: a mailto: contact.
+// The cron trigger (every minute) sends what's due. Stored per browser: its push address and the class list (no name or email).
+
+const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/;
+const b64u = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = s => Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/") + "===".slice((String(s).length + 3) % 4)), c => c.charCodeAt(0));
+const joinBytes = (...parts) => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out; };
+const utf8 = s => new TextEncoder().encode(s);
+
+function vapidKey(env) {
+  try { const k = JSON.parse(env.VAPID_KEY || ""); if (k.kty === "EC" && k.crv === "P-256" && k.d && k.x && k.y) return k; } catch { /* not set */ }
+  return null;
+}
+const vapidPublic = jwk => joinBytes(new Uint8Array([4]), unb64u(jwk.x), unb64u(jwk.y));
+
+async function vapidHeader(endpoint, env) {
+  const jwk = vapidKey(env);
+  const part = o => b64u(utf8(JSON.stringify(o)));
+  const unsigned = `${part({ typ: "JWT", alg: "ES256" })}.${part({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_SUBJECT || "mailto:oaklandsoftwareco@gmail.com" })}`;
+  const key = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x: jwk.x, y: jwk.y, d: jwk.d }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, utf8(unsigned));
+  return `vapid t=${unsigned}.${b64u(sig)}, k=${b64u(vapidPublic(jwk))}`;
+}
+
+async function hmac(key, data) {
+  const k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, data));
+}
+
+/** The message encrypted for one browser (RFC 8291, aes128gcm), so only that browser can read it. */
+async function encryptPush(p256dh, authSecret, text) {
+  const uaPublic = unb64u(p256dh), auth = unb64u(authSecret);
+  const mine = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPublic = new Uint8Array(await crypto.subtle.exportKey("raw", mine.publicKey));
+  const theirs = await crypto.subtle.importKey("raw", uaPublic, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: theirs }, mine.privateKey, 256));
+  const ikm = await hmac(await hmac(auth, shared), joinBytes(utf8("WebPush: info\u0000"), uaPublic, asPublic, new Uint8Array([1])));
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const prk = await hmac(salt, ikm);
+  const cek = (await hmac(prk, joinBytes(utf8("Content-Encoding: aes128gcm\u0000"), new Uint8Array([1])))).slice(0, 16);
+  const nonce = (await hmac(prk, joinBytes(utf8("Content-Encoding: nonce\u0000"), new Uint8Array([1])))).slice(0, 12);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, joinBytes(utf8(text), new Uint8Array([2]))));
+  const head = new Uint8Array(21);
+  head.set(salt, 0); new DataView(head.buffer).setUint32(16, 4096); head[20] = 65;
+  return joinBytes(head, asPublic, sealed);
+}
+
+async function sendPush(env, sub, message) {
+  const body = await encryptPush(sub.p256dh, sub.auth, JSON.stringify(message));
+  const response = await fetch(sub.endpoint, { method: "POST", body, headers: {
+    Authorization: await vapidHeader(sub.endpoint, env), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "900", Urgency: "high" } });
+  return response.status;
+}
+
+/** The wall-clock time in a zone, as an instant. */
+function wallToInstant(wallMs, tz) {
+  const first = wallMs - offsetAt(new Date(wallMs), tz) * 60_000;
+  return wallMs - offsetAt(new Date(first), tz) * 60_000;
+}
+
+/** The next leave-by time after `after` (ms), with the classes that leave then. */
+function nextLeave(data, after) {
+  const tz = validTimeZone(data?.tz) ? data.tz : "America/Chicago";
+  const today = partsIn(new Date(after), tz);
+  let at = null, items = [];
+  for (let d = -1; d <= 8; d++) {
+    const date = new Date(Date.UTC(today.y, today.m - 1, today.d + d));
+    for (const e of data.entries || []) {
+      if (date.getUTCDay() !== e.day) continue;
+      const when = wallToInstant(date.getTime() + (minutesOf(e.cls.time) - (e.leadMinutes ?? 15)) * 60_000, tz);
+      if (when <= after) continue;
+      const dated = { ...e, date: `${date.getUTCFullYear()}-${date.getUTCMonth() + 1}-${date.getUTCDate()}` };
+      if (at === null || when < at) { at = when; items = [dated]; } else if (when === at) items.push(dated);
+    }
+  }
+  return at === null ? null : { at, items };
+}
+
+const clock12 = time => { const m = minutesOf(time); return `${(Math.floor(m / 60) + 11) % 12 + 1}:${pad(m % 60)} ${m < 720 ? "AM" : "PM"}`; };
+function leaveMessage(e) {
+  const where = [e.cls.building, e.cls.room].filter(Boolean).join(" ");
+  return {
+    title: `Time to head to ${e.cls.name}`,
+    body: `Leave now${e.walkMinutes != null ? `: ${e.walkMinutes} min walk` : ""}${e.cls.building ? ` to ${e.cls.building}` : ""}. Class starts at ${clock12(e.cls.time)}.`,
+    tag: `${e.cls.id}|${e.date}`,
+    url: e.cls.building ? `./#/map?q=${encodeURIComponent(e.cls.building)}&exact=1${e.cls.room ? `&room=${encodeURIComponent(e.cls.room)}` : ""}` : "./#/schedule",
+    where
+  };
+}
+
+async function sendDuePushes(env) {
+  if (!vapidKey(env)) return;
+  const now = Date.now();
+  const rows = (await env.DB.prepare("SELECT * FROM push_subs WHERE next_at IS NOT NULL AND next_at <= ?1 ORDER BY next_at LIMIT 400").bind(now + 30_000).all()).results;
+  for (const row of rows) {
+    const data = JSON.parse(row.data);
+    const due = nextLeave(data, row.next_at - 1);
+    let gone = false;
+    if (due && due.at === row.next_at && now - due.at < 10 * 60_000) { // more than 10 minutes late: too late to be useful
+      for (const e of due.items) {
+        const status = await sendPush(env, row, leaveMessage(e)).catch(() => 0);
+        if (status === 404 || status === 410) { gone = true; break; }
+      }
+    }
+    if (gone) { await env.DB.prepare("DELETE FROM push_subs WHERE id = ?1").bind(row.id).run(); continue; }
+    const next = nextLeave(data, Math.max(now + 30_000, row.next_at));
+    await env.DB.prepare("UPDATE push_subs SET next_at = ?2, sent = sent + 1 WHERE id = ?1").bind(row.id, next ? next.at : null).run();
+  }
+}
+
+function cleanSubscription(s) {
+  try {
+    const endpoint = String(s?.endpoint || "");
+    const u = new URL(endpoint);
+    if (u.protocol !== "https:" || !PUSH_HOSTS.test(u.hostname) || endpoint.length > 1000) return null;
+    const p256dh = String(s.keys?.p256dh || ""), auth = String(s.keys?.auth || "");
+    const key = unb64u(p256dh);
+    if (key.length !== 65 || key[0] !== 4 || unb64u(auth).length !== 16) return null;
+    return { endpoint, p256dh, auth };
+  } catch { return null; }
+}
+
+async function push(request, env, url, cors) {
+  const method = request.method, path = url.pathname;
+  if (path === "/push/key" && method === "GET") {
+    const jwk = vapidKey(env);
+    return jwk ? json({ key: b64u(vapidPublic(jwk)) }, 200, cors) : json({ error: "Notifications aren't set up yet." }, 503, cors);
+  }
+  if (!vapidKey(env)) return json({ error: "Notifications aren't set up yet." }, 503, cors);
+  const read = async () => { const t = await request.text(); if (t.length > 50_000) return null; try { return JSON.parse(t); } catch { return null; } };
+  if (path === "/push" && method === "POST") {
+    const body = await read();
+    const sub = cleanSubscription(body?.subscription), schedule = cleanSchedule(body?.schedule);
+    if (!sub || !schedule) return json({ error: "That isn't something GradWay can send notifications to." }, 400, cors);
+    if (!(await underLimit(request, env, "push", 20))) return json({ error: "Too many tries today." }, 429, cors);
+    const id = randomHex(16), token = randomHex(24), now = new Date().toISOString();
+    const data = { tz: schedule.tz, entries: schedule.entries }, next = nextLeave(data, Date.now());
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM push_subs WHERE endpoint = ?1").bind(sub.endpoint),
+      env.DB.prepare("INSERT INTO push_subs (id, token, endpoint, p256dh, auth, campus, data, next_at, created, updated) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9)")
+        .bind(id, await sha256(token), sub.endpoint, sub.p256dh, sub.auth, schedule.campus, JSON.stringify(data), next ? next.at : null, now)
+    ]);
+    return json({ id, token, next: next ? next.at : null }, 200, cors);
+  }
+  const m = /^\/push\/([a-f0-9]{32})(\/test)?$/.exec(path);
+  if (!m) return json({ error: "Not found." }, 404, cors);
+  const row = await env.DB.prepare("SELECT * FROM push_subs WHERE id = ?1").bind(m[1]).first();
+  const given = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!row) return method === "DELETE" ? new Response(null, { status: 204, headers: cors }) : json({ error: "Not found." }, 404, cors);
+  if (!given || row.token !== (await sha256(given))) return json({ error: "Not authorized." }, 401, cors);
+  if (method === "DELETE" && !m[2]) {
+    await env.DB.prepare("DELETE FROM push_subs WHERE id = ?1").bind(row.id).run();
+    return new Response(null, { status: 204, headers: cors });
+  }
+  if (method === "PUT" && !m[2]) {
+    const body = await read();
+    const schedule = cleanSchedule(body?.schedule);
+    if (!schedule) return json({ error: "That isn't a class schedule GradWay can use." }, 400, cors);
+    const sub = body.subscription ? cleanSubscription(body.subscription) : { endpoint: row.endpoint, p256dh: row.p256dh, auth: row.auth };
+    if (!sub) return json({ error: "That isn't something GradWay can send notifications to." }, 400, cors);
+    const data = { tz: schedule.tz, entries: schedule.entries }, next = nextLeave(data, Date.now());
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM push_subs WHERE endpoint = ?1 AND id != ?2").bind(sub.endpoint, row.id),
+      env.DB.prepare("UPDATE push_subs SET endpoint = ?2, p256dh = ?3, auth = ?4, campus = ?5, data = ?6, next_at = ?7, updated = ?8 WHERE id = ?1")
+        .bind(row.id, sub.endpoint, sub.p256dh, sub.auth, schedule.campus, JSON.stringify(data), next ? next.at : null, new Date().toISOString())
+    ]);
+    return json({ ok: true, next: next ? next.at : null }, 200, cors);
+  }
+  if (method === "POST" && m[2]) {
+    if (!(await underLimit(request, env, "push-test", 10))) return json({ error: "Too many tries today." }, 429, cors);
+    const status = await sendPush(env, row, { title: "Leave-by notifications are on", body: "GradWay will tell you when it's time to head to class, even when the app is closed.", tag: "gradway-test", url: "./#/schedule" });
+    if (status === 404 || status === 410) { await env.DB.prepare("DELETE FROM push_subs WHERE id = ?1").bind(row.id).run(); return json({ error: "This browser stopped accepting notifications." }, 410, cors); }
+    return json({ ok: status >= 200 && status < 300, status }, 200, cors);
   }
   return json({ error: "Not found." }, 404, cors);
 }

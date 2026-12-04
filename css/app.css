@@ -2132,3 +2132,30 @@ html[data-theme="light"] .skeleton, html[data-theme="light"] .skeleton-line { ba
   .map-search.is-busy::after { animation: none; background-size: 100% 100%; opacity: .5; }
   .skeleton, .skeleton-line { animation: none; }
 }
+
+/* MARK: Suggest a place (map sheet) */
+.suggest-cta { display: grid; gap: 8px; justify-items: start; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
+.suggest-foot { margin: 10px 4px 2px; }
+.suggest-foot .link-btn { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.suggest-form { display: grid; gap: 12px; padding-bottom: 6px; }
+.suggest-form textarea { width: 100%; resize: vertical; min-height: 56px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--field-line); background: rgb(255 255 255 / 0.04); color: var(--paper); font: inherit; }
+.suggest-form .field em { font-style: normal; color: var(--faint); font-weight: 400; margin-left: 4px; }
+.suggest-where { display: flex; flex-wrap: wrap; gap: 8px; }
+.suggest-spot { display: flex; align-items: center; gap: 6px; min-height: 1.4em; margin: 2px 0 0; }
+.suggest-spot .icon { width: 16px; height: 16px; color: #7fd3a0; }
+#sg-status.warn, .suggest-spot.warn { color: var(--gold); }
+.suggest-done { display: flex; gap: 12px; align-items: flex-start; padding: 4px 0 10px; }
+.suggest-done-icon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgb(127 211 160 / 0.16); color: #7fd3a0; }
+.suggest-picker { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.suggest-crosshair { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); color: var(--accent); filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.5)); }
+.suggest-crosshair .icon { width: 44px; height: 44px; fill: rgb(var(--campus-rgb)); stroke: #fff; stroke-width: 1.4; }
+.suggest-crosshair::after { content: ""; position: absolute; left: 50%; bottom: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgb(var(--campus-rgb)); }
+.suggest-picker-bar { pointer-events: auto; position: absolute; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 10px; padding: 14px 16px; max-width: 520px; margin: 0 auto; }
+.suggest-picker-bar p { margin: 0; }
+.suggest-picker-actions { display: flex; gap: 10px; justify-content: flex-end; }
+html[data-theme="light"] .suggest-form textarea { background: #fff; }
+.suggest-form select { width: 100%; height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--field-line); background: var(--bg); color: var(--paper); font: 16px var(--ui); }
+.suggest-form select:focus, .suggest-form textarea:focus { border-color: var(--gold); outline: none; }
+.suggest-form textarea { background: var(--bg); }
+/* Solid, so it reads over light, dark and satellite maps alike */
+.suggest-picker-bar.card.glass { background: var(--surface); backdrop-filter: none; box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.5); }
