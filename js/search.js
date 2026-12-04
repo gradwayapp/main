@@ -7,6 +7,7 @@
 // The caller sorts by distance and branches on the count: 0, 1 or many.
 
 import { bboxOf, distanceMeters, isInside, regionAround, METERS_PER_MILE } from "./data.js";
+import { isAdultPlace } from "./screen.js";
 
 export const SEARCH_RADIUS_MILES = 6;
 
@@ -162,6 +163,8 @@ const NEEDS = [
   ["locksmith", "Locksmiths nearby", "locked out, locked my keys, lost my keys, lost keys, lost my key, key copy, copy a key, spare key"],
   ["devices", "Phone and computer repair nearby", "cracked screen, broken screen, broken phone, phone repair, screen repair, phone broke, laptop repair, broken laptop, computer repair, laptop broke, charger, phone charger, laptop charger, water damage"],
   ["hair", "Barbers and salons nearby", "haircut, hair cut, barber, barbershop, barber shop, hair salon, salon, braids, lineup, line up, shave, nails, nail salon, manicure"],
+  ["pharmacy", "Pharmacies nearby", "condom, condoms, plan b, morning after pill, emergency contraception, birth control, contraception, pregnancy test"],
+  ["health", "Clinics nearby", "std test, std testing, sti test, sti testing, hiv test, hiv testing, sexual health, sexual health clinic, gynecologist, gyno, obgyn, ob gyn, womens health"],
   ["dentist", "Dentists nearby", "toothache, tooth ache, tooth pain, chipped tooth, broken tooth, dentist, cavity"],
   ["vet", "Vets nearby", "vet, veterinarian, sick dog, sick cat, sick pet"],
   ["tailor", "Tailors and shoe repair nearby", "hem, hemming, alterations, broken zipper, zipper, tailor, shoe repair, broken heel"],
@@ -180,8 +183,11 @@ const NEEDS = [
 const EMERGENCY_PHRASES = ["chest pain", "heart attack", "cant breathe", "trouble breathing", "not breathing", "overdose", "overdosed", "heavy bleeding",
   "bleeding badly", "seizure", "unconscious", "passed out", "fainted", "stroke", "allergic reaction", "anaphylaxis", "poisoned", "poisoning", "car accident",
   "car crash", "emergency", "911", "assaulted", "assault", "attacked", "being followed", "someone following me", "on fire", "house fire", "theres a fire"];
+// Sexual assault: a caring card with the national hotline, and hospitals (they can do an exam and keep evidence).
+const ASSAULT_PHRASES = ["sexual assault", "sexually assaulted", "rape", "raped", "rape crisis", "date rape", "drugged", "i was drugged", "roofied",
+  "molested", "sexual violence"];
 // Words about not feeling safe with yourself: a caring card with the 988 Lifeline, no map search.
-const CRISIS_PHRASES = ["suicide", "suicidal", "kill myself", "want to die", "end my life", "self harm", "hurt myself", "cutting myself", "dont want to live", "no reason to live"];
+const CRISIS_PHRASES = ["suicide", "suicidal", "kill myself", "want to die", "end my life", "self harm", "hurt myself", "cutting myself", "dont want to live", "no reason to live", "wanna die", "want to be dead"];
 // Words about stress and mental health: a support card plus campus health and nearby clinics.
 const SUPPORT_PHRASES = ["stressed", "stress", "anxious", "anxiety", "panic attack", "depressed", "depression", "lonely", "overwhelmed", "cant cope",
   "mental health", "counseling", "counselor", "counselling", "therapist", "therapy", "someone to talk to", "homesick", "burnt out", "burned out"];
@@ -196,10 +202,14 @@ const containsPhrase = (text, phrase) => (" " + text + " ").includes(" " + phras
  * What a search means. Returns { key, reason, alert } where key is a category (or null),
  * reason is a short line to show, and alert is "emergency", "crisis", "support" or null.
  */
+// Swear words people add when upset ("I want to f***ing die") are skipped so help is still found.
+const INTENSIFIERS = /\b(?:fucking|fuckin|fking|freaking|freakin|frickin|effing|friggin|damn|goddamn|really|so|just)\b ?/g;
+
 export function understand(query) {
-  const text = clean(query);
+  const text = clean(query).replace(INTENSIFIERS, "").trim();
   if (!text) return null;
   if (CRISIS_PHRASES.some(p => containsPhrase(text, clean(p)))) return { key: null, reason: null, alert: "crisis" };
+  if (ASSAULT_PHRASES.some(p => containsPhrase(text, clean(p)))) return { key: "hospital", reason: "Hospitals nearby", alert: "assault" };
   if (EMERGENCY_PHRASES.some(p => containsPhrase(text, clean(p)))) return { key: "hospital", reason: "Hospitals and emergency rooms nearby", alert: "emergency" };
   if (SUPPORT_PHRASES.some(p => containsPhrase(text, clean(p)))) return { key: "health", reason: "Campus health and nearby clinics", alert: "support" };
   const key = intentFor(query);
@@ -271,6 +281,7 @@ async function photonSearch(config, { query, region, signal, tags = [] }) {
       name: tidyName(placeName(props)),
       address: photonAddress(props),
       kind: props.osm_value ? props.osm_value.replace(/_/g, " ") : null,
+      adult: isAdultPlace({ osmKey: props.osm_key, osmValue: props.osm_value }) || undefined,
       osm: props.osm_type && props.osm_id ? { type: props.osm_type, id: props.osm_id } : null,
       lat, lng
     };
@@ -424,6 +435,7 @@ function elementToPlace(el, kind) {
     address: street || null,
     kind: label,
     unnamed,
+    adult: isAdultPlace({ tags }) || undefined,
     info: infoFromTags(tags),
     osm: { type: el.type, id: el.id },
     lat, lng
@@ -505,6 +517,7 @@ async function overpassSearch(config, { category, region, radiusMiles, signal })
 function dedupe(items) {
   const seen = new Set();
   return items.filter(item => {
+    if (item.adult || isAdultPlace({ name: item.name })) return false;
     const key = `${item.name.toLowerCase()}|${item.lat.toFixed(4)}|${item.lng.toFixed(4)}`;
     if (seen.has(key) || seen.has(item.id)) return false;
     seen.add(key); seen.add(item.id);

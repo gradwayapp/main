@@ -2,6 +2,7 @@
 // building directory and a campus map with the app's search behaviour.
 
 import { loadCampuses, resolveBuildings, regionAround, formatDistance, walkMinutes, distanceMeters } from "./data.js";
+import { isBlockedQuery } from "./screen.js";
 import { runSearch, sortByDistance, bestNameMatch, nameMatchScore, prefetchCampus, placesFileKey, placeDetails, intentFor, understand, CATEGORIES, QUICK_CATEGORIES, DETAIL_LAYERS, SEARCH_RADIUS_MILES } from "./search.js";
 import { parseOpeningHours, openStatus, formatWeek } from "./hours.js";
 import { initAnalytics, trackPage, trackEvent as countEvent, totalVisits } from "./analytics.js";
@@ -3000,6 +3001,8 @@ function showNotice(kind) {
       actions: `<a class="btn btn-danger btn-small" href="tel:911">${icon("phone")} Call 911</a><button class="btn btn-glass btn-small" type="button" data-action="safety">${icon("help")} Safety &amp; Emergency</button>` },
     crisis: { tone: "care", title: "You don't have to go through this alone.", body: "Call or text 988 to reach the Suicide &amp; Crisis Lifeline, any time, free and confidential. If you're in danger right now, call 911.",
       actions: `<a class="btn btn-gold btn-small" href="tel:988">${icon("phone")} Call 988</a><a class="btn btn-glass btn-small" href="sms:988">Text 988</a><a class="btn btn-glass btn-small" href="tel:911">Call 911</a>` },
+    assault: { tone: "care", title: "You're not alone, and it's not your fault.", body: "The National Sexual Assault Hotline is free and confidential, any time: 800-656-4673. Your campus Title IX office can help too. If you're in danger right now, call 911. Hospitals below can do an exam and keep evidence, even if you haven't decided to report.",
+      actions: `<a class="btn btn-gold btn-small" href="tel:18006564673">${icon("phone")} Call 800-656-4673</a><a class="btn btn-glass btn-small" href="tel:911">Call 911</a><button class="btn btn-glass btn-small" type="button" data-action="safety">${icon("help")} Safety &amp; Emergency</button>` },
     support: { tone: "care", title: "It's okay to reach out.", body: "Your campus counseling center can help. You can also call or text 988 any time, day or night.",
       actions: `<a class="btn btn-glass btn-small" href="tel:988">${icon("phone")} Call or text 988</a><button class="btn btn-glass btn-small" type="button" data-action="safety">${icon("help")} Get help fast</button>` },
   };
@@ -3076,6 +3079,13 @@ async function performSearch({ query, categoryKey, exact }) {
       return;
     }
     if (meaning && isBuilding && !meaning.alert) meaning = null;
+    // Keep search campus-friendly: profanity, slurs and adult places never search (and are never logged).
+    // Help always comes first ("I was f***ing assaulted" still gets help), and so does a real building name.
+    if (!meaning?.alert && !isBuilding && isBlockedQuery(query)) {
+      showStatus("GradWay can't search for that. Try a building, food, coffee or parking.");
+      trackEvent("search-blocked");
+      return;
+    }
     if (meaning?.alert) { showNotice(meaning.alert); trackEvent("search-support", meaning.alert); }
     if (meaning?.key) {
       understood = categoryKey = meaning.key;
