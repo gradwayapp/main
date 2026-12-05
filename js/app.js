@@ -3022,6 +3022,7 @@ async function applyClassPins() {
   }))).filter(Boolean);
   if (state.classPinsKey !== signature || state.map !== map) return;
   map.setClassPins(items, { icon: icon("book") });
+  if (state.selected) map.hideClassPin(state.selected.name);
 }
 
 async function showMap(route) {
@@ -3839,6 +3840,7 @@ function selectItem(item, { zoomMeters } = {}) {
   if (state.selected !== item) record("place", { name: item.unnamed ? null : String(item.name).slice(0, 80), kind: String(item.categoryKey || item.kind || "").slice(0, 40), cell: cellOf(item) });
   state.selected = item;
   state.map?.select(item);
+  state.map?.hideClassPin(item.name);
   const hasList = state.results.length > 1;
   sheet.hidden = false;
   sheet.innerHTML = `

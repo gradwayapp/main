@@ -328,11 +328,28 @@ export class CampusMap {
 
   setRegion(region, padding = {}) {
     if (!this.map) return;
-    this.map.fitBounds(this.#toBounds(region), {
-      padding: { top: 16, bottom: 16, left: 16, right: 16, ...padding },
-      duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700,
-      maxZoom: 18
-    });
+    const camera = this.#safeCamera(this.#toBounds(region), { top: 16, bottom: 16, left: 16, right: 16, ...padding }, 18);
+    this.map.easeTo({ ...camera, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700 });
+  }
+
+  /**
+   * A camera showing `bounds` inside `padding`. MapLibre adds the map's own leftover padding (from
+   * following during navigation, say) to ours, and when the total doesn't fit the screen (a tall
+   * card on a short phone) it silently doesn't move at all. So: clear the leftover padding, shrink
+   * ours to fit, and if all else fails at least center on the place.
+   */
+  #safeCamera(bounds, padding, maxZoom) {
+    this.map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+    const { width, height } = this.map.getContainer().getBoundingClientRect();
+    const pad = { top: 0, bottom: 0, left: 0, right: 0, ...padding };
+    const scale = Math.min(1, (height - 60) / Math.max(1, pad.top + pad.bottom), (width - 60) / Math.max(1, pad.left + pad.right));
+    const fit = scale < 1 ? Object.fromEntries(Object.entries(pad).map(([k, v]) => [k, Math.max(0, v * scale)])) : pad;
+    const b = Array.isArray(bounds) ? bounds : bounds.toArray?.() ?? bounds;
+    const camera = this.map.cameraForBounds(bounds, { padding: fit, maxZoom });
+    if (camera) return { ...camera, bearing: 0, pitch: 0 };
+    const [[w, s], [e, n]] = b;
+    // Center the place in the open space between the padding.
+    return { center: [(w + e) / 2, (s + n) / 2], zoom: Math.min(maxZoom, this.map.getZoom()), padding: fit, bearing: 0, pitch: 0 };
   }
 
   /** Centers exactly on the campus's center point, zoomed to show the campus. */
@@ -393,6 +410,7 @@ export class CampusMap {
   }
 
   select(item) {
+    this.hideClassPin(item?.name);
     this.selectedId = item?.id ?? null;
     for (const { id, el } of this.markers) el.classList.toggle("is-selected", id === this.selectedId);
   }
@@ -646,6 +664,15 @@ export class CampusMap {
     requestAnimationFrame(declutter);
   }
 
+  /** Hides the class pin of the building that's selected (its own marker is there already). */
+  hideClassPin(name) {
+    const norm = v => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    for (const marker of this.overlays.get("classes") || []) {
+      const el = marker.getElement();
+      el.hidden = Boolean(name) && norm(el.querySelector(".class-pin-name")?.textContent) === norm(name);
+    }
+  }
+
   clearOverlay(key) {
     (this.overlays.get(key) || []).forEach(marker => marker.remove());
     this.overlays.delete(key);
@@ -890,16 +917,10 @@ export class CampusMap {
     if (this.navFrame) { cancelAnimationFrame(this.navFrame); this.navFrame = null; }
     // Following leaves a big top padding on the map (to look ahead), and MapLibre adds the map's own
     // padding to ours: drop it first, or the route "can't fit" and the camera stays on the person.
-    this.map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
     const lngs = coordinates.map(c => c[0]), lats = coordinates.map(c => c[1]);
     const bounds = [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]];
-    const { width, height } = this.map.getContainer().getBoundingClientRect();
-    const pad = { top: 60, bottom: 60, left: 50, right: 50, ...padding };
-    // On a short screen, shrink the padding until the route fits.
-    const room = Math.max(1, Math.min((height - 80) / (pad.top + pad.bottom), (width - 80) / (pad.left + pad.right)));
-    const fit = room < 1 ? Object.fromEntries(Object.entries(pad).map(([k, v]) => [k, v * room])) : pad;
-    const camera = this.map.cameraForBounds(bounds, { padding: fit, maxZoom: 18, bearing: 0 });
-    this.map.easeTo({ ...(camera || { center: [(bounds[0][0] + bounds[1][0]) / 2, (bounds[0][1] + bounds[1][1]) / 2], zoom: 15 }), pitch: 0, bearing: 0, duration: 800 });
+    const camera = this.#safeCamera(bounds, { top: 60, bottom: 60, left: 50, right: 50, ...padding }, 18);
+    this.map.easeTo({ ...camera, duration: 800 });
   }
 
   stopNav() {
