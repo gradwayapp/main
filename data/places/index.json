@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T00:39:21.827Z",
+ "updated": "2026-12-05T02:31:16.100Z",
  "campuses": {
   "texas-southern-university": {
    "name": "Texas Southern University",
@@ -135,6 +135,11 @@
    "name": "Tougaloo College",
    "built": "2026-12-04T00:39:21.826Z",
    "places": 22
+  },
+  "tuskegee-university": {
+   "name": "Tuskegee University",
+   "built": "2026-12-05T02:31:16.100Z",
+   "places": 53
   }
  }
 }
