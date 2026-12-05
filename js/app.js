@@ -30,6 +30,7 @@ import { initTips, queueTips, dismissTip } from "./tips.js";
 import { newTourId, bestOrder, encodeTour, decodeTour, googleMapsLinks, PATH_FACTOR, walkMinutesFor, ROAD_FACTOR, driveMinutesFor, tourMode } from "./tours.js";
 import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, roomLine } from "./building-codes.js";
 import { icon } from "./icons.js";
+import { rectOf, animateConfirmIn, animateConfirmOut, washFrom } from "./confirm-motion.js";
 import { loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds } from "./feed.js";
 import { qrSVG, qrPNG } from "./qr.js";
 import { warmParking, parkingNow, peakNow, garageFor, isParkingPlace } from "./parking.js";
@@ -88,7 +89,12 @@ async function boot() {
   initInsights(config, () => ({ campus: state.campus?.name, role: state.campus ? (isVisitor() ? "visitor" : store.modeFor(state.campus.name) ? "student" : "unknown") : null }));
   if (state.campus) recordVisit();
   buildMapChrome();
-  window.addEventListener("hashchange", () => transition(render));
+  // The Confirm page runs its own motion (js/confirm-motion.js), so no cross-fade into or out of it.
+  window.addEventListener("hashchange", () => {
+    const own = parseRoute().name === "confirm" || state.skipTransition;
+    state.skipTransition = false;
+    own ? render() : transition(render);
+  });
   desktop.addEventListener("change", render);
   document.addEventListener("click", onClick);
   window.addEventListener("beforeinstallprompt", event => {
@@ -2112,9 +2118,11 @@ function renderConfirm(slugArg) {
         <a class="icon-btn" href="#/campuses" aria-label="Back to campuses">${icon("chevronLeft")}</a>
         <div><p class="eyebrow gold">Confirm your campus</p></div>
       </header>
-      <div class="confirm-hero">
-        ${campus.photoURL ? `<img class="confirm-photo" src="${h(campus.photoURL)}" alt="${h(campus.name)} campus" loading="eager" referrerpolicy="no-referrer">` : ""}
-        <div class="confirm-shade"></div>
+      <div class="confirm-stage">
+        <div class="confirm-hero">
+          ${campus.photoURL ? `<img class="confirm-photo" src="${h(campus.photoURL)}" alt="${h(campus.name)} campus" loading="eager" referrerpolicy="no-referrer">` : ""}
+          <div class="confirm-shade"></div>
+        </div>
         <div class="confirm-badge">${badge(campus)}</div>
       </div>
       <h1 class="confirm-name">${h(campus.name)}</h1>
@@ -2127,9 +2135,21 @@ function renderConfirm(slugArg) {
       </div>
     </section>
   `;
+  // Motion in, and back out to the campus list (js/confirm-motion.js).
+  const page = view.querySelector(".confirm");
+  scrollPage(0);
+  animateConfirmIn(page, { from: state.confirmFrom });
+  state.confirmFrom = null;
+  page.addEventListener("click", event => {
+    const back = event.target.closest('a[href="#/campuses"]');
+    if (!back || event.defaultPrevented || page.dataset.leaving) return;
+    event.preventDefault();
+    page.dataset.leaving = "1";
+    animateConfirmOut(page).then(() => { state.skipTransition = true; go("#/campuses"); });
+  });
   const photo = view.querySelector(".confirm-photo");
-  photo?.addEventListener("error", () => { photo.remove(); view.querySelector(".confirm-hero")?.classList.add("no-photo"); });
-  if (!campus.photoURL) view.querySelector(".confirm-hero")?.classList.add("no-photo");
+  photo?.addEventListener("error", () => { photo.remove(); view.querySelector(".confirm-stage")?.classList.add("no-photo"); });
+  if (!campus.photoURL) view.querySelector(".confirm-stage")?.classList.add("no-photo");
   if (campus.region) currentWeather(config, campus.region.center).then(w => {
     const pill = $("#confirm-weather");
     if (!w || !pill) return;
@@ -4201,12 +4221,25 @@ function onClick(event) {
 
   if (target.dataset.campus) {
     const campus = state.campuses.find(c => c.name === target.dataset.campus);
-    if (campus) go(state.campus?.name === campus.name ? "#/" : `#/confirm/${campus.slug}`);
+    if (campus) {
+      state.confirmFrom = rectOf(target.querySelector(".badge"));
+      go(state.campus?.name === campus.name ? "#/" : `#/confirm/${campus.slug}`);
+    }
     return;
   }
   if (target.dataset.confirm) {
     const campus = state.campuses.find(c => c.slug === target.dataset.confirm);
-    if (campus) { applyCampus(campus); playArrival(campus); go("#/"); }
+    if (!campus || target.disabled) return;
+    target.disabled = true;
+    // A wash of the campus color from the button, then the arrival welcome over it.
+    const wash = washFrom(target, campus);
+    wash.covered.then(() => {
+      applyCampus(campus);
+      playArrival(campus);
+      state.skipTransition = true;
+      go("#/");
+      setTimeout(wash.clear, 250);
+    });
     return;
   }
   if (target.dataset.result) {

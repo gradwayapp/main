@@ -935,8 +935,8 @@ html[data-theme="light"] .campus-art stop + stop { stop-opacity: 0; }
 .confirm-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgb(13 19 34 / 0.85)); }
 .confirm-badge { position: absolute; left: 16px; bottom: 16px; }
 .confirm-badge .badge { --size: 64px; }
-.confirm-hero.no-photo .confirm-badge { left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); }
-.confirm-hero.no-photo .confirm-badge .badge { --size: 96px; }
+.confirm-stage.no-photo .confirm-badge { left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); }
+.confirm-stage.no-photo .confirm-badge .badge { --size: 96px; }
 .confirm-name { margin: 4px 0 0; font-family: var(--display); font-size: clamp(30px, 8vw, 42px); line-height: 1.08; text-wrap: balance; }
 .confirm .weather-pill { align-self: flex-start; }
 .confirm-features { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -2288,3 +2288,13 @@ html[data-theme="light"] .segmented .seg.is-on { background: #e4b463; color: #1a
 html[data-theme="light"] .feed-top.has-image .eyebrow { color: #f3cf8e; }
 html[data-theme="light"] .feed-social-icons .icon { border-color: #fff; }
 @media (prefers-reduced-motion: reduce) { .game-strip { scroll-snap-type: none; } }
+
+/* MARK: Confirm Your Campus motion (js/confirm-motion.js) */
+.confirm-stage { position: relative; }
+.confirm-badge { z-index: 2; }
+.confirm-burst { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; border-radius: 24px; }
+.confirm-ring { position: absolute; width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--accent, #e4b463); box-shadow: 0 0 18px var(--campus); opacity: 0; }
+.confirm-spark { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--campus); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85); opacity: 0; }
+.confirm-spark.is-accent { background: var(--accent, #fff); width: 7px; height: 7px; }
+.confirm-spark.is-gold { background: #e4b463; width: 6px; height: 6px; border-radius: 2px; }
+.confirm-wash { position: fixed; inset: 0; z-index: 999; pointer-events: none; background: radial-gradient(circle at 50% 60%, var(--campus), #0b1020 120%); }
