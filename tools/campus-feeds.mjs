@@ -154,6 +154,8 @@ export function gameFrom(item, raw = "") {
     location: field("ev:location"),
     home: split ? /^vs/i.test(split[2]) && bracket?.[1] !== "N" : null,
     start: start ? new Date(start).toISOString() : null,
+    // The campus's own clock ("2026-12-06T17:00:00"), so 5 PM in Starkville reads 5 PM anywhere.
+    local: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(field("s:localstartdate")) ? field("s:localstartdate").slice(0, 16) : "",
     allDay,
     result,
     link: absolute(field("s:recap") || field("s:boxscore"), item.link) || item.link
