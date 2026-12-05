@@ -943,7 +943,10 @@ export class CampusMap {
     const turn = (from, to, amount) => from + ((((to - from) % 360) + 540) % 360 - 180) * amount;
     const pitch = reduce ? 0 : Math.min(55, map.getMaxPitch?.() ?? 55);
     const driving = this.tourMode === "drive";
-    const zoom = driving ? 15.6 : 17.6; // town distances need more of the map
+    // Walking tours stay at street level. Driving tours frame each leg by its length: a short hop across
+    // campus stays close (17.2), and every doubling past 400 m pulls back 0.7, never wider than 15.6.
+    const zoomFor = legMeters => (driving ? Math.max(15.6, Math.min(17.2, 17.2 - 0.7 * Math.log2(Math.max(1, legMeters / 400)))) : 17.6);
+    const lengthOf = coords => coords.reduce((sum, c, k) => (k ? sum + meters(coords[k - 1], c) : 0), 0);
     const done = [];
     const setDone = coords => { try { map.getSource("gw-tour-done")?.setData({ type: "FeatureCollection", features: coords.filter(c => c.length > 1).map(c => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: c } })) }); } catch {} };
     setDone([]);
@@ -977,6 +980,8 @@ export class CampusMap {
       const duration = driving ? Math.max(3000, Math.min(8000, total * 2.2)) : Math.max(2500, Math.min(6500, total * 9));
       const startedAt = performance.now();
       let last = startedAt;
+      // The zoom glides from where it is to this leg's own during the first quarter of the leg.
+      const zoomFrom = map.getZoom(), zoomTo = zoomFor(total);
       const frame = now => {
         if (!alive()) return resolve(false);
         const t = Math.min(1, (now - startedAt) / duration);
@@ -985,7 +990,8 @@ export class CampusMap {
         const { at, k } = pointAt(d);
         heading = turn(heading, bearing(at, pointAt(d + ahead).at), 1 - Math.pow(0.93, (now - last) / 16.7));
         last = now;
-        map.jumpTo({ center: at, bearing: heading, pitch, zoom });
+        const z = Math.min(1, t / 0.25);
+        map.jumpTo({ center: at, bearing: heading, pitch, zoom: zoomFrom + (zoomTo - zoomFrom) * (z * z * (3 - 2 * z)) });
         this.tourHead?.setLngLat(at);
         setDone([...done, [...coords.slice(0, k), at]]);
         if (t < 1) this.tourFrame = requestAnimationFrame(frame);
@@ -997,12 +1003,12 @@ export class CampusMap {
     (async () => {
       this.markTourStop(0);
       onStop?.(0);
-      map.easeTo({ center: [stops[0].lng, stops[0].lat], zoom, pitch, bearing: heading, duration: reduce ? 0 : 1200 });
+      map.easeTo({ center: [stops[0].lng, stops[0].lat], zoom: zoomFor(stops.length > 1 ? lengthOf(legFor(0)) : 0), pitch, bearing: heading, duration: reduce ? 0 : 1200 });
       await wait(reduce ? 1800 : 2600);
       if (!reduce && alive()) this.tourHead = new window.maplibregl.Marker({ element: head, pitchAlignment: "viewport" }).setLngLat([stops[0].lng, stops[0].lat]).addTo(map);
       for (let i = 0; i < stops.length - 1 && alive(); i++) {
         const coords = legFor(i);
-        if (reduce) { done.push(coords); setDone(done); map.jumpTo({ center: [stops[i + 1].lng, stops[i + 1].lat], zoom, pitch: 0, bearing: 0 }); }
+        if (reduce) { done.push(coords); setDone(done); map.jumpTo({ center: [stops[i + 1].lng, stops[i + 1].lat], zoom: zoomFor(lengthOf(coords)), pitch: 0, bearing: 0 }); }
         else if (!(await walkLeg(coords))) return;
         if (!alive()) return;
         this.markTourStop(i + 1);
