@@ -42,5 +42,6 @@ jobs:
             echo "Nothing changed."
           else
             git commit -m "Update campus map details"
+            git pull --rebase origin main   # another run may have saved first
             git push
           fi
