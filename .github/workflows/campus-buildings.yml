@@ -1,0 +1,40 @@
+# For adding a campus: lists the named buildings OpenStreetMap has around it, with their points, and the campus
+# outline's size. Nothing is saved to the site. GitHub → Actions → "New campus buildings" → Run workflow.
+name: New campus buildings
+
+on:
+  workflow_dispatch:
+    inputs:
+      at:
+        description: "Campus middle as lat,lng (e.g. 32.4304,-85.7072)"
+        required: true
+      miles:
+        description: "How far around it to look, in miles"
+        required: false
+        default: "1.2"
+      label:
+        description: "Campus name, for the report"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: List the buildings
+        env:
+          AT: ${{ github.event.inputs.at }}
+          MILES: ${{ github.event.inputs.miles }}
+          LABEL: ${{ github.event.inputs.label }}
+        run: node tools/campus-buildings.mjs --at "$AT" --miles "$MILES" --label "$LABEL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campus-buildings
+          path: campus-buildings.json
