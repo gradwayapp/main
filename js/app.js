@@ -434,6 +434,7 @@ function render() {
   if (state.campus && route.name !== "campuses") promptForModeIfNeeded();
   if (state.campus && leftRoute === "dashboard") queueHomeTips();
   if (state.campus && showsMap) queueMapTips();
+  if (showsMap && state.pendingSuggest) { const ask = state.pendingSuggest; state.pendingSuggest = null; setTimeout(() => showSuggestForm(ask), 500); }
 }
 
 // MARK: - First-time tips (js/tips.js)
@@ -2512,11 +2513,21 @@ function renderBuildings() {
           <span class="row-icon">${icon("building")}</span><span class="row-title">${h(name)}</span>${icon("pin", "row-chevron")}
         </a>`).join("") || `<p class="muted">No building list for this campus yet. Search the map instead.</p>`}
     </div>
+    <p class="muted building-empty" id="building-empty" role="status" hidden></p>
+    ${config.picksURL ? `<div class="suggest-cta buildings-suggest"><p class="muted small">Missing a building? Tell us where it is and we'll add it for everyone.</p>
+      <button class="btn btn-glass btn-small" type="button" data-action="suggest-place" data-category="academic" id="building-suggest">${icon("plus")} Suggest a building</button></div>` : ""}
   `;
   const applyFilter = value => {
     state.buildingFilter = value;
     const term = value.trim().toLowerCase();
-    document.querySelectorAll("#building-list .row").forEach(row => { row.hidden = Boolean(term) && !row.dataset.search.includes(term); });
+    let shown = 0;
+    document.querySelectorAll("#building-list .row").forEach(row => { row.hidden = Boolean(term) && !row.dataset.search.includes(term); if (!row.hidden) shown++; });
+    const empty = $("#building-empty"), suggest = $("#building-suggest");
+    if (empty) {
+      empty.hidden = !(term && !shown);
+      empty.innerHTML = term && !shown ? `No building matches “${h(value.trim())}”. <a href="#/map?q=${encodeURIComponent(value.trim())}">Search the map</a>${suggest ? ", or suggest it below." : "."}` : "";
+    }
+    if (suggest) suggest.dataset.query = term && !shown ? value.trim() : "";
   };
   $("#building-filter").addEventListener("input", event => applyFilter(event.target.value));
   applyFilter(state.buildingFilter || "");
@@ -4173,7 +4184,13 @@ function onClick(event) {
     }
     case "calendar-reminders": downloadCalendarReminders(target); break;
     case "test-notify": testPush(target); break;
-    case "suggest-place": state.suggest = null; showSuggestForm({ query: target.dataset.query || "", category: target.dataset.category || "" }); break;
+    case "suggest-place": {
+      state.suggest = null;
+      const ask = { query: target.dataset.query || "", category: target.dataset.category || "" };
+      if (parseRoute().name === "map" || desktop.matches) showSuggestForm(ask);
+      else { state.pendingSuggest = ask; go("#/map"); } // from the Buildings page on a phone: the form lives on the map
+      break;
+    }
     case "suggest-here": suggestHere(target); break;
     case "suggest-pick": startSuggestPick(); break;
     case "suggest-pick-use": endSuggestPick(true); break;

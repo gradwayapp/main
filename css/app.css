@@ -2191,3 +2191,6 @@ html[data-theme="light"] .suggest-form textarea { background: #fff; }
 html[data-theme="light"] .travel-toggle button.is-on[data-travel="walk"], html[data-theme="light"] .travel-toggle button.is-on[data-travel-look="walk"], html[data-theme="light"] .share-mode.is-on[data-travel-look="walk"] { background: #1769c7; color: #fff; }
 html[data-theme="light"] .travel-toggle button.is-on[data-travel="bike"], html[data-theme="light"] .share-mode.is-on[data-travel-look="bike"] { background: #13893f; color: #fff; }
 html[data-theme="light"] .travel-toggle button.is-on[data-travel="drive"], html[data-theme="light"] .travel-toggle button.is-on[data-travel-look="drive"], html[data-theme="light"] .share-mode.is-on[data-travel-look="drive"] { background: #e4b463; color: #1a1420; }
+.buildings-suggest { margin-top: 16px; padding-top: 14px; }
+.building-empty { margin: 4px 4px 0; }
+.building-empty a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
