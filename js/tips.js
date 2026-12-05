@@ -38,7 +38,8 @@ export function initTips({ blocked, onEvent } = {}) {
 }
 
 /**
- * Queues a set of tips. steps: [{ target, title, body, eyebrow? }]. Steps whose button isn't on screen are left out.
+ * Queues a set of tips. steps: [{ target, title, body, eyebrow?, when? }]. Steps whose button isn't on screen are left out,
+ * and so are steps whose when() is false at the moment the tips start (e.g. after the Student/Visiting question is answered).
  * done: { title, body } shows a short "all set" note after the last step.
  */
 export function queueTips(id, steps, { done } = {}) {
@@ -58,7 +59,7 @@ function tick() {
   if (active || isBlocked() || document.querySelector("dialog[open], .tips-toast") || document.hidden) return;
   for (const [id, set] of pending) {
     if (tipSeen(id)) { pending.delete(id); continue; }
-    const steps = set.steps.filter(s => visible(document.querySelector(s.target)));
+    const steps = set.steps.filter(s => (!s.when || s.when()) && visible(document.querySelector(s.target)));
     if (!visible(document.querySelector(set.steps[0].target)) || !steps.length) continue;
     pending.delete(id);
     start(id, steps, set.done);

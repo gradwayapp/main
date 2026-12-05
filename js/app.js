@@ -441,7 +441,8 @@ function render() {
 function queueHomeTips() {
   queueTips("home", [
     { target: ".dash-search", title: "Search anything", body: "Tap here to find a building, or type what you need, like <b>printer</b>, <b>headache</b> or <b>flat tire</b>." },
-    ...(isVisitor() ? [] : [{ target: ".next-card", title: "Add your class schedule", body: "Tap here to add your classes. Your next class shows up top with the walk time and a reminder to leave." }]),
+    { target: ".next-card", when: () => !isVisitor(), title: "Add your class schedule", body: "Tap here to add your classes. Your next class shows up top with the walk time and a reminder to leave." },
+    { target: ".next-card", when: () => isVisitor(), title: "Start with parking", body: "Tap here to find parking on the map. Pick a lot and GradWay gets you there, then walks you to where you're headed." },
     { target: 'button.pill[data-action="mode"]', title: "Student or visiting?", body: "Switch here anytime. Student mode adds your student portal, class schedule and leave-by reminders.", pad: 5 },
     { target: 'a.pill[href="#/campuses"]', title: "Visiting another school?", body: "Change campus here. GradWay works at dozens of universities across the South.", pad: 5 }
   ], config.universityURL ? { done: { title: "You're all set", body: "Replay these tips anytime in GradWay University." } } : {});
