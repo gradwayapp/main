@@ -976,12 +976,16 @@ export class CampusMap {
       const total = cumulative[cumulative.length - 1] || 1;
       const pointAt = d => { let k = 1; while (k < cumulative.length - 1 && cumulative[k] < d) k++; const f = Math.max(0, Math.min(1, (d - cumulative[k - 1]) / (cumulative[k] - cumulative[k - 1] || 1))); const a = coords[k - 1], b = coords[k]; return { at: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], k }; };
       const ahead = Math.min(driving ? 180 : 50, total / 3);
-      // Driving legs are long (often kilometers), so they play faster per meter.
-      const duration = driving ? Math.max(3000, Math.min(8000, total * 2.2)) : Math.max(2500, Math.min(6500, total * 9));
-      const startedAt = performance.now();
-      let last = startedAt;
       // The zoom glides from where it is to this leg's own during the first quarter of the leg.
       const zoomFrom = map.getZoom(), zoomTo = zoomFor(total);
+      // One steady speed on screen, so long legs don't rush: walking 14 ms a meter; driving 12 ms a meter
+      // at close zoom, covering more ground per second as the camera pulls back (it looks the same speed).
+      // Very long legs still end within 12 s (walking) or 16 s (driving).
+      const duration = driving
+        ? Math.max(3000, Math.min(16000, (total * 12) / 2 ** (17.2 - zoomTo)))
+        : Math.max(3000, Math.min(12000, total * 14));
+      const startedAt = performance.now();
+      let last = startedAt;
       const frame = now => {
         if (!alive()) return resolve(false);
         const t = Math.min(1, (now - startedAt) / duration);
