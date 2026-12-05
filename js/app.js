@@ -261,6 +261,35 @@ function playArrival(campus) {
 }
 
 /** Someone tapped one of the map's own place icons (a café, a statue, a shop). */
+/** A long press on an empty spot: drop a pin and offer to suggest what's there. */
+function pressedMap(spot) {
+  if (!state.campus || !config.picksURL || navigation?.active || state.map?.isTourPlaying || $("#suggest-picker")) return;
+  const miles = distanceMeters(state.campus.region.center, spot) / 1609.34;
+  if (miles > SUGGEST_MAX_MILES) return;
+  try { navigator.vibrate?.(15); } catch { /* not on every phone */ }
+  if ($("#sg-name") && state.suggest) { // the suggestion form is open: move its spot here
+    state.pressedSpot = spot;
+    state.map.dropPin(spot);
+    setSuggestSpot(spot, "press");
+    return;
+  }
+  resetSearch();
+  state.map.dropPin(spot);
+  state.pressedSpot = spot;
+  sheet.hidden = false;
+  expandSheet();
+  sheet.innerHTML = `
+    ${sheetHandle()}
+    <div class="sheet-head"><p class="sheet-title">Is something missing here?</p>
+      <button class="icon-btn subtle sheet-min" data-action="pin-dismiss" aria-label="Close">${icon("close")}</button></div>
+    <div class="pressed-spot">
+      <p class="muted">If there's a building, place or entrance here that GradWay doesn't show, tell us and we'll add it for everyone.</p>
+      <button class="btn btn-gold" type="button" data-action="suggest-here-pin">${icon("plus")} Suggest a place here</button>
+      <p class="muted small">${spot.lat.toFixed(5)}, ${spot.lng.toFixed(5)} · ${formatDistance(distanceMeters(state.campus.region.center, spot))} from the middle of campus</p>
+    </div>`;
+  trackEvent("map-long-press", state.campus.name);
+}
+
 function pickMapPlace(place) {
   if (!state.campus) return;
   const already = state.results.find(r => r.name === place.name && Math.abs(r.lat - place.lat) < 0.0005 && Math.abs(r.lng - place.lng) < 0.0005);
@@ -2857,6 +2886,7 @@ async function ensureMap() {
       b.setAttribute("aria-checked", String(on));
     });
     state.map.enablePlacePicking(pickMapPlace);
+    state.map.enableLongPress(pressedMap);
     if (config.trafficTilesURL && store.traffic) state.map.setTraffic(true);
     if (state.campus) state.map.setCampus(state.campus);
     applyOverlays();
@@ -3147,6 +3177,7 @@ function hideNotice() { const el = $("#map-notice"); if (el) el.hidden = true; }
 
 function resetSearch() {
   hideNotice();
+  if (state.pressedSpot) { state.map?.dropPin(null); state.pressedSpot = null; }
   state.searchAbort?.abort();
   cancelRoute();
   state.results = [];
@@ -3532,6 +3563,7 @@ function startSuggestPick() {
 
 function endSuggestPick(use) {
   const center = state.map?.map?.getCenter?.();
+  if (use) { state.map?.dropPin(null); state.pressedSpot = null; }
   $("#suggest-picker")?.remove();
   showSuggestForm({ query: state.suggest?.query });
   if (use && center) setSuggestSpot({ lat: center.lat, lng: center.lng }, "map");
@@ -3554,6 +3586,7 @@ async function sendSuggestion(button) {
     const out = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(out.error || "Couldn't send it right now. Try again in a minute.");
     state.suggest = null;
+    state.map?.dropPin(null); state.pressedSpot = null;
     trackEvent("suggest-sent", state.campus.name, d.category);
     sheet.innerHTML = `${sheetHandle()}
       <div class="sheet-head"><p class="sheet-title">Thanks!</p>
@@ -4196,6 +4229,15 @@ function onClick(event) {
     case "suggest-pick-use": endSuggestPick(true); break;
     case "suggest-pick-cancel": endSuggestPick(false); break;
     case "suggest-send": sendSuggestion(target); break;
+    case "suggest-here-pin": {
+      const spot = state.pressedSpot;
+      if (!spot) break;
+      state.suggest = { query: "", name: "", category: "", note: "", spot: { lat: +spot.lat.toFixed(6), lng: +spot.lng.toFixed(6), how: "press" } };
+      showSuggestForm();
+      setTimeout(() => $("#sg-name")?.focus(), 350);
+      break;
+    }
+    case "pin-dismiss": state.map?.dropPin(null); state.pressedSpot = null; sheet.hidden = true; break;
     case "calendar-feed": startCalendarFeed(target); break;
     case "reset-data": $("#reset-dialog").showModal(); break;
     case "tour-add-place": if (state.selected) addPlaceToTour(state.selected); break;

@@ -153,6 +153,59 @@ export class CampusMap {
     });
   }
 
+  // MARK: Long press on an empty spot (right-click on a laptop)
+
+  /**
+   * Calls onPress({ lat, lng }) after a finger rests on the map (about half a second) without moving,
+   * or on a right-click, but not on GradWay's own markers or a named place icon (those open with a tap).
+   */
+  enableLongPress(onPress) {
+    if (!this.map || this.longPressOn) return;
+    this.longPressOn = true;
+    const map = this.map, canvas = map.getCanvasContainer();
+    const namedAt = point => map.queryRenderedFeatures([[point.x - 12, point.y - 12], [point.x + 12, point.y + 12]])
+      .some(f => f.sourceLayer === "poi" && f.properties?.name);
+    let timer = null, start = null, fired = 0;
+    const cancel = () => { clearTimeout(timer); timer = null; };
+    const fire = point => {
+      if (namedAt(point)) return;
+      const { lng, lat } = map.unproject(point);
+      fired = Date.now();
+      onPress({ lat, lng });
+    };
+    canvas.addEventListener("touchstart", e => {
+      cancel();
+      if (e.touches.length !== 1 || e.target.closest?.(".maplibregl-marker")) return;
+      const rect = canvas.getBoundingClientRect(), t = e.touches[0];
+      start = { x: t.clientX - rect.left, y: t.clientY - rect.top };
+      timer = setTimeout(() => { timer = null; fire(start); }, 550);
+    }, { passive: true });
+    canvas.addEventListener("touchmove", e => {
+      if (!timer) return;
+      const rect = canvas.getBoundingClientRect(), t = e.touches[0];
+      if (e.touches.length !== 1 || Math.hypot(t.clientX - rect.left - start.x, t.clientY - rect.top - start.y) > 10) cancel();
+    }, { passive: true });
+    for (const type of ["touchend", "touchcancel"]) canvas.addEventListener(type, cancel, { passive: true });
+    map.on("movestart", cancel);
+    map.on("contextmenu", event => {
+      if (Date.now() - fired < 800) return; // the touch timer already handled this press
+      if (event.originalEvent?.target?.closest?.(".maplibregl-marker")) return;
+      event.originalEvent?.preventDefault?.();
+      fire(event.point);
+    });
+  }
+
+  /** A temporary pin where someone long-pressed. null removes it. */
+  dropPin(spot) {
+    this.droppedPin?.remove();
+    this.droppedPin = null;
+    if (!spot || !this.map) return;
+    const el = document.createElement("div");
+    el.className = "dropped-pin";
+    el.setAttribute("aria-hidden", "true");
+    this.droppedPin = new window.maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([spot.lng, spot.lat]).addTo(this.map);
+  }
+
   // MARK: Traffic (TomTom raster flow tiles, only when a key is set in config.js)
 
   setTraffic(on) {
