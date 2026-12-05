@@ -1190,10 +1190,16 @@ html[data-theme="light"] .campus-art stop + stop { stop-opacity: 0; }
   --t-pin: var(--gold); --t-route: var(--sky);
   position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center;
   background: rgb(5 8 16 / 0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  opacity: 0; transition: opacity .3s ease;
+  opacity: 0; transition: opacity .45s ease;
 }
 .tour.is-in { opacity: 1; }
-.tour.is-out { opacity: 0; }
+.tour.is-out { opacity: 0; transition-duration: .3s; }
+/* The story card follows the backdrop in, settling up a little, so opening feels like a dissolve, not a cut */
+.tour .tour-story { opacity: 0; transform: translateY(14px) scale(.985); transition: opacity .5s ease .12s, transform .6s cubic-bezier(.2, .8, .2, 1) .12s; }
+.tour.is-in .tour-story { opacity: 1; transform: none; }
+.tour.is-out .tour-story { opacity: 0; transform: scale(.985); transition: opacity .25s ease, transform .3s ease; }
+.tour.is-still, .tour.is-still .tour-story { transition: none; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tour, .tour .tour-story { transition: opacity .2s ease; transform: none; } }
 body.tour-open { overflow: hidden; }
 .tour-story {
   position: relative; display: flex; flex-direction: column; overflow: hidden;
