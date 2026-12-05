@@ -2181,3 +2181,13 @@ html[data-theme="light"] .suggest-form textarea { background: #fff; }
 .suggest-form textarea { background: var(--bg); }
 /* Solid, so it reads over light, dark and satellite maps alike */
 .suggest-picker-bar.card.glass { background: var(--surface); backdrop-filter: none; box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.5); }
+
+/* Route type toggles (place card, share directions, tour): the chosen one fills with its route's color,
+   blue for walking, green for biking, gold for driving, so it stands out and matches the line on the map. */
+.travel-toggle button.is-on[data-travel="walk"], .travel-toggle button.is-on[data-travel-look="walk"], .share-mode.is-on[data-travel-look="walk"] { background: var(--sky); color: #0d1322; box-shadow: none; }
+.travel-toggle button.is-on[data-travel="bike"], .share-mode.is-on[data-travel-look="bike"] { background: #3fcf7c; color: #0d1322; box-shadow: none; }
+.travel-toggle button.is-on[data-travel="drive"], .travel-toggle button.is-on[data-travel-look="drive"], .share-mode.is-on[data-travel-look="drive"] { background: var(--gold); color: #1a1420; box-shadow: none; }
+.travel-toggle button.is-on .icon, .travel-toggle.tour-mode button.is-on .icon, .share-mode.is-on .icon { color: inherit !important; }
+html[data-theme="light"] .travel-toggle button.is-on[data-travel="walk"], html[data-theme="light"] .travel-toggle button.is-on[data-travel-look="walk"], html[data-theme="light"] .share-mode.is-on[data-travel-look="walk"] { background: #1769c7; color: #fff; }
+html[data-theme="light"] .travel-toggle button.is-on[data-travel="bike"], html[data-theme="light"] .share-mode.is-on[data-travel-look="bike"] { background: #13893f; color: #fff; }
+html[data-theme="light"] .travel-toggle button.is-on[data-travel="drive"], html[data-theme="light"] .travel-toggle button.is-on[data-travel-look="drive"], html[data-theme="light"] .share-mode.is-on[data-travel-look="drive"] { background: #e4b463; color: #1a1420; }

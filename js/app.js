@@ -3031,7 +3031,7 @@ function drawShare(message = "") {
       <button type="button" class="icon-btn subtle" data-share-act="close" aria-label="Close">${icon("close")}</button></div>
     <p class="muted share-to">To <b>${h(item.name)}</b>, ${h(state.campus.name)}</p>
     <fieldset class="share-modes"><legend class="sr-only">How they'll travel</legend>
-      ${modes.map(([value, label, ic]) => `<label class="share-mode ${mode === value ? "is-on" : ""}"><input type="radio" name="share-mode" value="${value}" ${mode === value ? "checked" : ""}>${icon(ic)}<span>${label}</span></label>`).join("")}
+      ${modes.map(([value, label, ic]) => `<label class="share-mode ${mode === value ? "is-on" : ""}" data-travel-look="${value}"><input type="radio" name="share-mode" value="${value}" ${mode === value ? "checked" : ""}>${icon(ic)}<span>${label}</span></label>`).join("")}
     </fieldset>
     <label class="share-check"><input type="checkbox" data-share="sf" ${stepFree && mode === "walk" ? "checked" : ""} ${mode === "walk" ? "" : "disabled"}><span><b>Step-free route</b><span class="muted small">Avoids stairs where the map knows how</span></span></label>
     <label class="share-check"><input type="checkbox" data-share="here" ${fromHere ? "checked" : ""}><span><b>Start from where I am now</b><span class="muted small">For a sign or a door: everyone who scans the code gets directions from this spot</span></span></label>
