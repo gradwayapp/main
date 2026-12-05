@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T02:31:16.100Z",
+ "updated": "2026-12-05T02:33:36.826Z",
  "campuses": {
   "texas-southern-university": {
    "name": "Texas Southern University",
@@ -140,6 +140,11 @@
    "name": "Tuskegee University",
    "built": "2026-12-05T02:31:16.100Z",
    "places": 53
+  },
+  "florida-a-and-m-university": {
+   "name": "Florida A&M University",
+   "built": "2026-12-05T02:33:36.826Z",
+   "places": 99
   }
  }
 }
