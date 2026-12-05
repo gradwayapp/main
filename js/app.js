@@ -137,11 +137,11 @@ function curatedFor(campus) {
   return [...(state.curated?.[campus?.name] || []), ...(state.serverPicks?.[campus?.name] || [])].filter(c => c.name && Number.isFinite(c.lat) && Number.isFinite(c.lng));
 }
 /** Campus picks for a quick search (by category) or a typed search (by name, alias or category word). */
-function curatedMatches(campus, categoryKey, query) {
+function curatedMatches(campus, categoryKey, query, { exact = false } = {}) {
   const q = query ? normalizeName(query) : "";
   return curatedFor(campus).map((c, i) => ({ c, i })).filter(({ c }) => {
     const cats = [c.category, ...(c.categories || [])].filter(Boolean);
-    if (categoryKey) return cats.includes(categoryKey);
+    if (exact) return Boolean(q) && [c.name, ...(c.aliases || [])].some(n => normalizeName(n) === q); // a building tapped in the list: only its own pick
     if (q.length < 3) return false;
     return [c.name, ...(c.aliases || [])].some(n => normalizeName(n).includes(q)) || cats.some(k => normalizeName(CATEGORIES[k]?.label || k) === q);
   }).map(({ c, i }) => ({
@@ -3221,7 +3221,7 @@ async function performSearch({ query, categoryKey, exact }) {
 
   const present = (result, { partial = false } = {}) => {
     if (generation !== state.searchGeneration) return;
-    const picks = exact ? [] : curatedMatches(campus, categoryKey, query);
+    const picks = curatedMatches(campus, categoryKey, query, { exact });
     if (picks.length) {
       const names = new Set(picks.map(p => normalizeName(p.name)));
       const items = [...picks, ...result.items.filter(i => !names.has(normalizeName(i.name)))];

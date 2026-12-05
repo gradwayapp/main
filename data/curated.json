@@ -5,13 +5,58 @@
       {
         "name": "Chick-fil-A",
         "category": "food",
-        "categories": ["chicken"],
+        "categories": [
+          "chicken"
+        ],
         "kind": "Campus dining",
         "where": "McLendon Center",
         "phone": "662-562-3509",
         "lat": 34.62359,
         "lng": -89.97312,
-        "aliases": ["chick fil a", "chickfila", "cfa", "dining"]
+        "aliases": [
+          "chick fil a",
+          "chickfila",
+          "cfa",
+          "dining"
+        ]
+      }
+    ],
+    "Tuskegee University": [
+      {
+        "name": "Frederick Douglass Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.430431,
+        "lng": -85.704502,
+        "aliases": [
+          "douglass hall",
+          "douglas hall",
+          "frederick douglas hall"
+        ]
+      },
+      {
+        "name": "John A. Kenney Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.433847,
+        "lng": -85.705041,
+        "aliases": [
+          "kenney hall",
+          "kennery hall",
+          "john a. kennery hall"
+        ]
+      },
+      {
+        "name": "Morrison-Mayberry Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.431994,
+        "lng": -85.711681,
+        "aliases": [
+          "morrison mayberry",
+          "morrisson-mayberry building",
+          "mayberry hall"
+        ]
       }
     ]
   }

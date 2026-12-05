@@ -991,6 +991,59 @@
           "https://www.muw.edu/campusmap"
         ]
       ]
+    },
+    "Tuskegee University": {
+      "checked": "2026-12-04",
+      "tz": "America/Chicago",
+      "title": "Visitor parking",
+      "source": "https://www.tuskegee.edu/police/Parking-Services.html",
+      "office": {
+        "name": "Tuskegee University Police Department",
+        "phone": "334-727-8756"
+      },
+      "intro": "Every visitor needs a pass. Stop at the Public Safety Building (1103 W. Montgomery Rd.) for a visitor pass and a temporary parking pass, then enter through the Lincoln Gates. The Visitor Request Form on tuskegee.edu saves time if you fill it out before you come. Reserved spaces, fire lanes and accessible spaces without a placard are ticketed and towed. Police emergencies: 334-724-4911.",
+      "summary": "pass from Public Safety",
+      "links": [
+        [
+          "Parking services",
+          "https://www.tuskegee.edu/police/Parking-Services.html"
+        ],
+        [
+          "Visitor information",
+          "https://www.tuskegee.edu/police"
+        ],
+        [
+          "Campus map",
+          "https://www.tuskegee.edu/Campus-Map.html"
+        ]
+      ]
+    },
+    "Florida A&M University": {
+      "checked": "2026-12-04",
+      "tz": "America/New_York",
+      "title": "Visitor parking",
+      "source": "https://www.famu.edu/administration/campus-services/parking",
+      "office": {
+        "name": "FAMU Office of Parking & Transportation",
+        "phone": "(850) 561-2657",
+        "email": "parkingservices@famu.edu"
+      },
+      "intro": "Visitors need a visitor pass, $5 a day, to park in any lot marked General Parking. Buy it online through the FAMU Parking Portal or in person at the Office of Parking & Transportation. Or park at any metered spot and pay the meter. Parking is enforced around the clock, and cars in reserved spaces or blocking traffic can be towed.",
+      "summary": "$5 visitor pass",
+      "links": [
+        [
+          "Parking & Transportation",
+          "https://www.famu.edu/administration/campus-services/parking"
+        ],
+        [
+          "Parking on campus",
+          "https://famu.edu/administration/campus-services/parking/parking-on-campus.php"
+        ],
+        [
+          "Buy a visitor pass",
+          "https://famuparking.t2hosted.com/cmn/auth_ext.aspx"
+        ]
+      ]
     }
   }
 }

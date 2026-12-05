@@ -63,12 +63,13 @@ export function regionFor(center, spanSqMiles) {
   return { center, latDelta, lngDelta };
 }
 
-/** Buildings is a String in the app's model; accept lists split by commas, semicolons or new lines. */
+/** Buildings is a String in the app's model; accept lists split by commas, semicolons or new lines.
+ *  A list with one name per line splits on lines only, since names can hold commas ("Radio, TV, Film & Performing Arts Building"). */
 function parseBuildings(value) {
   const v = clean(value);
   if (!v) return { names: [], url: null };
   if (/^https?:\/\//i.test(v) || /\.(json|txt)$/i.test(v)) return { names: [], url: v };
-  const names = v.split(/[\n;|,]+/).map(s => s.trim()).filter(Boolean);
+  const names = v.split(/\n/.test(v) ? /[\n;|]+/ : /[\n;|,]+/).map(s => s.trim()).filter(Boolean);
   return { names: [...new Set(names)].sort((a, b) => a.localeCompare(b)), url: null };
 }
 
