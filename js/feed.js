@@ -69,6 +69,16 @@ function opponentLine(game) {
   return game.title;
 }
 
+// TikTok's frame may tell its page how tall its card is; when it does, fit the frame to it.
+if (typeof window !== "undefined") window.addEventListener("message", event => {
+  if (event.origin !== "https://www.tiktok.com") return;
+  let data = event.data;
+  try { if (typeof data === "string") data = JSON.parse(data); } catch { return; }
+  const height = Number(data?.height ?? data?.value?.height);
+  if (!(height > 150 && height < 1200)) return;
+  for (const frame of document.querySelectorAll(".tiktok-frame")) if (frame.contentWindow === event.source) frame.style.height = `${Math.ceil(height)}px`;
+});
+
 // MARK: - Pieces
 
 function gameCard(game, kind) {

@@ -2298,4 +2298,4 @@ html[data-theme="light"] .feed-social-icons .icon { border-color: #fff; }
 .confirm-spark.is-accent { background: var(--accent, #fff); width: 7px; height: 7px; }
 .confirm-spark.is-gold { background: #e4b463; width: 6px; height: 6px; border-radius: 2px; }
 .confirm-wash { position: fixed; inset: 0; z-index: 999; pointer-events: none; background: radial-gradient(circle at 50% 60%, var(--campus), #0b1020 120%); }
-.social-embed .tiktok-frame { width: 100%; max-width: 500px; height: 620px; border: 0; background: #fff; }
+.social-embed .tiktok-frame { width: 100%; max-width: 500px; height: 410px; border: 0; background: transparent; color-scheme: light; }
