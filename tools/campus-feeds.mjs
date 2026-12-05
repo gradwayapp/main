@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { normalizeCampus } from "../js/data.js";
 
 const UA = "Mozilla/5.0 (compatible; GradWay campus feed; +https://gradwayapp.github.io/main/)";
-const NEWS_COUNT = 8, GAME_COUNT = 4;
+const NEWS_COUNT = 8, GAME_COUNT = 4, EVENT_COUNT = 12, EVENT_DAYS = 8;
 
 // MARK: - RSS and Atom
 
@@ -213,8 +213,108 @@ export function publicHost(link, siteURL) {
   } catch { return link; }
 }
 
+
+// MARK: - Events ("This week on campus")
+
+/** "2026-12-05T19:00" from a local time string, or "" (the campus's own clock, like games). */
+const absOrEmpty = (value, base) => (value ? absolute(value, base) : "");
+const localPart = text => (/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/.exec(String(text || "")) || []).slice(1, 3).join("T");
+
+function eventItem({ title, start, local, allDay, end, location, link, image }) {
+  const t = Date.parse(start);
+  if (!title || !Number.isFinite(t)) return null;
+  return { title: stripTags(title).slice(0, 140), start: new Date(t).toISOString(), local: local || "", allDay: Boolean(allDay),
+    end: Number.isFinite(Date.parse(end)) ? new Date(Date.parse(end)).toISOString() : null,
+    location: stripTags(location || "").slice(0, 80), link: link || "", image: image || "" };
+}
+
+/** Localist (calendar.ua.edu, events.olemiss.edu, …): GET /api/2/events?days=N. */
+export function eventsFromLocalist(json, base) {
+  return (json?.events || []).flatMap(({ event: e }) => (e?.event_instances || []).map(({ event_instance: i }) => eventItem({
+    title: e.title, start: i?.start, local: localPart(i?.start), allDay: i?.all_day, end: i?.end,
+    location: e.location_name || e.room_number || "", link: absOrEmpty(e.localist_url || e.url, base), image: absOrEmpty(e.photo_url, base)
+  }))).filter(Boolean);
+}
+
+/** WordPress "The Events Calendar": GET /wp-json/tribe/events/v1/events. */
+export function eventsFromTribe(json, base) {
+  return (json?.events || []).map(e => eventItem({
+    title: decode(e.title), start: e.utc_start_date ? e.utc_start_date.replace(" ", "T") + "Z" : e.start_date, local: localPart(e.start_date),
+    allDay: e.all_day, end: e.utc_end_date ? e.utc_end_date.replace(" ", "T") + "Z" : e.end_date,
+    location: e.venue?.venue || "", link: absOrEmpty(e.url, base), image: absOrEmpty(e.image?.url, base)
+  })).filter(Boolean);
+}
+
+/** iCalendar (.ics): VEVENTs with DTSTART (UTC "Z", TZID local, or a bare date). */
+export function eventsFromICS(text, base) {
+  const unfolded = String(text || "").replace(/\r?\n[ \t]/g, "");
+  return [...unfolded.matchAll(/BEGIN:VEVENT([\s\S]*?)END:VEVENT/g)].map(([, block]) => {
+    const field = name => { const m = new RegExp(`^${name}(;[^:\\n]*)?:(.*)$`, "m").exec(block); return m ? { params: m[1] || "", value: m[2].trim() } : null; };
+    const unescape = v => String(v || "").replace(/\\n/gi, " ").replace(/\\([,;\\])/g, "$1");
+    const when = f => {
+      if (!f) return {};
+      const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(f.value);
+      if (!m) return {};
+      const [, y, mo, d, hh, mm, , z] = m;
+      if (!hh) return { start: `${y}-${mo}-${d}T12:00:00Z`, local: `${y}-${mo}-${d}T00:00`, allDay: true };
+      const local = `${y}-${mo}-${d}T${hh}:${mm}`;
+      // TZID times are the campus clock; treat them as Central/Eastern-ish for sorting (local is what's shown).
+      return { start: z ? `${local}:00Z` : `${local}:00-06:00`, local: z ? "" : local, allDay: false };
+    };
+    const s = when(field("DTSTART"));
+    return eventItem({ title: unescape(field("SUMMARY")?.value), ...s, end: when(field("DTEND")).start, location: unescape(field("LOCATION")?.value), link: absOrEmpty(field("URL")?.value, base) });
+  }).filter(Boolean);
+}
+
+/** The next EVENT_DAYS days, one entry per title per day, soonest first. */
+export function upcomingEvents(list, now = Date.now()) {
+  const seen = new Set();
+  return list
+    .filter(e => { const t = Date.parse(e.start), end = Date.parse(e.end) || t + 2 * 3600_000; return end >= now && t <= now + EVENT_DAYS * 86_400_000; })
+    .filter(e => !/\b(cancel+ed|postponed)\b/i.test(e.title))
+    .sort((a, b) => a.start.localeCompare(b.start))
+    .filter(e => { const key = `${e.title.toLowerCase()}|${(e.local || e.start).slice(0, 10)}`; return !seen.has(key) && seen.add(key); })
+    .slice(0, EVENT_COUNT);
+}
+
+async function getJSON(url) {
+  const { text } = await get(url, "application/json");
+  return JSON.parse(text);
+}
+
+/** Tries the calendar systems schools use, in order; returns { url, events } or null. */
+async function findEvents(campus, override, log) {
+  const page = override.events || campus.links.events;
+  if (!page) return null;
+  const origin = new URL(page).origin;
+  const today = new Date().toISOString().slice(0, 10);
+  const tries = [
+    [`${origin}/api/2/events?days=${EVENT_DAYS}&pp=100&distinct=true`, async url => eventsFromLocalist(await getJSON(url), origin)],
+    [`${origin}/wp-json/tribe/events/v1/events?per_page=50&start_date=${today}`, async url => eventsFromTribe(await getJSON(url), origin)]
+  ];
+  // The page itself: an iCal link, or an RSS feed of events.
+  try {
+    const { text, url } = await get(page);
+    const ics = [...text.matchAll(/href\s*=\s*["']((?:webcal|https?):[^"']+?\.ics[^"']*|[^"']+?\.ics(?:\?[^"']*)?)["']/gi)].map(m => absolute(m[1].replace(/^webcal:/i, "https:"), url)).filter(Boolean);
+    for (const u of [...new Set(ics)].slice(0, 2)) tries.push([u, async x => eventsFromICS((await get(x, "text/calendar,*/*")).text, origin)]);
+    for (const u of feedLinks(text, url).slice(0, 2)) tries.push([u, async x => {
+      const items = parseFeed((await get(x)).text, x) || [];
+      // An events RSS: the item date is usually the event's date.
+      return items.map(i => eventItem({ title: i.title, start: i.date, link: i.link, image: i.image })).filter(Boolean);
+    }]);
+  } catch (error) { log(`    · events page ${page}: ${error.message}`); }
+  for (const [url, read] of tries) {
+    try {
+      const events = upcomingEvents(await read(url));
+      if (events.length) return { url, events };
+      log(`    · ${url}: no upcoming events`);
+    } catch (error) { log(`    · ${url}: ${error.message.slice(0, 80)}`); }
+  }
+  return null;
+}
+
 async function buildCampus(campus, override, log, probe) {
-  const result = { campus: campus.name, updated: new Date().toISOString(), sources: {}, news: [], athletics: [], recent: [], upcoming: [] };
+  const result = { campus: campus.name, updated: new Date().toISOString(), sources: {}, news: [], athletics: [], recent: [], upcoming: [], events: [] };
   const sportsSite = campus.links.sports;
 
   // Campus news
@@ -264,6 +364,11 @@ async function buildCampus(campus, override, log, probe) {
       if (probe) log(`    games sample: ${feed.raw.match(/<item\b[\s\S]*?<\/item>/i)?.[0].slice(0, 1400)}`);
     }
   }
+  // Events this week
+  if (override.events !== null) {
+    const found = await findEvents(campus, override, log);
+    if (found) { result.sources.events = found.url; result.events = found.events; if (probe) log(`    events sample: ${JSON.stringify(found.events[0])}`); }
+  }
   return result;
 }
 
@@ -280,7 +385,19 @@ async function main() {
 
   const source = args.campuses || config.campusDataURL;
   const listText = /^https?:\/\//.test(source) ? (await get(source, "application/json")).text : fs.readFileSync(path.resolve(root, source), "utf8");
-  const campuses = (JSON.parse(listText).Campuses || []).map(normalizeCampus).filter(Boolean).filter(c => !args.only || c.slug === args.only);
+  let campuses = (JSON.parse(listText).Campuses || []).map(normalizeCampus).filter(Boolean).filter(c => !args.only || c.slug === args.only);
+  // --game-days: between the hourly runs, refresh only campuses with a game on right now (for quick finals).
+  if (args["game-days"]) {
+    const now = Date.now();
+    campuses = campuses.filter(c => {
+      try {
+        const last = JSON.parse(fs.readFileSync(path.join(outDir, `${c.slug}.json`), "utf8"));
+        return (last.upcoming || []).some(g => !g.allDay && Date.parse(g.start) < now + 30 * 60_000 && Date.parse(g.start) > now - 5 * 3600_000);
+      } catch { return false; }
+    });
+    console.log(`Game day check: ${campuses.map(c => c.name).join(", ") || "no games on right now"}`);
+    if (!campuses.length) return;
+  }
   let overrides = {};
   try { overrides = sanitizeOverrides(JSON.parse(fs.readFileSync(path.join(root, "data/feeds.json"), "utf8"))); } catch {}
 
@@ -293,15 +410,16 @@ async function main() {
       let built;
       try { built = await buildCampus(campus, overrides[campus.name] || {}, log, !!args.probe); } catch (error) { log(`    failed: ${error.message}`); }
       const file = path.join(outDir, `${campus.slug}.json`);
-      const count = built ? built.news.length + built.athletics.length + built.recent.length + built.upcoming.length : 0;
+      const count = built ? built.news.length + built.athletics.length + built.recent.length + built.upcoming.length + built.events.length : 0;
       if (count) fs.writeFileSync(file, JSON.stringify(built) + "\n");
-      lines[0] += count ? `: ${built.news.length} news, ${built.athletics.length} athletics, ${built.recent.length} results, ${built.upcoming.length} upcoming` : (fs.existsSync(file) ? ": nothing new, kept the last file" : ": no feeds found");
+      lines[0] += count ? `: ${built.news.length} news, ${built.athletics.length} athletics, ${built.recent.length} results, ${built.upcoming.length} upcoming, ${built.events.length} events` : (fs.existsSync(file) ? ": nothing new, kept the last file" : ": no feeds found");
       if (built) for (const [kind, url] of Object.entries(built.sources)) lines.push(`    ${kind}: ${url}`);
       summary.push([campus.name, count]);
       console.log(lines.join("\n"));
     }
   };
   await Promise.all(Array.from({ length: 6 }, worker));
+  if (args["game-days"]) return; // the index only changes on the hourly runs
   const index = { updated: new Date().toISOString(), campuses: Object.fromEntries(campuses.filter(c => fs.existsSync(path.join(outDir, `${c.slug}.json`))).map(c => [c.slug, c.name])) };
   fs.writeFileSync(path.join(outDir, "index.json"), JSON.stringify(index, null, 1) + "\n");
   console.log(`\n${summary.filter(([, n]) => n).length} of ${campuses.length} campuses have a feed.`);

@@ -6,6 +6,7 @@ name: Campus feed
 on:
   schedule:
     - cron: "17 * * * *" # every hour at :17
+    - cron: "2,32,47 14-23,0-5 * * *" # and every 15 minutes 8 AM–midnight Central, only for campuses with a game on now
   workflow_dispatch:
     inputs:
       only:
@@ -40,9 +41,10 @@ jobs:
           if git fetch --depth=1 origin feeds 2>/dev/null; then git archive FETCH_HEAD | tar -x -C feeds; fi
 
       - name: Read the campus feeds
-        run: node tools/campus-feeds.mjs --out feeds ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }} ${{ github.event.inputs.probe == 'true' && '--probe' || '' }}
+        run: node tools/campus-feeds.mjs --out feeds ${{ github.event.schedule == '2,32,47 14-23,0-5 * * *' && '--game-days' || '' }} ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }} ${{ github.event.inputs.probe == 'true' && '--probe' || '' }}
 
       - name: Publish them on the feeds branch
+        if: hashFiles('feeds/*.json') != ''
         env:
           TOKEN: ${{ github.token }}
         run: |
