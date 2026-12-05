@@ -4356,9 +4356,7 @@ function onClick(event) {
     case "feed-embeds-on":
       store.socialEmbeds = true;
       trackEvent("feed-social", "on");
-      target.closest(".feed-consent")?.remove();
-      view.querySelectorAll(".social-embed").forEach(box => { box.innerHTML = `<p class="muted small">Loading…</p>`; });
-      mountEmbeds(view);
+      rerender(); // redraws the Social tab with the posts and the "Stop loading social posts" link
       break;
     case "feed-embeds-off": store.socialEmbeds = false; trackEvent("feed-social", "off"); rerender(); break;
     case "dismiss-install": store.installDismissed = true; target.closest(".install")?.remove(); break;
