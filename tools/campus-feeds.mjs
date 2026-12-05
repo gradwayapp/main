@@ -75,9 +75,10 @@ export function parseFeed(xml, base) {
     for (const m of block.matchAll(/<([a-z]+:[a-z_]+)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gi)) {
       if (!/^(media|content|dc|atom):/i.test(m[1])) extra[m[1].toLowerCase()] = stripTags(m[2]);
     }
-    return { title, link, date: Number.isFinite(time) ? new Date(time).toISOString() : null, summary: stripTags(body).slice(0, 220), image, extra };
+    return { title, link, date: Number.isFinite(time) ? new Date(time).toISOString() : null, summary: stripTags(body.replace(/\\n/g, "\n")).slice(0, 220), lines: decode(decode(body)).replace(/\\n/g, "\n").replace(/<[^>]+>/g, "\n"), image, extra, raw: block };
   }).filter(item => item.title && item.link);
 }
+const hostOf = url => { try { return new URL(url).hostname.replace(/^www\\./, ""); } catch { return ""; } };
 function stripImg(html) { return /<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i.exec(html)?.[1] || ""; }
 
 /** <link rel="alternate" type="application/rss+xml|atom+xml" href> on a page. */
@@ -93,36 +94,63 @@ export function feedLinks(html, base) {
   return [...new Set(found)];
 }
 
+/** Links on a page that look like its RSS feed ("RSS", /rss, /feed, .xml). */
+export function rssAnchors(html, base) {
+  const found = [];
+  for (const m of String(html || "").matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    const href = /href\s*=\s*["']([^"']+)["']/i.exec(m[1])?.[1];
+    if (!href || /^(mailto|tel|javascript):/i.test(href)) continue;
+    const text = stripTags(m[2]);
+    if (/(^|[\/._-])(rss|feed|atom)([\/._?-]|$)|\.xml(\?|$)/i.test(href) || /\bRSS\b/.test(text)) {
+      const url = absolute(href, base);
+      if (url && !/comments|podcast|calendar|events?\b|jobs?\b/i.test(url) && new URL(url).hostname.split(".").slice(-2).join(".") === new URL(base).hostname.split(".").slice(-2).join(".")) found.push(url);
+    }
+  }
+  return found.slice(0, 6);
+}
+
+/** Last resort: Google News's feed of recent stories from the school's own domain. */
+export function googleNewsFeed(siteURL) {
+  const host = new URL(siteURL).hostname.replace(/^www\./, "").split(".").slice(-2).join(".");
+  return `https://news.google.com/rss/search?q=${encodeURIComponent(`site:${host} when:30d`)}&hl=en-US&gl=US&ceid=US:en`;
+}
+
 // MARK: - Games (SIDEARM Sports calendar feed)
 
+const SPORTS = /((?:Men's|Women's|Mens|Womens)\s+)?(Football|Basketball|Baseball|Softball|Beach Volleyball|Volleyball|Soccer|Tennis|Golf|Indoor Track & Field|Outdoor Track & Field|Track & Field|Track and Field|Cross Country|Swimming & Diving|Swimming and Diving|Swimming|Gymnastics|Bowling|Rowing|Lacrosse|Wrestling|Equestrian|Rifle|Ice Hockey|Hockey|Cheer|Acrobatics & Tumbling|Esports|Triathlon|Fencing|Water Polo|Field Hockey|Wheelchair Basketball)\s*$/i;
+
 /**
- * A SIDEARM calendar item: "11/22 7:00 PM [W] Mississippi State vs. Ole Miss" style titles, plus fields like
- * s:opponent, s:localstartdate, ev:startdate, s:result (names vary a little between sites, so each is optional).
+ * A SIDEARM Sports calendar item. Title: "11/5 3:00 PM [L] Texas Southern University Women's Soccer at Jackson State"
+ * ([W]/[L]/[T] = result, [N] = neutral site); description: "...\nL 0-3\n"; fields ev:startdate (UTC, or a bare date
+ * for all-day events), s:opponent, ev:location, s:recap and s:boxscore.
  */
-export function gameFrom(item) {
+export function gameFrom(item, raw = "") {
   const x = item.extra || {};
-  const pick = (...keys) => { for (const k of keys) if (x[k]) return x[k]; return ""; };
-  const startText = pick("ev:startdate", "s:localstartdate", "s:gamedate");
-  const start = Date.parse(startText) || Date.parse(item.date) || null;
-  let title = item.title.replace(/^\s*\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s+(?:\d{1,2}:\d{2}\s*[AP]M|TBA|TBD|All Day)?\s*/i, "");
-  let result = pick("s:result", "s:gameresult");
-  const bracket = /^\[([WLT])\]\s*/i.exec(title);
+  const field = name => x[name] || stripTags(tagText(raw, [name]));
+  const startText = field("ev:startdate");
+  const allDay = /^\d{4}-\d{2}-\d{2}$/.test(startText);
+  const start = allDay ? Date.parse(`${startText}T12:00:00Z`) : Date.parse(startText) || Date.parse(item.date) || null;
+  let title = item.title.replace(/^\s*\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s+(?:(?:\d{1,2}(?::\d{2})?\s*[AP]\.?M\.?|TBA|TBD|All Day|Noon)\s+)?/i, "");
+  let result = "";
+  const bracket = /^\[([A-Z])\]\s*/.exec(title);
   if (bracket) title = title.slice(bracket[0].length);
-  if (!result) {
-    const inTitle = /\b([WLT])\s*,?\s*(\d+\s*[-–]\s*\d+(?:\s*\([^)]*\))?)/.exec(item.summary || "") || /\b([WLT])\s+(\d+\s*[-–]\s*\d+)/.exec(item.title);
-    if (inTitle) result = `${inTitle[1].toUpperCase()} ${inTitle[2].replace(/\s+/g, "")}`;
-    else if (bracket) result = bracket[1].toUpperCase();
-  }
-  const sport = pick("s:sport", "s:sportname", "ev:type") || (/\b(Football|(?:Men's|Women's)\s+[A-Z][a-z]+(?:\s[A-Z][a-z]+)?|Baseball|Softball|Volleyball|Soccer)\b/.exec(item.title + " " + item.summary)?.[0] || "");
+  const lines = String(item.summary || "").replace(/\\n/g, "\n").split(/\n+/).map(l => l.trim());
+  const scoreLine = lines.find(l => /^[WLT]\s*,?\s*\d+\s*[-–]\s*\d+/.test(l));
+  if (scoreLine) result = scoreLine.replace(/^([WLT])\s*,?\s*/, "$1 ").replace(/\s*[-–]\s*/, "-").slice(0, 40);
+  else if (bracket && /[WLT]/.test(bracket[1])) result = bracket[1];
+  const split = /^(.*?)\s+(vs\.?|at|@)\s+(.+)$/i.exec(title);
+  const team = split ? split[1] : title;
+  const sport = (SPORTS.exec(team)?.[0] || "").trim().replace(/^Mens\b/i, "Men's").replace(/^Womens\b/i, "Women's");
   return {
     title: title.trim(),
     sport,
-    opponent: pick("s:opponent"),
-    location: pick("ev:location", "s:location"),
-    home: /\bvs\.?\b/i.test(title) ? true : /\bat\b|@/.test(title) ? false : null,
+    opponent: field("s:opponent") || (split ? split[3] : ""),
+    location: field("ev:location"),
+    home: split ? /^vs/i.test(split[2]) && bracket?.[1] !== "N" : null,
     start: start ? new Date(start).toISOString() : null,
-    result: result.replace(/\s+/g, " ").trim(),
-    link: item.link
+    allDay,
+    result,
+    link: absolute(field("s:recap") || field("s:boxscore"), item.link) || item.link
   };
 }
 
@@ -155,11 +183,11 @@ async function candidatesFor(pageURL, extras, log) {
   const list = [];
   try {
     const { text, url } = await get(page.href);
-    list.push(...feedLinks(text, url));
+    list.push(...feedLinks(text, url), ...rssAnchors(text, url));
   } catch (error) { log(`    · page ${page.href}: ${error.message}`); }
   const dir = page.href.replace(/[^/]*$/, "");
   list.push(...extras.map(p => new URL(p, /^\//.test(p) ? page.origin : dir).href));
-  return list;
+  return [...new Set(list)];
 }
 
 export function sanitizeOverrides(raw) {
@@ -174,8 +202,16 @@ async function buildCampus(campus, override, log, probe) {
 
   // Campus news
   if (override.news !== null) {
-    const candidates = override.news ? [override.news] : await candidatesFor(campus.links.news || campus.links.website, ["feed/", "/feed/", "/news/feed/", "rss", "/rss", "/rss.xml", "/news/rss.xml"], log);
-    const feed = await firstFeed(candidates, log);
+    const newsPage = campus.links.news || campus.links.website;
+    const candidates = override.news ? [override.news] : newsPage ? [
+      ...await candidatesFor(newsPage, ["feed/", "/feed/", "/news/feed/", "rss", "/rss", "/rss.xml", "/news/rss.xml", "/news/rss", "/rss/news", "feed.xml", "/feed.xml", "/news.xml", "/index.xml", "/news/index.xml"], log),
+      ...(campus.links.website && hostOf(campus.links.website) !== hostOf(newsPage) ? await candidatesFor(campus.links.website, [], log) : [])
+    ] : [];
+    let feed = await firstFeed(candidates, log);
+    if (!feed && !override.news && newsPage) {
+      feed = await firstFeed([googleNewsFeed(campus.links.website || newsPage)], log);
+      if (feed) feed.items = feed.items.map(item => ({ ...item, title: item.title.replace(/\s+[-–—]\s+[^-–—]{3,80}$/, ""), image: "" }));
+    }
     if (feed) {
       result.sources.news = feed.url;
       result.news = feed.items.slice(0, NEWS_COUNT).map(({ title, link, date, summary, image }) => ({ title, link, date, summary, image }));
@@ -200,12 +236,12 @@ async function buildCampus(campus, override, log, probe) {
     const feed = await firstFeed(override.games ? [override.games] : [`${origin}/calendar.ashx/calendar.rss?sport_id=0`, `${origin}/calendar.ashx/calendar.rss`], log);
     if (feed) {
       result.sources.games = feed.url;
-      const games = feed.items.map(gameFrom).filter(g => g.start);
+      const games = feed.items.map(item => gameFrom({ ...item, summary: item.lines }, item.raw)).filter(g => g.start);
       const now = Date.now();
       // A game is "recent" once it has a result or ended (started 4+ hours ago) within the last 10 days.
-      result.recent = games.filter(g => (g.result || Date.parse(g.start) < now - 4 * 3600_000) && Date.parse(g.start) > now - 10 * 86_400_000 && Date.parse(g.start) < now)
+      result.recent = games.filter(g => /^[WLT]/.test(g.result) && Date.parse(g.start) > now - 10 * 86_400_000 && Date.parse(g.start) < now)
         .sort((a, b) => b.start.localeCompare(a.start)).slice(0, GAME_COUNT);
-      result.upcoming = games.filter(g => !g.result && Date.parse(g.start) >= now - 4 * 3600_000)
+      result.upcoming = games.filter(g => !g.result && Date.parse(g.start) >= now - (g.allDay ? 14 : 3) * 3600_000)
         .sort((a, b) => a.start.localeCompare(b.start)).slice(0, GAME_COUNT);
       if (probe) log(`    games sample: ${feed.raw.match(/<item\b[\s\S]*?<\/item>/i)?.[0].slice(0, 1400)}`);
     }
