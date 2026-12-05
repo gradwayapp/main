@@ -164,11 +164,11 @@ export function socialList(campus) {
   ].filter(Boolean);
 }
 
-export const FEED_TABS = [["all", "All"], ["news", "News"], ["athletics", "Athletics"], ["social", "Social"]];
+export const FEED_TABS = [["all", "All"], ["news", "News"], ["athletics", "Athletics"], ["events", "Events"], ["social", "Social"]];
 
 export function feedPageHTML({ campus, feed, tab, allowEmbeds, privacyURL }) {
   const socials = socialList(campus);
-  const tabs = FEED_TABS.filter(([key]) => key !== "social" || socials.length);
+  const tabs = FEED_TABS.filter(([key]) => (key !== "social" || socials.length) && (key !== "events" || feed === undefined || upcomingEvents(feed).length));
   if (!tabs.some(([key]) => key === tab)) tab = "all";
   const header = `<header class="page-header">
       <a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a>
@@ -192,6 +192,8 @@ export function feedPageHTML({ campus, feed, tab, allowEmbeds, privacyURL }) {
     parts.push(games("Scores"));
     parts.push(list("Latest", mergedStories(feed, 12)));
     if (socials.length) parts.push(`<a class="card glass feed-social-teaser" href="#/feed?tab=social"><span class="feed-social-icons">${socials.map(s => icon(s.icon)).join("")}</span><span><span class="card-title">${h(campus.name)} on social</span><span class="muted small">Latest ${socials.map(s => s.label).join(", ").replace(/, ([^,]*)$/, " and $1")} posts</span></span>${icon("chevronRight", "row-chevron")}</a>`);
+  } else if (tab === "events") {
+    parts.push(eventsByDay(feed));
   } else if (tab === "news") {
     parts.push(list("", (feed?.news || []).map(x => ({ ...x, source: "news" }))));
   } else if (tab === "athletics") {
@@ -202,8 +204,8 @@ export function feedPageHTML({ campus, feed, tab, allowEmbeds, privacyURL }) {
     parts.push(socialPanels(campus, socials, allowEmbeds, privacyURL));
   }
   const body = parts.filter(Boolean).join("");
-  const empty = tab !== "social" && !body ? `<section class="card glass"><p>GradWay can't read ${h(campus.name)}'s ${tab === "athletics" ? "athletics" : "news"} feed yet.</p>${campus.links.news && tab !== "athletics" ? `<a class="btn btn-glass btn-block" href="${h(campus.links.news)}" target="_blank" rel="noopener">Open ${h(hostOf(campus.links.news))}</a>` : ""}</section>` : "";
-  const sources = [feed?.sources?.news, feed?.sources?.athletics].map(hostOf).filter(Boolean);
+  const empty = tab !== "social" && !body ? `<section class="card glass"><p>GradWay can't read ${h(campus.name)}'s ${tab === "athletics" ? "athletics" : tab === "events" ? "events calendar" : "news"} feed yet.</p>${campus.links.news && tab !== "athletics" ? `<a class="btn btn-glass btn-block" href="${h(campus.links.news)}" target="_blank" rel="noopener">Open ${h(hostOf(campus.links.news))}</a>` : ""}</section>` : "";
+  const sources = (tab === "events" ? [feed?.sources?.events] : [feed?.sources?.news, feed?.sources?.athletics]).map(hostOf).filter(Boolean);
   const note = tab !== "social" && sources.length ? `<p class="muted small feed-note">From ${[...new Set(sources)].map(h).join(" and ")}. Updated every hour${feed?.updated ? `, last ${h(timeAgo(feed.updated))}` : ""}.</p>` : "";
   return `${header}${body}${empty}${note}`;
 }
@@ -242,4 +244,128 @@ export function mountEmbeds(root) {
       box.innerHTML = `<iframe class="tiktok-frame" title="@${h(handle)} on TikTok" src="${h(src)}" allow="encrypted-media; fullscreen; picture-in-picture; web-share" loading="lazy"></iframe>`;
     }
   }
+}
+
+// MARK: - This week on campus (events)
+
+/** "Today", "Tomorrow", "Mon, Dec 8": the day an event is on, by the campus clock when the feed has it. */
+export function dayLabel(date, now = new Date()) {
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(date) - day(now)) / 86_400_000);
+  if (diff <= 0) return "Today";
+  if (diff === 1) return "Tomorrow";
+  return date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+}
+const eventTime = e => (e.allDay ? "All day" : gameDate(e).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
+
+/** Events still to come (or on now), soonest first. */
+export function upcomingEvents(feed, now = Date.now()) {
+  // Leave out alumni chapters elsewhere and game listings (those are in Scores already).
+  const offCampus = e => /\b(alumni\s+)?chapter\b/i.test(e.title) || /\b(vs\.?|at)\s+[A-Z]/.test(e.title) && MARQUEE_ANY.test(e.title);
+  return (feed?.events || []).filter(e => (Date.parse(e.end) || Date.parse(e.start) + (e.allDay ? 24 : 2) * 3600_000) > now && !offCampus(e));
+}
+const MARQUEE_ANY = /football|basketball|baseball|softball|volleyball|soccer|tennis|golf|track|swim|gymnastics|hockey|lacrosse/i;
+
+function eventCard(e) {
+  const d = gameDate(e), link = safeURL(e.link), tag = link ? "a" : "div";
+  return `<${tag} class="event-card" ${link ? `href="${h(link)}" target="_blank" rel="noopener"` : ""}>
+    <span class="event-date" aria-hidden="true"><span class="event-month">${h(d.toLocaleDateString(undefined, { month: "short" }))}</span><span class="event-day">${d.getDate()}</span></span>
+    <span class="event-text">
+      <span class="event-title">${h(e.title)}</span>
+      <span class="event-meta">${h([dayLabel(d), eventTime(e)].join(" · "))}</span>
+      ${e.location ? `<span class="event-meta">${h(e.location)}</span>` : ""}
+    </span>
+  </${tag}>`;
+}
+
+/** The dashboard strip ("" when there's nothing this week). */
+export function eventsStripHTML(feed) {
+  const list = upcomingEvents(feed).slice(0, 8);
+  if (!list.length) return "";
+  return `<div class="event-strip scroller" role="list" aria-label="Events this week">${list.map(e => `<div role="listitem">${eventCard(e)}</div>`).join("")}</div>
+    <a class="feed-more" href="#/feed?tab=events">All events this week${icon("chevronRight")}</a>`;
+}
+
+function eventsByDay(feed) {
+  const groups = new Map();
+  for (const e of upcomingEvents(feed)) {
+    const label = dayLabel(gameDate(e));
+    groups.set(label, [...(groups.get(label) || []), e]);
+  }
+  return [...groups].map(([label, list]) => `<section class="section"><h2 class="section-title">${h(label)}</h2><div class="event-list">${list.map(eventCard).join("")}</div></section>`).join("");
+}
+
+// MARK: - Game day
+
+const MARQUEE = /football|basketball|baseball|softball|volleyball|soccer/i;
+const VERB = [[/football|soccer/i, "Kickoff"], [/basketball/i, "Tip-off"], [/baseball|softball/i, "First pitch"], [/volleyball/i, "First serve"]];
+export const startVerb = sport => (VERB.find(([re]) => re.test(sport || "")) || [, "Starts"])[1];
+
+/** Where the school plays at home: the most common location of its home games ("Athens, Ga."). */
+function homeCity(feed) {
+  const counts = new Map();
+  for (const g of [...(feed?.recent || []), ...(feed?.upcoming || [])]) if (g.home && g.location) counts.set(g.location, (counts.get(g.location) || 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+}
+
+/**
+ * Today's big game, with its state ("before", "live", "final") and whether it's on campus.
+ * Football counts wherever it's played (a championship in Atlanta is still game day); other
+ * marquee sports only at home on campus.
+ */
+export function gameDay(feed, now = new Date()) {
+  const today = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  const home = homeCity(feed);
+  const onCampus = g => g.home && (!home || !g.location || g.location === home);
+  const games = [...(feed?.recent || []), ...(feed?.upcoming || [])]
+    .filter(g => !g.allDay && MARQUEE.test(g.sport || "") && today(gameDate(g)) === today(now))
+    .filter(g => /football/i.test(g.sport) || onCampus(g));
+  if (!games.length) return null;
+  const rank = g => (/football/i.test(g.sport) ? 0 : 1);
+  const game = games.sort((a, b) => rank(a) - rank(b) || gameDate(a) - gameDate(b))[0];
+  const start = Date.parse(game.start), t = +now;
+  const state = /^[WLT]/.test(game.result || "") || t > start + 3.5 * 3600_000 ? "final" : t >= start ? "live" : "before";
+  return { game, state, onCampus: onCampus(game) };
+}
+
+/** "Kickoff in 3h 12m", "Tip-off in 25m". */
+export function countdown(startISO, verb, now = Date.now()) {
+  const minutes = Math.max(1, Math.round((Date.parse(startISO) - now) / 60_000));
+  const hours = Math.floor(minutes / 60), mins = minutes % 60;
+  return `${verb} in ${hours ? `${hours}h ` : ""}${hours && !mins ? "" : `${mins}m`}`.trim();
+}
+
+/** The game day banner for the top of the dashboard ("" on other days). */
+export function gameDayHTML(campus, feed, parkingInfo, now = new Date()) {
+  const day = gameDay(feed, now);
+  if (!day) return "";
+  const { game, state, onCampus } = day;
+  const verb = startVerb(game.sport);
+  const time = gameDate(game).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const line = state === "before" ? `<span data-countdown="${h(game.start)}" data-verb="${h(verb)}">${h(countdown(game.start, verb, +now))}</span> · ${h(time)}`
+    : state === "live" ? `<span class="gd-live"><span class="gd-dot"></span>Live now</span> · started ${h(time)}`
+    : `Final${game.result ? ` · ${h(game.result.replace(/^([WLT])\s*/, "$1 ").replace(/-/g, "–"))}` : ""}`;
+  const parkingLink = (parkingInfo?.links || []).find(([label]) => /game ?day/i.test(label));
+  const actions = [
+    state !== "final" && onCampus && (parkingLink ? `<a class="btn gd-btn" href="${h(parkingLink[1])}" target="_blank" rel="noopener">${icon("parking")} Game day parking</a>`
+      : parkingInfo ? `<a class="btn gd-btn" href="#/parking">${icon("parking")} Parking</a>` : ""),
+    safeURL(game.link) && `<a class="btn gd-btn" href="${h(game.link)}" target="_blank" rel="noopener">${icon("sports")} ${state === "final" ? "Recap and stats" : "Game info"}</a>`
+  ].filter(Boolean);
+  return `<section class="gameday is-${state}" aria-label="Game day">
+    <span class="gd-stripes" aria-hidden="true"></span>
+    <p class="gd-eyebrow">${state === "final" ? "Game day" : "It's game day"} · ${h(game.sport || "Home game")}</p>
+    <h2 class="gd-title">${game.opponent ? `${game.home === false ? "at" : "vs"} ${h(game.opponent)}` : h(game.title)}</h2>
+    <p class="gd-line">${line}</p>
+    ${!onCampus && game.location ? `<p class="gd-where">${icon("pin")} In ${h(game.location.split(",").slice(0, 2).join(",").trim())}</p>` : ""}
+    ${actions.length ? `<div class="gd-actions">${actions.join("")}</div>` : ""}
+  </section>`;
+}
+
+/** Keeps "Kickoff in …" current while the dashboard is open. */
+export function tickCountdowns(root = document) {
+  for (const el of root.querySelectorAll("[data-countdown]")) {
+    if (Date.parse(el.dataset.countdown) <= Date.now()) return false; // started: the caller redraws
+    el.textContent = countdown(el.dataset.countdown, el.dataset.verb);
+  }
+  return true;
 }

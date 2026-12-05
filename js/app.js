@@ -31,7 +31,7 @@ import { newTourId, bestOrder, encodeTour, decodeTour, googleMapsLinks, PATH_FAC
 import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, roomLine } from "./building-codes.js";
 import { icon } from "./icons.js";
 import { rectOf, animateConfirmIn, animateConfirmOut, washFrom } from "./confirm-motion.js";
-import { loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds } from "./feed.js";
+import { loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds, eventsStripHTML, gameDayHTML, tickCountdowns } from "./feed.js";
 import { qrSVG, qrPNG } from "./qr.js";
 import { warmParking, parkingNow, peakNow, garageFor, isParkingPlace } from "./parking.js";
 import { setupRewards, warmRewards, rewardsNow, rewardsCard, renderRewards, refreshMe, tripStarted, tripArrived, signedIn as rewardsSignedIn } from "./rewards.js";
@@ -953,6 +953,8 @@ function renderDashboard() {
 
     <div class="alerts" id="campus-alerts" aria-live="polite"></div>
 
+    <div id="gameday-slot">${config.feedsURL ? gameDayHTML(campus, feedNow(campus), parkingNow(campus.name)) : ""}</div>
+
     <a class="card glass next-card" href="${next.href}" ${next.walk ? `aria-label="${h(next.eyebrow)}. ${h(next.text)}. Walk there"` : ""}>
       <span><span class="eyebrow">${h(next.eyebrow)}</span><span class="next-text">${h(next.text)}</span>${next.cls ? `<span class="leave-line" id="leave-line" hidden></span>` : ""}</span>
       ${next.walk ? `<span class="walk-glyph">${icon("walk")}</span>` : next.add ? `<span class="walk-glyph">${icon("plus")}</span>` : ""}
@@ -1017,8 +1019,11 @@ function renderDashboard() {
 
 function campusFeedSection(campus) {
   if (!config.feedsURL) return section("News", feedCardHTML(campus, null));
+  const events = eventsStripHTML(feedNow(campus));
   return `<section class="section"><div class="section-head"><h2 class="section-title">Campus feed</h2><a class="section-link" href="#/feed">See all</a></div>
-    <div id="feed-slot" class="feed-slot">${feedCardHTML(campus, feedNow(campus))}</div></section>`;
+    <div id="feed-slot" class="feed-slot">${feedCardHTML(campus, feedNow(campus))}</div></section>
+    <section class="section" id="events-section" ${events ? "" : "hidden"}><h2 class="section-title">This week on campus</h2>
+    <div id="events-slot" class="feed-slot">${events}</div></section>`;
 }
 
 /** Fill the dashboard's Campus feed once its file is in (or show the plain News link if there isn't one). */
@@ -1030,7 +1035,29 @@ function fillCampusFeed(campus) {
     const html = feedCardHTML(campus, feed);
     if (slot.dataset.shown !== html) { slot.innerHTML = html; slot.dataset.shown = html; }
     if (!html.trim()) slot.closest(".section")?.remove();
+    const events = eventsStripHTML(feed), eventsSlot = $("#events-slot");
+    if (eventsSlot && eventsSlot.innerHTML !== events) { eventsSlot.innerHTML = events; $("#events-section").hidden = !events; }
+    fillGameDay(campus, feed);
   });
+}
+
+/** The game day banner, and a ticking "Kickoff in …" while the dashboard is open. */
+let gameDayTimer = 0;
+function fillGameDay(campus, feed) {
+  const slot = $("#gameday-slot");
+  if (!slot) return;
+  const html = gameDayHTML(campus, feed, parkingNow(campus.name));
+  if (slot.dataset.shown !== html) { slot.innerHTML = html; slot.dataset.shown = html; }
+  clearInterval(gameDayTimer);
+  if (!html) return;
+  if (!parkingNow(campus.name) && !slot.dataset.parkingAsked) {
+    slot.dataset.parkingAsked = "1"; // once: a campus without parking info would ask forever
+    warmParking(campus.name, config.parkingURL).then(info => { if (info && slot.isConnected) fillGameDay(campus, feed); }).catch(() => {});
+  }
+  gameDayTimer = setInterval(() => {
+    if (!slot.isConnected) { clearInterval(gameDayTimer); return; }
+    if (!tickCountdowns(slot)) fillGameDay(campus, feed); // it started: switch to "Live now"
+  }, 30_000);
 }
 
 function renderFeed() {
