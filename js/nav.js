@@ -398,6 +398,8 @@ export function createNavigation(deps) {
     const minutes = Math.round((performance.now() - s.startedAt) / 60000);
     deps.record?.("nav", { mode: s.mode, meters: Math.round(s.prepared.total / 50) * 50, minutes, arrived: arrived ? 1 : 0, rerouted: s.rerouteCount || 0 });
     if (!arrived) deps.track?.("nav-end", s.mode, s.destination.name);
+    // How far they actually went (the weekly walking recap): the whole route, or as far as they got.
+    deps.onWalked?.({ mode: s.mode, meters: arrived ? s.prepared.total : Math.max(0, s.along || 0) });
     session = null;
     ui.hidden = true;
     deps.pane.classList.remove("is-navigating");

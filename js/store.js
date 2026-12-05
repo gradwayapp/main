@@ -79,6 +79,22 @@ export const store = {
   set traffic(value) { write("traffic", Boolean(value)); },
 
   /** Map details turned on, e.g. ["phones", "bus"]. */
+  /** "Your day" greeting: the first name the person chose to give (optional). */
+  get firstName() { return read("firstName", ""); },
+  set firstName(value) { write("firstName", String(value || "").trim().slice(0, 24)); },
+
+  /** Your spots: places saved with the star, for every campus ({ id, campus, name, kind, lat, lng, … }). */
+  get savedSpots() { return read("savedSpots", []); },
+  set savedSpots(value) { write("savedSpots", (value || []).slice(-60)); },
+
+  /** Walks navigated with GradWay, for the weekly recap: [{ at, meters }] (60 days, this device only). */
+  get walkLog() { return read("walkLog", []); },
+  set walkLog(value) { write("walkLog", (value || []).filter(w => w.at > Date.now() - 60 * 86_400_000).slice(-400)); },
+
+  /** Weekly recaps the person closed (week start dates). */
+  get recapHidden() { return read("recapHidden", []); },
+  set recapHidden(value) { write("recapHidden", (value || []).slice(-8)); },
+
   /** The map's "My classes" pins (on unless turned off in the layers menu). */
   get mapClasses() { return read("mapClasses", true); },
   set mapClasses(value) { write("mapClasses", Boolean(value)); },

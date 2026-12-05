@@ -30,6 +30,7 @@ import { initTips, queueTips, dismissTip } from "./tips.js";
 import { newTourId, bestOrder, encodeTour, decodeTour, googleMapsLinks, PATH_FACTOR, walkMinutesFor, ROAD_FACTOR, driveMinutesFor, tourMode } from "./tours.js";
 import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, roomLine } from "./building-codes.js";
 import { icon } from "./icons.js";
+import { greetingHTML, daySummary, weatherTip, spotFrom, spotId, weeklyRecap, recapHTML } from "./personal.js";
 import { rectOf, animateConfirmIn, animateConfirmOut, washFrom } from "./confirm-motion.js";
 import { loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds, eventsStripHTML, gameDayHTML, tickCountdowns } from "./feed.js";
 import { qrSVG, qrPNG } from "./qr.js";
@@ -951,9 +952,13 @@ function renderDashboard() {
       <span class="pill weather-pill" id="weather-pill" hidden></span>
     </div>
 
+    ${greetingHTML({ name: store.firstName, visitor, campusName: campus.name, summary: daySummary(store.classes, new Date(), { minutesOf, formatTime }).text, editIcon: icon("pencil") })}
+
     <div class="alerts" id="campus-alerts" aria-live="polite"></div>
 
     <div id="gameday-slot">${config.feedsURL ? gameDayHTML(campus, feedNow(campus), parkingNow(campus.name)) : ""}</div>
+
+    ${recapCard()}
 
     <a class="card glass next-card" href="${next.href}" ${next.walk ? `aria-label="${h(next.eyebrow)}. ${h(next.text)}. Walk there"` : ""}>
       <span><span class="eyebrow">${h(next.eyebrow)}</span><span class="next-text">${h(next.text)}</span>${next.cls ? `<span class="leave-line" id="leave-line" hidden></span>` : ""}</span>
@@ -967,6 +972,8 @@ function renderDashboard() {
     <div class="chips scroller" role="list">
       ${QUICK_CATEGORIES.map(key => `<a class="chip" role="listitem" href="#/map?cat=${key}">${icon(CATEGORIES[key].icon)}${CATEGORIES[key].label}</a>`).join("")}
     </div>
+
+    ${yourSpotsSection(campus)}
 
     ${section("", buildingCount ? `<a class="card glass building-card" href="#/buildings">
         <span class="row-icon">${icon("building")}</span>
@@ -1039,6 +1046,53 @@ function fillCampusFeed(campus) {
     if (eventsSlot && eventsSlot.innerHTML !== events) { eventsSlot.innerHTML = events; $("#events-section").hidden = !events; }
     fillGameDay(campus, feed);
   });
+}
+
+// MARK: - Your day, Your spots, weekly recap (js/personal.js)
+
+function spotsHere(campus = state.campus) { return store.savedSpots.filter(s => s.campus === campus?.name); }
+const isSaved = item => item && store.savedSpots.some(s => s.id === spotId(item));
+
+function spotIcon(spot) {
+  const key = spot.categoryKey && CATEGORIES[spot.categoryKey] ? CATEGORIES[spot.categoryKey].icon : null;
+  return icon(key || (/building|hall|academic/i.test(spot.kind) ? "building" : "pin"));
+}
+
+function yourSpotsSection(campus) {
+  const spots = spotsHere(campus);
+  if (!spots.length) return "";
+  const here = state.userPosition && Date.now() - (state.userPositionAt || 0) < 15 * 60_000 ? state.userPosition : null;
+  return `<section class="section"><h2 class="section-title">Your spots</h2>
+    <div class="spots scroller" role="list">${spots.slice().reverse().map(spot => {
+      const minutes = walkMinutesBetween(here, spot);
+      return `<a class="spot" role="listitem" href="#/map?spot=${encodeURIComponent(spot.id)}">
+        <span class="spot-icon">${spotIcon(spot)}</span>
+        <span class="spot-text"><span class="spot-name">${h(spot.name)}</span><span class="spot-sub">${minutes != null && minutes < 60 ? `${minutes} min walk` : h(spot.kind || "Saved place")}</span></span>
+      </a>`;
+    }).join("")}</div></section>`;
+}
+
+function recapCard() {
+  const recap = weeklyRecap(store.walkLog);
+  if (!recap || store.recapHidden.includes(recap.key)) return "";
+  return recapHTML(recap, { closeIcon: icon("close") });
+}
+
+/** The weather tip in the greeting, once the forecast is in. */
+function fillGreetingWeather(w) {
+  const slot = $("#greet-weather");
+  if (slot) slot.textContent = weatherTip(w) ? `${w.temp}° now. ${weatherTip(w)}` : "";
+}
+
+function toggleSaved(item) {
+  if (!item || !state.campus) return;
+  const id = spotId(item);
+  const saved = store.savedSpots.some(s => s.id === id);
+  store.savedSpots = saved ? store.savedSpots.filter(s => s.id !== id) : [...store.savedSpots, spotFrom(item, state.campus.name)];
+  trackEvent("spot", saved ? "remove" : "save", state.campus.name);
+  const btn = $(".save-spot");
+  if (btn) { btn.classList.toggle("is-saved", !saved); btn.setAttribute("aria-pressed", String(!saved)); btn.setAttribute("aria-label", saved ? "Save to Your spots" : "Saved to Your spots. Tap to remove"); }
+  showStatus(saved ? `Removed ${item.name} from Your spots.` : `Saved ${item.name} to Your spots on your dashboard.`);
 }
 
 /** The game day banner, and a ticking "Kickoff in …" while the dashboard is open. */
@@ -1489,6 +1543,7 @@ async function showWeather() {
     pill.title = `${w.text}${w.rainChance != null ? ` · ${w.rainChance}% chance of rain` : ""} · National Weather Service`;
     pill.setAttribute("aria-label", `Weather: ${w.temp} degrees, ${w.text}${range.replace(/·/g, ",")}`);
     pill.hidden = false;
+    fillGreetingWeather(w);
   };
   if (state.weather?.campus === campus.name) return fill(state.weather.value);
   const value = await currentWeather(config, campus.region.center);
@@ -2744,6 +2799,7 @@ function setupNavigation() {
     },
     onStart: info => tripStarted({ ...info, campusName: state.campus?.name }),
     onArrive: info => tripArrived({ ...info, campusName: state.campus?.name }),
+    onWalked: ({ mode, meters }) => { if (mode === "walk" && meters >= 50) store.walkLog = [...store.walkLog, { at: Date.now(), meters: Math.round(meters) }]; },
     onEnd: ({ arrived, position }) => {
       const item = state.navPlan?.item;
       if (position) { state.userPosition = position; state.userPositionAt = Date.now(); state.map?.showUser(position); }
@@ -3090,12 +3146,21 @@ async function showMap(route) {
     openDirectionsLink(route.params, linkAt);
     return;
   }
-  const key = `${state.campus.name}|${query}|${categoryKey}|${exact}|${deal?.id || ""}|${room || ""}`;
+  const key = `${state.campus.name}|${query}|${categoryKey}|${exact}|${deal?.id || ""}|${room || ""}|${route.params.get("spot") || ""}`;
   document.querySelectorAll("#map-chips .chip").forEach(chip => chip.classList.toggle("is-active", chip.dataset.cat === categoryKey));
   if (key === state.lastSearchKey) return;
   state.lastSearchKey = key;
 
-  if (deal) {
+  const spot = route.params.get("spot") ? spotsHere().find(s => s.id === route.params.get("spot")) : null;
+  if (spot) {
+    searchInput.value = spot.name;
+    resetSearch();
+    state.results = [];
+    const item = { id: `spot-${spot.id}`, name: spot.name, kind: spot.kind || "Saved place", categoryKey: spot.categoryKey, lat: spot.lat, lng: spot.lng, address: spot.address };
+    state.map?.setPins([item], selectItem);
+    selectItem(item, { zoomMeters: 600 });
+    trackEvent("spot", "open", state.campus.name);
+  } else if (deal) {
     searchInput.value = deal.name;
     resetSearch();
     state.results = [];
@@ -3883,6 +3948,7 @@ function selectItem(item, { zoomMeters } = {}) {
           ${item.offer ? `<p class="deal-offer">${icon("tag")} ${h(item.offer)}</p>` : ""}
           ${item.url ? `<a class="muted small alt-maps" href="${h(item.url)}" target="_blank" rel="noopener sponsored" data-sponsor-link="${h(item.name)}">Visit website</a>` : ""}
         </div>
+        <button class="icon-btn subtle save-spot ${isSaved(item) ? "is-saved" : ""}" data-action="save-spot" aria-pressed="${isSaved(item)}" aria-label="${isSaved(item) ? "Saved to Your spots. Tap to remove" : "Save to Your spots"}">${icon("star")}</button>
         <button class="icon-btn subtle sheet-min" data-action="toggle-sheet" aria-label="Minimize">${icon("chevronDown")}</button>
         <button class="icon-btn subtle" data-action="close-selection" aria-label="Close">${icon("close")}</button>
       </div>
@@ -4445,6 +4511,14 @@ function onClick(event) {
       setTimeout(() => banner.remove(), reducedMotion.matches ? 0 : 220);
       break;
     }
+    case "save-spot": toggleSaved(state.selected); break;
+    case "greet-name": {
+      const form = $("[data-form=greet-name]");
+      if (form) { form.hidden = !form.hidden; if (!form.hidden) form.elements.name.focus(); }
+      break;
+    }
+    case "greet-clear": store.firstName = ""; rerender(); break;
+    case "recap-dismiss": store.recapHidden = [...store.recapHidden, target.dataset.week]; target.closest(".recap")?.remove(); trackEvent("recap", "hide"); break;
     case "feed-embeds-on":
       store.socialEmbeds = true;
       trackEvent("feed-social", "on");
@@ -4487,6 +4561,13 @@ function onClick(event) {
 
 document.addEventListener("submit", event => {
   const form = event.target;
+  if (form.dataset.form === "greet-name") {
+    event.preventDefault();
+    store.firstName = form.elements.name.value.replace(/[^\p{L}\p{M}' .-]/gu, "").trim();
+    trackEvent("greeting-name", store.firstName ? "set" : "clear");
+    rerender();
+    return;
+  }
   if (form.dataset.form === "dash-search") {
     event.preventDefault();
     const query = form.elements.q.value.trim();

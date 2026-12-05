@@ -2360,3 +2360,44 @@ html[data-theme="light"] .gd-eyebrow { color: #ffe2a8; }
 .feed-tabs .seg { font-size: 13.5px; padding-inline: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gd-where { margin: 0; display: flex; align-items: center; gap: 5px; font-size: 14px; opacity: .9; }
 .gd-where .icon { width: 15px; height: 15px; }
+
+/* MARK: Your day greeting */
+.greeting { display: flex; flex-direction: column; gap: 4px; padding: 2px 2px 0; }
+.greet-hello { margin: 0; font: 700 clamp(24px, 6.6vw, 30px)/1.15 var(--display); }
+.greet-name { all: unset; cursor: pointer; display: inline-flex; align-items: baseline; gap: 8px; border-radius: 8px; }
+.greet-name:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.greet-name .icon { width: 15px; height: 15px; opacity: .45; align-self: center; }
+.greet-line { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.4; }
+#greet-weather:empty { display: none; }
+.greet-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.greet-form[hidden] { display: none; }
+.greet-form input { flex: 1 1 160px; min-width: 0; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--glass); color: inherit; font: inherit; }
+
+/* MARK: Your spots */
+.spots { display: flex; gap: 8px; overflow-x: auto; margin-inline: calc(-1 * var(--gutter-l)) calc(-1 * var(--gutter-r)); padding-inline: var(--gutter-l) var(--gutter-r);
+  scroll-padding-inline: var(--gutter-l) var(--gutter-r); scroll-snap-type: x proximity; scrollbar-width: none; }
+.spots::-webkit-scrollbar { display: none; }
+.spots::after { content: ""; flex: 0 0 1px; }
+.spot { flex: 0 0 auto; scroll-snap-align: start; display: flex; align-items: center; gap: 10px; max-width: 230px; padding: 10px 14px 10px 10px; border-radius: 14px;
+  background: var(--glass); border: 1px solid var(--line); color: inherit; text-decoration: none; }
+.spot-icon { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: rgb(var(--campus-rgb) / .9); color: #fff; }
+.spot-icon .icon { width: 18px; height: 18px; }
+.spot-text { display: flex; flex-direction: column; min-width: 0; }
+.spot-name { font-weight: 650; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spot-sub { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.save-spot.is-saved { color: var(--gold); }
+.save-spot.is-saved .icon path, .save-spot.is-saved .icon polygon { fill: currentColor; }
+html[data-theme="light"] .spot { background: #fff; }
+html[data-theme="light"] .save-spot.is-saved { color: #b07a1c; }
+
+/* MARK: Weekly walking recap */
+.recap { position: relative; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.recap-close { position: absolute; top: 8px; right: 8px; }
+.recap-big { margin: 0; font: 400 18px var(--ui); }
+.recap-big b { font: 700 40px/1 var(--display); margin-right: 4px; font-variant-numeric: tabular-nums; }
+.recap-sub { margin: 0; color: var(--muted); font-size: 14.5px; }
+.recap-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 76px; margin-top: 10px; align-items: end; }
+.recap-bar { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.recap-bar > span { width: 100%; max-width: 26px; border-radius: 6px 6px 3px 3px; background: var(--glass-strong); }
+.recap-bar > span.has { background: linear-gradient(180deg, var(--gold), rgb(var(--campus-rgb))); }
+.recap-bar i { font-style: normal; font-size: 11px; color: var(--muted); font-weight: 600; }
