@@ -1,0 +1,56 @@
+# Every hour, read each campus's news and athletics RSS feeds and publish feeds/<campus>.json on the
+# "feeds" branch (a single commit that's replaced each run, so main's history stays clean). The dashboard's
+# Campus feed reads them from raw.githubusercontent.com. Run by hand: GitHub → Actions → "Campus feed" → Run workflow.
+name: Campus feed
+
+on:
+  schedule:
+    - cron: "17 * * * *" # every hour at :17
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Just one campus (its slug, e.g. mississippi-state-university). Leave empty for all."
+        required: false
+      probe:
+        description: "Print a sample of each feed in the log"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: campus-feed
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Start from the last published files
+        run: |
+          mkdir -p feeds
+          if git fetch --depth=1 origin feeds 2>/dev/null; then git archive FETCH_HEAD | tar -x -C feeds; fi
+
+      - name: Read the campus feeds
+        run: node tools/campus-feeds.mjs --out feeds ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }} ${{ github.event.inputs.probe == 'true' && '--probe' || '' }}
+
+      - name: Publish them on the feeds branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd feeds
+          printf '# Campus feed files\n\nBuilt every hour by .github/workflows/campus-feeds.yml on main. Don'"'"'t edit by hand.\n' > README.md
+          git init -q -b feeds
+          git config user.name "GradWay bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Campus feed $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" feeds

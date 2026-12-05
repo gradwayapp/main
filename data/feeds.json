@@ -1,0 +1,4 @@
+{
+  "_readme": "Optional fixes for the Campus feed (tools/campus-feeds.mjs finds most feeds on its own). Key: the campus name exactly as in campus.json. news = campus news RSS, athletics = athletics stories RSS, games = SIDEARM calendar RSS. A URL pins that feed; null turns it off.",
+  "_example": { "news": "https://www.example.edu/news/feed/", "athletics": null }
+}
