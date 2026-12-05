@@ -1,0 +1,240 @@
+// Campus feed: the latest campus news, athletics stories, scores and upcoming games for the dashboard,
+// from the hourly files tools/campus-feeds.mjs publishes (config.feedsURL), plus the school's TikTok and
+// Facebook, which load only after the person taps "Show posts" (they bring those companies' cookies).
+
+import { icon } from "./icons.js";
+
+const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeURL = url => (/^https:\/\//i.test(String(url || "")) ? String(url) : "");
+const FRESH_MS = 15 * 60_000;
+const cache = new Map(); // slug -> { at, feed (null = none), promise }
+
+/** The feed file for a campus, or null if there isn't one. Cached for 15 minutes. */
+export function loadFeed(config, campus) {
+  if (!config.feedsURL || !campus) return Promise.resolve(null);
+  const hit = cache.get(campus.slug);
+  if (hit?.promise) return hit.promise;
+  if (hit && Date.now() - hit.at < FRESH_MS) return Promise.resolve(hit.feed);
+  const url = `${String(config.feedsURL).replace(/\/$/, "")}/${campus.slug}.json`;
+  const promise = fetch(url, { cache: "no-cache" })
+    .then(r => (r.ok ? r.json() : null))
+    .then(feed => (feed && feed.campus ? feed : null))
+    .catch(() => hit?.feed ?? null)
+    .then(feed => { cache.set(campus.slug, { at: Date.now(), feed }); return feed; });
+  cache.set(campus.slug, { ...hit, promise });
+  return promise;
+}
+/** What's already loaded (undefined = not asked yet). */
+export const feedNow = campus => cache.get(campus?.slug)?.feed;
+
+// MARK: - Formatting
+
+export function timeAgo(iso, now = Date.now()) {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return "";
+  const minutes = Math.round((now - t) / 60_000);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 24 * 60) return `${Math.round(minutes / 60)}h ago`;
+  const days = Math.round(minutes / 1440);
+  if (days === 1) return "Yesterday";
+  if (days < 7) return `${days}d ago`;
+  return new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+/** A game's start as a Date on this device's clock: the campus's own time when the feed has it. */
+export function gameDate(game) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(game?.local || "");
+  return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : new Date(game?.start);
+}
+
+/** "Tonight · 7:00 PM", "Tomorrow · 1:00 PM", "Sat · 6:30 PM", "Dec 12". */
+export function gameWhen(when, now = new Date(), allDay = false) {
+  const d = when instanceof Date ? when : new Date(when);
+  if (Number.isNaN(+d)) return "";
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(d) - day(now)) / 86_400_000);
+  const hasTime = !allDay;
+  const time = hasTime ? d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "";
+  const label = diff === 0 ? (d.getHours() >= 17 ? "Tonight" : "Today") : diff === 1 ? "Tomorrow" : diff === -1 ? "Yesterday"
+    : diff > 1 && diff < 7 ? d.toLocaleDateString(undefined, { weekday: "short" }) : d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return [label, diff >= 0 ? time : ""].filter(Boolean).join(" · ");
+}
+
+const outcome = result => { const c = String(result || "").trim()[0]?.toUpperCase(); return c === "W" ? "win" : c === "L" ? "loss" : c === "T" ? "tie" : ""; };
+const scoreOf = result => String(result || "").replace(/^[WLT]\b\s*,?\s*/i, "").replace(/-/g, "–");
+
+function opponentLine(game) {
+  if (game.opponent) return `${game.home === false ? "at" : "vs"} ${game.opponent}`;
+  return game.title;
+}
+
+// MARK: - Pieces
+
+function gameCard(game, kind) {
+  const link = safeURL(game.link);
+  const result = kind === "recent" ? outcome(game.result) : "";
+  const tag = link ? "a" : "div";
+  return `<${tag} class="game-card ${result ? `is-${result}` : ""}" ${link ? `href="${h(link)}" target="_blank" rel="noopener"` : ""}>
+    <span class="game-when">${kind === "recent" ? `Final${game.start ? ` · ${h(gameDate(game).toLocaleDateString(undefined, { month: "short", day: "numeric" }))}` : ""}` : h(gameWhen(gameDate(game), new Date(), game.allDay))}</span>
+    ${kind === "recent" && game.result ? `<span class="game-score"><b class="game-wl">${h(result ? result[0].toUpperCase() : "")}</b>${h(scoreOf(game.result))}</span>` : ""}
+    <span class="game-opp">${h(opponentLine(game))}</span>
+    ${game.sport ? `<span class="game-sport">${h(game.sport)}</span>` : ""}
+  </${tag}>`;
+}
+
+function storyRow(item, pos, source) {
+  const link = safeURL(item.link);
+  if (!link) return "";
+  const image = safeURL(item.image);
+  return `<a class="row feed-row row-${pos}" href="${h(link)}" target="_blank" rel="noopener">
+    ${image ? `<img class="feed-thumb" src="${h(image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : `<span class="row-icon">${icon(source === "athletics" ? "sports" : "events")}</span>`}
+    <span class="row-text"><span class="row-title feed-title">${h(item.title)}</span><span class="row-sub">${h([source === "athletics" ? "Athletics" : "Campus news", timeAgo(item.date)].filter(Boolean).join(" · "))}</span></span>
+  </a>`;
+}
+
+const position = (i, n) => (n === 1 ? "only" : i === 0 ? "first" : i === n - 1 ? "last" : "middle");
+
+/** Newest first, news and athletics together. */
+export function mergedStories(feed, limit = 12) {
+  const tagged = [...(feed?.news || []).map(x => ({ ...x, source: "news" })), ...(feed?.athletics || []).map(x => ({ ...x, source: "athletics" }))];
+  const seen = new Set();
+  return tagged.filter(x => safeURL(x.link) && !seen.has(x.link) && seen.add(x.link))
+    .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)).slice(0, limit);
+}
+
+/** Recent results from the last 3 days, then games in the next 7, for the dashboard. */
+export function headlineGames(feed, now = Date.now()) {
+  const recent = (feed?.recent || []).filter(g => now - Date.parse(g.start) < 3 * 86_400_000).slice(0, 2).map(g => ["recent", g]);
+  const upcoming = (feed?.upcoming || []).filter(g => Date.parse(g.start) - now < 7 * 86_400_000).slice(0, 3).map(g => ["upcoming", g]);
+  return [...recent, ...upcoming].slice(0, 4);
+}
+
+function hostOf(url) { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } }
+
+// MARK: - Dashboard card
+
+/** The dashboard's Campus feed section body. `feed` undefined = still loading; null = no feed file. */
+export function feedCardHTML(campus, feed) {
+  const newsLink = campus.links.news;
+  const fallback = newsLink ? `<a class="card news-card" href="${h(newsLink)}" target="_blank" rel="noopener">
+      <span class="eyebrow accent">Campus News</span>
+      <span class="news-headline">Read the latest from ${h(campus.name)}</span>
+      <span class="muted">${h(hostOf(newsLink))}</span></a>` : "";
+  const socials = socialList(campus);
+  const socialChips = socials.length ? `<div class="chips feed-social-chips">${socials.map(s => `<a class="chip" href="#/feed?tab=social">${icon(s.icon)}${s.label}</a>`).join("")}</div>` : "";
+  if (!feed) return feed === undefined ? `<div class="feed-loading card glass" aria-busy="true"><span class="skeleton-line"></span><span class="skeleton-line short"></span></div>` : (fallback || socialChips ? `${fallback}${socialChips}` : "");
+
+  const stories = mergedStories(feed, 3);
+  const games = headlineGames(feed);
+  if (!stories.length && !games.length) return `${fallback}${socialChips}`;
+  const [top, ...rest] = stories;
+  const topImage = safeURL(top?.image);
+  return `
+    ${games.length ? `<div class="game-strip scroller" role="list" aria-label="Scores and games">${games.map(([kind, g]) => `<div role="listitem">${gameCard(g, kind)}</div>`).join("")}</div>` : ""}
+    ${top ? `<a class="card news-card feed-top ${topImage ? "has-image" : ""}" href="${h(top.link)}" target="_blank" rel="noopener">
+      ${topImage ? `<img class="feed-top-img" src="${h(topImage)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('has-image');this.remove()">` : ""}
+      <span class="feed-top-text">
+        <span class="eyebrow accent">${top.source === "athletics" ? "Athletics" : "Campus News"} · ${h(timeAgo(top.date))}</span>
+        <span class="news-headline">${h(top.title)}</span>
+      </span></a>` : ""}
+    ${rest.length ? `<div class="rows feed-rows">${rest.map((s, i) => storyRow(s, position(i, rest.length), s.source)).join("")}</div>` : ""}
+    <a class="feed-more" href="#/feed">${socials.length ? "All news, scores and social" : "All news and scores"}${icon("chevronRight")}</a>`;
+}
+
+// MARK: - Feed page
+
+export function socialList(campus) {
+  const s = campus.socials || {};
+  const handle = (url, re) => { try { return decodeURIComponent(new URL(url).pathname.match(re)?.[1] || ""); } catch { return ""; } };
+  return [
+    s.tiktok && { key: "tiktok", label: "TikTok", icon: "tiktok", url: s.tiktok, handle: handle(s.tiktok, /^\/@([^/?#]+)/) },
+    s.facebook && { key: "facebook", label: "Facebook", icon: "facebook", url: s.facebook, handle: handle(s.facebook, /^\/([^/?#]+)/) },
+    s.instagram && { key: "instagram", label: "Instagram", icon: "instagram", url: s.instagram, handle: handle(s.instagram, /^\/([^/?#]+)/) }
+  ].filter(Boolean);
+}
+
+export const FEED_TABS = [["all", "All"], ["news", "News"], ["athletics", "Athletics"], ["social", "Social"]];
+
+export function feedPageHTML({ campus, feed, tab, allowEmbeds, privacyURL }) {
+  const socials = socialList(campus);
+  const tabs = FEED_TABS.filter(([key]) => key !== "social" || socials.length);
+  if (!tabs.some(([key]) => key === tab)) tab = "all";
+  const header = `<header class="page-header">
+      <a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a>
+      <div><p class="eyebrow accent">${h(campus.name)}</p><h1 class="page-title">Campus feed</h1></div>
+    </header>
+    <div class="segmented feed-tabs" role="tablist" aria-label="Show">${tabs.map(([key, label]) => `<a role="tab" class="seg ${key === tab ? "is-on" : ""}" aria-selected="${key === tab}" href="#/feed?tab=${key}">${label}</a>`).join("")}</div>`;
+  if (feed === undefined && tab !== "social") return `${header}<div class="feed-loading card glass" aria-busy="true"><span class="skeleton-line"></span><span class="skeleton-line short"></span></div>`;
+
+  const parts = [];
+  const games = section => {
+    const recent = (feed?.recent || []).slice(0, 4), upcoming = (feed?.upcoming || []).slice(0, 4);
+    if (!recent.length && !upcoming.length) return "";
+    return `<section class="section"><h2 class="section-title">${section}</h2>
+      ${recent.length ? `<p class="feed-sub">Recent results</p><div class="game-grid">${recent.map(g => gameCard(g, "recent")).join("")}</div>` : ""}
+      ${upcoming.length ? `<p class="feed-sub">Coming up</p><div class="game-grid">${upcoming.map(g => gameCard(g, "upcoming")).join("")}</div>` : ""}
+    </section>`;
+  };
+  const list = (title, items) => items.length ? `<section class="section">${title ? `<h2 class="section-title">${title}</h2>` : ""}<div class="rows feed-rows">${items.map((s, i) => storyRow(s, position(i, items.length), s.source)).join("")}</div></section>` : "";
+
+  if (tab === "all") {
+    parts.push(games("Scores"));
+    parts.push(list("Latest", mergedStories(feed, 12)));
+    if (socials.length) parts.push(`<a class="card glass feed-social-teaser" href="#/feed?tab=social"><span class="feed-social-icons">${socials.map(s => icon(s.icon)).join("")}</span><span><span class="card-title">${h(campus.name)} on social</span><span class="muted small">Latest ${socials.map(s => s.label).join(", ").replace(/, ([^,]*)$/, " and $1")} posts</span></span>${icon("chevronRight", "row-chevron")}</a>`);
+  } else if (tab === "news") {
+    parts.push(list("", (feed?.news || []).map(x => ({ ...x, source: "news" }))));
+  } else if (tab === "athletics") {
+    parts.push(games("Scores"));
+    parts.push(list("Stories", (feed?.athletics || []).map(x => ({ ...x, source: "athletics" }))));
+    if (campus.links.sports) parts.push(`<a class="btn btn-glass btn-block" href="${h(campus.links.sports)}" target="_blank" rel="noopener">${icon("sports")} Schedules and tickets</a>`);
+  } else {
+    parts.push(socialPanels(campus, socials, allowEmbeds, privacyURL));
+  }
+  const body = parts.filter(Boolean).join("");
+  const empty = tab !== "social" && !body ? `<section class="card glass"><p>GradWay can't read ${h(campus.name)}'s ${tab === "athletics" ? "athletics" : "news"} feed yet.</p>${campus.links.news && tab !== "athletics" ? `<a class="btn btn-glass btn-block" href="${h(campus.links.news)}" target="_blank" rel="noopener">Open ${h(hostOf(campus.links.news))}</a>` : ""}</section>` : "";
+  const sources = [feed?.sources?.news, feed?.sources?.athletics].map(hostOf).filter(Boolean);
+  const note = tab !== "social" && sources.length ? `<p class="muted small feed-note">From ${[...new Set(sources)].map(h).join(" and ")}. Updated every hour${feed?.updated ? `, last ${h(timeAgo(feed.updated))}` : ""}.</p>` : "";
+  return `${header}${body}${empty}${note}`;
+}
+
+function socialPanels(campus, socials, allowEmbeds, privacyURL) {
+  const embeddable = socials.filter(s => s.key !== "instagram");
+  const consent = embeddable.length && !allowEmbeds ? `<div class="card glass feed-consent">
+      <p><b>See ${h(campus.name)}'s latest posts here</b></p>
+      <p class="muted small">Posts load from ${embeddable.map(s => s.label).join(" and ")}, which can set cookies and see that you visited. GradWay doesn't load them until you tap. <a href="${h(privacyURL || "privacy.html")}">Privacy</a></p>
+      <button class="btn btn-gold btn-block" type="button" data-action="feed-embeds-on">Show posts</button>
+    </div>` : "";
+  const panel = s => {
+    const head = `<div class="social-head"><span class="social-badge social-${s.key}">${icon(s.icon)}</span><span><span class="card-title">${h(s.handle ? (s.key === "facebook" ? s.handle : "@" + s.handle) : campus.name)}</span><span class="muted small">${s.label}</span></span>
+      <a class="btn btn-glass btn-small" href="${h(s.url)}" target="_blank" rel="noopener">Follow</a></div>`;
+    if (s.key === "instagram") return `<article class="card glass social-panel">${head}<p class="muted small">Open Instagram for ${h(campus.name)}'s newest posts and stories.</p></article>`;
+    return `<article class="card glass social-panel">${head}<div class="social-embed" data-embed="${s.key}" data-url="${h(s.url)}" data-handle="${h(s.handle)}">${allowEmbeds ? `<p class="muted small">Loading ${s.label}…</p>` : ""}</div></article>`;
+  };
+  const off = allowEmbeds && embeddable.length ? `<p class="muted small feed-note"><button class="link-btn" type="button" data-action="feed-embeds-off">Stop loading social posts</button> on this device.</p>` : "";
+  return `${consent}${socials.map(panel).join("")}${off}`;
+}
+
+/** Fill the TikTok and Facebook boxes on the page (call after the person agreed). */
+export function mountEmbeds(root) {
+  for (const box of root.querySelectorAll(".social-embed[data-embed]")) {
+    if (box.dataset.mounted) continue;
+    box.dataset.mounted = "1";
+    const url = box.dataset.url, handle = box.dataset.handle;
+    if (box.dataset.embed === "facebook") {
+      const width = Math.max(180, Math.min(500, Math.floor(box.clientWidth || 340)));
+      const src = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(url)}&tabs=timeline&width=${width}&height=620&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false`;
+      box.innerHTML = `<iframe title="${h(handle || "Facebook")} on Facebook" src="${h(src)}" width="${width}" height="620" style="border:none;overflow:hidden;max-width:100%" scrolling="no" allow="encrypted-media; clipboard-write; picture-in-picture; web-share" loading="lazy"></iframe>`;
+    } else if (box.dataset.embed === "tiktok" && handle) {
+      box.innerHTML = `<blockquote class="tiktok-embed" cite="https://www.tiktok.com/@${h(handle)}" data-unique-id="${h(handle)}" data-embed-type="creator" style="max-width:780px;min-width:288px;margin:0"><section><a target="_blank" rel="noopener" href="https://www.tiktok.com/@${h(handle)}?refer=creator_embed">@${h(handle)}</a></section></blockquote>`;
+      // TikTok's script turns each blockquote into the profile card with its newest videos. A fresh copy
+      // each time, so it finds boxes added after the first load.
+      document.querySelectorAll("script[data-tiktok-embed]").forEach(s => s.remove());
+      const script = document.createElement("script");
+      script.src = "https://www.tiktok.com/embed.js";
+      script.async = true;
+      script.dataset.tiktokEmbed = "1";
+      document.body.append(script);
+    }
+  }
+}

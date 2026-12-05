@@ -30,6 +30,7 @@ import { initTips, queueTips, dismissTip } from "./tips.js";
 import { newTourId, bestOrder, encodeTour, decodeTour, googleMapsLinks, PATH_FACTOR, walkMinutesFor, ROAD_FACTOR, driveMinutesFor, tourMode } from "./tours.js";
 import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, roomLine } from "./building-codes.js";
 import { icon } from "./icons.js";
+import { loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds } from "./feed.js";
 import { qrSVG, qrPNG } from "./qr.js";
 import { warmParking, parkingNow, peakNow, garageFor, isParkingPlace } from "./parking.js";
 import { setupRewards, warmRewards, rewardsNow, rewardsCard, renderRewards, refreshMe, tripStarted, tripArrived, signedIn as rewardsSignedIn } from "./rewards.js";
@@ -429,7 +430,7 @@ function render() {
 
   document.body.dataset.route = route.name;
   // WCAG 2.4.2: the tab title names the screen, so a screen reader (and the tab bar) says where you are.
-  const screenTitles = { map: "Map", buildings: "Buildings", schedule: "My classes", import: "Import classes", tours: "Your tours", tour: "Tour", parking: (state.campus && parkingNow(state.campus.name)?.title) || "Visitor & hourly parking", rewards: "Rewards", campuses: "Choose your campus", welcome: "Welcome", confirm: "Your campus" };
+  const screenTitles = { map: "Map", buildings: "Buildings", schedule: "My classes", import: "Import classes", tours: "Your tours", tour: "Tour", parking: (state.campus && parkingNow(state.campus.name)?.title) || "Visitor & hourly parking", rewards: "Rewards", feed: "Campus feed", campuses: "Choose your campus", welcome: "Welcome", confirm: "Your campus" };
   document.title = [screenTitles[route.name], state.campus?.name, "GradWay"].filter(Boolean).join(" · ");
   const showsMap = route.name === "map" || (desktop.matches && state.campus && route.name !== "confirm");
   mapPane.hidden = !showsMap;
@@ -439,7 +440,7 @@ function render() {
 
   // The list the person came from (dashboard, buildings, classes) stays where it was:
   // beside the map on a wide screen, and one tap back on a phone.
-  const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, tour: () => renderTour(route.name === "tour" ? route.arg : parseRoute(state.leftHash || "").arg), parking: renderParking,
+  const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, feed: renderFeed, tour: () => renderTour(route.name === "tour" ? route.arg : parseRoute(state.leftHash || "").arg), parking: renderParking,
     rewards: () => renderRewards({ view, campus: state.campus, footer, track: trackEvent, isCurrent: () => state.renderedLeft === "rewards" && state.campus?.name === store.campusName }) };
   trackPage(route.name === "confirm" ? state.campuses.find(c => c.slug === route.arg) : state.campus,
     route.name === "map" ? (route.params.get("cat") ? `map/${route.params.get("cat")}` : route.params.get("q") ? "map/search" : "map") : route.name);
@@ -982,10 +983,7 @@ function renderDashboard() {
     ${section("Campus", tiles.length ? `<div class="grid">${tiles.map(([title, iconName, url, sub]) => `
       <a class="tile glass" href="${h(url)}" target="_blank" rel="noopener"><span class="tile-icon">${icon(iconName)}</span><span class="tile-text"><span class="tile-title">${h(title)}</span><span class="tile-sub">${h(sub)}</span></span></a>`).join("")}</div>` : "")}
 
-    ${section("News", links.news ? `<a class="card news-card" href="${h(links.news)}" target="_blank" rel="noopener">
-        <span class="eyebrow accent">Campus News</span>
-        <span class="news-headline">Read the latest from ${h(campus.name)}</span>
-        <span class="muted">${h(new URL(links.news).hostname.replace(/^www\./, ""))}</span></a>` : "")}
+    ${campusFeedSection(campus)}
 
     ${section(visitor ? "Help" : "Student Help", `<div class="rows">
       <button class="row row-first" data-action="tour"><span class="row-icon">${icon("play")}</span><span class="row-text"><span class="row-title">See how GradWay works</span><span class="row-sub">A one-minute tour of the dashboard and map</span></span>${icon("chevronRight", "row-chevron")}</button>
@@ -998,7 +996,7 @@ function renderDashboard() {
       <a class="row row-last" href="${h(config.feedbackURL)}" target="_blank" rel="noopener"><span class="row-icon">${icon("feedback")}</span><span class="row-text"><span class="row-title">Tell us what to improve</span><span class="row-sub">Send feedback to the GradWay team</span></span>${icon("chevronRight", "row-chevron")}</a>
     </div>`)}
 
-    ${section("Follow", socials.length ? `<div class="chips wrap">${socials.map(([title, iconName, url]) => `<a class="chip" href="${h(url)}" target="_blank" rel="noopener">${icon(iconName)}Follow on ${title}</a>`).join("")}</div>` : "")}
+    ${section("Follow", socials.length && !config.feedsURL ? `<div class="chips wrap">${socials.map(([title, iconName, url]) => `<a class="chip" href="${h(url)}" target="_blank" rel="noopener">${icon(iconName)}Follow on ${title}</a>`).join("")}</div>` : "")}
 
     ${footer()}
   `;
@@ -1006,6 +1004,41 @@ function renderDashboard() {
   showAlerts();
   if (next.cls) updateLeaveLine(next.cls);
   if (!visitor) fillRewardsSlot();
+  fillCampusFeed(campus);
+}
+
+// MARK: - Campus feed (js/feed.js)
+
+function campusFeedSection(campus) {
+  if (!config.feedsURL) return section("News", feedCardHTML(campus, null));
+  return `<section class="section"><div class="section-head"><h2 class="section-title">Campus feed</h2><a class="section-link" href="#/feed">See all</a></div>
+    <div id="feed-slot" class="feed-slot">${feedCardHTML(campus, feedNow(campus))}</div></section>`;
+}
+
+/** Fill the dashboard's Campus feed once its file is in (or show the plain News link if there isn't one). */
+function fillCampusFeed(campus) {
+  if (!config.feedsURL) return;
+  loadFeed(config, campus).then(feed => {
+    const slot = $("#feed-slot");
+    if (!slot || state.campus?.name !== campus.name) return;
+    const html = feedCardHTML(campus, feed);
+    if (slot.dataset.shown !== html) { slot.innerHTML = html; slot.dataset.shown = html; }
+    if (!html.trim()) slot.closest(".section")?.remove();
+  });
+}
+
+function renderFeed() {
+  const campus = state.campus;
+  const tab = parseRoute().params.get("tab") || "all";
+  const draw = feed => {
+    view.innerHTML = feedPageHTML({ campus, feed, tab, allowEmbeds: store.socialEmbeds, privacyURL: config.privacyURL }) + footer();
+    if (store.socialEmbeds) mountEmbeds(view);
+  };
+  draw(feedNow(campus));
+  if (feedNow(campus) === undefined || tab !== "social") loadFeed(config, campus).then(feed => {
+    if (parseRoute().name === "feed" && state.campus?.name === campus.name && (parseRoute().params.get("tab") || "all") === tab && state.renderedLeft === "feed") draw(feed);
+  });
+  trackEvent("feed-view", campus.name, tab);
 }
 
 // MARK: - Leave-by reminders
@@ -4287,6 +4320,14 @@ function onClick(event) {
       setTimeout(() => banner.remove(), reducedMotion.matches ? 0 : 220);
       break;
     }
+    case "feed-embeds-on":
+      store.socialEmbeds = true;
+      trackEvent("feed-social", "on");
+      target.closest(".feed-consent")?.remove();
+      view.querySelectorAll(".social-embed").forEach(box => { box.innerHTML = `<p class="muted small">Loading…</p>`; });
+      mountEmbeds(view);
+      break;
+    case "feed-embeds-off": store.socialEmbeds = false; trackEvent("feed-social", "off"); rerender(); break;
     case "dismiss-install": store.installDismissed = true; target.closest(".install")?.remove(); break;
     case "install":
       state.installPrompt?.prompt();

@@ -56,6 +56,9 @@
       <tr><td><a href="https://routing.openstreetmap.de" target="_blank" rel="noopener">FOSSGIS routing</a>, Valhalla and the OSRM demo server</td><td>Walking and driving routes</td><td>Your starting point and destination</td></tr>
       <tr><td><a href="https://www.weather.gov" target="_blank" rel="noopener">National Weather Service</a></td><td>Current weather</td><td>The campus location (not yours)</td></tr>
       <tr><td>Cloudflare</td><td>Anonymous campus insights; keeping a shared copy of routes so they load faster; class calendar feeds, leave-by notifications and suggested places (see below)</td><td>The anonymous activity described below; a route's starting point (rounded to about 10 meters) and destination; and, only if you turn on a calendar feed or leave-by notifications, your class list (with your browser's notification address); places you suggest. Cloudflare sees your IP address to deliver the request; GradWay doesn't store it</td></tr>
+      <tr><td>GitHub (raw.githubusercontent.com)</td><td>Your campus's news, scores and games for the Campus feed</td><td>Which campus's feed file is requested</td></tr>
+      <tr><td>Your school's websites</td><td>Pictures beside Campus feed headlines</td><td>That an image was loaded (no referring page is sent)</td></tr>
+      <tr><td>TikTok and Facebook</td><td>Your school's latest posts in the Campus feed, only after you tap "Show posts"</td><td>Their usual visit information and cookies, under their own privacy policies</td></tr>
       <tr><td>Your browser's push service (Google, Apple, Mozilla or Microsoft)</td><td>Delivering leave-by notifications, only if you turn them on</td><td>An encrypted notification it can't read</td></tr>
       <tr><td>Google Fonts</td><td>The site's typefaces</td><td>Normal web requests</td></tr>
       <tr><td><a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a></td><td>Visit counts (see below)</td><td>See below</td></tr>
@@ -87,6 +90,9 @@
 
   <h2>Leave-by notifications</h2>
   <p>If you turn on "Notify me when it's time to leave" and your browser supports it, GradWay stores your class list on its Cloudflare server (class names, buildings, rooms, days, times and when to leave) together with the notification address your browser gives it, so a notification can reach you even when GradWay is closed. Notifications are sent through your browser maker's push service (Google, Apple, Mozilla or Microsoft) and are encrypted so only your browser can read them. No name, email or location is stored. Turning notifications off, switching to Visitor, or "Reset all data" deletes it from the server.</p>
+
+  <h2>Campus feed</h2>
+  <p>The Campus feed shows headlines, scores and upcoming games from your school's public news and athletics feeds. GradWay collects them once an hour and serves them as one file, so reading the feed doesn't tell your school or GradWay who you are. Tapping a headline opens the school's own site. Your school's TikTok and Facebook posts are different: they come straight from TikTok and Facebook, which can set cookies and see that you visited, so GradWay loads them only after you tap "Show posts", and remembers that choice on this device. "Stop loading social posts" at the bottom of the Social tab turns it off again.</p>
 
   <h2>Suggesting a place</h2>
   <p>If you suggest a missing place, GradWay stores what you send: the place's name and kind, the spot you chose on the map or where you were when you tapped "I'm there now", your optional note, and what you searched for. It doesn't include your name, email or anything that identifies you. To limit spam, a scrambled form of your IP address is kept for one day and then deleted. The GradWay team reviews suggestions, and approved places are shown to everyone.</p>

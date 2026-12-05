@@ -34,6 +34,16 @@ function clean(value) {
 }
 
 /** Tolerates bare domains ("alcorn.edu") as the app's visitor mode does. */
+/** A social profile link, or null when the link is to some other site (campus.json placeholders). */
+export function asSocial(value, host) {
+  const url = asURL(value);
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return host.test(u.hostname.replace(/^www\./, "")) && u.pathname.replace(/\/+$/, "").length > 1 ? url : null;
+  } catch { return null; }
+}
+
 function asURL(value) {
   const v = clean(value);
   if (!v) return null;
@@ -201,9 +211,10 @@ export function normalizeCampus(raw) {
       news: asURL(raw.News)
     },
     socials: {
-      facebook: asURL(raw.Facebook),
-      instagram: asURL(raw.Instagram),
-      tiktok: asURL(raw.Tiktok)
+      // Only real profile links: a placeholder (the school's own site) isn't a Facebook page.
+      facebook: asSocial(raw.Facebook, /(^|\.)(facebook|fb)\.com$/),
+      instagram: asSocial(raw.Instagram, /(^|\.)instagram\.com$/),
+      tiktok: asSocial(raw.Tiktok, /(^|\.)tiktok\.com$/)
     },
     buildings: buildings.names,
     buildingsURL: buildings.url

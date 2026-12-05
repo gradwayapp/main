@@ -92,6 +92,10 @@ export const store = {
   get rewardsMe() { return read("rewardsMe", null); },
   set rewardsMe(value) { write("rewardsMe", value); },
 
+  /** Campus feed: load TikTok and Facebook posts without asking first (set when the person taps Show posts). */
+  get socialEmbeds() { return read("socialEmbeds", false); },
+  set socialEmbeds(value) { write("socialEmbeds", Boolean(value)); },
+
   get installDismissed() { return read("installDismissed", false); },
   set installDismissed(value) { write("installDismissed", value); }
 };

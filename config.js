@@ -55,6 +55,10 @@ window.GRADWAY_CONFIG = {
   // Campus picks added on places-admin.html, and students' "Suggest a place". "auto" = the same Worker; null = off.
   picksURL: "auto",
 
+  // Campus feed on the dashboard: news, athletics stories, scores and upcoming games, rebuilt every hour by
+  // .github/workflows/campus-feeds.yml from each school's RSS (fix a campus's feeds in data/feeds.json). null = off.
+  feedsURL: "https://raw.githubusercontent.com/gradwayapp/main/feeds",
+
   // Campus alerts at the top of the dashboard. Edit them with alerts-editor.html, which
   // publishes this file to the GitHub repository below.
   alertsURL: "data/alerts.json",
