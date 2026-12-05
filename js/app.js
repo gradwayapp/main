@@ -336,8 +336,8 @@ function applyCampus(campus) {
 
 // MARK: - Routing
 
-function parseRoute() {
-  const raw = location.hash.replace(/^#\/?/, "");
+function parseRoute(hash = location.hash) {
+  const raw = String(hash).replace(/^#\/?/, "");
   const [path, query = ""] = raw.split("?");
   const parts = path.split("/").filter(Boolean);
   return { name: parts[0] || "dashboard", arg: parts[1] ? decodeURIComponent(parts[1]) : null, params: new URLSearchParams(query) };
@@ -410,13 +410,13 @@ function render() {
 
   // The list the person came from (dashboard, buildings, classes) stays where it was:
   // beside the map on a wide screen, and one tap back on a phone.
-  const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, tour: () => renderTour(route.arg), parking: renderParking,
+  const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, tour: () => renderTour(route.name === "tour" ? route.arg : parseRoute(state.leftHash || "").arg), parking: renderParking,
     rewards: () => renderRewards({ view, campus: state.campus, footer, track: trackEvent, isCurrent: () => state.renderedLeft === "rewards" && state.campus?.name === store.campusName }) };
   trackPage(route.name === "confirm" ? state.campuses.find(c => c.slug === route.arg) : state.campus,
     route.name === "map" ? (route.params.get("cat") ? `map/${route.params.get("cat")}` : route.params.get("q") ? "map/search" : "map") : route.name);
   const cameFrom = state.lastRouteName;
   if (cameFrom && cameFrom !== "map" && route.name === "map") saveScroll(cameFrom);
-  if (route.name !== "map" && renderers[route.name]) state.leftRoute = route.name;
+  if (route.name !== "map" && renderers[route.name]) { state.leftRoute = route.name; state.leftHash = location.hash || "#/"; }
   const leftRoute = route.name === "map" ? (desktop.matches ? (state.leftRoute || "dashboard") : null) : route.name;
   const alreadyShowing = route.name === "map" && state.renderedLeft === leftRoute && view.childElementCount;
   if (leftRoute && !alreadyShowing) {
@@ -2868,7 +2868,8 @@ async function ensureMap() {
 }
 
 async function showMap(route) {
-  $("#map-back").setAttribute("href", !state.leftRoute || state.leftRoute === "dashboard" ? "#/" : `#/${state.leftRoute}`);
+  // Back goes to the exact page the map was opened from (a tour's own page, not just "#/tour").
+  $("#map-back").setAttribute("href", !state.leftRoute || state.leftRoute === "dashboard" ? "#/" : state.leftHash || `#/${state.leftRoute}`);
   await ensureMap();
   locateIfAllowed();
   const query = route.params.get("q");
