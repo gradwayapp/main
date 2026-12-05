@@ -32,7 +32,8 @@ export function animateConfirmIn(root, { from } = {}) {
   const hero = root.querySelector(".confirm-hero");
   const badge = root.querySelector(".confirm-badge .badge");
   if (!hero || !badge || !can(hero)) return;
-  const steps = [root.querySelector(".confirm-name"), root.querySelector("#confirm-weather:not([hidden])"),
+  // The weather pill is still hidden while the forecast loads; animating it anyway keeps it in step when it appears.
+  const steps = [root.querySelector(".confirm-name"), root.querySelector("#confirm-weather"),
     root.querySelector(".confirm > .eyebrow:not(.gold)"), ...root.querySelectorAll(".confirm-features li"), ...root.querySelectorAll(".confirm-actions .btn")].filter(Boolean);
 
   if (reduced()) {

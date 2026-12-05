@@ -4229,8 +4229,8 @@ function onClick(event) {
   }
   if (target.dataset.confirm) {
     const campus = state.campuses.find(c => c.slug === target.dataset.confirm);
-    if (!campus || target.disabled) return;
-    target.disabled = true;
+    if (!campus || target.dataset.busy) return;
+    target.dataset.busy = "1"; // not disabled: that would flash the disabled look mid-animation
     // A wash of the campus color from the button, then the arrival welcome over it.
     const wash = washFrom(target, campus);
     wash.covered.then(() => {
