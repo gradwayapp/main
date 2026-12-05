@@ -2203,3 +2203,12 @@ html[data-theme="light"] .travel-toggle button.is-on[data-travel="drive"], html[
 @media (prefers-reduced-motion: reduce) { .dropped-pin::before { animation: none; } }
 .pressed-spot { display: grid; gap: 12px; padding-bottom: 8px; }
 .pressed-spot p { margin: 0; }
+
+/* Safari before 16.2 (iOS 15, early iOS 16) has no color-mix(): a declaration using it with a variable
+   draws nothing there, not even a fallback above it. These take over only where color-mix() is missing. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .badge { background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 60%), var(--badge, var(--campus)); }
+  html[data-theme="light"] { --accent: rgb(var(--campus-rgb)) !important; }
+  html[data-theme="light"] .alert-kind, html[data-theme="light"] .alert-link, html[data-theme="light"] .alert-icon { color: rgb(var(--tone)); }
+  .garage-rates tr.is-now { background: rgb(228 180 99 / 0.14); }
+}

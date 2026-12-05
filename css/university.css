@@ -387,3 +387,8 @@ html[data-theme="light"] .gu-voice-field select { background: #fff; color: #1b22
 .m-home-dock { margin: auto 12px 18px; padding: 10px; border-radius: 22px; background: rgb(255 255 255 / .14); display: flex; justify-content: space-around; }
 .gu-player-head:has(.gu-browsers:not([hidden])) { position: static; }
 .gu-narration.is-unavailable .gu-narrate, .gu-narration.is-unavailable .gu-voice { display: none; }
+
+/* Safari before 16.2 has no color-mix(): the phone mock keeps a campus-colored top there too. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .m-app, .m-embedded { background: linear-gradient(180deg, var(--m-campus, #6e1e28) 0%, #0d1322 34%, #0a0f1c 100%); }
+}
