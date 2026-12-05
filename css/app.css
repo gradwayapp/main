@@ -2220,9 +2220,12 @@ html[data-theme="light"] .travel-toggle button.is-on[data-travel="drive"], html[
 .feed-loading { display: flex; flex-direction: column; gap: 6px; min-height: 96px; justify-content: center; }
 .feed-loading .short { width: 60%; }
 
-.game-strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--gutter-l)) calc(-1 * var(--gutter-r)); padding-inline: var(--gutter-l) var(--gutter-r); scrollbar-width: none; }
+.game-strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--gutter-l)) calc(-1 * var(--gutter-r)); padding-inline: var(--gutter-l) var(--gutter-r); scrollbar-width: none;
+  /* Snap tiles to the page margin, not the screen edge. */
+  scroll-padding-inline: var(--gutter-l) var(--gutter-r); }
 .game-strip::-webkit-scrollbar { display: none; }
 .game-strip > div { flex: 0 0 auto; scroll-snap-align: start; }
+.game-strip::after { content: ""; flex: 0 0 1px; } /* keeps the right margin after the last tile */
 .game-strip .game-card { width: 158px; height: 100%; }
 .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .game-card {
