@@ -20,7 +20,7 @@ export function tidyName(name) {
   if (typeof name !== "string") return name;
   return name
     .replace(/\s*-\s+([A-Z]{2,5}(?: in [A-Z]{2,5})?)\s*$/, " ($1)")        // "Hall- BRH", "Hall - BRH"
-    .replace(/(?<=[a-z])-([A-Z]{3,5})\s*$/, " ($1)")                         // "Complex-VTA"
+    .replace(/([a-z])-([A-Z]{3,5})\s*$/, "$1 ($2)")                         // "Complex-VTA"
     .replace(/\s*-\s+\(/g, " (")                                            // "Porter Hall- (Meat Merchandising)"
     .replace(/\s{2,}/g, " ").trim();
 }

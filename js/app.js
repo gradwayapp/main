@@ -3295,13 +3295,21 @@ async function performSearch({ query, categoryKey, exact }) {
     const closest = result.closestTo && sorted.length && !partial ? `No exact match · closest results for “${result.closestTo}”` : "";
     showStatus(closest || (meaning?.reason && sorted.length && !partial ? `${meaning.reason} · ${sorted.length} found` : status), partial);
 
-    if (keepSelection) { state.map?.select(state.selected); return; }
+    if (keepSelection) {
+      state.map?.select(state.selected);
+      // More results arrived after this place opened: give its card the way back to the list.
+      if (sorted.length > 1 && !sheet.querySelector('[data-action="back-to-list"]')) {
+        sheet.querySelector(".detail-titles")?.insertAdjacentHTML("beforebegin", `<button class="icon-btn subtle" data-action="back-to-list" aria-label="Back to the list">${icon("chevronLeft")}</button>`);
+      }
+      return;
+    }
     if (!sorted.length) {
       state.map?.setRegion(regionAround(campus.region.center, 2500));
       if (!partial) showMapAppsFallback(categoryKey, query, radius);
       return;
     }
-    if (sorted.length === 1) { selectItem(sorted[0], { zoomMeters: 1000 }); return; }
+    // Only one result and the search is done: open it. While more may still come, show the list (it fills in).
+    if (sorted.length === 1 && !partial) { selectItem(sorted[0], { zoomMeters: 1000 }); return; }
     showResultsList();
     // Frame campus results when there are some; otherwise the nearest few off campus.
     const focus = onCampus ? sorted.filter(i => isInsideCampus(i)) : sorted.slice(0, 6);

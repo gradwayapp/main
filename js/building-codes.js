@@ -71,7 +71,7 @@ export function splitRoom(text) {
   // "MCCL214" or "SWLM2224": letters stuck to the number
   const stuck = /^([A-Za-z]{2,6})(\d{2,4}[A-Za-z]?)$/.exec(t);
   if (stuck) return { place: stuck[1], room: stuck[2].toUpperCase() };
-  const parts = t.split(/[\s,]+|(?<=[A-Za-z])-(?=\d)/);
+  const parts = t.replace(/([A-Za-z])-(?=\d)/g, "$1 ").split(/[\s,]+/);
   for (let take = 2; take >= 1; take--) {
     if (parts.length <= take) continue;
     const tail = parts.slice(-take).join(" ");
