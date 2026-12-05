@@ -226,15 +226,10 @@ export function mountEmbeds(root) {
       const src = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(url)}&tabs=timeline&width=${width}&height=620&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false`;
       box.innerHTML = `<iframe title="${h(handle || "Facebook")} on Facebook" src="${h(src)}" width="${width}" height="620" style="border:none;overflow:hidden;max-width:100%" scrolling="no" allow="encrypted-media; clipboard-write; picture-in-picture; web-share" loading="lazy"></iframe>`;
     } else if (box.dataset.embed === "tiktok" && handle) {
-      box.innerHTML = `<blockquote class="tiktok-embed" cite="https://www.tiktok.com/@${h(handle)}" data-unique-id="${h(handle)}" data-embed-type="creator" style="max-width:780px;min-width:288px;margin:0"><section><a target="_blank" rel="noopener" href="https://www.tiktok.com/@${h(handle)}?refer=creator_embed">@${h(handle)}</a></section></blockquote>`;
-      // TikTok's script turns each blockquote into the profile card with its newest videos. A fresh copy
-      // each time, so it finds boxes added after the first load.
-      document.querySelectorAll("script[data-tiktok-embed]").forEach(s => s.remove());
-      const script = document.createElement("script");
-      script.src = "https://www.tiktok.com/embed.js";
-      script.async = true;
-      script.dataset.tiktokEmbed = "1";
-      document.body.append(script);
+      // TikTok's creator card as a plain frame. Its usual embed needs TikTok's script, which privacy
+      // browsers (DuckDuckGo, Brave, Firefox strict) block, leaving only a bare link.
+      const src = `https://www.tiktok.com/embed/@${encodeURIComponent(handle)}`;
+      box.innerHTML = `<iframe class="tiktok-frame" title="@${h(handle)} on TikTok" src="${h(src)}" allow="encrypted-media; fullscreen; picture-in-picture; web-share" loading="lazy"></iframe>`;
     }
   }
 }
