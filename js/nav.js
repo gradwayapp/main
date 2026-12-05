@@ -245,6 +245,12 @@ export function createNavigation(deps) {
     const room = pane.height - top - bottom;
     return { top: top + room * 0.38, bottom: bottom + 12 };
   };
+  /** Room for the whole route: just clear of the banner and the bottom bar (no look-ahead). */
+  const overviewPadding = () => {
+    const banner = $(".nav-banner").getBoundingClientRect(), bar = $(".nav-bar").getBoundingClientRect();
+    const pane = deps.pane.getBoundingClientRect();
+    return { top: Math.max(0, banner.bottom - pane.top) + 70, bottom: Math.max(0, pane.bottom - bar.top) + 40, left: 40, right: 70 };
+  };
 
   // MARK: Wake lock: browsers stop sending location when the screen locks.
   async function holdScreen() {
@@ -638,7 +644,7 @@ export function createNavigation(deps) {
       const p = session.lastPosition;
       if (p) update({ ...p, accuracy: 15, heading: null, speed: null });
     } else if (action === "overview") {
-      mapCall("overviewNav", remainingLine(session.prepared, session.along), { top: cameraPadding().top - 40, bottom: cameraPadding().bottom });
+      mapCall("overviewNav", remainingLine(session.prepared, session.along), overviewPadding());
       $(".nav-recenter").hidden = false;
     } else if (action === "voice") {
       deps.store.navVoice = !deps.store.navVoice;

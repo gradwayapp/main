@@ -695,8 +695,9 @@ export class CampusMap {
     const turn = (from, to, amount) => from + ((((to - from) % 360) + 540) % 360 - 180) * amount;
 
     // A short route plays in about 6 seconds; a 0.75-mile route in about 14.
-    const duration = Math.max(6000, Math.min(14000, total * 11));
-    const zoom = total < 400 ? 18 : 17.4;
+    // Up to about 22 seconds for the longest (1.5 mile) previews; a little higher up so they don't race.
+    const duration = Math.max(6000, Math.min(22000, total * 11));
+    const zoom = total < 400 ? 18 : total < 1500 ? 17.4 : 16.9;
     const pitch = Math.min(60, map.getMaxPitch?.() ?? 60);
 
     const head = document.createElement("div");
@@ -886,11 +887,19 @@ export class CampusMap {
   overviewNav(coordinates, padding = {}) {
     if (!this.map || !coordinates?.length) return;
     this.navFollowing = false;
+    if (this.navFrame) { cancelAnimationFrame(this.navFrame); this.navFrame = null; }
+    // Following leaves a big top padding on the map (to look ahead), and MapLibre adds the map's own
+    // padding to ours: drop it first, or the route "can't fit" and the camera stays on the person.
+    this.map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
     const lngs = coordinates.map(c => c[0]), lats = coordinates.map(c => c[1]);
-    const camera = this.map.cameraForBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], {
-      padding: { top: 60, bottom: 60, left: 50, right: 50, ...padding }, maxZoom: 18, bearing: 0
-    });
-    this.map.easeTo({ ...(camera || {}), pitch: 0, bearing: 0, duration: 700 });
+    const bounds = [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]];
+    const { width, height } = this.map.getContainer().getBoundingClientRect();
+    const pad = { top: 60, bottom: 60, left: 50, right: 50, ...padding };
+    // On a short screen, shrink the padding until the route fits.
+    const room = Math.max(1, Math.min((height - 80) / (pad.top + pad.bottom), (width - 80) / (pad.left + pad.right)));
+    const fit = room < 1 ? Object.fromEntries(Object.entries(pad).map(([k, v]) => [k, v * room])) : pad;
+    const camera = this.map.cameraForBounds(bounds, { padding: fit, maxZoom: 18, bearing: 0 });
+    this.map.easeTo({ ...(camera || { center: [(bounds[0][0] + bounds[1][0]) / 2, (bounds[0][1] + bounds[1][1]) / 2], zoom: 15 }), pitch: 0, bearing: 0, duration: 800 });
   }
 
   stopNav() {

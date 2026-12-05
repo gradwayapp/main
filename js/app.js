@@ -3992,8 +3992,8 @@ function expandSheet() {
 
 const MAX_WALK_METERS = 20 * 1609.34;
 const MAX_BIKE_METERS = 30 * 1609.34;
-// Routes up to about three-quarters of a mile get a "Preview route" flyover.
-const PREVIEW_MAX_METERS = 0.75 * 1609.34;
+// Routes up to a mile and a half get a "Preview route" flyover.
+const PREVIEW_MAX_METERS = 1.5 * 1609.34;
 
 const previewLabel = () => `${icon("flyover")} Preview route`;
 
