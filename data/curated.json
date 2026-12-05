@@ -23,6 +23,22 @@
     ],
     "Tuskegee University": [
       {
+        "name": "1881 Heritage Table",
+        "category": "food",
+        "kind": "Campus dining",
+        "where": "Charles E. Tompkins Hall",
+        "lat": 32.429085,
+        "lng": -85.704383,
+        "aliases": [
+          "dining hall",
+          "cafeteria",
+          "caf",
+          "heritage table",
+          "tompkins hall dining",
+          "meal plan"
+        ]
+      },
+      {
         "name": "Frederick Douglass Hall",
         "category": "academic",
         "kind": "Academic building",
