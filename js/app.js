@@ -2769,6 +2769,7 @@ function buildMapChrome() {
   $("#map-layers").addEventListener("click", event => {
     event.stopPropagation();
     const panel = $("#map-layers-panel");
+    if (panel.hidden) buildLayersPanel();
     panel.hidden = !panel.hidden;
     $("#map-layers").setAttribute("aria-expanded", String(!panel.hidden));
   });
@@ -2835,13 +2836,19 @@ const LOOK_LABELS = { dark: "Dark", light: "Light", satellite: "Satellite", navy
 function buildLayersPanel() {
   const look = MAP_STYLES.includes(store.mapLook) ? store.mapLook : "streets";
   const on = new Set(store.mapDetails);
-  $("#map-layers-panel").innerHTML = `
+  const panel = $("#map-layers-panel");
+  // Rebuilt each time it opens (campus, student/visitor and classes may have changed); keep the counts.
+  const counts = Object.fromEntries([...panel.querySelectorAll("[data-count]")].map(el => [el.dataset.count, el.textContent]));
+  panel.innerHTML = `
     <p class="eyebrow">Map style</p>
     <div class="look-toggle" role="radiogroup" aria-label="Map style">
       ${MAP_STYLES.map(name => `<button role="radio" aria-checked="${name === look}" class="look-${name} ${name === look ? "is-on" : ""}" data-look="${name}"><span class="look-swatch"></span>${LOOK_LABELS[name]}</button>`).join("")}
     </div>
     <p class="eyebrow">Show on map</p>
     <div class="detail-toggles">
+      ${!state.campus || isVisitor() ? "" : `
+        <label class="detail-toggle"><input type="checkbox" data-classes="1" ${store.mapClasses ? "checked" : ""}>
+          <span class="detail-dot detail-classes">${icon("book")}</span><span>My classes</span><span class="muted small" data-count="classes">${classPinsNote()}</span></label>`}
       ${config.trafficTilesURL ? `
         <label class="detail-toggle"><input type="checkbox" data-traffic="1" ${store.traffic ? "checked" : ""}>
           <span class="detail-dot detail-traffic">${icon("car")}</span><span>Live traffic</span><span class="muted small">TomTom</span></label>` : ""}
@@ -2854,11 +2861,21 @@ function buildLayersPanel() {
       ${Object.entries(DETAIL_LAYERS).filter(([, d]) => d.group === "Accessibility").map(([key, d]) => detailToggle(key, d, on)).join("")}
     </div>
     <p class="muted small layers-note">Details come from OpenStreetMap and may be incomplete on some campuses.</p>`;
-  $("#map-layers-panel").addEventListener("change", event => {
+  for (const [key, text] of Object.entries(counts)) { const el = panel.querySelector(`[data-count="${key}"]`); if (el && key !== "classes") el.textContent = text; }
+  if (panel.dataset.wired) return;
+  panel.dataset.wired = "1";
+  panel.addEventListener("change", event => {
     if (event.target.dataset.traffic) {
       store.traffic = event.target.checked;
       state.map?.setTraffic(event.target.checked);
       if (event.target.checked) trackEvent("traffic-on", state.campus?.name);
+      return;
+    }
+    if (event.target.dataset.classes) {
+      store.mapClasses = event.target.checked;
+      state.classPinsKey = null;
+      applyClassPins();
+      trackEvent("class-pins", event.target.checked ? "on" : "off");
       return;
     }
     if (event.target.dataset.stepFree) {
@@ -2957,8 +2974,54 @@ async function ensureMap() {
   } else {
     await state.map.ready;
   }
+  applyClassPins();
   requestAnimationFrame(() => state.map.resize());
   return state.map;
+}
+
+// MARK: - My classes on the map
+
+const DAY_SHORT = ["", "M", "T", "W", "Th", "F"];
+
+function classPinsNote() {
+  const buildings = new Set(store.classes.filter(c => c.building).map(c => c.building));
+  if (!store.classes.length) return "Add classes in Schedule";
+  if (!buildings.size) return "Add buildings to your classes";
+  return `${buildings.size} building${buildings.size === 1 ? "" : "s"}`;
+}
+
+/** "BIO 1134 · MWF 9:00 AM", plus "+2 more" when several classes meet in the building. */
+function classPinSub(list) {
+  const first = [...list].sort((a, b) => minutesOf(a.time) - minutesOf(b.time))[0];
+  const days = [...first.days].sort().map(d => DAY_SHORT[d] || "").join("");
+  return `${first.name}${days ? ` · ${days}` : ""} ${formatTime(first.time)}${list.length > 1 ? ` · +${list.length - 1} more` : ""}`;
+}
+
+/** Pins each class building on the map (students only, when "My classes" is on). */
+async function applyClassPins() {
+  const map = state.map, campus = state.campus;
+  if (!map || !campus?.region) return;
+  const wanted = store.mapClasses && !isVisitor(); // (campus checked above)
+  const byBuilding = new Map();
+  if (wanted) for (const cls of store.classes) {
+    if (!cls.building) continue;
+    const key = [...byBuilding.keys()].find(b => sameBuilding(b, cls.building)) || cls.building;
+    byBuilding.set(key, [...(byBuilding.get(key) || []), cls]);
+  }
+  const signature = `${campus.name}|${wanted}|${JSON.stringify([...byBuilding].map(([b, l]) => [b, l.map(c => [c.name, c.time, c.days])]))}`;
+  if (signature === state.classPinsKey) return;
+  state.classPinsKey = signature;
+  if (!byBuilding.size) { map.clearOverlay("classes"); return; }
+  // Soonest class first: its label wins when labels would overlap.
+  const now = new Date(), today = now.getDay(), nowMin = now.getHours() * 60 + now.getMinutes();
+  const soonest = list => Math.min(...list.flatMap(c => c.days.map(d => { const m = minutesOf(c.time); return ((d - today + 7) % 7 || (m > nowMin ? 0 : 7)) * 1440 + m; })));
+  const ordered = [...byBuilding].sort((a, b) => soonest(a[1]) - soonest(b[1]));
+  const items = (await Promise.all(ordered.map(async ([building, list]) => {
+    const spot = await spotFor(building);
+    return spot && { ...spot, name: building, sub: classPinSub(list), onSelect: () => go(classMapHref(list[0])) };
+  }))).filter(Boolean);
+  if (state.classPinsKey !== signature || state.map !== map) return;
+  map.setClassPins(items, { icon: icon("book") });
 }
 
 async function showMap(route) {

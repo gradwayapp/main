@@ -2299,3 +2299,17 @@ html[data-theme="light"] .feed-social-icons .icon { border-color: #fff; }
 .confirm-spark.is-gold { background: #e4b463; width: 6px; height: 6px; border-radius: 2px; }
 .confirm-wash { position: fixed; inset: 0; z-index: 999; pointer-events: none; background: radial-gradient(circle at 50% 60%, var(--campus), #0b1020 120%); }
 .social-embed .tiktok-frame { width: 100%; max-width: 500px; height: 410px; border: 0; background: transparent; color-scheme: light; }
+
+/* MARK: My classes on the map */
+.detail-classes { background: var(--campus); }
+.class-pin { display: flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 2; font: inherit; text-align: left; }
+.class-pin-dot { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--campus); color: #fff; border: 2.5px solid #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 0.45); }
+.class-pin-dot .icon { width: 16px; height: 16px; }
+.class-pin-text { display: flex; flex-direction: column; max-width: 170px; line-height: 1.15;
+  /* Halo so the label reads on any map style, like Google Maps labels. */
+  text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 6px #fff; color: #1b1f2a; }
+.class-pin-name { font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.class-pin-sub { font-size: 11.5px; color: #3f4656; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-look="dark"] .class-pin-text, [data-look="navy"] .class-pin-text, [data-look="satellite"] .class-pin-text { color: #fff; text-shadow: 0 0 2px #000, 0 0 3px #000, 0 0 5px #000, 0 0 7px rgb(0 0 0 / 0.8); }
+[data-look="dark"] .class-pin-sub, [data-look="navy"] .class-pin-sub, [data-look="satellite"] .class-pin-sub { color: #d6dae4; }
+.class-pin.no-label .class-pin-text { visibility: hidden; }

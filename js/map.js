@@ -603,6 +603,49 @@ export class CampusMap {
     this.overlays.set(key, markers);
   }
 
+  /**
+   * "My classes": a labeled pin on each class building, like saved places on Google Maps.
+   * items: [{ lat, lng, name, sub, onSelect }]
+   */
+  setClassPins(items, { icon }) {
+    this.clearOverlay("classes");
+    if (!this.map) return;
+    const markers = items.map(item => {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "class-pin";
+      el.setAttribute("aria-label", `${item.name}: ${item.sub}`);
+      el.innerHTML = `<span class="class-pin-dot">${icon}</span><span class="class-pin-text"><span class="class-pin-name"></span><span class="class-pin-sub"></span></span>`;
+      el.querySelector(".class-pin-name").textContent = item.name;
+      el.querySelector(".class-pin-sub").textContent = item.sub;
+      el.addEventListener("click", event => { event.stopPropagation(); item.onSelect?.(); });
+      // Anchor on the dot (the label hangs to its right), above other detail dots.
+      return new window.maplibregl.Marker({ element: el, anchor: "left", offset: [-16, 0] }).setLngLat([item.lng, item.lat]).addTo(this.map);
+    });
+    this.overlays.set("classes", markers);
+    // Like map labels: when two labels would overlap, the later one (a class further off) hides
+    // its text and keeps its pin. Zooming in brings them back.
+    const declutter = () => {
+      if (this.overlays.get("classes") !== markers) return;
+      const taken = [];
+      for (const marker of markers) {
+        const el = marker.getElement();
+        const p = this.map.project(marker.getLngLat());
+        const text = el.querySelector(".class-pin-text");
+        const box = { x1: p.x - 18, y1: p.y - 18, x2: p.x + 20 + (text?.offsetWidth || 0), y2: p.y + 18 };
+        const clash = taken.some(t => box.x1 < t.x2 && box.x2 > t.x1 && box.y1 < t.y2 && box.y2 > t.y1);
+        el.classList.toggle("no-label", clash);
+        taken.push(clash ? { x1: p.x - 18, y1: p.y - 18, x2: p.x + 18, y2: p.y + 18 } : box);
+      }
+    };
+    let frame = 0;
+    const onMove = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; declutter(); }); };
+    this.map.off("move", this.classDeclutter || (() => {}));
+    this.classDeclutter = onMove;
+    this.map.on("move", onMove);
+    requestAnimationFrame(declutter);
+  }
+
   clearOverlay(key) {
     (this.overlays.get(key) || []).forEach(marker => marker.remove());
     this.overlays.delete(key);

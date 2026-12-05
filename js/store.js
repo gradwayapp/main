@@ -79,6 +79,10 @@ export const store = {
   set traffic(value) { write("traffic", Boolean(value)); },
 
   /** Map details turned on, e.g. ["phones", "bus"]. */
+  /** The map's "My classes" pins (on unless turned off in the layers menu). */
+  get mapClasses() { return read("mapClasses", true); },
+  set mapClasses(value) { write("mapClasses", Boolean(value)); },
+
   get mapDetails() { return read("mapDetails", []); },
   set mapDetails(list) { write("mapDetails", list); },
 
