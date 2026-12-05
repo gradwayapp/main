@@ -109,6 +109,12 @@ export function rssAnchors(html, base) {
   return found.slice(0, 6);
 }
 
+/** A news headline, not a page name ("Study Abroad", "Site Index (G)", "Admissions | Office of ..."). */
+export function isHeadline(title) {
+  const t = String(title || "").trim();
+  return /^[\p{L}\p{N}"“‘'#$]/u.test(t) && !/\s[|·]\s|^(home|index|site index|calendar|events?|contact|about)\b/i.test(t) && t.split(/\s+/).length >= 5;
+}
+
 /** Last resort: Google News's feed of recent stories from the school's own domain. */
 export function googleNewsFeed(siteURL) {
   const host = new URL(siteURL).hostname.replace(/^www\./, "").split(".").slice(-2).join(".");
@@ -196,6 +202,15 @@ export function sanitizeOverrides(raw) {
   return out;
 }
 
+/** SIDEARM links sometimes point at the back-office host (admin.hailstate.com): use the public one. */
+export function publicHost(link, siteURL) {
+  try {
+    const u = new URL(link), site = new URL(siteURL);
+    if (u.hostname !== site.hostname && u.hostname.endsWith("." + site.hostname.replace(/^www\./, ""))) u.hostname = site.hostname;
+    return u.href;
+  } catch { return link; }
+}
+
 async function buildCampus(campus, override, log, probe) {
   const result = { campus: campus.name, updated: new Date().toISOString(), sources: {}, news: [], athletics: [], recent: [], upcoming: [] };
   const sportsSite = campus.links.sports;
@@ -210,7 +225,8 @@ async function buildCampus(campus, override, log, probe) {
     let feed = await firstFeed(candidates, log);
     if (!feed && !override.news && newsPage) {
       feed = await firstFeed([googleNewsFeed(campus.links.website || newsPage)], log);
-      if (feed) feed.items = feed.items.map(item => ({ ...item, title: item.title.replace(/\s+[-–—]\s+[^-–—]{3,80}$/, ""), image: "" }));
+      // Google indexes every page on the domain; keep the ones that read like news headlines.
+      if (feed) feed.items = feed.items.map(item => ({ ...item, title: item.title.replace(/\s+[-–—]\s+[^-–—]{3,80}$/, "").trim(), image: "" })).filter(item => isHeadline(item.title));
     }
     if (feed) {
       result.sources.news = feed.url;
@@ -225,7 +241,7 @@ async function buildCampus(campus, override, log, probe) {
     const feed = await firstFeed(candidates.filter(u => !/calendar/i.test(u)), log);
     if (feed) {
       result.sources.athletics = feed.url;
-      result.athletics = feed.items.slice(0, NEWS_COUNT).map(({ title, link, date, summary, image }) => ({ title, link, date, summary, image }));
+      result.athletics = feed.items.slice(0, NEWS_COUNT).map(({ title, link, date, summary, image }) => ({ title, link: publicHost(link, sportsSite), date, summary, image }));
       if (probe) log(`    athletics sample: ${feed.raw.match(/<(item|entry)\b[\s\S]*?<\/\1>/i)?.[0].slice(0, 900)}`);
     }
   }
@@ -236,7 +252,7 @@ async function buildCampus(campus, override, log, probe) {
     const feed = await firstFeed(override.games ? [override.games] : [`${origin}/calendar.ashx/calendar.rss?sport_id=0`, `${origin}/calendar.ashx/calendar.rss`], log);
     if (feed) {
       result.sources.games = feed.url;
-      const games = feed.items.map(item => gameFrom({ ...item, summary: item.lines }, item.raw)).filter(g => g.start);
+      const games = feed.items.map(item => gameFrom({ ...item, summary: item.lines }, item.raw)).filter(g => g.start).map(g => ({ ...g, link: publicHost(g.link, sportsSite) }));
       const now = Date.now();
       // A game is "recent" once it has a result or ended (started 4+ hours ago) within the last 10 days.
       result.recent = games.filter(g => /^[WLT]/.test(g.result) && Date.parse(g.start) > now - 10 * 86_400_000 && Date.parse(g.start) < now)
