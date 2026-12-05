@@ -2102,13 +2102,16 @@ function renderWelcome() {
           <div><span class="stat">1.3M+</span><span class="muted small">routes walked</span></div>
           <div><span class="stat">2016</span><span class="muted small">helping since</span></div>
         </div>
+        <button class="story-cta" type="button" data-action="story">
+          <span class="story-cta-play">${icon("play")}</span>
+          <span class="story-cta-text"><strong>Watch the GradWay story</strong><span class="muted small">From Bully Walk at MSU to today · 1½ min</span></span>
+        </button>
       </div>
       <div class="welcome-art" aria-hidden="true">${welcomeArt()}</div>
     </section>
     <ul class="welcome-features">${features.map(([iconName, title, text]) => `
       <li class="glass"><span class="row-icon gold-icon">${icon(iconName)}</span><strong>${title}</strong><span class="muted small">${text}</span></li>`).join("")}
     </ul>
-    <p class="center"><button class="link-btn" type="button" data-action="story">${icon("sparkle")} Watch the GradWay story: from Bully Walk at MSU to today</button></p>
     <p class="muted small center">Using Android? <a href="university.html#install-app">See how to put GradWay on your home screen</a> in Chrome, Samsung Internet, Firefox, Edge or DuckDuckGo.</p>
     ${footer()}
   `;

@@ -840,6 +840,16 @@ body:not([data-route="map"]) .map-pane:not([hidden]) { display: none; }
 .welcome-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .btn-big { min-height: 52px; padding: 12px 22px; font-size: 16.5px; }
 .welcome-stats { border-bottom: 0; padding-bottom: 0; margin-top: 8px; }
+.story-cta { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 460px; margin-top: 4px; padding: 12px 18px 12px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--glass); color: var(--paper); font: inherit; text-align: left; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+.story-cta:hover, .story-cta:focus-visible { background: var(--glass-strong); border-color: rgb(var(--campus-rgb) / 0.5); }
+.story-cta:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.story-cta-play { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #1b2238; box-shadow: 0 0 0 6px rgb(228 180 99 / 0.16); }
+.story-cta-play .icon { width: 20px; height: 20px; margin-left: 3px; fill: currentColor; }
+.story-cta-text { display: grid; gap: 2px; min-width: 0; }
+.story-cta-text strong { font-size: 16px; }
+html[data-theme="light"] .story-cta { background: #fff; box-shadow: 0 1px 2px rgb(27 34 56 / 0.06), 0 6px 18px -10px rgb(27 34 56 / 0.2); }
+html[data-theme="light"] .story-cta-play { color: #fff; box-shadow: 0 0 0 6px rgb(168 115 26 / 0.14); }
 .welcome-art { width: 100%; max-width: 460px; align-self: center; }
 .campus-art { width: 100%; height: auto; display: block; }
 .art-roads path { stroke: rgb(246 241 231 / 0.08); stroke-width: 14; fill: none; }
