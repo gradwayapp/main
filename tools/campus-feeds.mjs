@@ -296,7 +296,20 @@ async function findEvents(campus, override, log) {
   try {
     const { text, url } = await get(page);
     const ics = [...text.matchAll(/href\s*=\s*["']((?:webcal|https?):[^"']+?\.ics[^"']*|[^"']+?\.ics(?:\?[^"']*)?)["']/gi)].map(m => absolute(m[1].replace(/^webcal:/i, "https:"), url)).filter(Boolean);
-    for (const u of [...new Set(ics)].slice(0, 2)) tries.push([u, async x => eventsFromICS((await get(x, "text/calendar,*/*")).text, origin)]);
+    // Subscribe links ("iCal", "RSS", "Subscribe"), and Trumba calendars (embedded with a web name).
+    for (const m of text.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+      const href = /href\s*=\s*["']([^"']+)["']/i.exec(m[1])?.[1];
+      if (href && (/\b(ical|icalendar|subscribe|rss|feed)\b/i.test(stripTags(m[2])) || /\.(ics|rss)(\?|$)|[/=](ical|rss|ics)\b|webcal:/i.test(href))) {
+        const u = absolute(href.replace(/^webcal:/i, "https:"), url);
+        if (u && !/google\.com|outlook|apple\.com/i.test(u)) ics.push(u);
+      }
+    }
+    for (const m of text.matchAll(/webName\s*:\s*["']([\w-]+)["']/g)) ics.push(`https://www.trumba.com/calendars/${m[1]}.ics`);
+    for (const u of [...new Set(ics)].slice(0, 5)) tries.push([u, async x => {
+      const body = (await get(x, "text/calendar,application/rss+xml,*/*")).text;
+      if (/BEGIN:VCALENDAR/.test(body)) return eventsFromICS(body, origin);
+      return (parseFeed(body, x) || []).map(i => eventItem({ title: i.title, start: i.date, link: i.link, image: i.image })).filter(Boolean);
+    }]);
     for (const u of feedLinks(text, url).slice(0, 2)) tries.push([u, async x => {
       const items = parseFeed((await get(x)).text, x) || [];
       // An events RSS: the item date is usually the event's date.
