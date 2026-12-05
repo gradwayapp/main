@@ -2119,7 +2119,9 @@ function welcomeArt() {
   return `<svg viewBox="0 0 360 300" class="campus-art">
     <defs>
       <radialGradient id="artGlow" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="rgb(var(--campus-rgb))" stop-opacity=".55"/><stop offset="1" stop-color="rgb(var(--campus-rgb))" stop-opacity="0"/></radialGradient>
+      <clipPath id="artFrame"><rect x="0" y="0" width="360" height="300" rx="28"/></clipPath>
     </defs>
+    <g clip-path="url(#artFrame)">
     <rect x="0" y="0" width="360" height="300" rx="28" fill="url(#artGlow)"/>
     <g class="art-roads"><path d="M0 92 H360 M0 214 H360 M118 0 V300 M262 0 V300"/></g>
     <g class="art-blocks">
@@ -2132,6 +2134,7 @@ function welcomeArt() {
     <g class="art-you"><circle cx="58" cy="196" r="11"/><circle cx="58" cy="196" r="5"/></g>
     <g class="art-pin"><circle cx="312" cy="62" r="13"/><circle cx="312" cy="62" r="5"/></g>
     <g class="art-label"><rect x="234" y="24" width="118" height="26" rx="13"/><text x="293" y="42">Lee Hall · 9:00</text></g>
+    </g>
   </svg>`;
 }
 

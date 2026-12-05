@@ -856,7 +856,13 @@ body:not([data-route="map"]) .map-pane:not([hidden]) { display: none; }
 .art-pin circle:last-child { fill: #fff; }
 @keyframes art-pulse { 0%, 70% { transform: scale(1); } 85% { transform: scale(1.18); } 100% { transform: scale(1); } }
 .art-label rect { fill: var(--paper); }
-.art-label text { fill: #141b2e; font: 700 12.5px var(--ui); text-anchor: middle; }
+.art-label text { fill: var(--bg); font: 700 12.5px var(--ui); text-anchor: middle; }
+/* Light: the drawing was made for the dark look, so its streets and buildings get ink lines on white, and a softer glow */
+html[data-theme="light"] .art-roads path { stroke: rgb(27 34 56 / 0.06); }
+html[data-theme="light"] .art-blocks rect { fill: rgb(255 255 255 / 0.75); stroke: rgb(27 34 56 / 0.1); }
+html[data-theme="light"] .art-quad { fill: rgb(var(--campus-rgb) / 0.16); stroke: rgb(168 115 26 / 0.45); }
+html[data-theme="light"] .campus-art stop { stop-opacity: 0.22; }
+html[data-theme="light"] .campus-art stop + stop { stop-opacity: 0; }
 .welcome-features { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
 .welcome-features li { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: var(--radius); }
 .welcome-features strong { font-size: 16.5px; }
