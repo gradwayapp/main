@@ -10,7 +10,7 @@ const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&
 const fmt = n => Number(n || 0).toLocaleString("en-US");
 const STORAGE = "gradway.placesAdmin";
 const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE) || "{}"); } catch { return {}; } })();
-const KINDS = { food: "Food", coffee: "Coffee", library: "Library or study spot", books: "Bookstore", atm: "ATM", parking: "Parking", gym: "Gym", pharmacy: "Pharmacy",
+const KINDS = { academic: "Academic building", food: "Food", coffee: "Coffee", library: "Library or study spot", books: "Bookstore", atm: "ATM", parking: "Parking", gym: "Gym", pharmacy: "Pharmacy",
   health: "Health clinic", restroom: "Restroom", printing: "Printing", groceries: "Groceries", gas: "Gas station", laundry: "Laundry", water: "Water", study: "Study spot", other: "Something else" };
 const QUICK = { food: "Food", coffee: "Coffee", library: "Library", books: "Bookstore", atm: "ATM", parking: "Parking", gym: "Gym", pharmacy: "Pharmacy", restroom: "Restroom" };
 let data = null, campuses = [];

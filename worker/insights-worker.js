@@ -1004,7 +1004,7 @@ async function rwAdminRoute(path, request, env, url, cors) {
 //   DELETE /places/admin/pick?id=       ("*" key)
 //   POST   /places/admin/decline        ("*" key) { id }: a suggestion that won't be added
 
-const PICK_CATEGORIES = new Set(["food", "coffee", "library", "books", "atm", "parking", "gym", "pharmacy", "health", "restroom", "water", "printing", "study", "groceries", "gas", "laundry", "other"]);
+const PICK_CATEGORIES = new Set(["academic", "food", "coffee", "library", "books", "atm", "parking", "gym", "pharmacy", "health", "restroom", "water", "printing", "study", "groceries", "gas", "laundry", "other"]);
 const num = (v, min, max) => (Number.isFinite(+v) && v !== null && v !== "" && +v >= min && +v <= max ? +v : null);
 
 function cleanPick(p) {

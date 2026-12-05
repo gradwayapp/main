@@ -146,7 +146,7 @@ function curatedMatches(campus, categoryKey, query) {
     return [c.name, ...(c.aliases || [])].some(n => normalizeName(n).includes(q)) || cats.some(k => normalizeName(CATEGORIES[k]?.label || k) === q);
   }).map(({ c, i }) => ({
     id: `pick-${i}-${c.name}`, name: c.name, lat: c.lat, lng: c.lng,
-    kind: c.kind || CATEGORIES[c.category]?.label || "Campus place",
+    kind: c.kind || CATEGORIES[c.category]?.label || (c.category === "academic" ? "Academic building" : "Campus place"),
     address: c.where || null,
     info: (c.hours || c.phone || c.url) ? { phone: c.phone || null, hours: c.hours || null, website: c.url || null } : null,
     curated: true
@@ -3449,7 +3449,7 @@ function showMapAppsFallback(categoryKey, query, radius) {
 // MARK: - Suggest a place
 // Students send a missing place (name, kind, where). It shows on GradWay only after the team approves it on places-admin.html.
 
-const SUGGEST_KINDS = [["food", "Food"], ["coffee", "Coffee"], ["library", "Library or study spot"], ["books", "Bookstore"], ["atm", "ATM"],
+const SUGGEST_KINDS = [["academic", "Academic building"], ["food", "Food"], ["coffee", "Coffee"], ["library", "Library or study spot"], ["books", "Bookstore"], ["atm", "ATM"],
   ["parking", "Parking"], ["gym", "Gym"], ["pharmacy", "Pharmacy"], ["health", "Health clinic"], ["restroom", "Restroom"], ["printing", "Printing"],
   ["groceries", "Groceries"], ["gas", "Gas station"], ["laundry", "Laundry"], ["other", "Something else"]];
 const SUGGEST_MAX_MILES = 15;
