@@ -3661,7 +3661,12 @@ async function performSearch({ query, categoryKey, exact }) {
 
     if (exact) {
       if (sorted.length) { showStatus(""); selectItem(bestNameMatch(sorted, query), { zoomMeters: 1000 }); }
-      else { showStatus("Not found on campus · try the building's full name"); state.map?.setRegion(regionAround(campus.region.center, 2500)); }
+      else if (!partial) {
+        // A building GradWay lists but the map can't place: same help as any empty search.
+        showStatus("");
+        state.map?.setRegion(regionAround(campus.region.center, 2500));
+        showMapAppsFallback(categoryKey, query, null, { exact: true });
+      }
       return;
     }
 
@@ -3863,7 +3868,7 @@ function setMapsButton(primary) {
 }
 
 /** Nothing on GradWay's map: hand off to Google Maps or Apple Maps, which know more small-town places. */
-function showMapAppsFallback(categoryKey, query, radius) {
+function showMapAppsFallback(categoryKey, query, radius, { exact = false } = {}) {
   const campus = state.campus;
   if (!campus) return;
   const words = categoryKey ? (categoryKey === "food" ? "restaurants" : CATEGORIES[categoryKey]?.query || CATEGORIES[categoryKey]?.label.toLowerCase()) : String(query || "").trim();
@@ -3879,13 +3884,13 @@ function showMapAppsFallback(categoryKey, query, radius) {
     <div class="sheet-head"><p class="sheet-title">Not on GradWay's map yet</p>
       <button class="icon-btn subtle sheet-min" data-action="toggle-sheet" aria-label="Minimize">${icon("chevronDown")}</button></div>
     <div class="maps-fallback">
-      <p class="muted">${radius ? `GradWay's map doesn't show ${h(categoryKey ? CATEGORIES[categoryKey].label.toLowerCase() : `“${words}”`)} within ${radius} miles of ${h(campus.name)}.` : "GradWay's search isn't answering right now."} These map apps may know more nearby:</p>
+      <p class="muted">${exact ? `GradWay can't place “${h(words)}” on the ${h(campus.name)} map yet.` : radius ? `GradWay's map doesn't show ${h(categoryKey ? CATEGORIES[categoryKey].label.toLowerCase() : `“${words}”`)} within ${radius} miles of ${h(campus.name)}.` : "GradWay's search isn't answering right now."} ${exact ? "These map apps may know where it is:" : "These map apps may know more nearby:"}</p>
       <div class="maps-fallback-actions">${isIOS ? apple + google : google + apple}</div>
       ${config.picksURL ? `<div class="suggest-cta"><p class="muted small">Know a spot that's missing? Tell us and we'll add it for everyone.</p>
-        <button class="btn btn-glass btn-small" type="button" data-action="suggest-place" data-query="${h(categoryKey ? "" : words)}" data-category="${h(categoryKey || "")}">${icon("plus")} Suggest a place</button></div>`
+        <button class="btn btn-glass btn-small" type="button" data-action="suggest-place" data-query="${h(categoryKey ? "" : words)}" data-category="${h(categoryKey || (exact ? "academic" : ""))}">${icon("plus")} Suggest a place</button></div>`
         : `<p class="muted small">Know a spot that's missing? <a href="${h(config.feedbackURL)}" target="_blank" rel="noopener">Tell us</a> and we'll add it.</p>`}
     </div>`;
-  trackEvent("maps-fallback", campus.name, categoryKey || "query");
+  trackEvent("maps-fallback", campus.name, categoryKey || (exact ? "building" : "query"));
 }
 
 // MARK: - Suggest a place
