@@ -1006,7 +1006,7 @@ function renderDashboard() {
 
     ${visitor
       // Visitors: the custom tour leads Campus Info.
-      ? section("Campus Info", `<div class="rows">${tourRow(academic.length ? "first" : "only", "Take a campus tour", "Pick the buildings you want to see; GradWay walks you through them")}${parkingSlot()}${academic.map((item, i) => linkRow(item, i + 1, academic.length + 1)).join("")}</div>`)
+      ? section("Campus Info", `<div class="rows">${tourRow(academic.length ? "first" : "only", "Take a campus tour", "Pick the buildings you want to see; GradWay walks you through them")}${parkingSlot()}${academic.map((item, i) => linkRow(item, i + 1, academic.length + 1)).join("")}</div>`, "section-academic")
       : section("Academic", academic.length ? `<div class="rows">${academic.map((item, i) => linkRow(item, i, academic.length)).join("")}</div>` : "", "section-academic")}
 
     ${section("Campus", tiles.length ? `<div class="grid">${tiles.map(([title, iconName, url, sub]) => `
