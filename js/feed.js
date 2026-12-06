@@ -24,6 +24,8 @@ export function loadFeed(config, campus) {
   cache.set(campus.slug, { ...hit, promise });
   return promise;
 }
+/** Drop the cached file so the next loadFeed asks again (pull to refresh). */
+export function forgetFeed(campus) { cache.delete(campus?.slug); }
 /** What's already loaded (undefined = not asked yet). */
 export const feedNow = campus => cache.get(campus?.slug)?.feed;
 

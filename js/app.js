@@ -32,7 +32,7 @@ import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, room
 import { icon } from "./icons.js";
 import { greetingHTML, daySummary, weatherTip, spotFrom, spotId, weeklyRecap, recapHTML } from "./personal.js";
 import { rectOf, animateConfirmIn, animateConfirmOut, washFrom } from "./confirm-motion.js";
-import { loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds, eventsStripHTML, gameDayHTML, tickCountdowns } from "./feed.js";
+import { forgetFeed, loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds, eventsStripHTML, gameDayHTML, tickCountdowns } from "./feed.js";
 import { qrSVG, qrPNG } from "./qr.js";
 import { warmParking, parkingNow, peakNow, garageFor, isParkingPlace } from "./parking.js";
 import { setupRewards, warmRewards, rewardsNow, rewardsCard, renderRewards, refreshMe, tripStarted, tripArrived, signedIn as rewardsSignedIn } from "./rewards.js";
@@ -445,6 +445,8 @@ function render() {
   }
 
   document.body.dataset.route = route.name;
+  // On the dashboard our pull to refresh takes over from the browser's own (Android), so there's one.
+  document.documentElement.classList.toggle("own-pull-refresh", route.name === "dashboard");
   // WCAG 2.4.2: the tab title names the screen, so a screen reader (and the tab bar) says where you are.
   const screenTitles = { map: "Map", buildings: "Buildings", schedule: "My classes", import: "Import classes", tours: "Your tours", tour: "Tour", parking: (state.campus && parkingNow(state.campus.name)?.title) || "Visitor & hourly parking", rewards: "Rewards", feed: "Campus feed", campuses: "Choose your campus", welcome: "Welcome", confirm: "Your campus" };
   document.title = [screenTitles[route.name], state.campus?.name, "GradWay"].filter(Boolean).join(" · ");
@@ -1032,6 +1034,17 @@ function renderDashboard() {
   if (next.cls) updateLeaveLine(next.cls);
   if (!visitor) fillRewardsSlot();
   fillCampusFeed(campus);
+  // Tapping the search box opens the map with its search field ready to type. The focus has to
+  // move inside this same tap, or iPhones won't show the keyboard.
+  view.querySelector(".dash-search input")?.addEventListener("focus", openMapSearch, { once: true });
+}
+
+function openMapSearch() {
+  history.pushState(null, "", "#/map");
+  render();
+  searchInput.focus({ preventScroll: true });
+  searchInput.select();
+  trackEvent("dash-search-open");
 }
 
 // MARK: - Campus feed (js/feed.js)
@@ -1058,6 +1071,89 @@ function fillCampusFeed(campus) {
     if (eventsSlot && eventsSlot.innerHTML !== events) { eventsSlot.innerHTML = events; $("#events-section").hidden = !events; }
     fillGameDay(campus, feed);
   });
+}
+
+// MARK: - Pull to refresh (the dashboard)
+// Android browsers have their own; iPhones (and the installed app everywhere) don't. This one works the
+// same everywhere: pull down at the top of the dashboard and let go to get fresh news, scores,
+// weather and alerts, and the newest GradWay if one is out.
+
+const PULL_TRIGGER = 72, PULL_MAX = 120;
+let pull = null;
+const pullEl = (() => {
+  const el = document.createElement("div");
+  el.className = "pull-refresh";
+  el.setAttribute("aria-hidden", "true");
+  el.innerHTML = `<span class="pull-dot">${icon("refresh")}</span>`;
+  document.body.append(el);
+  return el;
+})();
+const pullStatus = (() => {
+  const el = document.createElement("p");
+  el.className = "sr-only";
+  el.setAttribute("role", "status");
+  document.body.append(el);
+  return el;
+})();
+
+function setPull(distance, { animate = false } = {}) {
+  pullEl.style.transition = animate ? "transform .3s cubic-bezier(.2,.8,.3,1), opacity .3s" : "none";
+  pullEl.style.transform = `translate(-50%, ${Math.round(distance - 56)}px)`;
+  pullEl.style.opacity = distance > 4 ? String(Math.min(1, distance / 40)) : "0";
+  pullEl.querySelector(".pull-dot").style.transform = `rotate(${Math.round(distance * 3)}deg)`;
+  pullEl.classList.toggle("is-ready", distance >= PULL_TRIGGER);
+  // The page follows the finger a little, like the browser's own.
+  view.style.transition = animate ? "transform .3s cubic-bezier(.2,.8,.3,1)" : "none";
+  view.style.transform = distance > 0 ? `translateY(${Math.round(distance * 0.55)}px)` : "";
+}
+
+document.addEventListener("touchstart", event => {
+  if (document.body.dataset.route !== "dashboard" || scrollY > 0 || event.touches.length !== 1 || pullEl.classList.contains("is-busy")) return;
+  pull = { y: event.touches[0].clientY, distance: 0 };
+}, { passive: true });
+
+document.addEventListener("touchmove", event => {
+  if (!pull) return;
+  const dy = event.touches[0].clientY - pull.y;
+  if (dy <= 0 || scrollY > 0) { pull.distance = 0; setPull(0); return; }
+  // Resistance: the further you pull, the harder it gets.
+  pull.distance = Math.min(PULL_MAX, dy * 0.5);
+  setPull(pull.distance);
+}, { passive: true });
+
+document.addEventListener("touchend", () => {
+  if (!pull) return;
+  const ready = pull.distance >= PULL_TRIGGER;
+  pull = null;
+  if (!ready) { setPull(0, { animate: true }); return; }
+  setPull(PULL_TRIGGER - 10, { animate: true });
+  pullEl.classList.add("is-busy");
+  pullStatus.textContent = "Refreshing";
+  refreshDashboard().finally(() => {
+    pullEl.classList.remove("is-busy");
+    setPull(0, { animate: true });
+    pullStatus.textContent = "Updated";
+  });
+});
+
+async function refreshDashboard() {
+  const started = Date.now();
+  trackEvent("pull-refresh");
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (reg) {
+      await reg.update();
+      // A new GradWay is out: load it (the service worker takes over as soon as it's installed).
+      if (reg.installing || reg.waiting) { location.reload(); return; }
+    }
+  } catch { /* offline or no service worker */ }
+  state.weather = null;
+  state.alerts = null;
+  forgetFeed(state.campus);
+  rerender();
+  if (state.campus && config.feedsURL) await loadFeed(config, state.campus).catch(() => {});
+  // Long enough to see that something happened.
+  await new Promise(resolve => setTimeout(resolve, Math.max(0, 650 - (Date.now() - started))));
 }
 
 // MARK: - Your day, Your spots, weekly recap (js/personal.js)
