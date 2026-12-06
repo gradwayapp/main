@@ -889,8 +889,8 @@ function tourRow(pos, title, sub) {
   return `<a class="row row-${pos}" href="#/tours"><span class="row-icon">${icon("flyover")}</span><span class="row-text"><span class="row-title">${h(title)}</span><span class="row-sub">${h(sub)}</span></span>${icon("chevronRight", "row-chevron")}</a>`;
 }
 
-function section(title, body) {
-  return body ? `<section class="section">${title ? `<h2 class="section-title">${h(title)}</h2>` : ""}${body}</section>` : "";
+function section(title, body, extraClass = "") {
+  return body ? `<section class="section ${extraClass}">${title ? `<h2 class="section-title">${h(title)}</h2>` : ""}${body}</section>` : "";
 }
 
 function installCard() {
@@ -1007,7 +1007,7 @@ function renderDashboard() {
     ${visitor
       // Visitors: the custom tour leads Campus Info.
       ? section("Campus Info", `<div class="rows">${tourRow(academic.length ? "first" : "only", "Take a campus tour", "Pick the buildings you want to see; GradWay walks you through them")}${parkingSlot()}${academic.map((item, i) => linkRow(item, i + 1, academic.length + 1)).join("")}</div>`)
-      : section("Academic", academic.length ? `<div class="rows">${academic.map((item, i) => linkRow(item, i, academic.length)).join("")}</div>` : "")}
+      : section("Academic", academic.length ? `<div class="rows">${academic.map((item, i) => linkRow(item, i, academic.length)).join("")}</div>` : "", "section-academic")}
 
     ${section("Campus", tiles.length ? `<div class="grid">${tiles.map(([title, iconName, url, sub]) => `
       <a class="tile glass" href="${h(url)}" target="_blank" rel="noopener"><span class="tile-icon">${icon(iconName)}</span><span class="tile-text"><span class="tile-title">${h(title)}</span><span class="tile-sub">${h(sub)}</span></span></a>`).join("")}</div>` : "")}

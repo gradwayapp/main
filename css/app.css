@@ -2484,3 +2484,12 @@ html[data-theme="light"] .pull-dot { background: #fff; }
 .preview-left { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); white-space: nowrap; pointer-events: none;
   padding: 4px 10px; border-radius: 999px; background: rgb(12 16 28 / .88); color: #fff; font: 700 13px var(--ui); font-variant-numeric: tabular-nums;
   box-shadow: 0 4px 12px rgb(0 0 0 / .3); border: 1px solid rgb(255 255 255 / .14); }
+
+/* Academic: a gold trim around the student portal and important dates */
+.section-academic .section-title { color: var(--gold); display: flex; align-items: center; gap: 8px; }
+.section-academic .section-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgb(228 180 99 / .5), transparent); }
+.section-academic .rows { padding: 5px; border-radius: 22px; border: 1.5px solid rgb(228 180 99 / .75);
+  background: linear-gradient(160deg, rgb(228 180 99 / .10), rgb(228 180 99 / .03) 60%);
+  box-shadow: 0 0 0 4px rgb(228 180 99 / .08), 0 10px 28px rgb(228 180 99 / .10); }
+html[data-theme="light"] .section-academic .section-title { color: #9a6a14; }
+html[data-theme="light"] .section-academic .rows { border-color: #d9a54b; background: linear-gradient(160deg, rgb(228 180 99 / .16), rgb(255 255 255 / .6) 60%); box-shadow: 0 0 0 4px rgb(228 180 99 / .12), 0 10px 24px rgb(176 122 28 / .12); }
