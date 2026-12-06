@@ -34,7 +34,7 @@ const DAY = 86_400_000;
 async function loadCampusList() {
   const source = args.campuses || config.campusDataURL;
   const text = /^https?:\/\//.test(source)
-    ? await (await fetch(source, { headers: { "User-Agent": "GradWay places builder (+https://gradwayapp.github.io/main/)" } })).text()
+    ? await (await fetch(source, { headers: { "User-Agent": "GradWay places builder (+https://campus.gradwayapp.com/)" } })).text()
     : fs.readFileSync(path.resolve(root, source), "utf8");
   const json = JSON.parse(text);
   return (json.Campuses || json.campuses || []).map(normalizeCampus).filter(c => c && c.region);
@@ -48,7 +48,7 @@ async function overpass(body) {
       try {
         const response = await fetch(url, {
           method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "GradWay places builder (+https://gradwayapp.github.io/main/)" },
+          headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "GradWay places builder (+https://campus.gradwayapp.com/)" },
           body: "data=" + encodeURIComponent(body),
           signal: AbortSignal.timeout(90_000)
         });

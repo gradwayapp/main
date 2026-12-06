@@ -5,16 +5,61 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GradWay has moved</title>
   <meta name="robots" content="noindex">
-  <!-- Set NEW_SITE to the Cloudflare Pages address (or custom domain), ending in a slash. -->
+  <!-- Publish this as both index.html and 404.html in a public repo named "main", with GitHub Pages on,
+       only after the real site's repository is renamed or made private. It forwards every old link and
+       carries each visitor's saved GradWay settings to the new address (the same code as js/move.js). -->
   <script>
-    var NEW_SITE = "https://gradway.pages.dev/";
-    var path = location.pathname.replace(/^\/main\/?/, "");
-    location.replace(NEW_SITE + path + location.search + location.hash);
+/* © Oakland Software Co. All rights reserved. */
+// GradWay moved from gradwayapp.github.io/main to campus.gradwayapp.com.
+// On the old address: carry this browser's GradWay settings (campus, classes, saved spots, teams…) to the new one
+// in the link's #fragment, which browsers never send to any server, then go there.
+// On the new address: save what arrived (keeping anything already saved there), then remove it from the address bar.
+// Runs first on every page, before anything reads storage.
+(function () {
+  var NEW_SITE = "https://campus.gradwayapp.com";
+  var OLD_HOST = "gradwayapp.github.io";
+  var MARK = "#gwmove=";
+  // Left behind: map caches (rebuilt on their own) and the admin pages' saved keys.
+  var SKIP = /^gradway\.cache\.|Editor|Admin/;
+
+  if (location.hostname === OLD_HOST) {
+    var data = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (key && key.indexOf("gradway.") === 0 && !SKIP.test(key)) data[key] = localStorage.getItem(key);
+      }
+    } catch (e) { /* storage blocked: just move */ }
+    var page = location.pathname.replace(/^\/main\/?/, "/");
+    if (page === "/index.html") page = "/";
+    var target = page + location.search + location.hash;
+    var hasData = false;
+    for (var k in data) { hasData = true; break; }
+    location.replace(NEW_SITE + (hasData
+      ? page + location.search + MARK + encodeURIComponent(JSON.stringify({ to: location.hash, d: data }))
+      : target));
+    return;
+  }
+
+  if (location.hash.indexOf(MARK) !== 0) return;
+  var moved = null;
+  try { moved = JSON.parse(decodeURIComponent(location.hash.slice(MARK.length))); } catch (e) { /* damaged link */ }
+  if (moved && moved.d && typeof moved.d === "object") {
+    try {
+      for (var name in moved.d) {
+        if (name.indexOf("gradway.") !== 0 || SKIP.test(name) || typeof moved.d[name] !== "string") continue;
+        if (localStorage.getItem(name) == null) localStorage.setItem(name, moved.d[name]);
+      }
+      localStorage.setItem("gradway.movedFrom", JSON.stringify(OLD_HOST));
+    } catch (e) { /* private browsing: start fresh */ }
+  }
+  var to = moved && typeof moved.to === "string" && moved.to.charAt(0) === "#" ? moved.to : "";
+  try { history.replaceState(null, "", location.pathname + location.search + to); } catch (e) { location.hash = to; }
+})();
   </script>
   <style>body{font:16px system-ui,sans-serif;background:#0d1322;color:#f4efe6;display:grid;place-items:center;min-height:100vh;margin:0;padding:0 16px}a{color:#e8b75a}</style>
 </head>
 <body>
-  <p>GradWay has moved. <a id="go" href="https://gradway.pages.dev/">Continue to GradWay</a></p>
-  <script>document.getElementById("go").href = NEW_SITE + location.hash;</script>
+  <p>GradWay has moved to <a href="https://campus.gradwayapp.com/">campus.gradwayapp.com</a>.</p>
 </body>
 </html>

@@ -9,4 +9,4 @@ database_id = "PASTE-THE-ID-FROM-wrangler-d1-create"
 
 [vars]
 # Where the GradWay site lives (for browser access rules). Add your own domain if you use one.
-ALLOWED_ORIGINS = "https://gradwayapp.github.io,https://gradway.pages.dev,https://gradwayapp.com,https://www.gradwayapp.com"
+ALLOWED_ORIGINS = "https://campus.gradwayapp.com,https://gradwayapp.github.io,https://gradway.pages.dev,https://gradwayapp.com,https://www.gradwayapp.com"

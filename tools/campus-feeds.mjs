@@ -17,7 +17,7 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { normalizeCampus } from "../js/data.js";
 
-const UA = "Mozilla/5.0 (compatible; GradWay campus feed; +https://gradwayapp.github.io/main/)";
+const UA = "Mozilla/5.0 (compatible; GradWay campus feed; +https://campus.gradwayapp.com/)";
 const NEWS_COUNT = 8, GAME_COUNT = 16, EVENT_COUNT = 12, EVENT_DAYS = 8;
 
 // MARK: - RSS and Atom

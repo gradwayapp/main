@@ -279,20 +279,20 @@ const menuButton = b => b.menu === "share" ? `<span class="m-bbtn" data-t="menu"
 /** GradWay open in a phone browser. o: menu (show its menu), sub (Samsung's second menu), dialog, ios */
 function browserScreen(id, o = {}) {
   const b = BROWSERS[id];
-  const urlBar = `<div class="m-bbar"><span class="m-burl">${I("shield")} gradwayapp.github.io/main</span>${b.place === "top" ? menuButton(b) : ""}</div>`;
+  const urlBar = `<div class="m-bbar"><span class="m-burl">${I("shield")} campus.gradwayapp.com</span>${b.place === "top" ? menuButton(b) : ""}</div>`;
   const toolbar = b.place === "bottom" ? `<div class="m-btool"><span>${I("chevronLeft")}</span><span>${I("chevronRight")}</span>${b.ios ? menuButton(b) : "<span>" + I("plus") + "</span>"}<span class="m-btabs">2</span>${b.ios ? `<span class="m-bbtn"><span class="m-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>` : menuButton(b)}</div>` : "";
   const list = (items, add) => items.map(x => `<div class="m-bitem ${x === add ? "is-target" : ""}" ${x === add ? 'data-t="add"' : ""}>${h(x)}</div>`).join("");
   const menu = !o.menu ? "" : b.place === "top" && !b.ios
     ? `<div class="m-scrim light"></div><div class="m-bmenu">${list(b.items, b.add)}</div>`
-    : `<div class="m-scrim light"></div><div class="m-bsheet">${b.ios ? `<p class="m-bsheet-title">gradwayapp.github.io</p>` : ""}${list(o.sub ? b.sub : b.items, o.sub ? b.subAdd : b.add)}</div>`;
+    : `<div class="m-scrim light"></div><div class="m-bsheet">${b.ios ? `<p class="m-bsheet-title">campus.gradwayapp.com</p>` : ""}${list(o.sub ? b.sub : b.items, o.sub ? b.subAdd : b.add)}</div>`;
   const icon192 = `<img class="m-appicon" src="icons/icon-192.png" alt="">`;
   const dialog = !o.dialog ? "" : b.ios
     ? `<div class="m-iosadd"><div class="m-iosadd-bar"><span>Cancel</span><b>Add to Home Screen</b><span class="m-iosadd-add" data-t="confirm">Add</span></div>
-        <div class="m-iosadd-card">${icon192}<span><b>GradWay</b><small>gradwayapp.github.io</small></span></div>
+        <div class="m-iosadd-card">${icon192}<span><b>GradWay</b><small>campus.gradwayapp.com</small></span></div>
         <div class="m-iosadd-card m-iosadd-row"><span>Open as Web App</span><span class="m-switch is-on"></span></div></div>`
     : `<div class="m-scrim"></div><div class="m-bdialog">
         <p class="m-bdialog-title">${id === "chrome" ? "Add to home screen" : id === "edge" ? "Install app" : "Add to home screen"}</p>
-        <div class="m-bdialog-app">${icon192}<span><b>GradWay</b><small>gradwayapp.github.io</small></span></div>
+        <div class="m-bdialog-app">${icon192}<span><b>GradWay</b><small>campus.gradwayapp.com</small></span></div>
         ${id === "chrome" ? `<div class="m-bitem is-target" data-t="confirm">${I("install")} Install</div><div class="m-bitem">${I("plus")} Create shortcut</div>`
           : `<div class="m-bdialog-btns"><span>Cancel</span><span class="m-bdialog-ok" data-t="confirm">${id === "edge" ? "Install" : "Add"}</span></div>`}
       </div>`;

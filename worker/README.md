@@ -41,7 +41,7 @@ or search seen fewer than 10 times.
 
 ## Give a university its dashboard
 
-Send them: `https://gradwayapp.github.io/main/insights.html?campus=mississippi-state-university&key=THEIR-KEY`
+Send them: `https://campus.gradwayapp.com/insights.html?campus=mississippi-state-university&key=THEIR-KEY`
 
 The key only opens that campus. Without a key (or before there's data) the page shows sample data,
 which is what you show in sales meetings.

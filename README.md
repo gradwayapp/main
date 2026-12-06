@@ -93,7 +93,7 @@ and publishes the minified copy. It's free, and it's the same Cloudflare account
 4. After a minute the site is live at `https://<project-name>.pages.dev` (for example `gradway.pages.dev`).
    Every push to the repository (including alerts saved in `alerts-editor.html`) republishes it within about a minute.
 5. Test it there: pick a campus, search, route, open the walkthrough.
-6. Custom domain (optional): the project's **Custom domains → Set up a domain**, for example `app.gradwayapp.com`.
+6. Custom domain (optional): the project's **Custom domains → Set up a domain**, for example `campus.gradwayapp.com` (GradWay's own).
 7. If Campus Insights is set up, add the new address(es) to `ALLOWED_ORIGINS` in `worker/wrangler.toml`
    and run `npx wrangler deploy` again; also update the dashboard links you've sent (worker/README.md).
 8. Keep the old link working, then make the code private:
@@ -102,7 +102,8 @@ and publishes the minified copy. It's free, and it's the same Cloudflare account
    - Make it private: Settings → General → Danger Zone → **Change visibility → Private**.
    - Create a new **public** repository named `main` holding only `tools/github-pages-redirect/index.html`
      (as `index.html`; set the address inside first) and turn on GitHub Pages for it. Old links, QR codes and
-     posts pointing to `gradwayapp.github.io/main/` then forward to the new site, including campus links.
+     posts pointing to `gradwayapp.github.io/main/` then forward to the new site, including campus links,
+     and carry each visitor's saved settings along (the same code as `js/move.js`, which does this today).
 
 Response headers for Cloudflare are in `_headers`: no framing by other sites, no AI-training tag, and the
 offline worker always rechecked. `robots.txt` turns away AI-training crawlers while allowing search engines.

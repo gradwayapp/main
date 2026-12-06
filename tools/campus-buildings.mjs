@@ -33,7 +33,7 @@ async function overpass(body) {
   for (let round = 0; round < 2; round++) for (const url of servers) {
     try {
       const r = await fetch(url, { method: "POST", body: "data=" + encodeURIComponent(body), signal: AbortSignal.timeout(120_000),
-        headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "GradWay campus setup (+https://gradwayapp.github.io/main/)" } });
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "GradWay campus setup (+https://campus.gradwayapp.com/)" } });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return await r.json();
     } catch (e) { last = e; console.warn(`${new URL(url).host}: ${e.message}`); await new Promise(res => setTimeout(res, 15_000)); }
