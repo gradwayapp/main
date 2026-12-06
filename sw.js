@@ -2,7 +2,7 @@
 // online (like the iPhone app) and falls back to the last copy offline.
 // Map tiles and searches are never cached here.
 
-const VERSION = "gradway-web-v96";
+const VERSION = "gradway-web-v97";
 const SHELL = [
   "./",
   "index.html",
@@ -39,7 +39,6 @@ const SHELL = [
   "university.html",
   "css/university.css",
   "js/university.js",
-  "js/data.js",
   "js/schedule-import.js",
   "js/alerts.js",
   "js/reminders.js",
@@ -69,7 +68,11 @@ const SHELL = [
 ];
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  // One file at a time: a single missing or renamed file must never stop the offline helper from installing
+  // (cache.addAll rejects the whole list, which once left notifications and offline mode off for everyone).
+  event.waitUntil(caches.open(VERSION)
+    .then(cache => Promise.allSettled([...new Set(SHELL)].map(file => cache.add(file))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", event => {
