@@ -113,10 +113,41 @@ export function mergedStories(feed, limit = 12) {
     .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)).slice(0, limit);
 }
 
-/** Recent results from the last 3 days, then games in the next 7, for the dashboard. */
-export function headlineGames(feed, now = Date.now()) {
-  const recent = (feed?.recent || []).filter(g => now - Date.parse(g.start) < 3 * 86_400_000).slice(0, 2).map(g => ["recent", g]);
-  const upcoming = (feed?.upcoming || []).filter(g => Date.parse(g.start) - now < 7 * 86_400_000).slice(0, 3).map(g => ["upcoming", g]);
+// MARK: - Your teams
+
+/** The sports in a feed, most games first ("Football", "Women's Basketball", …). */
+export function sportsIn(feed) {
+  const counts = new Map();
+  for (const g of [...(feed?.recent || []), ...(feed?.upcoming || [])]) if (g.sport) counts.set(g.sport, (counts.get(g.sport) || 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([sport]) => sport);
+}
+const sameSport = (a, b) => String(a || "").toLowerCase().replace(/[^a-z]/g, "") === String(b || "").toLowerCase().replace(/[^a-z]/g, "");
+export const isTeam = (game, teams) => (teams || []).some(t => sameSport(t, game.sport));
+
+/** With teams picked: only their games when any are on (else everything); without: everything. */
+export function forTeams(games, teams) {
+  if (!teams?.length) return games;
+  const mine = games.filter(g => isTeam(g, teams));
+  return mine.length ? mine : games;
+}
+
+export function teamsPickerHTML(feed, teams) {
+  const sports = sportsIn(feed);
+  if (sports.length < 2) return "";
+  return `<section class="card glass teams-card" id="teams">
+    <p class="card-title">Your teams</p>
+    <p class="muted small">${teams?.length ? "Their scores come first, and game day follows them." : "Pick the teams you follow. Their scores come first, and game day follows them."}</p>
+    <div class="chips wrap teams-chips">${sports.map(sport => {
+      const on = (teams || []).some(t => sameSport(t, sport));
+      return `<button type="button" class="chip team-chip ${on ? "is-on" : ""}" data-action="toggle-team" data-sport="${h(sport)}" aria-pressed="${on}">${on ? icon("checkmark") : ""}${h(sport)}</button>`;
+    }).join("")}</div>
+  </section>`;
+}
+
+/** Recent results from the last 3 days, then games in the next 7, for the dashboard (your teams' first). */
+export function headlineGames(feed, now = Date.now(), teams = []) {
+  const recent = forTeams((feed?.recent || []).filter(g => now - Date.parse(g.start) < 3 * 86_400_000), teams).slice(0, 2).map(g => ["recent", g]);
+  const upcoming = forTeams((feed?.upcoming || []).filter(g => Date.parse(g.start) - now < 7 * 86_400_000), teams).slice(0, 3).map(g => ["upcoming", g]);
   return [...recent, ...upcoming].slice(0, 4);
 }
 
@@ -125,7 +156,7 @@ function hostOf(url) { try { return new URL(url).hostname.replace(/^www\./, "");
 // MARK: - Dashboard card
 
 /** The dashboard's Campus feed section body. `feed` undefined = still loading; null = no feed file. */
-export function feedCardHTML(campus, feed) {
+export function feedCardHTML(campus, feed, teams = []) {
   const newsLink = campus.links.news;
   const fallback = newsLink ? `<a class="card news-card" href="${h(newsLink)}" target="_blank" rel="noopener">
       <span class="eyebrow accent">Campus News</span>
@@ -136,12 +167,13 @@ export function feedCardHTML(campus, feed) {
   if (!feed) return feed === undefined ? `<div class="feed-loading card glass" aria-busy="true"><span class="skeleton-line"></span><span class="skeleton-line short"></span></div>` : (fallback || socialChips ? `${fallback}${socialChips}` : "");
 
   const stories = mergedStories(feed, 3);
-  const games = headlineGames(feed);
+  const games = headlineGames(feed, Date.now(), teams);
   if (!stories.length && !games.length) return `${fallback}${socialChips}`;
   const [top, ...rest] = stories;
   const topImage = safeURL(top?.image);
   return `
-    ${games.length ? `<div class="game-strip scroller" role="list" aria-label="Scores and games">${games.map(([kind, g]) => `<div role="listitem">${gameCard(g, kind)}</div>`).join("")}</div>` : ""}
+    ${games.length ? `<div class="game-strip scroller" role="list" aria-label="Scores and games">${games.map(([kind, g]) => `<div role="listitem">${gameCard(g, kind)}</div>`).join("")}</div>
+      ${sportsIn(feed).length > 1 ? `<a class="teams-link" href="#/feed?tab=athletics">${icon("star")}${teams.length ? `Your teams: ${h(teams.slice(0, 2).join(", "))}${teams.length > 2 ? ` +${teams.length - 2}` : ""} · Edit` : "Pick your teams"}</a>` : ""}` : ""}
     ${top ? `<a class="card news-card feed-top ${topImage ? "has-image" : ""}" href="${h(top.link)}" target="_blank" rel="noopener">
       ${topImage ? `<img class="feed-top-img" src="${h(topImage)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('has-image');this.remove()">` : ""}
       <span class="feed-top-text">
@@ -166,7 +198,7 @@ export function socialList(campus) {
 
 export const FEED_TABS = [["all", "All"], ["news", "News"], ["athletics", "Athletics"], ["events", "Events"], ["social", "Social"]];
 
-export function feedPageHTML({ campus, feed, tab, allowEmbeds, privacyURL }) {
+export function feedPageHTML({ campus, feed, tab, allowEmbeds, privacyURL, teams = [] }) {
   const socials = socialList(campus);
   const tabs = FEED_TABS.filter(([key]) => (key !== "social" || socials.length) && (key !== "events" || feed === undefined || upcomingEvents(feed).length));
   if (!tabs.some(([key]) => key === tab)) tab = "all";
@@ -179,7 +211,7 @@ export function feedPageHTML({ campus, feed, tab, allowEmbeds, privacyURL }) {
 
   const parts = [];
   const games = section => {
-    const recent = (feed?.recent || []).slice(0, 4), upcoming = (feed?.upcoming || []).slice(0, 4);
+    const recent = forTeams(feed?.recent || [], teams).slice(0, 4), upcoming = forTeams(feed?.upcoming || [], teams).slice(0, 4);
     if (!recent.length && !upcoming.length) return "";
     return `<section class="section"><h2 class="section-title">${section}</h2>
       ${recent.length ? `<p class="feed-sub">Recent results</p><div class="game-grid">${recent.map(g => gameCard(g, "recent")).join("")}</div>` : ""}
@@ -197,7 +229,8 @@ export function feedPageHTML({ campus, feed, tab, allowEmbeds, privacyURL }) {
   } else if (tab === "news") {
     parts.push(list("", (feed?.news || []).map(x => ({ ...x, source: "news" }))));
   } else if (tab === "athletics") {
-    parts.push(games("Scores"));
+    parts.push(teamsPickerHTML(feed, teams));
+    parts.push(games(teams.length ? "Your teams" : "Scores"));
     parts.push(list("Stories", (feed?.athletics || []).map(x => ({ ...x, source: "athletics" }))));
     if (campus.links.sports) parts.push(`<a class="btn btn-glass btn-block" href="${h(campus.links.sports)}" target="_blank" rel="noopener">${icon("sports")} Schedules and tickets</a>`);
   } else {
@@ -313,13 +346,14 @@ function homeCity(feed) {
  * Football counts wherever it's played (a championship in Atlanta is still game day); other
  * marquee sports only at home on campus.
  */
-export function gameDay(feed, now = new Date()) {
+export function gameDay(feed, now = new Date(), teams = []) {
   const today = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
   const home = homeCity(feed);
   const onCampus = g => g.home && (!home || !g.location || g.location === home);
   const games = [...(feed?.recent || []), ...(feed?.upcoming || [])]
-    .filter(g => !g.allDay && MARQUEE.test(g.sport || "") && today(gameDate(g)) === today(now))
-    .filter(g => /football/i.test(g.sport) || onCampus(g));
+    .filter(g => !g.allDay && (teams.length ? isTeam(g, teams) : MARQUEE.test(g.sport || "")) && today(gameDate(g)) === today(now))
+    // Picked teams: their games, home or away (on campus for non-football). Otherwise the big sports.
+    .filter(g => (teams.length ? isTeam(g, teams) : true) && (/football/i.test(g.sport) || onCampus(g) || (teams.length && isTeam(g, teams) && g.home)));
   if (!games.length) return null;
   const rank = g => (/football/i.test(g.sport) ? 0 : 1);
   const game = games.sort((a, b) => rank(a) - rank(b) || gameDate(a) - gameDate(b))[0];
@@ -336,8 +370,8 @@ export function countdown(startISO, verb, now = Date.now()) {
 }
 
 /** The game day banner for the top of the dashboard ("" on other days). */
-export function gameDayHTML(campus, feed, parkingInfo, now = new Date()) {
-  const day = gameDay(feed, now);
+export function gameDayHTML(campus, feed, parkingInfo, now = new Date(), teams = []) {
+  const day = gameDay(feed, now, teams);
   if (!day) return "";
   const { game, state, onCampus } = day;
   const verb = startVerb(game.sport);

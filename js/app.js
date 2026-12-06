@@ -938,25 +938,28 @@ function renderDashboard() {
   const buildingCount = campus.buildings.length;
 
   view.innerHTML = `
-    <header class="dash-header">
-      ${badge(campus)}
-      <div class="dash-titles">
-        <p class="eyebrow accent">GradWay</p>
-        <h1 class="campus-name">${h(campus.name)}</h1>
+    <div class="dash-hero">
+      ${dashHeroBackground(campus)}
+      <header class="dash-header">
+        ${badge(campus)}
+        <div class="dash-titles">
+          <p class="eyebrow accent">GradWay</p>
+          <h1 class="campus-name">${h(campus.name)}</h1>
+        </div>
+        ${themeButton()}
+      </header>
+      <div class="header-actions">
+        <button class="pill" data-action="mode">${icon(visitor ? "visitor" : "student")} ${visitor ? "Visiting" : "Student"}</button>
+        <a class="pill" href="#/campuses">${icon("swap")} Change campus</a>
+        <span class="pill weather-pill" id="weather-pill" hidden></span>
       </div>
-      ${themeButton()}
-    </header>
-    <div class="header-actions">
-      <button class="pill" data-action="mode">${icon(visitor ? "visitor" : "student")} ${visitor ? "Visiting" : "Student"}</button>
-      <a class="pill" href="#/campuses">${icon("swap")} Change campus</a>
-      <span class="pill weather-pill" id="weather-pill" hidden></span>
     </div>
 
     ${greetingHTML({ name: store.firstName, visitor, campusName: campus.name, summary: daySummary(store.classes, new Date(), { minutesOf, formatTime }).text, editIcon: icon("pencil") })}
 
     <div class="alerts" id="campus-alerts" aria-live="polite"></div>
 
-    <div id="gameday-slot">${config.feedsURL ? gameDayHTML(campus, feedNow(campus), parkingNow(campus.name)) : ""}</div>
+    <div id="gameday-slot">${config.feedsURL ? gameDayHTML(campus, feedNow(campus), parkingNow(campus.name), new Date(), teamsHere(campus)) : ""}</div>
 
     ${recapCard()}
 
@@ -1028,7 +1031,7 @@ function campusFeedSection(campus) {
   if (!config.feedsURL) return section("News", feedCardHTML(campus, null));
   const events = eventsStripHTML(feedNow(campus));
   return `<section class="section"><div class="section-head"><h2 class="section-title">Campus feed</h2><a class="section-link" href="#/feed">See all</a></div>
-    <div id="feed-slot" class="feed-slot">${feedCardHTML(campus, feedNow(campus))}</div></section>
+    <div id="feed-slot" class="feed-slot">${feedCardHTML(campus, feedNow(campus), teamsHere(campus))}</div></section>
     <section class="section" id="events-section" ${events ? "" : "hidden"}><h2 class="section-title">This week on campus</h2>
     <div id="events-slot" class="feed-slot">${events}</div></section>`;
 }
@@ -1039,7 +1042,7 @@ function fillCampusFeed(campus) {
   loadFeed(config, campus).then(feed => {
     const slot = $("#feed-slot");
     if (!slot || state.campus?.name !== campus.name) return;
-    const html = feedCardHTML(campus, feed);
+    const html = feedCardHTML(campus, feed, teamsHere(campus));
     if (slot.dataset.shown !== html) { slot.innerHTML = html; slot.dataset.shown = html; }
     if (!html.trim()) slot.closest(".section")?.remove();
     const events = eventsStripHTML(feed), eventsSlot = $("#events-slot");
@@ -1049,6 +1052,30 @@ function fillCampusFeed(campus) {
 }
 
 // MARK: - Your day, Your spots, weekly recap (js/personal.js)
+
+// MARK: - Dashboard header photo
+
+/** A real campus photo (not missing, and not GradWay's own icon standing in as a placeholder). */
+function campusPhoto(campus) {
+  const url = campus.photoURL;
+  if (!url || /gradwayapp\.github\.io|\/icons?\/|icon-\d+\.png|logo/i.test(url)) return null;
+  return url;
+}
+
+/**
+ * Behind the dashboard header: the campus photo with a slow drift, or, when there's no photo (or it
+ * won't load), artwork made from the school's colors and initials. Both fade into the page.
+ */
+function dashHeroBackground(campus) {
+  const photo = campusPhoto(campus);
+  return `<div class="dash-hero-bg" aria-hidden="true">
+    <span class="dash-art"><span class="dash-art-glow"></span><span class="dash-art-stripes"></span><span class="dash-art-mark">${h(campus.initials || "")}</span></span>
+    ${photo ? `<img class="dash-photo" src="${h(photo)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+    <span class="dash-scrim"></span>
+  </div>`;
+}
+
+const teamsHere = (campus = state.campus) => store.teams[campus?.name] || [];
 
 function spotsHere(campus = state.campus) { return store.savedSpots.filter(s => s.campus === campus?.name); }
 const isSaved = item => item && store.savedSpots.some(s => s.id === spotId(item));
@@ -1100,7 +1127,7 @@ let gameDayTimer = 0;
 function fillGameDay(campus, feed) {
   const slot = $("#gameday-slot");
   if (!slot) return;
-  const html = gameDayHTML(campus, feed, parkingNow(campus.name));
+  const html = gameDayHTML(campus, feed, parkingNow(campus.name), new Date(), teamsHere(campus));
   if (slot.dataset.shown !== html) { slot.innerHTML = html; slot.dataset.shown = html; }
   clearInterval(gameDayTimer);
   if (!html) return;
@@ -1118,7 +1145,7 @@ function renderFeed() {
   const campus = state.campus;
   const tab = parseRoute().params.get("tab") || "all";
   const draw = feed => {
-    view.innerHTML = feedPageHTML({ campus, feed, tab, allowEmbeds: store.socialEmbeds, privacyURL: config.privacyURL }) + footer();
+    view.innerHTML = feedPageHTML({ campus, feed, tab, allowEmbeds: store.socialEmbeds, privacyURL: config.privacyURL, teams: teamsHere(campus) }) + footer();
     if (store.socialEmbeds) mountEmbeds(view);
   };
   draw(feedNow(campus));
@@ -4512,6 +4539,17 @@ function onClick(event) {
       break;
     }
     case "save-spot": toggleSaved(state.selected); break;
+    case "toggle-team": {
+      const sport = target.dataset.sport, name = state.campus.name;
+      const mine = teamsHere();
+      const on = mine.includes(sport);
+      store.teams = { ...store.teams, [name]: on ? mine.filter(t => t !== sport) : [...mine, sport] };
+      trackEvent("team", on ? "remove" : "add", sport);
+      const y = scrollY;
+      rerender();
+      scrollTo(0, y);
+      break;
+    }
     case "greet-name": {
       const form = $("[data-form=greet-name]");
       if (form) { form.hidden = !form.hidden; if (!form.hidden) form.elements.name.focus(); }

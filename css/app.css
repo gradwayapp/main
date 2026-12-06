@@ -2401,3 +2401,38 @@ html[data-theme="light"] .save-spot.is-saved { color: #b07a1c; }
 .recap-bar > span { width: 100%; max-width: 26px; border-radius: 6px 6px 3px 3px; background: var(--glass-strong); }
 .recap-bar > span.has { background: linear-gradient(180deg, var(--gold), rgb(var(--campus-rgb))); }
 .recap-bar i { font-style: normal; font-size: 11px; color: var(--muted); font-weight: 600; }
+
+/* MARK: Your teams */
+.teams-link { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 13.5px; font-weight: 600; color: var(--muted); text-decoration: none; padding-block: 2px; }
+.teams-link .icon { width: 15px; height: 15px; color: var(--gold); }
+.teams-card { display: flex; flex-direction: column; gap: 6px; }
+.teams-card p { margin: 0; }
+.teams-chips { margin-top: 6px; }
+.team-chip { cursor: pointer; }
+.team-chip .icon { width: 15px; height: 15px; }
+.team-chip.is-on { background: var(--gold); color: #1a1420; border-color: transparent; }
+html[data-theme="light"] .team-chip.is-on { background: #e4b463; }
+
+/* MARK: Dashboard header photo (or campus-color artwork) */
+.dash-hero { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 14px; padding-bottom: 34px; margin-bottom: -18px; }
+.dash-hero-bg { position: absolute; z-index: -1; pointer-events: none; overflow: hidden;
+  top: calc(-1 * (var(--safe-top) + 20px)); bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); }
+.dash-art, .dash-photo, .dash-scrim { position: absolute; inset: 0; }
+.dash-art { background: linear-gradient(155deg, rgb(var(--campus-rgb)) 0%, rgb(var(--campus-rgb) / .78) 55%, #0b1020 125%); overflow: hidden; }
+.dash-art-glow { position: absolute; width: 90vw; height: 90vw; max-width: 620px; max-height: 620px; right: -25vw; top: -45vw; border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 65%); opacity: .38; }
+.dash-art-stripes { position: absolute; inset: -20%; opacity: .1; transform: rotate(-12deg);
+  background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 22px); }
+.dash-art-mark { position: absolute; right: -2vw; bottom: 26px; font: 700 clamp(120px, 36vw, 220px)/.8 var(--display); letter-spacing: -.04em;
+  color: #fff; opacity: .09; white-space: nowrap; }
+.dash-photo { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center 40%; transform-origin: 60% 40%;
+  animation: dash-drift 28s ease-in-out infinite alternate; }
+@keyframes dash-drift { from { transform: scale(1.04); } to { transform: scale(1.14) translate(-1.5%, 1%); } }
+.dash-scrim { background: linear-gradient(180deg, rgb(8 10 18 / .58) 0%, rgb(8 10 18 / .4) 55%, rgb(8 10 18 / .1) 80%, var(--bg-top) 100%); }
+.dash-hero .campus-name { color: #fff; text-shadow: 0 2px 14px rgb(0 0 0 / .45); }
+.dash-hero .eyebrow.accent { color: #ffd98f; text-shadow: 0 1px 8px rgb(0 0 0 / .5); }
+.dash-hero .badge { box-shadow: 0 0 0 3px rgb(255 255 255 / .85), 0 6px 18px rgb(0 0 0 / .35); }
+.dash-hero .pill { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+html[data-theme="light"] .dash-scrim { background: linear-gradient(180deg, rgb(8 10 18 / .5) 0%, rgb(8 10 18 / .32) 55%, rgb(8 10 18 / .06) 80%, var(--bg-top) 100%); }
+html[data-theme="light"] .dash-hero .eyebrow.accent { color: #ffd98f; }
+@media (prefers-reduced-motion: reduce) { .dash-photo { animation: none; transform: scale(1.04); } }

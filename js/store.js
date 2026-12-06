@@ -79,6 +79,10 @@ export const store = {
   set traffic(value) { write("traffic", Boolean(value)); },
 
   /** Map details turned on, e.g. ["phones", "bus"]. */
+  /** Pick your teams: sports followed, per campus ({ "Campus name": ["Football", "Women's Basketball"] }). */
+  get teams() { return read("teams", {}); },
+  set teams(value) { write("teams", value || {}); },
+
   /** "Your day" greeting: the first name the person chose to give (optional). */
   get firstName() { return read("firstName", ""); },
   set firstName(value) { write("firstName", String(value || "").trim().slice(0, 24)); },
