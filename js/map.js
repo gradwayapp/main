@@ -30,6 +30,18 @@ const ROUTE_COLORS = {
   streets:   { casing: "#ffffff", walk: "#1a73d9", drive: "#c27c0e", bike: "#13893f", straight: "#6b7a8c" }
 };
 
+
+/** Distance left beside a moving walker (route preview, campus tours): "0.8 mi" … "250 ft" … "Arrived". */
+function distanceLeftText(m) {
+  return m < 3 ? "Arrived" : m >= 160.9 ? `${(m / 1609.34).toFixed(1)} mi` : `${Math.max(10, Math.round(m * 3.28084 / 10) * 10)} ft`;
+}
+function distancePill(head) {
+  const pill = document.createElement("span");
+  pill.className = "preview-left";
+  head.append(pill);
+  return m => { const text = distanceLeftText(m); if (pill.textContent !== text) pill.textContent = text; };
+}
+
 export class CampusMap {
   constructor(container, config, { look = "dark" } = {}) {
     this.initialLook = MAP_STYLES.includes(look) ? look : "dark";
@@ -742,11 +754,7 @@ export class CampusMap {
       ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16.5V12l1.8-4.6A2 2 0 0 1 8.7 6h6.6a2 2 0 0 1 1.9 1.4L19 12v4.5"/><path d="M4 12h16v4.5H4z"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m9 21 2.5-6.5L14 17v4"/><path d="m11.5 14.5-1-5.5 4 1.5 2.5 3"/><path d="M10.5 9 7 11v3"/></svg>';
     // Distance left, counting down beside the walker as the preview moves: "0.8 mi" … "250 ft" … "Arrived".
-    const left = document.createElement("span");
-    left.className = "preview-left";
-    head.append(left);
-    const leftText = m => (m < 3 ? "Arrived" : m >= 160.9 ? `${(m / 1609.34).toFixed(1)} mi` : `${Math.max(10, Math.round(m * 3.28084 / 10) * 10)} ft`);
-    const showLeft = m => { const text = leftText(m); if (left.textContent !== text) left.textContent = text; };
+    const showLeft = distancePill(head);
     showLeft(total);
     this.previewHead = new window.maplibregl.Marker({ element: head, pitchAlignment: "viewport" }).setLngLat(coords[0]).addTo(map);
 
@@ -1045,6 +1053,8 @@ export class CampusMap {
     head.innerHTML = driving
       ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16.5V12l1.8-4.6A2 2 0 0 1 8.7 6h6.6a2 2 0 0 1 1.9 1.4L19 12v4.5"/><path d="M4 12h16v4.5a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1V15h-9v1.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m9 21 2.5-6.5L14 17v4"/><path d="m11.5 14.5-1-5.5 4 1.5 2.5 3"/><path d="M10.5 9 7 11v3"/></svg>';
+    // Distance left to the next stop, counting down beside the walker; "Arrived" at each stop.
+    const showLeft = distancePill(head);
     const legFor = i => (legs[i]?.length > 1 ? legs[i] : [[stops[i].lng, stops[i].lat], [stops[i + 1].lng, stops[i + 1].lat]]);
     let heading = stops.length > 1 ? bearing([stops[0].lng, stops[0].lat], legFor(0)[Math.min(1, legFor(0).length - 1)]) : 0;
 
@@ -1087,6 +1097,7 @@ export class CampusMap {
         const z = Math.min(1, t / 0.25);
         map.jumpTo({ center: at, bearing: heading, pitch, zoom: zoomFrom + (zoomTo - zoomFrom) * (z * z * (3 - 2 * z)) });
         this.tourHead?.setLngLat(at);
+        showLeft(total - d);
         setDone([...done, [...coords.slice(0, k), at]]);
         if (t < 1) this.tourFrame = requestAnimationFrame(frame);
         else { done.push(coords); setDone(done); resolve(true); }
@@ -1099,6 +1110,7 @@ export class CampusMap {
       onStop?.(0);
       map.easeTo({ center: [stops[0].lng, stops[0].lat], zoom: zoomFor(stops.length > 1 ? lengthOf(legFor(0)) : 0), pitch, bearing: heading, duration: reduce ? 0 : 1200 });
       await wait(reduce ? 1800 : 2600);
+      if (stops.length > 1) showLeft(lengthOf(legFor(0)));
       if (!reduce && alive()) this.tourHead = new window.maplibregl.Marker({ element: head, pitchAlignment: "viewport" }).setLngLat([stops[0].lng, stops[0].lat]).addTo(map);
       for (let i = 0; i < stops.length - 1 && alive(); i++) {
         const coords = legFor(i);
