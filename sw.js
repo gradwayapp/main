@@ -2,7 +2,7 @@
 // online (like the iPhone app) and falls back to the last copy offline.
 // Map tiles and searches are never cached here.
 
-const VERSION = "gradway-web-v98";
+const VERSION = "gradway-web-v99";
 const SHELL = [
   "./",
   "index.html",
@@ -67,11 +67,24 @@ const SHELL = [
   "icons/icon-512.png"
 ];
 
+// Cloudflare Pages serves privacy.html at /privacy (it redirects the .html address). Browsers refuse a page
+// handed over from a redirect, so saved copies are rebuilt as plain responses, kept under both addresses.
+const plain = async response => response.redirected
+  ? new Response(await response.blob(), { status: response.status, statusText: response.statusText, headers: response.headers })
+  : response;
+async function save(cache, key, response) {
+  if (!response.ok) return;
+  const copy = await plain(response.clone());
+  await cache.put(key, copy.clone());
+  if (response.redirected) await cache.put(response.url, copy);
+}
+
 self.addEventListener("install", event => {
   // One file at a time: a single missing or renamed file must never stop the offline helper from installing
   // (cache.addAll rejects the whole list, which once left notifications and offline mode off for everyone).
   event.waitUntil(caches.open(VERSION)
-    .then(cache => Promise.allSettled([...new Set(SHELL)].map(file => cache.add(file))))
+    .then(cache => Promise.allSettled([...new Set(SHELL)].map(file =>
+      fetch(file, { cache: "no-cache" }).then(response => save(cache, new URL(file, self.location).href, response)))))
     .then(() => self.skipWaiting()));
 });
 
@@ -112,22 +125,30 @@ self.addEventListener("fetch", event => {
 
   // App files: the newest version from the network, the saved copy when offline.
   // (Network first, so a new deploy shows up on the next load, not the one after.)
-  if (url.origin === self.location.origin) {
-    // Ask the server whether each file changed (no-cache) instead of trusting the browser's
-    // 10-minute copy, so a new upload never mixes old and new files.
-    const fresh = request.mode === "navigate" ? fetch(request.url, { cache: "no-cache", credentials: "same-origin" }) : fetch(request, { cache: "no-cache" });
-    event.respondWith(
-      fresh
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(VERSION).then(cache => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request).then(cached => cached || caches.match("index.html")))
-    );
+  if (request.mode === "navigate") {
+    event.respondWith((async () => {
+      try {
+        // Ask the server whether the page changed (no-cache) instead of trusting the browser's 10-minute copy.
+        const response = await fetch(request.url, { cache: "no-cache", credentials: "same-origin" });
+        caches.open(VERSION).then(cache => save(cache, request.url, response)).catch(() => {});
+        // Redirected (privacy.html → /privacy): send the browser to the new address instead of handing the page over.
+        return response.redirected ? Response.redirect(response.url, 302) : response;
+      } catch {
+        const cache = await caches.open(VERSION);
+        const clean = request.url.replace(/[?#].*$/, "");
+        return (await cache.match(clean)) || (await cache.match(clean + ".html")) || (await cache.match(new URL("index.html", self.location).href)) || Response.error();
+      }
+    })());
+    return;
   }
+  event.respondWith(
+    fetch(request, { cache: "no-cache" })
+      .then(response => {
+        caches.open(VERSION).then(cache => save(cache, request, response)).catch(() => {});
+        return response;
+      })
+      .catch(() => caches.match(request).then(cached => cached || Response.error()))
+  );
 });
 
 // A leave-by notification from GradWay's server, which arrives even when GradWay is closed.
