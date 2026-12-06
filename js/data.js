@@ -11,21 +11,33 @@ export async function loadCampuses(config) {
     { url: config.fallbackCampusDataURL, sample: true }
   ].filter(s => s.url);
 
+  const parse = json => {
+    const list = (json.Campuses || json.campuses || []).map(normalizeCampus).filter(Boolean);
+    if (!list.length) throw new Error("No campuses in file");
+    return list.sort((a, b) => a.name.localeCompare(b.name));
+  };
   for (const source of sources) {
+    // Before the bundled sample: the last live list this device loaded (offline, or the live file unreachable).
+    if (source.sample) {
+      try {
+        const saved = localStorage.getItem(SAVED_LIST);
+        if (saved) return { campuses: parse(JSON.parse(saved)), isSample: false, isSaved: true };
+      } catch { /* none saved, or unreadable */ }
+    }
     try {
       const response = await fetch(source.url, { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const json = await response.json();
-      const list = (json.Campuses || json.campuses || []).map(normalizeCampus).filter(Boolean);
-      if (!list.length) throw new Error("No campuses in file");
-      list.sort((a, b) => a.name.localeCompare(b.name));
-      return { campuses: list, isSample: source.sample };
+      const text = await response.text();
+      const campuses = parse(JSON.parse(text));
+      if (!source.sample) { try { localStorage.setItem(SAVED_LIST, text); } catch { /* full or blocked */ } }
+      return { campuses, isSample: source.sample };
     } catch (error) {
       console.warn(`GradWay: could not load ${source.url}:`, error);
     }
   }
   return { campuses: [], isSample: false };
 }
+const SAVED_LIST = "gradway.cache.campusList";
 
 function clean(value) {
   if (typeof value !== "string") return null;

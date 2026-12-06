@@ -2,7 +2,7 @@
 // online (like the iPhone app) and falls back to the last copy offline.
 // Map tiles and searches are never cached here.
 
-const VERSION = "gradway-web-v97";
+const VERSION = "gradway-web-v98";
 const SHELL = [
   "./",
   "index.html",
@@ -88,7 +88,12 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
 
-  // Campus list: network first, cached copy when offline.
+  // Requests to other sites (the campus list on github.io, map tiles, searches) go straight to the network:
+  // Safari can fail cross-site requests made from here, which once left iPhones on the sample campuses.
+  // The app keeps its own copy of the campus list for offline use (js/data.js).
+  if (url.origin !== self.location.origin) return;
+
+  // Campus list on this site (the bundled sample): network first, cached copy when offline.
   if (url.pathname.endsWith("campus.json")) {
     event.respondWith(
       fetch(request)
