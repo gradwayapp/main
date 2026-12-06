@@ -33,7 +33,7 @@ import { icon } from "./icons.js";
 import { greetingHTML, daySummary, weatherTip, spotFrom, spotId, weeklyRecap, recapHTML } from "./personal.js";
 import { rectOf, animateConfirmIn, animateConfirmOut, washFrom } from "./confirm-motion.js";
 import { forgetFeed, loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds, eventsStripHTML, gameDayHTML, tickCountdowns } from "./feed.js";
-import { qrSVG, qrPNG } from "./qr.js";
+import { qrSVG, qrPNG, qrCardPNG } from "./qr.js";
 import { warmParking, parkingNow, peakNow, garageFor, isParkingPlace } from "./parking.js";
 import { setupRewards, warmRewards, rewardsNow, rewardsCard, renderRewards, refreshMe, tripStarted, tripArrived, signedIn as rewardsSignedIn } from "./rewards.js";
 
@@ -1226,14 +1226,14 @@ function toggleSaved(item) {
   const btn = $(".save-spot");
   if (btn) { btn.classList.toggle("is-saved", !saved); btn.setAttribute("aria-pressed", String(!saved)); btn.setAttribute("aria-label", saved ? "Save to Your spots" : "Saved to Your spots. Tap to remove"); }
   // A note right in the card, under the name (not the map's status bar), that fades on its own.
-  const titles = $(".detail-titles");
-  if (titles) {
-    titles.querySelector(".save-note")?.remove();
+  const head = $(".detail-head");
+  if (head) {
+    document.querySelectorAll(".save-note").forEach(el => el.remove());
     const note = document.createElement("p");
     note.className = `save-note ${saved ? "" : "is-saved"}`;
     note.setAttribute("role", "status");
     note.innerHTML = `${icon("star")}<span>${saved ? "Removed from Your spots" : "Saved to Your spots on your dashboard"}</span>`;
-    titles.append(note);
+    head.after(note); // its own row under the title, full width, so it stays on one line
     setTimeout(() => { note.classList.add("is-leaving"); setTimeout(() => note.remove(), 400); }, 3200);
   }
   if (btn && !saved) btn.animate?.([{ transform: "scale(1)" }, { transform: "scale(1.35) rotate(-12deg)" }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.34,1.56,.64,1)" });
@@ -3096,7 +3096,7 @@ function buildLayersPanel() {
       ${Object.entries(DETAIL_LAYERS).filter(([, d]) => d.group === "Accessibility").map(([key, d]) => detailToggle(key, d, on)).join("")}
     </div>
     <p class="muted small layers-note">Details come from OpenStreetMap and may be incomplete on some campuses.</p>`;
-  for (const [key, text] of Object.entries(counts)) { const el = panel.querySelector(`[data-count="${key}"]`); if (el && key !== "classes") el.textContent = text; }
+  for (const [key, text] of Object.entries(counts)) { const el = panel.querySelector(`[data-count="${key}"]`); if (el && key !== "classes" && key !== "spots") el.textContent = text; } // those two are worked out fresh
   if (panel.dataset.wired) return;
   panel.dataset.wired = "1";
   panel.addEventListener("change", event => {
@@ -3428,7 +3428,8 @@ function shareDialog() {
       try { await navigator.share({ title: `Directions to ${item.name}`, text: `Directions to ${item.name} at ${state.campus.name}`, url }); trackEvent("share-link", state.campus.name, "share"); } catch { /* closed */ }
     }
     if (act === "png") {
-      const blob = await qrPNG(url, { caption: `Directions to ${item.name}` });
+      const mode = { walk: "Walking", bike: "Biking", drive: "Driving" }[state.shareOpts?.mode] || "";
+      const blob = await qrCardPNG(url, { destination: item.name, campus: state.campus.name, mode, campusColor: state.campus.theme || "#7a1f2b" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `gradway-directions-${String(item.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "place"}.png`;
@@ -3452,7 +3453,7 @@ function drawShare(message = "") {
   const modes = [["walk", "Walk", "walk"], ["bike", "Bike", "bike"], ["drive", "Drive", "car"]];
   dialog.innerHTML = `
     <div class="dialog-head"><h2 id="share-title" class="dialog-title">Share directions</h2>
-      <button type="button" class="icon-btn subtle" data-share-act="close" aria-label="Close">${icon("close")}</button></div>
+      <button type="button" class="icon-btn subtle" data-share-act="close" aria-label="Close" autofocus>${icon("close")}</button></div>
     <p class="muted share-to">To <b>${h(item.name)}</b>, ${h(state.campus.name)}</p>
     <fieldset class="share-modes"><legend class="sr-only">How they'll travel</legend>
       ${modes.map(([value, label, ic]) => `<label class="share-mode ${mode === value ? "is-on" : ""}" data-travel-look="${value}"><input type="radio" name="share-mode" value="${value}" ${mode === value ? "checked" : ""}>${icon(ic)}<span>${label}</span></label>`).join("")}
@@ -3828,9 +3829,17 @@ function showPlaceLine(item) {
 
 /** The route button's words: "See walking route", with how far away the person is when they're off campus. */
 function routeButtonLabel() {
-  const verb = { drive: "driving", bike: "biking", walk: "walking" }[travelMode()];
+  const mode = travelMode();
+  const verb = { drive: "driving", bike: "biking", walk: "walking" }[mode];
   if (state.userPosition && !nearCampus()) {
-    return `See ${verb === "walking" ? "driving" : verb} route · ${formatDistance(distanceMeters(state.userPosition, state.campus.region.center))} away`;
+    const target = state.selected || state.campus.region.center;
+    const straight = distanceMeters(state.userPosition, target);
+    const away = `${formatDistance(distanceMeters(state.userPosition, state.campus.region.center))} away`;
+    // The same rule requestRoute uses: too far to walk or bike goes as a drive, and the button says so.
+    if ((mode === "walk" && straight > MAX_WALK_METERS) || (mode === "bike" && straight > MAX_BIKE_METERS)) {
+      return `Too far to ${mode} · See driving route · ${away}`;
+    }
+    return `See ${verb} route · ${away}`;
   }
   return `See ${verb} route`;
 }

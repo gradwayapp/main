@@ -2439,9 +2439,10 @@ html[data-theme="light"] .dash-hero .eyebrow.accent { color: #ffd98f; }
 @media (prefers-reduced-motion: reduce) { .dash-photo { animation: none; transform: scale(1.04); } }
 
 /* Your spots: the saved/removed note in the place card */
-.save-note { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 6px 0 0; padding: 5px 10px 5px 8px; border-radius: 999px;
+.save-note { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 0; max-width: 100%; white-space: nowrap; padding: 5px 10px 5px 8px; border-radius: 999px;
   font-size: 13px; font-weight: 600; background: var(--glass-strong); color: var(--muted); animation: save-note-in .32s cubic-bezier(.2,.8,.3,1) both; }
-.save-note .icon { width: 14px; height: 14px; }
+.save-note .icon { width: 14px; height: 14px; flex: none; }
+.save-note span { overflow: hidden; text-overflow: ellipsis; }
 .save-note.is-saved { background: rgb(228 180 99 / .16); color: var(--gold); }
 .save-note.is-saved .icon path { fill: currentColor; }
 .save-note.is-leaving { opacity: 0; transform: translateY(-4px); transition: opacity .35s, transform .35s; }
@@ -2471,3 +2472,15 @@ html[data-theme="light"] .pull-dot { background: #fff; }
 .detail-spots { background: #c9922e; }
 .pin-spots .class-pin-dot { background: #e4b463; color: #1a1420; }
 .pin-spots .class-pin-dot .icon path { fill: currentColor; }
+
+/* iPhones zoom into any text field under 16px when it's focused (and stay zoomed): keep them at 16px. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: max(16px, 1em) !important; }
+}
+.share-link { font-size: 16px; text-overflow: ellipsis; }
+
+/* Route preview: distance left beside the moving walker */
+.route-head.is-preview { overflow: visible; }
+.preview-left { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); white-space: nowrap; pointer-events: none;
+  padding: 4px 10px; border-radius: 999px; background: rgb(12 16 28 / .88); color: #fff; font: 700 13px var(--ui); font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 12px rgb(0 0 0 / .3); border: 1px solid rgb(255 255 255 / .14); }

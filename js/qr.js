@@ -42,3 +42,91 @@ export function qrPNG(text, { caption = "", px = 1024 } = {}) {
   }
   return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
 }
+
+/**
+ * The printable QR as a GradWay card: navy with a gold frame, the GradWay mark, the code on white
+ * inside gold corner brackets, "Scan for directions", the destination and campus, and a dotted
+ * path (the logo's) along the bottom. About 1200 × 1650 px; the code stays large and high-contrast.
+ * opts: { destination, campus, mode ("Walking" …), campusColor, iconURL }
+ */
+export async function qrCardPNG(text, { destination = "", campus = "", mode = "", campusColor = "#7a1f2b", iconURL = "icons/icon-192.png" } = {}) {
+  const { n, dark } = matrix(text);
+  const W = 1200, H = 1650, gold = "#e4b463", navy = "#0f1524", paper = "#f6f1e7";
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const g = canvas.getContext("2d");
+  try { await Promise.all([document.fonts?.load("700 80px Fraunces"), document.fonts?.load("600 40px 'IBM Plex Sans'")]); } catch { /* system fonts */ }
+  const display = "Fraunces, Georgia, 'Times New Roman', serif", ui = "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+  const round = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+
+  // Background: navy, a glow of the campus color from the top, the gold frame.
+  g.fillStyle = navy; g.fillRect(0, 0, W, H);
+  const glow = g.createRadialGradient(W * 0.8, -80, 40, W * 0.8, -80, 900);
+  glow.addColorStop(0, campusColor); glow.addColorStop(1, "rgba(15,21,36,0)");
+  g.globalAlpha = 0.7; g.fillStyle = glow; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+  g.strokeStyle = gold; g.lineWidth = 6; round(28, 28, W - 56, H - 56, 56); g.stroke();
+  g.strokeStyle = "rgba(228,180,99,.35)"; g.lineWidth = 2; round(46, 46, W - 92, H - 92, 42); g.stroke();
+
+  // The GradWay mark and name.
+  const icon = await new Promise(resolve => { const img = new Image(); img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = iconURL; });
+  const brandY = 150;
+  g.font = `700 68px ${display}`;
+  const brandW = g.measureText("GradWay").width, iconSize = 92, gap = 26;
+  const brandX = (W - (iconSize + gap + brandW)) / 2;
+  if (icon) { g.save(); round(brandX, brandY - iconSize / 2, iconSize, iconSize, 22); g.clip(); g.drawImage(icon, brandX, brandY - iconSize / 2, iconSize, iconSize); g.restore(); }
+  g.fillStyle = paper; g.textBaseline = "middle"; g.textAlign = "left";
+  g.fillText("GradWay", brandX + (icon ? iconSize + gap : 0), brandY + 4);
+  g.textAlign = "center"; g.fillStyle = "rgba(246,241,231,.62)"; g.font = `500 30px ${ui}`;
+  g.fillText("Find your way on campus", W / 2, brandY + 86);
+
+  // The code on white, inside gold corner brackets.
+  const box = 760, bx = (W - box) / 2, by = 320;
+  g.fillStyle = "#fff"; round(bx, by, box, box, 34); g.fill();
+  const scale = Math.floor((box - 80) / (n + 2)), qrSide = scale * n, qx = Math.round(bx + (box - qrSide) / 2), qy = Math.round(by + (box - qrSide) / 2); // whole pixels: no seams
+  g.fillStyle = "#000";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (dark(r, c)) g.fillRect(qx + c * scale, qy + r * scale, scale, scale);
+  g.strokeStyle = gold; g.lineWidth = 12; g.lineCap = "round";
+  const arm = 86, pad = 26;
+  for (const [x, y, dx, dy] of [[bx - pad, by - pad, 1, 1], [bx + box + pad, by - pad, -1, 1], [bx - pad, by + box + pad, 1, -1], [bx + box + pad, by + box + pad, -1, -1]]) {
+    g.beginPath(); g.moveTo(x, y + dy * arm); g.lineTo(x, y); g.lineTo(x + dx * arm, y); g.stroke();
+  }
+
+  // What it's for.
+  let y = by + box + 112;
+  g.fillStyle = gold; g.font = `700 32px ${ui}`;
+  if ("letterSpacing" in g) g.letterSpacing = "6px";
+  g.fillText(`SCAN FOR ${mode ? `${mode.toUpperCase()} ` : ""}DIRECTIONS`, W / 2, y);
+  if ("letterSpacing" in g) g.letterSpacing = "0px";
+  g.fillStyle = paper; g.font = `700 70px ${display}`;
+  const lines = wrap(g, destination, W - 220).slice(0, 2);
+  y += 92;
+  for (const line of lines) { g.fillText(line, W / 2, y); y += 82; }
+  g.fillStyle = "rgba(246,241,231,.7)"; g.font = `500 36px ${ui}`;
+  g.fillText(fit(g, campus, W - 220), W / 2, y + 4);
+
+  // The dotted path, ending in a pin, along the bottom.
+  const py = H - 118;
+  g.fillStyle = gold;
+  for (let x = 170; x < W - 210; x += 30) { const t = (x - 170) / (W - 380); g.beginPath(); g.arc(x, py - Math.sin(t * Math.PI) * 22, 5.5, 0, Math.PI * 2); g.fill(); }
+  g.beginPath(); g.arc(W - 186, py, 16, 0, Math.PI * 2); g.fill();
+  g.fillStyle = navy; g.beginPath(); g.arc(W - 186, py, 7, 0, Math.PI * 2); g.fill();
+
+  return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+}
+
+function wrap(g, text, width) {
+  const words = String(text || "").split(/\s+/), lines = [];
+  let line = "";
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (g.measureText(next).width > width && line) { lines.push(line); line = word; } else line = next;
+  }
+  if (line) lines.push(line);
+  if (lines.length > 2) lines[1] = fit(g, lines.slice(1).join(" "), width);
+  return lines.map(l => fit(g, l, width));
+}
+function fit(g, text, width) {
+  let t = String(text || "");
+  while (g.measureText(t).width > width && t.length > 3) t = t.slice(0, -2).trimEnd() + "…";
+  return t;
+}

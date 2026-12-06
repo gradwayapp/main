@@ -741,6 +741,13 @@ export class CampusMap {
     head.innerHTML = route.mode === "bike" ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9 8.5 6.5H7M12.5 16 15 9"/></svg>' : route.mode === "drive"
       ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16.5V12l1.8-4.6A2 2 0 0 1 8.7 6h6.6a2 2 0 0 1 1.9 1.4L19 12v4.5"/><path d="M4 12h16v4.5H4z"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m9 21 2.5-6.5L14 17v4"/><path d="m11.5 14.5-1-5.5 4 1.5 2.5 3"/><path d="M10.5 9 7 11v3"/></svg>';
+    // Distance left, counting down beside the walker as the preview moves: "0.8 mi" … "250 ft" … "Arrived".
+    const left = document.createElement("span");
+    left.className = "preview-left";
+    head.append(left);
+    const leftText = m => (m < 3 ? "Arrived" : m >= 160.9 ? `${(m / 1609.34).toFixed(1)} mi` : `${Math.max(10, Math.round(m * 3.28084 / 10) * 10)} ft`);
+    const showLeft = m => { const text = leftText(m); if (left.textContent !== text) left.textContent = text; };
+    showLeft(total);
     this.previewHead = new window.maplibregl.Marker({ element: head, pitchAlignment: "viewport" }).setLngLat(coords[0]).addTo(map);
 
     const finish = finished => {
@@ -771,6 +778,7 @@ export class CampusMap {
         last = now;
         map.jumpTo({ center, bearing, pitch, zoom });
         this.previewHead?.setLngLat(center);
+        showLeft(total - distance);
         if (t < 1) this.previewFrame = requestAnimationFrame(frame);
         else this.previewTimer = setTimeout(() => finish(true), 600);
       };
