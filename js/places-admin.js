@@ -21,9 +21,23 @@ const titleCase = s => String(s).replace(/\b[a-z]/g, c => c.toUpperCase());
 const day = d => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 const mapsLink = (lat, lng) => `https://www.google.com/maps?q=${lat},${lng}`;
 
+// What was pasted into the key box, made usable: the whole KEYS secret gives its "*" key, quotes around a key are dropped,
+// and the notification key (a JSON key with "kty") is turned away with a clear message instead of "Not authorized."
+function adminKey() {
+  const raw = $("#key").value.trim();
+  let parsed = null;
+  try { parsed = JSON.parse(raw); } catch { /* a plain key */ }
+  if (parsed && typeof parsed === "object") {
+    if (parsed.kty) throw new Error("That's the notification key (VAPID_KEY). Paste the \"*\" admin key from KEYS instead.");
+    if (typeof parsed["*"] === "string") return parsed["*"].trim();
+    throw new Error("Paste only the \"*\" admin key from KEYS, not the whole list.");
+  }
+  return raw.replace(/^["'“”]+|["'“”,]+$/g, "");
+}
+
 async function call(path, { method = "GET", body } = {}) {
   const response = await fetch(`${base}/places${path}`, {
-    method, headers: { "Content-Type": "application/json", Authorization: `Bearer ${$("#key").value.trim()}` }, body: body ? JSON.stringify(body) : undefined
+    method, headers: { "Content-Type": "application/json", Authorization: `Bearer ${adminKey()}` }, body: body ? JSON.stringify(body) : undefined
   });
   const out = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(out.error || `Error ${response.status}`);
@@ -41,7 +55,7 @@ async function load() {
   try {
     const { from, to } = monthRange();
     data = await call(`/admin?campus=${encodeURIComponent($("#campus").value)}&from=${from}&to=${to}`);
-    try { localStorage.setItem(STORAGE, JSON.stringify($("#remember").checked ? { key: $("#key").value.trim(), campus: $("#campus").value } : { campus: $("#campus").value })); } catch { /* private mode */ }
+    try { localStorage.setItem(STORAGE, JSON.stringify($("#remember").checked ? { key: adminKey(), campus: $("#campus").value } : { campus: $("#campus").value })); } catch { /* private mode */ }
     status($("#status"), "");
     draw();
     $("#panels").hidden = false;
