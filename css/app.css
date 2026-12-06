@@ -2436,3 +2436,20 @@ html[data-theme="light"] .team-chip.is-on { background: #e4b463; }
 html[data-theme="light"] .dash-scrim { background: linear-gradient(180deg, rgb(8 10 18 / .5) 0%, rgb(8 10 18 / .32) 55%, rgb(8 10 18 / .06) 80%, var(--bg-top) 100%); }
 html[data-theme="light"] .dash-hero .eyebrow.accent { color: #ffd98f; }
 @media (prefers-reduced-motion: reduce) { .dash-photo { animation: none; transform: scale(1.04); } }
+
+/* Your spots: the saved/removed note in the place card */
+.save-note { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 6px 0 0; padding: 5px 10px 5px 8px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; background: var(--glass-strong); color: var(--muted); animation: save-note-in .32s cubic-bezier(.2,.8,.3,1) both; }
+.save-note .icon { width: 14px; height: 14px; }
+.save-note.is-saved { background: rgb(228 180 99 / .16); color: var(--gold); }
+.save-note.is-saved .icon path { fill: currentColor; }
+.save-note.is-leaving { opacity: 0; transform: translateY(-4px); transition: opacity .35s, transform .35s; }
+@keyframes save-note-in { from { opacity: 0; transform: translateY(6px); } }
+html[data-theme="light"] .save-note.is-saved { color: #8a5d10; background: rgb(228 180 99 / .22); }
+@media (prefers-reduced-motion: reduce) { .save-note { animation: none; } }
+/* Tour stop picking: the place card scrolls clear of the "Adding to … tour" bar. */
+.is-adding-tour .map-sheet { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); scroll-padding-bottom: 84px; }
+
+/* iOS draws its own magnifier inside search fields; ours is already there. */
+input[type="search"] { -webkit-appearance: none; appearance: none; }
+input[type="search"]::-webkit-search-decoration, input[type="search"]::-webkit-search-results-decoration { -webkit-appearance: none; display: none; }

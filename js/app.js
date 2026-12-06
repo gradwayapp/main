@@ -396,6 +396,15 @@ function rerender() {
 function render() {
   const route = parseRoute();
 
+  // Leaving the map while picking tour stops (back button, swipe, anything but Done) finishes
+  // the same way Done does, so the "Adding to … tour" bar doesn't linger.
+  if (state.addingToTour && route.name !== "map") {
+    state.addingToTour = null;
+    state.bestOrderTipPending = true;
+    $("#tour-adding")?.remove();
+    mapPane.classList.remove("is-adding-tour");
+  }
+
   // Campus deep link: #/c/mississippi-state-university opens its confirmation page
   // (or the dashboard if it's already the chosen campus).
   if (route.name === "c") {
@@ -1119,7 +1128,18 @@ function toggleSaved(item) {
   trackEvent("spot", saved ? "remove" : "save", state.campus.name);
   const btn = $(".save-spot");
   if (btn) { btn.classList.toggle("is-saved", !saved); btn.setAttribute("aria-pressed", String(!saved)); btn.setAttribute("aria-label", saved ? "Save to Your spots" : "Saved to Your spots. Tap to remove"); }
-  showStatus(saved ? `Removed ${item.name} from Your spots.` : `Saved ${item.name} to Your spots on your dashboard.`);
+  // A note right in the card, under the name (not the map's status bar), that fades on its own.
+  const titles = $(".detail-titles");
+  if (titles) {
+    titles.querySelector(".save-note")?.remove();
+    const note = document.createElement("p");
+    note.className = `save-note ${saved ? "" : "is-saved"}`;
+    note.setAttribute("role", "status");
+    note.innerHTML = `${icon("star")}<span>${saved ? "Removed from Your spots" : "Saved to Your spots on your dashboard"}</span>`;
+    titles.append(note);
+    setTimeout(() => { note.classList.add("is-leaving"); setTimeout(() => note.remove(), 400); }, 3200);
+  }
+  if (btn && !saved) btn.animate?.([{ transform: "scale(1)" }, { transform: "scale(1.35) rotate(-12deg)" }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.34,1.56,.64,1)" });
 }
 
 /** The game day banner, and a ticking "Kickoff in …" while the dashboard is open. */
@@ -1884,6 +1904,7 @@ function addPlaceToTour(item) {
 function showTourAddingChip() {
   let chip = $("#tour-adding");
   const tour = findTour(state.addingToTour);
+  mapPane.classList.toggle("is-adding-tour", Boolean(tour)); // the place card leaves room for the bar
   if (!tour) { chip?.remove(); return; }
   if (!chip) {
     chip = document.createElement("div");
@@ -2064,7 +2085,11 @@ function handleTourAction(action, target) {
     case "tour-share": shareTour(tour, target); break;
     case "tour-google": showGoogleLinks(tour); break;
     case "tour-from-map": state.addingToTour = tour.id; go("#/map"); break;
-    case "tour-done": offerBestOrderTip(tour); if (tour.stops.length < 3) $("#tour-stops")?.scrollIntoView({ block: "start", behavior: "smooth" }); break;
+    case "tour-done":
+      // Back to the top, where Play tour is.
+      scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      offerBestOrderTip(tour);
+      break;
     case "tour-delete":
       if (target.dataset.armed) { store.tours = store.tours.filter(t => t.id !== tour.id); state.map?.clearTour(); go("#/tours"); }
       else { target.dataset.armed = "1"; target.textContent = "Tap again to delete this tour"; }

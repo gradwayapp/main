@@ -115,7 +115,9 @@ body.gu-page { min-height: 100dvh; background: var(--bg); color: var(--paper); f
 @media (max-width: 760px) { .gu-phone { --pw: min(270px, 70vw); } }
 @media (max-height: 760px) and (min-width: 761px) { .gu-phone { --pw: 250px; } }
 .gu-notch { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: 86px; height: 24px; border-radius: 14px; background: #05070c; z-index: 6; }
-.gu-screen { position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: #0d1322; }
+.gu-screen { position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: #0d1322;
+  /* Safari skips overflow clipping for animated children; clip the shape itself (and a mask for older Safari). */
+  clip-path: inset(0 round 36px); -webkit-mask-image: -webkit-radial-gradient(white, black); isolation: isolate; }
 .gu-finger { position: absolute; left: 10px; top: 10px; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; z-index: 7; pointer-events: none;
   background: rgb(255 255 255 / .55); border: 2px solid rgb(255 255 255 / .9); box-shadow: 0 4px 14px rgb(0 0 0 / .35);
   opacity: 0; transition: transform .7s cubic-bezier(.4, .1, .2, 1), opacity .25s; }
