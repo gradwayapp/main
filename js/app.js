@@ -1394,7 +1394,7 @@ function remindersCard() {
       ${config.calendarFeedURL ? "" : `<button class="btn btn-glass" data-action="calendar-reminders">${icon("calendar")} Add reminders to my calendar</button>`}
     </div>
     ${config.calendarFeedURL ? calendarFeedHTML() : ""}
-    ${on && store.pushReminders ? `<button class="link-btn muted small" data-action="test-notify">Send a test notification</button>` : ""}
+    ${on ? `<button class="link-btn muted small" data-action="test-notify">Send a test notification</button>` : ""}
     <p class="muted small" id="rem-note">${permission === "denied" ? "Notifications are blocked for this site in your browser settings. The calendar reminders still work." :
       on && store.pushReminders ? "Notifications arrive at each leave-by time, even when GradWay is closed. Only your class list is sent, with no name or email."
       : !canPush() && isIOS && feedBase() ? "On iPhone and iPad, add GradWay to your Home Screen first (Share › Add to Home Screen), then turn this on there, so notifications arrive even when GradWay is closed."
@@ -1564,13 +1564,16 @@ const swRegistration = async () => (await navigator.serviceWorker.getRegistratio
 const pushOptions = token => ({ "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) });
 
 /** Subscribes this browser (or refreshes its class list). True when the server has it. */
+let pushProblem = "";
 async function startPush() {
-  if (!canPush() || !state.campus || !store.classes.length || Notification.permission !== "granted") return false;
+  pushProblem = "";
+  if (!canPush()) { pushProblem = "This browser can't receive notifications while GradWay is closed. Safari, Chrome, Edge and Firefox can (DuckDuckGo can't yet)."; return false; }
+  if (!state.campus || !store.classes.length || Notification.permission !== "granted") { pushProblem = "Add a class and allow notifications first."; return false; }
   try {
     const reg = await swRegistration();
-    if (!reg?.pushManager) return false;
+    if (!reg?.pushManager) { pushProblem = "GradWay's offline helper isn't running in this browser. Reload the page and try again."; return false; }
     const keyResponse = await fetch(`${feedBase()}/push/key`);
-    if (!keyResponse.ok) return false; // not set up on the server yet
+    if (!keyResponse.ok) { pushProblem = "GradWay's server isn't set up for notifications yet (VAPID_KEY)."; return false; } // not set up on the server yet
     const key = keyBytes((await keyResponse.json()).key);
     let sub = await reg.pushManager.getSubscription();
     if (sub && sub.options?.applicationServerKey && !sameBytes(sub.options.applicationServerKey, key)) { await sub.unsubscribe(); sub = null; }
@@ -1580,7 +1583,7 @@ async function startPush() {
     let response = saved ? await fetch(`${feedBase()}/push/${saved.id}`, { method: "PUT", headers: pushOptions(saved.token), body }) : null;
     if (!response || response.status === 404 || response.status === 401) {
       response = await fetch(`${feedBase()}/push`, { method: "POST", headers: pushOptions(), body });
-      if (!response.ok) return false;
+      if (!response.ok) { pushProblem = (await response.json().catch(() => ({}))).error || `GradWay's server said no (${response.status}).`; return false; }
       const { id, token } = await response.json();
       store.pushReminders = { id, token, endpoint: sub.endpoint, synced: Date.now() };
       return true;
@@ -1589,6 +1592,8 @@ async function startPush() {
     return response.ok;
   } catch (error) {
     console.warn("GradWay notifications:", error);
+    pushProblem = error?.name === "NotAllowedError" ? "This browser blocked the sign-up for notifications. Check its notification settings for this site."
+      : "This browser couldn't sign up for notifications" + (error?.message ? ` (${error.message})` : "") + ".";
     return false;
   }
 }
@@ -1621,17 +1626,32 @@ async function checkPush() {
 }
 
 async function testPush(button) {
-  const saved = store.pushReminders;
-  if (!saved) return;
-  button.disabled = true;
   const note = $("#rem-note");
+  const say = html => { if (note) note.innerHTML = html; };
+  button.disabled = true;
   try {
-    const response = await fetch(`${feedBase()}/push/${saved.id}/test`, { method: "POST", headers: pushOptions(saved.token) });
-    if (response.status === 410 || response.status === 404) { store.pushReminders = null; await startPush(); }
-    if (note) note.innerHTML = response.ok ? "<b>Sent.</b> It should show up in a few seconds. If it doesn't, check that notifications are allowed for GradWay in your phone's settings."
-      : "<b>Couldn't send a test right now.</b> Try again in a minute.";
-  } catch { if (note) note.innerHTML = "<b>You're offline.</b> Try again when you're connected."; }
-  button.disabled = false;
+    if (!store.pushReminders && !(await startPush())) { say(`<b>Couldn't turn on notifications here.</b> ${h(pushProblem)}`); return; }
+    let saved = store.pushReminders;
+    let response = await fetch(`${feedBase()}/push/${saved.id}/test`, { method: "POST", headers: pushOptions(saved.token) });
+    if (response.status === 410 || response.status === 404) {
+      // This browser's sign-up was dropped: sign up again once and retry.
+      store.pushReminders = null;
+      if (!(await startPush())) { say(`<b>Couldn't turn on notifications here.</b> ${h(pushProblem)}`); return; }
+      saved = store.pushReminders;
+      response = await fetch(`${feedBase()}/push/${saved.id}/test`, { method: "POST", headers: pushOptions(saved.token) });
+    }
+    const out = await response.json().catch(() => ({}));
+    if (!response.ok) { say(`<b>Couldn't send a test.</b> ${h(out.error || `GradWay's server answered ${response.status}.`)}`); return; }
+    if (out.ok === false) {
+      // The browser's push service (Apple, Google or Mozilla) turned it down.
+      const why = out.status === 403 || out.status === 401 ? "It didn't accept GradWay's signing key. Turn notifications off and on again here, then retry."
+        : out.status === 413 ? "The message was too large." : out.status === 429 ? "Too many in a short time. Try again in a few minutes." : "Try again in a minute.";
+      say(`<b>The notification service turned it down (${out.status || "no answer"}).</b> ${why}`);
+      return;
+    }
+    say("<b>Sent.</b> It should show up in a few seconds. If it doesn't, check that notifications are allowed for this browser in your device's settings, and that Focus or Do Not Disturb is off.");
+  } catch { say("<b>You're offline.</b> Try again when you're connected."); }
+  finally { button.disabled = false; }
 }
 
 // MARK: - Campus alerts (data/alerts.json)
