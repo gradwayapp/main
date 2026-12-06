@@ -1036,12 +1036,12 @@ function renderDashboard() {
   fillCampusFeed(campus);
   // Tapping the search box opens the map with its search field ready to type. The focus has to
   // move inside this same tap, or iPhones won't show the keyboard.
-  view.querySelector(".dash-search input")?.addEventListener("focus", openMapSearch, { once: true });
+  view.querySelector(".dash-search input")?.addEventListener("focus", openMapSearch);
 }
 
 function openMapSearch() {
-  history.pushState(null, "", "#/map");
-  render();
+  // On a wide screen the map is already beside the dashboard: just move to its search field.
+  if (parseRoute().name !== "map") { history.pushState(null, "", "#/map"); render(); }
   searchInput.focus({ preventScroll: true });
   searchInput.select();
   trackEvent("dash-search-open");
@@ -1222,6 +1222,7 @@ function toggleSaved(item) {
   const saved = store.savedSpots.some(s => s.id === id);
   store.savedSpots = saved ? store.savedSpots.filter(s => s.id !== id) : [...store.savedSpots, spotFrom(item, state.campus.name)];
   trackEvent("spot", saved ? "remove" : "save", state.campus.name);
+  applySpotPins();
   const btn = $(".save-spot");
   if (btn) { btn.classList.toggle("is-saved", !saved); btn.setAttribute("aria-pressed", String(!saved)); btn.setAttribute("aria-label", saved ? "Save to Your spots" : "Saved to Your spots. Tap to remove"); }
   // A note right in the card, under the name (not the map's status bar), that fades on its own.
@@ -3080,6 +3081,9 @@ function buildLayersPanel() {
       ${!state.campus || isVisitor() ? "" : `
         <label class="detail-toggle"><input type="checkbox" data-classes="1" ${store.mapClasses ? "checked" : ""}>
           <span class="detail-dot detail-classes">${icon("book")}</span><span>My classes</span><span class="muted small" data-count="classes">${classPinsNote()}</span></label>`}
+      ${!state.campus ? "" : `
+        <label class="detail-toggle"><input type="checkbox" data-spots="1" ${store.mapSpots ? "checked" : ""}>
+          <span class="detail-dot detail-spots">${icon("star")}</span><span>My spots</span><span class="muted small" data-count="spots">${spotsHere().length ? `${spotsHere().length} saved` : "Star places to save them"}</span></label>`}
       ${config.trafficTilesURL ? `
         <label class="detail-toggle"><input type="checkbox" data-traffic="1" ${store.traffic ? "checked" : ""}>
           <span class="detail-dot detail-traffic">${icon("car")}</span><span>Live traffic</span><span class="muted small">TomTom</span></label>` : ""}
@@ -3100,6 +3104,12 @@ function buildLayersPanel() {
       store.traffic = event.target.checked;
       state.map?.setTraffic(event.target.checked);
       if (event.target.checked) trackEvent("traffic-on", state.campus?.name);
+      return;
+    }
+    if (event.target.dataset.spots) {
+      store.mapSpots = event.target.checked;
+      applySpotPins();
+      trackEvent("spot-pins", event.target.checked ? "on" : "off");
       return;
     }
     if (event.target.dataset.classes) {
@@ -3206,8 +3216,24 @@ async function ensureMap() {
     await state.map.ready;
   }
   applyClassPins();
+  applySpotPins();
   requestAnimationFrame(() => state.map.resize());
   return state.map;
+}
+
+// MARK: - My spots on the map
+
+/** Saved places as labeled star pins (when "My spots" is on). Tapping one opens it like the dashboard chip. */
+function applySpotPins() {
+  const map = state.map;
+  if (!map || !state.campus) return;
+  const spots = store.mapSpots ? spotsHere() : [];
+  if (!spots.length) { map.clearOverlay("spots"); return; }
+  map.setLabeledPins("spots", spots.slice().reverse().map(spot => ({
+    lat: spot.lat, lng: spot.lng, name: spot.name, sub: spot.kind || "Saved place",
+    onSelect: () => go(`#/map?spot=${encodeURIComponent(spot.id)}`)
+  })), { icon: icon("star") });
+  if (state.selected) map.hideClassPin(state.selected.name);
 }
 
 // MARK: - My classes on the map

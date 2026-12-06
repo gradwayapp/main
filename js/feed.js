@@ -291,7 +291,9 @@ export function dayLabel(date, now = new Date()) {
   if (diff === 1) return "Tomorrow";
   return date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 }
-const eventTime = e => (e.allDay ? "All day" : gameDate(e).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
+// A time between midnight and 5 AM is almost always a calendar entry with the wrong time zone or
+// no real time (an exhibition "at 2:00 AM"): show just the day.
+const eventTime = e => (e.allDay ? "All day" : gameDate(e).getHours() < 5 ? "" : gameDate(e).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
 
 /** Events still to come (or on now), soonest first. */
 export function upcomingEvents(feed, now = Date.now()) {
@@ -307,7 +309,7 @@ function eventCard(e) {
     <span class="event-date" aria-hidden="true"><span class="event-month">${h(d.toLocaleDateString(undefined, { month: "short" }))}</span><span class="event-day">${d.getDate()}</span></span>
     <span class="event-text">
       <span class="event-title">${h(e.title)}</span>
-      <span class="event-meta">${h([dayLabel(d), eventTime(e)].join(" · "))}</span>
+      <span class="event-meta">${h([dayLabel(d), eventTime(e)].filter(Boolean).join(" · "))}</span>
       ${e.location ? `<span class="event-meta">${h(e.location)}</span>` : ""}
     </span>
   </${tag}>`;

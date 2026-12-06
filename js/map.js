@@ -622,16 +622,18 @@ export class CampusMap {
   }
 
   /**
-   * "My classes": a labeled pin on each class building, like saved places on Google Maps.
+   * Labeled pins, like saved places on Google Maps: "classes" (My classes) and "spots" (My spots).
    * items: [{ lat, lng, name, sub, onSelect }]
    */
-  setClassPins(items, { icon }) {
-    this.clearOverlay("classes");
+  setClassPins(items, { icon }) { this.setLabeledPins("classes", items, { icon }); }
+
+  setLabeledPins(key, items, { icon, variant = key }) {
+    this.clearOverlay(key);
     if (!this.map) return;
     const markers = items.map(item => {
       const el = document.createElement("button");
       el.type = "button";
-      el.className = "class-pin";
+      el.className = `class-pin pin-${variant}`;
       el.setAttribute("aria-label", `${item.name}: ${item.sub}`);
       el.innerHTML = `<span class="class-pin-dot">${icon}</span><span class="class-pin-text"><span class="class-pin-name"></span><span class="class-pin-sub"></span></span>`;
       el.querySelector(".class-pin-name").textContent = item.name;
@@ -640,14 +642,20 @@ export class CampusMap {
       // Anchor on the dot (the label hangs to its right), above other detail dots.
       return new window.maplibregl.Marker({ element: el, anchor: "left", offset: [-16, 0] }).setLngLat([item.lng, item.lat]).addTo(this.map);
     });
-    this.overlays.set("classes", markers);
-    // Like map labels: when two labels would overlap, the later one (a class further off) hides
-    // its text and keeps its pin. Zooming in brings them back.
+    this.overlays.set(key, markers);
+    this.#watchLabels();
+  }
+
+  /**
+   * Like map labels: when two labels would overlap, the later one hides its text and keeps its pin
+   * (classes before spots, soonest class first). Zooming in brings them back.
+   */
+  #watchLabels() {
     const declutter = () => {
-      if (this.overlays.get("classes") !== markers) return;
       const taken = [];
-      for (const marker of markers) {
+      for (const marker of ["classes", "spots"].flatMap(k => this.overlays.get(k) || [])) {
         const el = marker.getElement();
+        if (el.hidden) continue;
         const p = this.map.project(marker.getLngLat());
         const text = el.querySelector(".class-pin-text");
         const box = { x1: p.x - 18, y1: p.y - 18, x2: p.x + 20 + (text?.offsetWidth || 0), y2: p.y + 18 };
@@ -656,21 +664,22 @@ export class CampusMap {
         taken.push(clash ? { x1: p.x - 18, y1: p.y - 18, x2: p.x + 18, y2: p.y + 18 } : box);
       }
     };
-    let frame = 0;
-    const onMove = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; declutter(); }); };
-    this.map.off("move", this.classDeclutter || (() => {}));
-    this.classDeclutter = onMove;
-    this.map.on("move", onMove);
+    if (!this.labelDeclutter) {
+      let frame = 0;
+      this.labelDeclutter = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; declutter(); }); };
+      this.map.on("move", this.labelDeclutter);
+    }
     requestAnimationFrame(declutter);
   }
 
-  /** Hides the class pin of the building that's selected (its own marker is there already). */
+  /** Hides the labeled pin of the place that's selected (its own marker is there already). */
   hideClassPin(name) {
     const norm = v => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    for (const marker of this.overlays.get("classes") || []) {
+    for (const marker of ["classes", "spots"].flatMap(k => this.overlays.get(k) || [])) {
       const el = marker.getElement();
       el.hidden = Boolean(name) && norm(el.querySelector(".class-pin-name")?.textContent) === norm(name);
     }
+    this.labelDeclutter?.();
   }
 
   clearOverlay(key) {

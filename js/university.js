@@ -584,11 +584,12 @@ const NARRATION_KEY = "gradway.guNarration";
 const synth = typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined" ? speechSynthesis : null;
 let narrating = false;
 try { narrating = Boolean(synth) && localStorage.getItem(NARRATION_KEY) === "1"; } catch { /* storage unavailable */ }
-// Voice and speed: chosen in the player, remembered on this device. "auto" picks a natural American English voice.
+// One standard narrator for every lesson: the device's natural American English voice (a recorded
+// GradWay voice may replace it later). Speed is chosen in the player and remembered on this device.
 const VOICE_KEY = "gradway.guVoice", RATE_KEY = "gradway.guRate";
 const RATES = [0.8, 1, 1.25, 1.5];
 let voiceChoice = "auto", rate = 1;
-try { voiceChoice = localStorage.getItem(VOICE_KEY) || "auto"; rate = RATES.includes(+localStorage.getItem(RATE_KEY)) ? +localStorage.getItem(RATE_KEY) : 1; } catch { /* storage unavailable */ }
+try { localStorage.removeItem(VOICE_KEY); rate = RATES.includes(+localStorage.getItem(RATE_KEY)) ? +localStorage.getItem(RATE_KEY) : 1; } catch { /* storage unavailable */ }
 let voice = null;
 const ACCENTS = { US: "American", GB: "British", AU: "Australian", IE: "Irish", IN: "Indian", ZA: "South African", NZ: "New Zealand", CA: "Canadian", SG: "Singaporean", NG: "Nigerian", KE: "Kenyan", PH: "Philippine", HK: "Hong Kong", SC: "Scottish" };
 const QUALITY = /natural|neural|premium|enhanced|online|wavenet|studio/i;
@@ -611,6 +612,7 @@ function pickVoice() {
 /** The Voice list: Automatic first, then this device's English voices, American and enhanced ones first. */
 function fillVoiceSelect(voices = englishVoices()) {
   const select = document.getElementById("gu-voice-select");
+  if (!select) return; // the Voice list was retired: one standard narrator
   if (!select) return;
   const sorted = [...voices].sort((a, b) =>
     (accentOf(a) === "American" ? 0 : 1) - (accentOf(b) === "American" ? 0 : 1) ||

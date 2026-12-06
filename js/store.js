@@ -99,6 +99,10 @@ export const store = {
   get recapHidden() { return read("recapHidden", []); },
   set recapHidden(value) { write("recapHidden", (value || []).slice(-8)); },
 
+  /** The map's "My spots" pins (on unless turned off in the layers menu). */
+  get mapSpots() { return read("mapSpots", true); },
+  set mapSpots(value) { write("mapSpots", Boolean(value)); },
+
   /** The map's "My classes" pins (on unless turned off in the layers menu). */
   get mapClasses() { return read("mapClasses", true); },
   set mapClasses(value) { write("mapClasses", Boolean(value)); },
@@ -107,7 +111,7 @@ export const store = {
   set mapDetails(list) { write("mapDetails", list); },
 
   /** Spoken turn-by-turn directions while navigating (on unless turned off). */
-  get navVoice() { return read("navVoice", true); },
+  get navVoice() { return read("navVoice", false); }, // spoken directions start muted; the speaker button turns them on
   set navVoice(value) { write("navVoice", Boolean(value)); },
 
   /** GradWay Rewards: this device's sign-in token, and the last numbers seen (shown while new ones load). */

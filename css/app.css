@@ -2466,3 +2466,8 @@ html.own-pull-refresh, html.own-pull-refresh body { overscroll-behavior-y: conta
 @keyframes pull-spin { to { transform: rotate(360deg); } }
 html[data-theme="light"] .pull-dot { background: #fff; }
 @media (prefers-reduced-motion: reduce) { .pull-refresh.is-busy .pull-dot { animation: none; } }
+
+/* My spots pins (star, gold) */
+.detail-spots { background: #c9922e; }
+.pin-spots .class-pin-dot { background: #e4b463; color: #1a1420; }
+.pin-spots .class-pin-dot .icon path { fill: currentColor; }
