@@ -1,0 +1,30 @@
+# Checks every campus.json link for certificate problems, dead pages and redirect loops.
+# Run by hand: GitHub → Actions → "Check campus links" → Run workflow. Also runs on the 1st of each month.
+name: Check campus links
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Just one campus (its name exactly as in campus.json). Leave empty for all."
+        required: false
+  schedule:
+    - cron: "23 15 1 * *"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check the links
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then node tools/check-links.mjs --only "$ONLY"; else node tools/check-links.mjs; fi
