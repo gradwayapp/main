@@ -732,7 +732,12 @@ async function categorySearch(config, { category, region, radiusMiles, signal })
   if (quick) return quick.r;
   const area = radiusMiles ? regionAround(region.center, radiusMiles * METERS_PER_MILE * 2) : region;
   const simple = category.tags.filter(t => typeof t[0] === "string" && !t[1].startsWith("~"));
-  const photon = photonSearch(config, { query: category.query, region: area, signal, tags: simple });
+  // Photon only knows plain tags. A cuisine has none ("tacos" is a cuisine on a restaurant), and a bare
+  // text search reads "mexican" as "medical", so there it may only offer places whose name fits the category.
+  const names = category.tags.filter(t => t[0] === "name" && t[1].startsWith("~")).map(t => new RegExp(t[1].slice(1), "i"));
+  if (!simple.length && !names.length) return overpass;
+  const photon = photonSearch(config, { query: category.query, region: area, signal, tags: simple })
+    .then(items => simple.length ? items : items.filter(item => names.some(re => re.test(item.name || ""))));
   return firstNonEmpty([overpass, photon]);
 }
 
@@ -763,7 +768,7 @@ export async function runSearch(config, { query, categoryKey, campusRegion, isEx
   }
 
   if (category) {
-    const key = `cat7.${categoryKey}.${campusKey(campusRegion)}`;
+    const key = `cat8.${categoryKey}.${campusKey(campusRegion)}`;
     const saved = cacheGet(key, 86_400_000);
     if (saved) return saved;
 
