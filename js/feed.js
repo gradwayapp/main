@@ -63,6 +63,15 @@ export function gameWhen(when, now = new Date(), allDay = false) {
   return [label, diff >= 0 ? time : ""].filter(Boolean).join(" · ");
 }
 
+/** When a finished game was played: "Today", "Yesterday", "Sat" this past week, then "Dec 6". */
+export function finalDay(when, now = new Date()) {
+  const d = when instanceof Date ? when : new Date(when);
+  if (Number.isNaN(+d)) return "";
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const ago = Math.round((day(now) - day(d)) / 86_400_000);
+  return ago === 0 ? "Today" : ago === 1 ? "Yesterday" : ago > 1 && ago < 7 ? d.toLocaleDateString(undefined, { weekday: "short" }) : d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
 const outcome = result => { const c = String(result || "").trim()[0]?.toUpperCase(); return c === "W" ? "win" : c === "L" ? "loss" : c === "T" ? "tie" : ""; };
 const scoreOf = result => String(result || "").replace(/^[WLT]\b\s*,?\s*/i, "").replace(/-/g, "–");
 
@@ -88,7 +97,7 @@ function gameCard(game, kind) {
   const result = kind === "recent" ? outcome(game.result) : "";
   const tag = link ? "a" : "div";
   return `<${tag} class="game-card ${result ? `is-${result}` : ""}" ${link ? `href="${h(link)}" target="_blank" rel="noopener"` : ""}>
-    <span class="game-when">${kind === "recent" ? `Final${game.start ? ` · ${h(gameDate(game).toLocaleDateString(undefined, { month: "short", day: "numeric" }))}` : ""}` : h(gameWhen(gameDate(game), new Date(), game.allDay))}</span>
+    <span class="game-when">${kind === "recent" ? `Final${game.start ? ` · ${h(finalDay(gameDate(game)))}` : ""}` : h(gameWhen(gameDate(game), new Date(), game.allDay))}</span>
     ${kind === "recent" && game.result ? `<span class="game-score"><b class="game-wl">${h(result ? result[0].toUpperCase() : "")}</b>${h(scoreOf(game.result))}</span>` : ""}
     <span class="game-opp">${h(opponentLine(game))}</span>
     ${game.sport ? `<span class="game-sport">${h(game.sport)}</span>` : ""}
