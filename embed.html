@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!--
+  A GradWay map for one place, for other websites to show in an <iframe> (Share › Put this map on a website).
+  Address: /embed?c=<campus slug>&to=<place name>&at=<lat>,<lng>   (the same c, to and at as a directions link)
+  Optional: &theme=dark
+  Framing is allowed for this page only (_headers); the rest of GradWay can't be framed.
+  It never asks for the visitor's location: "Walking directions" opens GradWay in a new tab.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Map · GradWay</title>
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=IBM+Plex+Sans:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <style>
+    :root {
+      --paper: #ffffff; --ink: #141a2b; --muted: #5b6577; --line: rgb(20 26 43 / 0.12);
+      --gold: #e4b463; --navy: #121a2e; --campus: #7a1f2b;
+      --display: "Fraunces", Georgia, "Times New Roman", serif;
+      --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color-scheme: light;
+    }
+    :root[data-theme="dark"] { --paper: #141b2d; --ink: #f2efe8; --muted: #a7b0c0; --line: rgb(255 255 255 / 0.12); color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { font-family: var(--body); color: var(--ink); background: var(--paper); overflow: hidden; }
+    .frame { position: relative; height: 100%; min-height: 220px; display: flex; flex-direction: column; }
+    #map { flex: 1; min-height: 140px; }
+    .card { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--paper); border-top: 1px solid var(--line); }
+    .badge { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--campus); color: #fff; font-weight: 700; font-size: 12px; letter-spacing: 0.02em; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.35); }
+    .text { flex: 1; min-width: 0; }
+    .name { margin: 0; font-family: var(--display); font-size: 17px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .go { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; background: var(--gold); color: #1a1408; font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; }
+    .go:hover { filter: brightness(1.05); }
+    .go:focus-visible, .brand:focus-visible { outline: 3px solid #4fb3ff; outline-offset: 2px; }
+    .go svg { width: 17px; height: 17px; }
+    .brand { position: absolute; top: 8px; left: 8px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px 4px 4px; border-radius: 999px; background: rgb(18 26 46 / 0.88); color: var(--gold); font-family: var(--display); font-weight: 700; font-size: 13px; text-decoration: none; }
+    .brand img { width: 20px; height: 20px; border-radius: 6px; }
+    .pin { width: 26px; height: 26px; border-radius: 50%; background: var(--gold); border: 4px solid #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 0.35); }
+    .missing { margin: auto; padding: 20px; text-align: center; color: var(--muted); }
+    .go .short { display: none; }
+    @media (max-width: 380px) { .go .long { display: none; } .go .short { display: inline; } .badge { display: none; } }
+    .maplibregl-ctrl-attrib { font-size: 10px; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div id="map" role="img" aria-label="Map"></div>
+    <a class="brand" id="brand" href="./" target="_blank" rel="noopener"><img src="icons/icon-192.png" alt="">GradWay</a>
+    <div class="card">
+      <span class="badge" id="badge" aria-hidden="true"></span>
+      <div class="text"><p class="name" id="name"></p><p class="sub" id="sub"></p></div>
+      <a class="go" id="go" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="m9 20 3-6 3 3v4M7 12l3-4 4 1 3 3M10 14l-2 6"/></svg>
+        <span class="long">Walking directions</span><span class="short">Directions</span>
+      </a>
+    </div>
+  </div>
+  <script src="config.js"></script>
+  <script src="vendor/maplibre-gl.js"></script>
+  <script type="module">
+    import { loadCampuses } from "./js/data.js";
+    import { initInsights, record } from "./js/insights-client.js";
+
+    const config = window.GRADWAY_CONFIG || {};
+    const params = new URLSearchParams(location.search);
+    if (params.get("theme") === "dark") document.documentElement.dataset.theme = "dark";
+    const slug = (params.get("c") || "").slice(0, 80);
+    const name = (params.get("to") || "").trim().slice(0, 120);
+    const [lat, lng] = (params.get("at") || "").split(",").map(Number);
+    const $ = id => document.getElementById(id);
+    const valid = name && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+
+    if (!valid) {
+      document.querySelector(".frame").innerHTML = `<p class="missing">This map link is missing its place. Make a new embed code from GradWay: open the place, tap Share.</p>`;
+    } else {
+      document.title = `${name} · GradWay`;
+      $("name").textContent = name;
+      $("map").setAttribute("aria-label", `Map showing ${name}`);
+      // The same link a directions QR code uses, marked as coming from an embed.
+      const link = new URLSearchParams({ c: slug, to: name, at: `${lat.toFixed(6)},${lng.toFixed(6)}`, m: "walk", ref: "embed" });
+      const app = new URL("./", location.href);
+      $("go").href = `${app.href}#/go?${String(link).replace(/%2C/g, ",")}`;
+      $("go").setAttribute("aria-label", `Walking directions to ${name} in GradWay (opens a new tab)`);
+      $("brand").href = app.href;
+
+      let campusName = "";
+      initInsights(config, () => ({ campus: campusName, role: "embed" }));
+      loadCampuses(config).then(({ campuses }) => {
+        const campus = campuses.find(c => c.slug === slug);
+        if (!campus) return;
+        campusName = campus.name;
+        $("sub").textContent = campus.name;
+        $("badge").textContent = campus.initials;
+        document.documentElement.style.setProperty("--campus", campus.theme);
+        record("action", { name: "embed-view", detail: name });
+      }).catch(() => {});
+      $("go").addEventListener("click", () => { if (campusName) record("action", { name: "embed-click", detail: name }); });
+
+      const gl = window.maplibregl;
+      if (gl) {
+        const map = new gl.Map({
+          container: "map",
+          style: config.streetsStyleURL || config.mapStyleURL,
+          center: [lng, lat], zoom: 16,
+          // Two fingers to move on phones, Ctrl/⌘ + scroll to zoom: the host page still scrolls normally.
+          cooperativeGestures: true,
+          attributionControl: { compact: true },
+          maxZoom: 19
+        });
+        map.addControl(new gl.NavigationControl({ showCompass: false }), "top-right");
+        const pin = document.createElement("div");
+        pin.className = "pin";
+        pin.setAttribute("aria-hidden", "true");
+        new gl.Marker({ element: pin }).setLngLat([lng, lat]).addTo(map);
+      }
+    }
+  </script>
+</body>
+</html>

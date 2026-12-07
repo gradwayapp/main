@@ -3518,6 +3518,16 @@ function directionsLink(item, { mode = "walk", stepFree = false, from = null } =
   return `${location.origin}${location.pathname}#/go?${String(p).replace(/%2C/g, ",")}`;
 }
 
+/** The <iframe> code for a place's embeddable map (embed.html), for other websites. */
+function embedCode(item) {
+  const p = new URLSearchParams({ c: state.campus.slug, to: String(item.name).slice(0, 120), at: `${(+item.lat).toFixed(6)},${(+item.lng).toFixed(6)}` });
+  // Cloudflare serves embed.html at /embed; other hosts need the file name.
+  const page = /gradwayapp\.com$/.test(location.hostname) ? "embed" : "embed.html";
+  const src = `${location.origin}${location.pathname.replace(/[^/]*$/, "")}${page}?${String(p).replace(/%2C/g, ",")}`;
+  const title = `Map: ${item.name} on GradWay`.replace(/"/g, "&quot;");
+  return `<iframe src="${h(src)}" title="${title}" width="100%" height="360" style="border:0;border-radius:12px;max-width:640px" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+}
+
 /** Opens a directions link: the place, the travel mode and step-free choice it carries, and its fixed start if it has one. */
 function openDirectionsLink(params, at) {
   const name = (params.get("to") || "Shared place").slice(0, 120);
@@ -3536,11 +3546,13 @@ function openDirectionsLink(params, at) {
   if (state.linkStart && !nearCampus()) requestRoute(item);
   trackEvent("link-open", state.campus.name, `${mode || ""}${start ? "+from" : ""}`);
   // Scanned from a business's "Find us on GradWay" sticker: offer to keep it in Your spots.
-  if (params.get("ref") === "sticker") {
-    trackEvent("sticker-scan", state.campus.name, name);
-    record("action", { name: "sticker-scan", detail: name });
+  if (params.get("ref") === "sticker" || params.get("ref") === "embed") {
+    if (params.get("ref") === "sticker") {
+      trackEvent("sticker-scan", state.campus.name, name);
+      record("action", { name: "sticker-scan", detail: name });
+    } else trackEvent("embed-open", state.campus.name, name);
     if (!isSaved(item)) {
-      $(".detail-head")?.insertAdjacentHTML("afterend", `<div class="sticker-welcome">${icon("star")}<p><b>Welcome from ${h(name)}!</b><span class="muted small">Save it to Your spots to find it in one tap next time.</span></p>
+      $(".detail-head")?.insertAdjacentHTML("afterend", `<div class="sticker-welcome">${icon("star")}<p><b>${params.get("ref") === "sticker" ? `Welcome from ${h(name)}!` : `Heading to ${h(name)}?`}</b><span class="muted small">Save it to Your spots to find it in one tap next time.</span></p>
         <button class="btn btn-gold btn-small" type="button" data-action="save-spot">Save</button></div>`);
     }
   }
@@ -3581,6 +3593,22 @@ function shareDialog() {
     }
     if (act === "share") {
       try { await navigator.share({ title: `Directions to ${item.name}`, text: `Directions to ${item.name} at ${state.campus.name}`, url }); trackEvent("share-link", state.campus.name, "share"); } catch { /* closed */ }
+    }
+    if (act === "embed-copy") {
+      const code = dialog.querySelector("#embed-code");
+      try { await navigator.clipboard.writeText(code.value); status.textContent = "Embed code copied. Paste it into the page's HTML."; }
+      catch { code.focus(); code.select(); status.textContent = "Select the code and copy it."; }
+      trackEvent("embed-make", state.campus.name, item.name);
+      return;
+    }
+    if (act === "embed-preview") {
+      const box = dialog.querySelector(".embed-preview"), btn = dialog.querySelector('[data-share-act="embed-preview"]');
+      const open = box.hidden;
+      box.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "Hide preview" : "Preview";
+      box.innerHTML = open ? embedCode(item) : "";
+      return;
     }
     if (act === "sticker-find" || act === "sticker-on") {
       const variant = act === "sticker-on" ? "on" : "find";
@@ -3661,6 +3689,16 @@ function drawShare(message = "") {
         <button type="button" class="btn btn-glass" data-share-act="sticker-on">${icon("tag")} “We're on GradWay”</button>
       </div>
       <div class="sticker-preview" hidden></div>
+    </section>
+    <section class="share-sticker share-embed" aria-labelledby="embed-title">
+      <p class="eyebrow" id="embed-title">Put this map on a website</p>
+      <p class="muted small">For an event page, a club or business website: paste this code where the map should go. Visitors get a map of ${h(item.name)} and a button for walking directions in GradWay.</p>
+      <textarea id="embed-code" class="share-link embed-code" readonly rows="3" aria-label="Embed code">${h(embedCode(item))}</textarea>
+      <div class="share-actions">
+        <button type="button" class="btn btn-gold" data-share-act="embed-copy">${icon("share")} Copy embed code</button>
+        <button type="button" class="btn btn-glass" data-share-act="embed-preview" aria-expanded="false">Preview</button>
+      </div>
+      <div class="embed-preview" hidden></div>
     </section>`}`;
   if (!dialog.open) dialog.showModal();
 }
