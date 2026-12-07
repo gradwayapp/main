@@ -3234,7 +3234,7 @@ async function setLook(name) {
   });
   mark(name);
   const ok = state.map ? await state.map.setStyleName(name) : true;
-  if (ok) { store.mapLook = name; return; }
+  if (ok) { store.mapLook = name; store.mapLookChosen = true; return; }
   mark(previous);
   showStatus(`The ${LOOK_LABELS[name]} style isn't available right now. Try another one.`);
 }
@@ -3276,12 +3276,17 @@ async function ensureMap() {
     state.map = new CampusMap($("#map"), config, { look: wanted });
     await state.map.ready;
     // Satellite (or a style that didn't load at first) switches once the map exists.
-    if (state.map.styleName !== wanted && !(await state.map.setStyleName(wanted))) store.mapLook = state.map.styleName;
-    if (state.map.styleName !== wanted) document.querySelectorAll("[data-look]").forEach(b => {
+    // A slow connection can miss it the first time: show what loaded, keep the saved look (only a pick
+    // in Map layers changes it), and try the wanted look again shortly.
+    const markLook = () => document.querySelectorAll("[data-look]").forEach(b => {
       const on = b.dataset.look === state.map.styleName;
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-checked", String(on));
     });
+    if (state.map.styleName !== wanted && !(await state.map.setStyleName(wanted))) {
+      markLook();
+      setTimeout(async () => { if (state.map && state.map.styleName !== store.mapLook && await state.map.setStyleName(store.mapLook)) markLook(); }, 15000);
+    }
     state.map.enablePlacePicking(pickMapPlace);
     state.map.enableLongPress(pressedMap);
     if (config.trafficTilesURL && store.traffic) state.map.setTraffic(true);

@@ -73,8 +73,13 @@ export const store = {
   set travelMode(value) { write("travelMode", value); },
 
   /** "dark" | "light" | "satellite" */
-  get mapLook() { return read("mapLook", "streets"); },
+  // Streets for everyone until they pick another look. A slow first load used to save "Dark"
+  // as if it were picked, so a "dark" nobody chose (no mapLookChosen) reads as Streets again.
+  get mapLook() { const look = read("mapLook", "streets"); return look === "dark" && !read("mapLookChosen", false) ? "streets" : look; },
   set mapLook(value) { write("mapLook", value); },
+  /** True once the person picks a look in Map layers. */
+  get mapLookChosen() { return read("mapLookChosen", false); },
+  set mapLookChosen(value) { write("mapLookChosen", Boolean(value)); },
   get traffic() { return read("traffic", false); },
   set traffic(value) { write("traffic", Boolean(value)); },
 

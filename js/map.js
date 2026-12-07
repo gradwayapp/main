@@ -266,7 +266,7 @@ export class CampusMap {
       if (look !== "satellite" && STYLE_URLS[look]?.(this.config) && STYLE_URLS[look](this.config) !== style) {
         try {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 4000);
+          const timer = setTimeout(() => controller.abort(), 8000); // slow phone connections need longer
           const response = await fetch(STYLE_URLS[look](this.config), { signal: controller.signal });
           clearTimeout(timer);
           if (response.ok) { style = await response.json(); this.loadedStyle = STYLE_URLS[look](this.config); this.styleName = look; }
