@@ -584,6 +584,14 @@ function nextClass() {
   };
 }
 
+/** Today's classes in time order, and how many haven't started yet. */
+function todaysClasses(now = new Date()) {
+  const day = now.getDay();
+  const items = store.classes.filter(c => c.days.includes(day)).sort((a, b) => minutesOf(a.time) - minutesOf(b.time));
+  const mins = now.getHours() * 60 + now.getMinutes();
+  return { day, items, left: items.filter(c => minutesOf(c.time) >= mins).length };
+}
+
 /** The map link for a class's building, with its room for the floor hint. */
 function classMapHref(cls) {
   return `#/map?q=${encodeURIComponent(cls.building)}&exact=1${cls.room ? `&room=${encodeURIComponent(cls.room)}` : ""}`;
@@ -998,10 +1006,19 @@ function renderDashboard() {
 
     ${recapCard()}
 
-    <a class="card glass next-card" href="${next.href}" ${next.walk ? `aria-label="${h(next.eyebrow)}. ${h(next.text)}. Walk there"` : ""}>
+    ${(() => {
+      const card = `<a class="card glass next-card" href="${next.href}" ${next.walk ? `aria-label="${h(next.eyebrow)}. ${h(next.text)}. Walk there"` : ""}>
       <span><span class="eyebrow">${h(next.eyebrow)}</span><span class="next-text">${h(next.text)}</span>${next.cls ? `<span class="leave-line" id="leave-line" hidden></span>` : ""}</span>
       ${next.walk ? `<span class="walk-glyph">${icon("walk")}</span>` : next.add ? `<span class="walk-glyph">${icon("plus")}</span>` : ""}
-    </a>
+    </a>`;
+      const day = todaysClasses();
+      if (visitor || !store.classes.length) return card;
+      // "View today's classes": the whole day at a glance, one tap from the dashboard.
+      const label = day.items.length ? "View today's classes" : "View my classes";
+      const sub = day.items.length ? `${day.items.length} today${day.left && day.left < day.items.length ? ` · ${day.left} left` : !day.left ? " · all done" : ""}` : "";
+      return `<div class="next-group">${card}
+      <a class="next-day-link glass" href="#/schedule${day.items.length ? "?day=today" : ""}">${icon("calendar")}<span>${label}</span>${sub ? `<span class="muted small">${h(sub)}</span>` : ""}${icon("chevronRight", "row-chevron")}</a></div>`;
+    })()}
 
     <form class="dash-search glass" data-form="dash-search" role="search">
       ${icon("search")}
@@ -2515,6 +2532,12 @@ function renderSchedule() {
     items: classes.filter(c => c.days.includes(day)).sort((a, b) => minutesOf(a.time) - minutesOf(b.time))
   })).filter(group => group.items.length);
 
+  const now = new Date(), today = now.getDay(), nowMins = now.getHours() * 60 + now.getMinutes();
+  const nextToday = days.find(g => g.day === today)?.items.find(c => minutesOf(c.time) >= nowMins);
+  // Today's day goes first, so "View today's classes" lands on it.
+  days.sort((a, b) => (b.day === today) - (a.day === today) || a.day - b.day);
+  // From "View today's classes": the day comes first and the reminder settings move below it.
+  const dayFirst = parseRoute().params.get("day") === "today" && days[0]?.day === today;
   view.innerHTML = `
     <header class="page-header">
       <a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a>
@@ -2522,13 +2545,13 @@ function renderSchedule() {
       <a class="btn btn-glass btn-small" href="#/import" aria-label="Import schedule">${icon("calendar")}<span class="btn-label">Import</span></a>
       <button class="btn btn-gold btn-small" data-action="add-class" aria-label="Add a class">${icon("plus")}<span class="btn-label">Add</span></button>
     </header>
-    ${days.length ? remindersCard() : ""}
+    ${days.length && !dayFirst ? remindersCard() : ""}
     ${days.length ? days.map(group => `
-      <section class="section">
-        <h2 class="section-title">${DAY_NAMES[group.day]}</h2>
+      <section class="section${group.day === today ? " is-today" : ""}" ${group.day === today ? `id="today-classes"` : ""}>
+        <h2 class="section-title">${group.day === today ? `Today · ${DAY_NAMES[group.day]}` : DAY_NAMES[group.day]}</h2>
         <div class="rows">${group.items.map((c, i) => `
-          <div class="row class-row row-${group.items.length === 1 ? "only" : i === 0 ? "first" : i === group.items.length - 1 ? "last" : "middle"}">
-            <span class="class-time">${formatTime(c.time)}</span>
+          <div class="row class-row row-${group.items.length === 1 ? "only" : i === 0 ? "first" : i === group.items.length - 1 ? "last" : "middle"}${group.day === today && minutesOf(c.time) < nowMins ? " is-done" : ""}${group.day === today && c === nextToday ? " is-next" : ""}">
+            <span class="class-time">${formatTime(c.time)}${group.day === today && c === nextToday ? `<span class="class-next-tag">Next</span>` : group.day === today && minutesOf(c.time) < nowMins ? `<span class="sr-only"> (started)</span>` : ""}</span>
             <a class="class-main" href="${c.building ? classMapHref(c) : "#/schedule"}">
               <span class="row-title">${h(c.name)}${c.title ? ` <span class="class-title-text">${h(c.title)}</span>` : ""}</span>
               <span class="muted small">${c.building ? `${icon("walk")} ${h(c.building)}${c.room ? ` · Room ${h(c.room)}` : ""}` : "No building yet"}</span>
@@ -2545,6 +2568,7 @@ function renderSchedule() {
           <button class="btn btn-glass" data-action="add-class">${icon("plus")} Add one class</button>
         </div>
       </div>`}
+    ${dayFirst ? remindersCard() : ""}
     <p class="muted small center">Classes are saved in this browser only.</p>
   `;
 }

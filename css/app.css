@@ -2553,3 +2553,18 @@ html[data-theme="light"] .permit-later { color: #9a6a12; }
 .sticker-welcome { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgb(228 180 99 / 0.55); background: rgb(228 180 99 / 0.1); }
 .sticker-welcome > .icon { width: 22px; height: 22px; color: var(--gold); flex: none; }
 .sticker-welcome p { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+
+/* MARK: "View today's classes" under the Next class card */
+.next-group { display: flex; flex-direction: column; }
+.next-group > .next-card { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.next-day-link { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-radius: 0 0 var(--radius) var(--radius); border-top: 1px solid var(--line); font-weight: 600; font-size: 15px; color: var(--sky); transition: background 0.2s; }
+.next-day-link:hover { background: var(--glass-strong); }
+.next-day-link > .icon:first-child { width: 18px; height: 18px; flex: none; }
+.next-day-link > span:not(.muted) { flex: 1; min-width: 0; }
+.next-day-link .row-chevron { margin-left: 0; }
+.section.is-today .section-title { color: var(--gold); }
+.class-row.is-done { opacity: 0.55; }
+.class-row.is-next { position: relative; }
+.class-row.is-next::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--gold); }
+.class-next-tag { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); }
+html[data-theme="light"] .section.is-today .section-title, html[data-theme="light"] .class-next-tag { color: #9a6a14; }
