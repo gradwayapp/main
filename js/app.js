@@ -39,7 +39,7 @@ import { setupRewards, warmRewards, rewardsNow, rewardsCard, renderRewards, refr
 
 const config = window.GRADWAY_CONFIG;
 // "auto": the Campus Insights Worker also stores routes and serves calendar feeds.
-for (const key of ["routeCacheURL", "calendarFeedURL", "rewardsURL", "picksURL"]) if (config[key] === "auto" || config[key] === undefined) config[key] = config.insightsEndpoint || null;
+for (const key of ["routeCacheURL", "calendarFeedURL", "rewardsURL", "picksURL", "placeInfoURL"]) if (config[key] === "auto" || config[key] === undefined) config[key] = config.insightsEndpoint || null;
 setupRewards(config.rewardsURL);
 const desktop = matchMedia("(min-width: 1000px)");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");

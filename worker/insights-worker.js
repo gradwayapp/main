@@ -7,6 +7,7 @@
 //   PUT/DELETE /calendar/:id  update or turn off that feed (with its token)
 //   GET  /calendar/:id.ics    the feed itself, which Apple, Google and Outlook calendars subscribe to
 //   GET  /osrm/:profile/...   walking, biking and driving routes, kept at Cloudflare's edge so each route is worked out once
+//   GET  /place-info          a place's hours, phone and website from OpenStreetMap, kept at Cloudflare's edge for a week
 //   /places/...               missing places: approved campus picks (public), student suggestions, the staff report ("*" key)
 //   /push/...                 leave-by notifications that arrive when GradWay is closed (Web Push; sent by the cron trigger)
 //   /rewards/...              GradWay Rewards: school-email sign-in, the points ledger, trip checks, redeeming at the bookstore
@@ -39,6 +40,7 @@ export default {
       if (url.pathname.startsWith("/places/")) return await places(request, env, url, cors);
       if (url.pathname.startsWith("/push/") || url.pathname === "/push") return await push(request, env, url, cors);
       if (url.pathname.startsWith("/osrm/") && request.method === "GET") return await osrm(url, env, ctx, cors);
+      if (url.pathname === "/place-info" && request.method === "GET") return await placeInfo(url, env, ctx, cors);
       return new Response("GradWay Insights", { status: 404, headers: cors });
     } catch (error) {
       console.error(error);
@@ -349,6 +351,65 @@ async function osrm(url, env, ctx, cors) {
     if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
   }
   return new Response(body, { headers: { ...headers, "X-GradWay-Route": "new" } });
+}
+
+// MARK: - Place details
+// Hours, phone and website for one place, from OpenStreetMap (Overpass). The public Overpass servers are often
+// busy, so a student's phone could give up before they answered. Here each place is looked up once, retried across
+// servers, and the answer kept at Cloudflare's edge for a week, so everyone after gets it instantly.
+//   ?osm=node/123                          a place GradWay found by category (OpenStreetMap id)
+//   ?name=Taco%20Casa&lat=33.45&lng=-88.79   a place found by name or tapped on the map
+// Only the tags the site shows are returned; the site turns them into hours, phone and website itself.
+
+const OVERPASS_DEFAULTS = ["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+const INFO_TAGS = ["phone", "contact:phone", "opening_hours", "website", "contact:website", "url", "cuisine", "wheelchair", "internet_access", "fee", "brand", "addr:housenumber", "addr:street", "addr:city"];
+
+async function placeInfo(url, env, ctx, cors) {
+  let query, keyPart;
+  const osm = /^(node|way|relation)\/(\d{1,15})$/.exec(url.searchParams.get("osm") || "");
+  if (osm) {
+    query = `[out:json][timeout:12];${osm[1]}(${osm[2]});out tags;`;
+    keyPart = `osm=${osm[1]}/${osm[2]}`;
+  } else {
+    const name = str(url.searchParams.get("name"), 120);
+    const lat = Number(url.searchParams.get("lat")), lng = Number(url.searchParams.get("lng"));
+    if (!name || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return json({ error: "Give osm, or name with lat and lng." }, 400, cors);
+    const quoted = name.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    query = `[out:json][timeout:12];nwr(around:80,${lat.toFixed(6)},${lng.toFixed(6)})["name"="${quoted}"];out tags center 3;`;
+    keyPart = `name=${encodeURIComponent(name)}&at=${lat.toFixed(4)},${lng.toFixed(4)}`;
+  }
+  const headers = { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" };
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const key = new Request(`https://place-info.gradway.invalid/v1?${keyPart}`);
+  const hit = cache && await cache.match(key);
+  if (hit) return new Response(hit.body, { headers: { ...headers, "X-GradWay-Info": "stored" } });
+
+  const servers = String(env.OVERPASS_URLS || "").split(",").map(s => s.trim()).filter(Boolean);
+  let data = null;
+  for (const server of (servers.length ? servers : OVERPASS_DEFAULTS)) {
+    try {
+      const response = await fetch(server, {
+        method: "POST", body: "data=" + encodeURIComponent(query), signal: AbortSignal.timeout(9000),
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": env.ROUTE_USER_AGENT || "GradWay campus navigation (gradwayapp.com)" }
+      });
+      if (!response.ok) continue;
+      const parsed = await response.json();
+      if (Array.isArray(parsed?.elements)) { data = parsed; break; }
+    } catch { /* busy or slow: try the next server */ }
+  }
+  if (!data) return json({ error: "OpenStreetMap didn't answer." }, 502, cors);
+  const tags = {};
+  const source = data.elements[0]?.tags || {};
+  for (const tag of INFO_TAGS) if (typeof source[tag] === "string") tags[tag] = source[tag].slice(0, 300);
+  const found = Object.keys(tags).length > 0;
+  const body = JSON.stringify({ tags: found ? tags : null });
+  if (cache) {
+    // Found: a week. Nothing listed yet: a day, so new OpenStreetMap edits show up soon.
+    const stored = new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${found ? 7 * 86_400 : 86_400}` } });
+    const put = cache.put(key, stored);
+    if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
+  }
+  return new Response(body, { headers: { ...headers, "X-GradWay-Info": "new" } });
 }
 
 // MARK: - Calendar file (a copy of js/ics.js, so this Worker is one file you can paste into Cloudflare's editor)

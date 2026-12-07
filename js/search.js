@@ -464,7 +464,9 @@ const OSM_TYPES = { N: "node", W: "way", R: "relation", node: "node", way: "way"
 
 /**
  * Business details for a place found by name (Photon doesn't return phone or
- * hours): one small Overpass lookup by its OpenStreetMap id, kept for a week.
+ * hours): asked of GradWay's Worker first, which looks each place up once and keeps
+ * it for a week for everyone; straight from Overpass if the Worker can't answer.
+ * Kept on this device for a week too.
  */
 export async function placeDetails(config, item, signal) {
   if (item.info !== undefined) return item.info || null;
@@ -475,8 +477,9 @@ export async function placeDetails(config, item, signal) {
   const key = `info.${type}${item.osm.id}`;
   const saved = cacheGet(key, 7 * 86_400_000);
   if (saved) return saved.info;
-  const json = await overpassQuery(config, `[out:json][timeout:10];${type}(${Number(item.osm.id)});out tags;`, signal, { timeoutMs: 6000, hedgeMs: 1200 });
-  const info = infoFromTags(json.elements?.[0]?.tags);
+  const tags = await detailTags(config, signal, `osm=${type}/${Number(item.osm.id)}`,
+    `[out:json][timeout:10];${type}(${Number(item.osm.id)});out tags;`);
+  const info = infoFromTags(tags || undefined);
   cacheSet(key, { info });
   return info;
 }
@@ -487,17 +490,48 @@ async function detailsByName(config, item, signal) {
   const saved = cacheGet(key, 7 * 86_400_000);
   if (saved) return saved.info;
   const name = item.name.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-  const body = `[out:json][timeout:10];nwr(around:80,${item.lat.toFixed(6)},${item.lng.toFixed(6)})["name"="${name}"];out tags center 3;`;
-  const json = await overpassQuery(config, body, signal, { timeoutMs: 6000, hedgeMs: 1200 });
-  const el = (json.elements || [])[0];
-  const info = infoFromTags(el?.tags);
-  if (el?.tags) {
-    const t = el.tags;
-    const street = [t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" ");
-    if (street) item.address = [street, t["addr:city"]].filter(Boolean).join(", ");
+  const tags = await detailTags(config, signal,
+    `name=${encodeURIComponent(item.name)}&lat=${item.lat.toFixed(6)}&lng=${item.lng.toFixed(6)}`,
+    `[out:json][timeout:10];nwr(around:80,${item.lat.toFixed(6)},${item.lng.toFixed(6)})["name"="${name}"];out tags center 3;`);
+  const info = infoFromTags(tags || undefined);
+  if (tags) {
+    const street = [tags["addr:housenumber"], tags["addr:street"]].filter(Boolean).join(" ");
+    if (street) item.address = [street, tags["addr:city"]].filter(Boolean).join(", ");
   }
   cacheSet(key, { info });
   return info;
+}
+
+/**
+ * A place's OpenStreetMap tags (or null when none are listed). Throws only when nothing answered,
+ * which the place card shows as "Couldn't load hours and phone right now".
+ */
+async function detailTags(config, signal, workerQuery, overpassBody) {
+  const base = String(config.placeInfoURL || "").replace(/\/$/, "");
+  let workerTried = false;
+  if (base) {
+    try {
+      const attempt = withTimeout(signal, 15000);
+      try {
+        const response = await fetch(`${base}/place-info?${workerQuery}`, { signal: attempt.signal });
+        if (response.ok) return (await response.json()).tags || null;
+        workerTried = response.status === 502; // it already tried every Overpass server
+      } finally { attempt.done(); }
+    } catch (error) { if (signal?.aborted) throw error; }
+  }
+  // No Worker, or it couldn't answer: ask Overpass here, giving the busy servers longer and a second try
+  // (one try when the Worker has just tried them all).
+  let lastError;
+  for (let round = 0; round < (workerTried ? 1 : 2); round++) {
+    try {
+      const json = await overpassQuery(config, overpassBody, signal, { timeoutMs: 12000, hedgeMs: 2000 });
+      return json.elements?.[0]?.tags || null;
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      lastError = error;
+    }
+  }
+  throw lastError;
 }
 
 /** Overpass (OpenStreetMap places by category), for parking lots and other unnamed places. */
