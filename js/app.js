@@ -584,6 +584,13 @@ function nextClass() {
   };
 }
 
+/** "Starts now", "Starts in 13 min", "Starts in 2 hr 5 min". */
+function startsIn(mins) {
+  if (mins <= 0) return "Starts now";
+  if (mins < 60) return `Starts in ${mins} min`;
+  return `Starts in ${Math.floor(mins / 60)} hr${mins % 60 ? ` ${mins % 60} min` : ""}`;
+}
+
 /** Today's classes in time order, and how many haven't started yet. */
 function todaysClasses(now = new Date()) {
   const day = now.getDay();
@@ -2551,9 +2558,10 @@ function renderSchedule() {
         <h2 class="section-title">${group.day === today ? `Today · ${DAY_NAMES[group.day]}` : DAY_NAMES[group.day]}</h2>
         <div class="rows">${group.items.map((c, i) => `
           <div class="row class-row row-${group.items.length === 1 ? "only" : i === 0 ? "first" : i === group.items.length - 1 ? "last" : "middle"}${group.day === today && minutesOf(c.time) < nowMins ? " is-done" : ""}${group.day === today && c === nextToday ? " is-next" : ""}">
-            <span class="class-time">${formatTime(c.time)}${group.day === today && c === nextToday ? `<span class="class-next-tag">Next</span>` : group.day === today && minutesOf(c.time) < nowMins ? `<span class="sr-only"> (started)</span>` : ""}</span>
+            <span class="class-time">${formatTime(c.time)}${group.day === today && c === nextToday ? `<span class="class-next-tag">Up next</span>` : group.day === today && minutesOf(c.time) < nowMins ? `<span class="sr-only"> (started)</span>` : ""}</span>
             <a class="class-main" href="${c.building ? classMapHref(c) : "#/schedule"}">
               <span class="row-title">${h(c.name)}${c.title ? ` <span class="class-title-text">${h(c.title)}</span>` : ""}</span>
+              ${group.day === today && c === nextToday ? `<span class="class-next-when">${icon("clock")} ${startsIn(minutesOf(c.time) - nowMins)}</span>` : ""}
               <span class="muted small">${c.building ? `${icon("walk")} ${h(c.building)}${c.room ? ` · Room ${h(c.room)}` : ""}` : "No building yet"}</span>
             </a>
             <button class="icon-btn subtle" data-action="edit-class" data-id="${h(c.id)}" aria-label="Edit ${h(c.name)}">${icon("pencil")}</button>

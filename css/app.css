@@ -2564,7 +2564,10 @@ html[data-theme="light"] .permit-later { color: #9a6a12; }
 .next-day-link .row-chevron { margin-left: 0; }
 .section.is-today .section-title { color: var(--gold); }
 .class-row.is-done { opacity: 0.55; }
-.class-row.is-next { position: relative; }
-.class-row.is-next::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--gold); }
-.class-next-tag { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); }
-html[data-theme="light"] .section.is-today .section-title, html[data-theme="light"] .class-next-tag { color: #9a6a14; }
+.class-row.is-next { position: relative; background: color-mix(in srgb, var(--gold) 14%, var(--glass-strong)); box-shadow: 0 0 0 2px var(--gold), 0 8px 24px rgb(228 180 99 / 0.25); z-index: 1; margin-block: 4px; border-radius: 16px; }
+.class-next-tag { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 999px; background: var(--gold); color: #1a1408; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.class-next-when { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 14px; font-weight: 700; color: var(--gold); }
+.class-next-when .icon { width: 15px; height: 15px; color: currentColor; }
+html[data-theme="light"] .section.is-today .section-title, html[data-theme="light"] .class-next-when { color: #8a5d0e; }
+html[data-theme="light"] .class-row.is-next { background: #fdf3df; box-shadow: 0 0 0 2px #c8963a, 0 8px 22px rgb(154 106 20 / 0.18); }
+html[data-theme="light"] .class-next-tag { background: #8a5d0e; color: #fff; }
