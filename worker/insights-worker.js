@@ -49,6 +49,9 @@ export default {
   // Cloudflare cron trigger (every minute): leave-by notifications that are due, and old rate-limit rows.
   async scheduled(event, env, ctx) {
     ctx.waitUntil(sendDuePushes(env).catch(error => console.error("push", error)));
+    // Heartbeat for places-admin ("timer ran 1 min ago"): kept in pl_limits so no new table is needed.
+    ctx.waitUntil(env.DB.prepare("INSERT OR REPLACE INTO pl_limits (key, n, day) VALUES ('cron:last', ?1, ?2)")
+      .bind(Math.floor(Date.now() / 1000), new Date().toISOString().slice(0, 10)).run().catch(() => {}));
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 7) ctx.waitUntil(env.DB.prepare("DELETE FROM pl_limits WHERE day < ?1").bind(new Date().toISOString().slice(0, 10)).run());
   }
 };
@@ -1237,7 +1240,9 @@ async function push(request, env, url, cors) {
   const method = request.method, path = url.pathname;
   if (path === "/push/key" && method === "GET") {
     const jwk = vapidKey(env);
-    return jwk ? json({ key: b64u(vapidPublic(jwk)) }, 200, cors) : json({ error: "Notifications aren't set up yet." }, 503, cors);
+    const last = await env.DB.prepare("SELECT n FROM pl_limits WHERE key = 'cron:last'").first().catch(() => null);
+    const timer = last?.n ? Number(last.n) : null; // when the every-minute Cron Trigger last ran (seconds)
+    return jwk ? json({ key: b64u(vapidPublic(jwk)), timer }, 200, cors) : json({ error: "Notifications aren't set up yet.", timer }, 503, cors);
   }
   if (!vapidKey(env)) return json({ error: "Notifications aren't set up yet." }, 503, cors);
   const read = async () => { const t = await request.text(); if (t.length > 50_000) return null; try { return JSON.parse(t); } catch { return null; } };

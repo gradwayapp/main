@@ -97,15 +97,18 @@
 
     <details class="ad-step card glass pa-setup">
       <summary><b>Set up leave-by notifications</b> <span class="muted small" id="push-state"></span></summary>
-      <p class="muted">Once only. This makes the key GradWay's server signs notifications with. It's made in this browser and never sent anywhere.</p>
-      <ol class="admin-steps">
-        <li>Tap <b>Make a key</b> and copy it.</li>
-        <li>In Cloudflare: Worker › Settings › Variables and Secrets › Add › Secret, named <code>VAPID_KEY</code>. Paste the key. Save it in your password manager too.</li>
-        <li>Worker › Settings › Triggers › Cron Triggers › Add: <code>* * * * *</code> (every minute).</li>
-      </ol>
-      <div class="admin-row"><button class="btn btn-glass" id="make-vapid" type="button">Make a key</button><button class="btn btn-glass" id="copy-vapid" type="button" hidden>Copy</button><span class="muted small" id="vapid-status" role="status"></span></div>
-      <p class="reg-code pa-key" id="vapid" hidden></p>
-      <p class="muted small">Making a new key later turns off notifications for everyone until they open GradWay again, so keep this one.</p>
+      <p class="pa-push-ok" id="push-ok" hidden></p>
+      <div id="push-steps">
+        <p class="muted">Once only. This makes the key GradWay's server signs notifications with. It's made in this browser and never sent anywhere.</p>
+        <ol class="admin-steps">
+          <li>Tap <b>Make a key</b> and copy it.</li>
+          <li>In Cloudflare: Worker › Settings › Variables and Secrets › Add › Secret, named <code>VAPID_KEY</code>. Paste the key. Save it in your password manager too.</li>
+          <li>Worker › Settings › Triggers › Cron Triggers › Add: <code>* * * * *</code> (every minute).</li>
+        </ol>
+        <div class="admin-row"><button class="btn btn-glass" id="make-vapid" type="button">Make a key</button><button class="btn btn-glass" id="copy-vapid" type="button" hidden>Copy</button><span class="muted small" id="vapid-status" role="status"></span></div>
+        <p class="reg-code pa-key" id="vapid" hidden></p>
+        <p class="muted small">Making a new key later turns off notifications for everyone until they open GradWay again, so keep this one.</p>
+      </div>
     </details>
   </main>
   <script src="config.js"></script>

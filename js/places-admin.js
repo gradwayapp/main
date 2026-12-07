@@ -165,7 +165,33 @@ $("#pick").addEventListener("submit", async event => {
 // Leave-by notifications: the server's signing key (VAPID), made here once.
 async function pushState() {
   if (!base) return;
-  try { const r = await fetch(`${base}/push/key`); status($("#push-state"), r.ok ? "· set up" : "· not set up yet", !r.ok); } catch { /* offline */ }
+  try {
+    const r = await fetch(`${base}/push/key`);
+    const out = await r.json().catch(() => ({}));
+    // How long ago the Worker's every-minute timer ran (older Worker code doesn't say).
+    const ago = out.timer ? Math.round(Date.now() / 1000 - out.timer) : null;
+    const timerOK = ago != null && ago < 180;
+    const timerText = !("timer" in out) ? "" : timerOK ? `the timer ran ${ago < 60 ? "under a minute" : `${Math.round(ago / 60)} min`} ago`
+      : ago == null ? "the timer hasn't run yet" : `the timer last ran ${Math.round(ago / 60)} min ago`;
+    const ready = r.ok && ("timer" in out ? timerOK : true);
+    status($("#push-state"), r.ok ? `· key set up${timerText ? ` · ${timerText}` : ""}` : "· not set up yet", !ready);
+    if (r.ok) {
+      // Set up: say so instead of showing the steps again; the steps stay one tap away.
+      const ok = $("#push-ok");
+      ok.hidden = false;
+      ok.innerHTML = ready
+        ? `<b>Leave-by notifications are on.</b> Students who turn them on get a reminder at each class's leave time, even with GradWay closed.${"timer" in out ? "" : " (Paste the latest Worker code to see the timer's last run here.)"}`
+        : `<b>The key is set up, but the every-minute timer isn't running</b>, so reminders won't go out. In Cloudflare: Worker › Settings › Triggers › Cron Triggers › Add: <code>* * * * *</code>, then reload this page in a minute.`;
+      $("#push-steps").hidden = true;
+      if (!ok.nextElementSibling?.matches?.("#push-show-steps")) {
+        const again = document.createElement("button");
+        again.className = "link-btn muted small"; again.type = "button"; again.id = "push-show-steps";
+        again.textContent = "Show the setup steps";
+        again.addEventListener("click", () => { $("#push-steps").hidden = false; again.remove(); });
+        ok.after(again);
+      }
+    }
+  } catch { /* offline */ }
 }
 $("#make-vapid").addEventListener("click", async () => {
   const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
