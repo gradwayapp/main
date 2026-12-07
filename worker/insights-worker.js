@@ -22,7 +22,7 @@ const CELL_LAT = 0.00135, CELL_LNG = 0.0016;
 const TYPES = new Set(["visit", "route", "search", "place", "action", "nav"]);
 const MODES = ["walk", "bike", "drive"];
 const ACTIONS = new Set(["schedule-import", "leave-notify-on", "leave-calendar", "calendar-feed-on", "tour-finish", "route-preview", "street-view",
-  "safety-open", "share-location", "map-place", "hours-lookup", "recenter", "sponsor-click", "alert-view", "alert-click"]);
+  "safety-open", "share-location", "map-place", "hours-lookup", "recenter", "sponsor-click", "alert-view", "alert-click", "sticker-scan"]);
 
 export default {
   async fetch(request, env, ctx) {
@@ -98,7 +98,7 @@ async function collect(request, env, cors) {
     /^-?\d{1,6}:-?\d{1,6}$/.test(e.cell || "") ? e.cell : null, int(e.onCampus, 0, 1),
     str(e.category, 20), int(e.results, 0, 1000), e.type === "search" && +e.results === 0 ? str(e.query, 40)?.toLowerCase() ?? null : null,
     e.type === "place" ? str(e.name, 80) : e.type === "action" ? e.name : null,
-    e.type === "action" && String(e.name).startsWith("alert") ? str(e.detail, 120) : null,
+    e.type === "action" && (String(e.name).startsWith("alert") || e.name === "sticker-scan") ? str(e.detail, 120) : null,
     int(e.returning, 0, 1),
     e.type === "nav" ? int(e.arrived, 0, 1) : null,
     e.type === "nav" ? int(e.rerouted, 0, 20) : null

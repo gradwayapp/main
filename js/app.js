@@ -33,7 +33,7 @@ import { icon } from "./icons.js";
 import { greetingHTML, daySummary, weatherTip, spotFrom, spotId, weeklyRecap, recapHTML } from "./personal.js";
 import { rectOf, animateConfirmIn, animateConfirmOut, washFrom } from "./confirm-motion.js";
 import { forgetFeed, loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds, eventsStripHTML, gameDayHTML, tickCountdowns } from "./feed.js";
-import { qrSVG, qrPNG, qrCardPNG } from "./qr.js";
+import { qrSVG, qrPNG, qrCardPNG, stickerPNG } from "./qr.js";
 import { warmParking, parkingNow, peakNow, garageFor, isParkingPlace } from "./parking.js";
 import { lotStatus, teamLots, COMMON_PERMITS, VISITOR } from "./permits.js";
 import { shuttleSystemFor, shuttleVehicles, reportedAgo } from "./shuttles.js";
@@ -1247,6 +1247,7 @@ function toggleSaved(item) {
   store.savedSpots = saved ? store.savedSpots.filter(s => s.id !== id) : [...store.savedSpots, spotFrom(item, state.campus.name)];
   trackEvent("spot", saved ? "remove" : "save", state.campus.name);
   applySpotPins();
+  if (!saved) document.querySelector(".sticker-welcome")?.remove();
   const btn = $(".save-spot");
   if (btn) { btn.classList.toggle("is-saved", !saved); btn.setAttribute("aria-pressed", String(!saved)); btn.setAttribute("aria-label", saved ? "Save to Your spots" : "Saved to Your spots. Tap to remove"); }
   // A note right in the card, under the name (not the map's status bar), that fades on its own.
@@ -3497,6 +3498,15 @@ function openDirectionsLink(params, at) {
   selectItem(item, { zoomMeters: 600 });
   if (state.linkStart && !nearCampus()) requestRoute(item);
   trackEvent("link-open", state.campus.name, `${mode || ""}${start ? "+from" : ""}`);
+  // Scanned from a business's "Find us on GradWay" sticker: offer to keep it in Your spots.
+  if (params.get("ref") === "sticker") {
+    trackEvent("sticker-scan", state.campus.name, name);
+    record("action", { name: "sticker-scan", detail: name });
+    if (!isSaved(item)) {
+      $(".detail-head")?.insertAdjacentHTML("afterend", `<div class="sticker-welcome">${icon("star")}<p><b>Welcome from ${h(name)}!</b><span class="muted small">Save it to Your spots to find it in one tap next time.</span></p>
+        <button class="btn btn-gold btn-small" type="button" data-action="save-spot">Save</button></div>`);
+    }
+  }
 }
 
 function shareDialog() {
@@ -3534,6 +3544,35 @@ function shareDialog() {
     }
     if (act === "share") {
       try { await navigator.share({ title: `Directions to ${item.name}`, text: `Directions to ${item.name} at ${state.campus.name}`, url }); trackEvent("share-link", state.campus.name, "share"); } catch { /* closed */ }
+    }
+    if (act === "sticker-find" || act === "sticker-on") {
+      const variant = act === "sticker-on" ? "on" : "find";
+      const link = `${directionsLink(item, { mode: "walk" })}&ref=sticker`;
+      const blob = await stickerPNG(link, { variant, business: item.name, campus: state.campus.name, campusColor: state.campus.theme || "#7a1f2b" });
+      const file = `gradway-sticker-${String(item.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "place"}.png`;
+      const preview = dialog.querySelector(".sticker-preview");
+      if (preview._url) URL.revokeObjectURL(preview._url);
+      preview._url = URL.createObjectURL(blob);
+      preview._blob = blob; preview._file = file;
+      preview.hidden = false;
+      preview.innerHTML = `<img src="${preview._url}" alt="${variant === "on" ? "We're on GradWay" : "Find us on GradWay"} sticker for ${h(item.name)}, with a QR code">
+        <div class="share-actions"><button type="button" class="btn btn-gold" data-share-act="sticker-save">Save sticker</button>
+        ${navigator.canShare?.({ files: [new File([blob], file, { type: "image/png" })] }) ? `<button type="button" class="btn btn-glass" data-share-act="sticker-share">Share…</button>` : ""}</div>
+        <p class="muted small">Print it 4 inches (10 cm) wide as a die-cut vinyl sticker. For the inside of a window, ask the print shop for a front-adhesive (window cling) sticker so it reads from outside.</p>`;
+      trackEvent("sticker-make", state.campus.name, variant);
+      return;
+    }
+    if (act === "sticker-save" || act === "sticker-share") {
+      const preview = dialog.querySelector(".sticker-preview");
+      if (!preview._blob) return;
+      if (act === "sticker-share") {
+        try { await navigator.share({ files: [new File([preview._blob], preview._file, { type: "image/png" })], title: `${item.name} on GradWay` }); } catch { /* closed */ }
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = preview._url; a.download = preview._file;
+      document.body.append(a); a.click(); a.remove();
+      return;
     }
     if (act === "png") {
       const mode = { walk: "Walking", bike: "Biking", drive: "Driving" }[state.shareOpts?.mode] || "";
@@ -3576,7 +3615,16 @@ function drawShare(message = "") {
       ${navigator.share ? `<button type="button" class="btn btn-glass" data-share-act="share">Share…</button>` : ""}
       <button type="button" class="btn btn-glass" data-share-act="png">Save QR code</button>
     </div>
-    <p class="muted small share-status" role="status" aria-live="polite">${h(message)}</p>`;
+    <p class="muted small share-status" role="status" aria-live="polite">${h(message)}</p>
+    ${item.unnamed ? "" : `<section class="share-sticker" aria-labelledby="sticker-title">
+      <p class="eyebrow" id="sticker-title">For businesses</p>
+      <p class="muted small">A round sticker for a window or counter. Scanning it opens ${h(item.name)} in GradWay and offers to save it.</p>
+      <div class="share-actions">
+        <button type="button" class="btn btn-glass" data-share-act="sticker-find">${icon("tag")} “Find us on GradWay”</button>
+        <button type="button" class="btn btn-glass" data-share-act="sticker-on">${icon("tag")} “We're on GradWay”</button>
+      </div>
+      <div class="sticker-preview" hidden></div>
+    </section>`}`;
   if (!dialog.open) dialog.showModal();
 }
 

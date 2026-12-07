@@ -114,6 +114,65 @@ export async function qrCardPNG(text, { destination = "", campus = "", mode = ""
   return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
 }
 
+/**
+ * A window sticker for a business on GradWay ("Find us on GradWay" or "We're on GradWay"), like the review-site
+ * stickers in shop windows: a round die-cut decal, 1200 px across (4 inches at 300 dpi), transparent outside the circle.
+ * The code opens the business in GradWay's map, which offers to save it to Your spots.
+ */
+export async function stickerPNG(text, { variant = "find", business = "", campus = "", campusColor = "#7a1f2b", iconURL = "icons/icon-192.png" } = {}) {
+  const { n, dark } = matrix(text);
+  const S = 1200, c = S / 2, gold = "#e4b463", navy = "#0f1524", paper = "#f6f1e7";
+  const canvas = document.createElement("canvas");
+  canvas.width = S; canvas.height = S;
+  const g = canvas.getContext("2d");
+  try { await Promise.all([document.fonts?.load("700 80px Fraunces"), document.fonts?.load("700 40px 'IBM Plex Sans'")]); } catch { /* system fonts */ }
+  const display = "Fraunces, Georgia, 'Times New Roman', serif", ui = "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+  const round = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const circle = (r) => { g.beginPath(); g.arc(c, c, r, 0, Math.PI * 2); };
+
+  // The disc: a white cutting border, navy with a glow of the campus color, two gold rings.
+  g.fillStyle = "#fff"; circle(c); g.fill();
+  g.save(); circle(c - 22); g.clip();
+  g.fillStyle = navy; g.fillRect(0, 0, S, S);
+  const glow = g.createRadialGradient(c, 80, 40, c, 80, 760);
+  glow.addColorStop(0, campusColor); glow.addColorStop(1, "rgba(15,21,36,0)");
+  g.globalAlpha = 0.75; g.fillStyle = glow; g.fillRect(0, 0, S, S); g.globalAlpha = 1;
+  g.restore();
+  g.strokeStyle = gold; g.lineWidth = 10; circle(c - 46); g.stroke();
+  g.strokeStyle = "rgba(228,180,99,.4)"; g.lineWidth = 3; circle(c - 66); g.stroke();
+  g.textAlign = "center"; g.textBaseline = "alphabetic";
+
+  // "Find us on" / "We're on", then the GradWay mark and name.
+  g.fillStyle = paper; g.font = `600 58px ${display}`;
+  g.fillText(variant === "on" ? "We’re on" : "Find us on", c, 196);
+  const icon = await new Promise(resolve => { const img = new Image(); img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = iconURL; });
+  g.font = `700 104px ${display}`;
+  const nameW = g.measureText("GradWay").width, iconSize = 96, gap = 22;
+  const startX = c - (iconSize + gap + nameW) / 2, baseY = 306;
+  if (icon) { g.save(); round(startX, baseY - 84, iconSize, iconSize, 24); g.clip(); g.drawImage(icon, startX, baseY - 84, iconSize, iconSize); g.restore(); }
+  g.fillStyle = gold; g.textAlign = "left";
+  g.fillText("GradWay", startX + (icon ? iconSize + gap : 0), baseY);
+  g.textAlign = "center";
+
+  // The code, on white.
+  const box = 470, bx = c - box / 2, by = 352;
+  g.fillStyle = "#fff"; round(bx, by, box, box, 30); g.fill();
+  const scale = Math.floor((box - 48) / (n + 2)), side = scale * n, qx = Math.round(bx + (box - side) / 2), qy = Math.round(by + (box - side) / 2); // whole pixels: no seams
+  g.fillStyle = "#000";
+  for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) if (dark(r, col)) g.fillRect(qx + col * scale, qy + r * scale, scale, scale);
+
+  // The business, and what scanning does.
+  g.fillStyle = paper; g.font = `700 54px ${display}`;
+  g.fillText(fit(g, business, 720), c, by + box + 78);
+  g.fillStyle = gold; g.font = `700 28px ${ui}`;
+  if ("letterSpacing" in g) g.letterSpacing = "5px";
+  g.fillText("SCAN FOR WALKING DIRECTIONS", c, by + box + 130);
+  if ("letterSpacing" in g) g.letterSpacing = "0px";
+  if (campus) { g.fillStyle = "rgba(246,241,231,.62)"; g.font = `500 28px ${ui}`; g.fillText(fit(g, campus, 520), c, by + box + 180); }
+
+  return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+}
+
 function wrap(g, text, width) {
   const words = String(text || "").split(/\s+/), lines = [];
   let line = "";

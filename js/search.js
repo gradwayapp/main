@@ -18,6 +18,16 @@ export const SEARCH_RADIUS_MILES = 6;
  */
 export function tidyName(name) {
   if (typeof name !== "string") return name;
+  // OpenStreetMap lists several values with ";". A bus stop named after its routes
+  // ("Maroon Route;Orange Route;Purple Route") reads "Maroon, Orange and Purple routes".
+  if (name.includes(";")) {
+    const parts = name.split(/\s*;\s*/).filter(Boolean);
+    const routes = parts.map(p => /^(.+?)\s+(route|line)$/i.exec(p));
+    if (parts.length > 1 && routes.every(Boolean)) {
+      const names = routes.map(m => m[1]), noun = routes[0][2].toLowerCase();
+      name = `${names.length > 2 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names.join(" and ")} ${noun}s`;
+    } else name = parts.join(" / ");
+  }
   return name
     .replace(/\s*-\s+([A-Z]{2,5}(?: in [A-Z]{2,5})?)\s*$/, " ($1)")        // "Hall- BRH", "Hall - BRH"
     .replace(/([a-z])-([A-Z]{3,5})\s*$/, "$1 ($2)")                         // "Complex-VTA"

@@ -2542,3 +2542,14 @@ html[data-theme="light"] .permit-later { color: #9a6a12; }
 .bus-arrow { position: absolute; inset: -9px; pointer-events: none; transition: transform 0.6s; }
 .bus-arrow::before { content: ""; position: absolute; left: 50%; top: 0; transform: translateX(-50%); border: 6px solid transparent; border-bottom: 8px solid var(--route, #1f6feb); border-top: 0; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
 @media (prefers-reduced-motion: reduce) { .bus-arrow { transition: none; } }
+
+/* MARK: Business window stickers */
+.share-sticker { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.share-sticker > p { margin: 0; }
+.share-sticker .btn .icon { width: 16px; height: 16px; }
+.sticker-preview { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.sticker-preview img { width: min(260px, 70%); height: auto; filter: drop-shadow(0 6px 16px rgb(0 0 0 / 0.35)); }
+.sticker-preview p { margin: 0; text-align: center; }
+.sticker-welcome { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgb(228 180 99 / 0.55); background: rgb(228 180 99 / 0.1); }
+.sticker-welcome > .icon { width: 22px; height: 22px; color: var(--gold); flex: none; }
+.sticker-welcome p { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
