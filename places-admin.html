@@ -50,7 +50,7 @@
 
       <section class="ad-step card glass" aria-labelledby="miss-title">
         <h2 id="miss-title">Searched for, found nothing</h2>
-        <p class="muted">Typed searches with no results, most common first. Often it's a nickname for a place GradWay already has: add a pick with that nickname as another name.</p>
+        <p class="muted">Typed searches with no results, most common first. If it's a nickname for one place, add a pick with that nickname as another name. If it means a kind of place ("cups" for coffee, "boba" for tea), teach GradWay the word.</p>
         <div class="admin-row">
           <label class="field pa-min"><span>At least</span><select id="min"><option value="1">1 time</option><option value="2" selected>2 times</option><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option></select></label>
           <button class="btn btn-glass" id="copy-csv" type="button">Copy as CSV</button><span class="muted small" id="csv-status" role="status"></span>
@@ -86,6 +86,22 @@
           <p class="form-error" id="pick-error" role="alert" hidden></p>
           <div class="admin-row"><button class="btn btn-gold" type="submit">Save pick</button><button class="btn btn-glass" type="reset">Clear</button><span class="muted small" id="pick-status" role="status"></span></div>
         </form>
+      </section>
+
+      <section class="ad-step card glass" aria-labelledby="word-title" id="word-card">
+        <h2 id="word-title">Teach GradWay a word</h2>
+        <p class="muted">When students search this word, GradWay shows that kind of place. It works within 5 minutes, with no app update.</p>
+        <form id="word" class="rwa-form" novalidate>
+          <div class="ad-two">
+            <label class="field"><span>When someone searches</span><input name="word" maxlength="40" placeholder="cups" autocomplete="off"></label>
+            <label class="field"><span>Show</span><select name="means"></select></label>
+          </div>
+          <label class="field"><span>At</span><select name="campus"></select></label>
+          <p class="form-error" id="word-error" role="alert" hidden></p>
+          <div class="admin-row"><button class="btn btn-gold" type="submit">Teach it</button><span class="muted small" id="word-status" role="status"></span></div>
+        </form>
+        <h3 class="pa-sub">Words GradWay knows here</h3>
+        <div class="admin-list" id="words"></div>
       </section>
 
       <section class="ad-step card glass" aria-labelledby="live-title">

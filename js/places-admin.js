@@ -2,6 +2,7 @@
 // served by the Worker. Uses the admin key ("*" in KEYS); it's sent only to GradWay's server.
 
 import { loadCampuses } from "./data.js";
+import { CATEGORIES } from "./search.js";
 
 const config = window.GRADWAY_CONFIG;
 const base = String((config.picksURL && config.picksURL !== "auto" ? config.picksURL : config.insightsEndpoint) || "").replace(/\/$/, "");
@@ -100,14 +101,61 @@ function draw() {
       <div class="admin-item-actions"><button class="btn btn-glass btn-small" type="button" data-edit>Edit</button><button class="btn btn-glass btn-small danger" type="button" data-remove>Remove</button></div>
     </div>`).join("") : `<p class="muted">None yet.</p>`;
   $("#pick-campus-field").hidden = !all;
+  drawWords();
+  fillMeanings(); fillWordCampuses();
+}
+
+/** A word already taught for this campus or every campus. */
+function taughtWord(query, campus) {
+  const q = norm(query);
+  return (data.words || []).find(w => norm(w.word) === q && (w.campus === "*" || !campus || campus === "*" || w.campus === campus));
+}
+const meaningLabel = key => CATEGORIES[key] ? (CATEGORIES[key].reason || CATEGORIES[key].label) : key;
+
+/** The "Show" list: kinds of places, then menu items and things to buy. */
+function fillMeanings() {
+  const sel = $("#word").means;
+  if (sel.options.length) return;
+  const entries = Object.entries(CATEGORIES);
+  const group = (label, list) => `<optgroup label="${h(label)}">${list.map(([k, c]) => `<option value="${h(k)}">${h(c.reason || c.label)}</option>`).join("")}</optgroup>`;
+  sel.innerHTML = group("Kinds of places", entries.filter(([, c]) => !c.menu).sort((a, b) => a[1].label.localeCompare(b[1].label)))
+    + group("Menu items and things to buy", entries.filter(([, c]) => c.menu).sort((a, b) => a[1].label.localeCompare(b[1].label)));
+}
+function fillWordCampuses() {
+  const sel = $("#word").campus;
+  const current = data.campus === "*" ? [] : [data.campus];
+  sel.innerHTML = [...current, ...campuses.map(c => c.name).filter(n => n !== data.campus)].map(n => `<option value="${h(n)}">${h(n)}</option>`).join("")
+    + `<option value="*">Every campus</option>`;
+}
+function drawWords() {
+  const all = data.campus === "*";
+  $("#words").innerHTML = (data.words || []).length ? data.words.map(w => `
+    <div class="admin-item" data-pick="${h(w.id)}">
+      <div class="admin-item-main"><p>“${h(w.word)}”</p>
+        <span class="muted small">${h(meaningLabel(w.means))} · ${w.campus === "*" ? "every campus" : h(w.campus)}</span></div>
+      <div class="admin-item-actions"><button class="btn btn-glass btn-small" type="button" data-teach="${h(w.word)}" data-campus="${h(w.campus)}" data-means="${h(w.means)}">Change</button><button class="btn btn-glass btn-small danger" type="button" data-remove>Remove</button></div>
+    </div>`).join("") : `<p class="muted">None yet${all ? "" : " for this campus"}.</p>`;
+}
+function openWord({ word = "", campus, means }) {
+  fillMeanings(); fillWordCampuses();
+  const f = $("#word");
+  f.word.value = word;
+  if (campus) f.campus.value = campus;
+  if (means) f.means.value = means;
+  $("#word-error").hidden = true;
+  status($("#word-status"), "");
+  $("#word-card").scrollIntoView({ behavior: "smooth", block: "start" });
+  f.means.focus({ preventScroll: true });
 }
 
 function drawMissing() {
   const all = data.campus === "*", min = +$("#min").value;
   const rows = data.missing.filter(m => m.count >= min);
   $("#missing").innerHTML = rows.length ? `<thead><tr><th scope="col">Searched for</th>${all ? `<th scope="col">Campus</th>` : ""}<th scope="col">Times</th><th scope="col">Last</th><th></th></tr></thead><tbody>${rows.map(m =>
-    `<tr><td>"${h(m.query)}"</td>${all ? `<td>${h(m.campus)}</td>` : ""}<td>${fmt(m.count)}</td><td>${h(day(m.last))}</td><td>${covered(m.query, m.campus || data.campus) ? `<span class="admin-badge st-live">Has a pick</span>`
-      : `<button class="linkish" type="button" data-add-query="${h(m.query)}" data-campus="${h(m.campus || data.campus)}">Add a pick</button>`}</td></tr>`).join("")}</tbody>`
+    `<tr><td>"${h(m.query)}"</td>${all ? `<td>${h(m.campus)}</td>` : ""}<td>${fmt(m.count)}</td><td>${h(day(m.last))}</td><td>${taughtWord(m.query, m.campus || data.campus) ? `<span class="admin-badge st-live">Taught</span>`
+      : covered(m.query, m.campus || data.campus) ? `<span class="admin-badge st-live">Has a pick</span>`
+      : `<span class="pa-row-actions"><button class="linkish" type="button" data-add-query="${h(m.query)}" data-campus="${h(m.campus || data.campus)}">Add a pick</button>
+         <button class="linkish" type="button" data-teach="${h(m.query)}" data-campus="${h(m.campus || data.campus)}">Teach GradWay</button></span>`}</td></tr>`).join("")}</tbody>`
     : `<caption class="muted">${data.missing.length ? "Nothing searched that many times. Try a lower number." : "Every search found something this month."}</caption>`;
 }
 
@@ -136,6 +184,8 @@ $("#panels").addEventListener("click", async event => {
     try { await call("/admin/decline", { method: "POST", body: { id: item.dataset.id } }); await load(); } catch (error) { status($("#status"), error.message, true); }
   } else if (t.dataset.addQuery) {
     openPick({ campus: t.dataset.campus, name: titleCase(t.dataset.addQuery), aliases: [t.dataset.addQuery] });
+  } else if (t.dataset.teach != null) {
+    openWord({ word: t.dataset.teach, campus: t.dataset.campus, means: t.dataset.means });
   } else if (t.dataset.addKind) {
     openPick({ campus: t.dataset.campus, category: t.dataset.addKind });
   } else if (t.matches("[data-edit]")) {
@@ -159,6 +209,20 @@ $("#pick").addEventListener("submit", async event => {
     f.reset();
     await load();
     status($("#pick-status"), `Saved. It shows up in GradWay at ${campus} within 5 minutes.`);
+  } catch (error) { err.textContent = error.message; err.hidden = false; }
+});
+
+$("#word").addEventListener("submit", async event => {
+  event.preventDefault();
+  const f = event.target, err = $("#word-error");
+  err.hidden = true;
+  const word = f.word.value.trim();
+  if (!word) { err.textContent = "Type the word students search for."; err.hidden = false; return; }
+  try {
+    await call("/admin/word", { method: "POST", body: { campus: f.campus.value, word, means: f.means.value } });
+    const where = f.campus.value === "*" ? "every campus" : f.campus.value;
+    await load();
+    status($("#word-status"), `Saved. Searching “${word}” at ${where} shows ${meaningLabel(f.means.value).toLowerCase()} within 5 minutes.`);
   } catch (error) { err.textContent = error.message; err.hidden = false; }
 });
 

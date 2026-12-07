@@ -151,6 +151,81 @@ for (const [key, phrases] of Object.entries({
 })) for (const p of phrases) INTENT_PHRASES.set(p.split(" ").map(singular).join(" "), key);
 
 /**
+ * Menu items and everyday things to buy. Two kinds:
+ *  - words that just mean an existing category ("cold brew" is coffee, "nachos" is Mexican);
+ *  - items that become a small category of their own: the kinds of places that usually have it, plus
+ *    chains known for it ("lemonade": chicken places, Chick-fil-A, Raising Cane's, Sonic...). These show
+ *    "Places that usually have lemonade", since menus change and OpenStreetMap doesn't list them.
+ * A word a campus teaches on places-admin.html wins over these.
+ */
+const SAME_AS = {
+  coffee: "iced coffee, cold brew, frappe, frappuccino, mocha, macchiato, americano, matcha, chai, hot chocolate, cocoa, cappuccino, espresso",
+  drinks: "milk tea, taro, thai tea, kombucha",
+  mexican: "quesadilla, quesadillas, nacho, nachos, queso, chips and salsa, enchilada, enchiladas, fajita, fajitas, tamale, tamales, churro, churros",
+  asian: "fried rice, noodle, noodles, dumpling, dumplings, lo mein, orange chicken, teriyaki, poke, poke bowl, bento, curry, dim sum, egg roll, egg rolls, bibimbap, udon",
+  chicken: "chicken sandwich, chicken sandwiches, fried chicken, chicken strips, chicken fingers",
+  breakfast: "biscuit, biscuits, grits, eggs, omelet, omelette, hash browns, breakfast sandwich, french toast, chicken biscuit",
+  bakery: "cupcake, cupcakes, pie, pies, cinnamon roll, cinnamon rolls, croissant, croissants, muffin, muffins, kolache, kolaches",
+  dessert: "gelato, frozen custard, popsicle, sundae, banana split, cheesecake",
+  bar: "beer, wine, cocktail, cocktails, margarita, margaritas",
+  post: "stamp, stamps, envelope, envelopes, mail a letter, ship a package",
+  pizza: "calzone, calzones, garlic knots",
+  burgers: "cheeseburger, cheeseburgers, sliders",
+  bbq: "brisket, pulled pork, ribs",
+  grocery: "ice, bag of ice"
+};
+// [phrases, what it is (shown), kinds of places, chains known for it, extra OpenStreetMap tags, "have" or "sell"]
+const MENU = [
+  ["lemonade, lemonades, frozen lemonade, pink lemonade", "lemonade", ["chicken"], "chick.?fil|raising cane|sonic|chicken salad chick|panera"],
+  ["sweet tea, iced tea", "sweet tea", ["chicken", "bbq"], "chick.?fil|zaxby|raising cane|bojangle|popeyes|mcdonald|sonic|waffle house|church.?s chicken"],
+  ["milkshake, milkshakes, shake, shakes, malt, malts", "milkshakes", ["burgers", "dessert"], "chick.?fil|sonic|mcdonald|steak.?n.?shake|five guys|cook.?out|whataburger|freddy|culver|shake shack|dairy queen"],
+  ["slushie, slushies, slushy, slush, icee", "slushies", [], "sonic|7.?eleven|circle k|dairy queen|icee"],
+  ["soda, sodas, pop, coke, soft drink, soft drinks, energy drink, energy drinks, gatorade", "drinks", ["grocery"], "", [], "sell"],
+  ["acai, acai bowl, acai bowls, protein shake, protein shakes", "açaí bowls and protein shakes", ["drinks"], "smoothie king|tropical smoothie|playa bowl|nekter|clean juice|robeks|jamba"],
+  ["fries, french fries, nugget, nuggets, chicken nuggets", "fries and nuggets", ["burgers", "chicken"], "mcdonald|wendy|burger king|chick.?fil|sonic|five guys|cook.?out"],
+  ["salad, salads", "salads", ["sandwich"], "chick.?fil|panera|salata|sweetgreen|chopt|mcalister|newk|zoe.?s|chicken salad chick|jason.?s deli|saladworks", [["cuisine", "~salad"]]],
+  ["soup, soups", "soup", ["sandwich"], "panera|mcalister|newk|zoe.?s|jason.?s deli", [[["amenity", EAT], ["cuisine", "~soup|ramen|pho"]]]],
+  ["wrap, wraps", "wraps", ["sandwich"], "tropical smoothie|chick.?fil|panera|zoe.?s"],
+  ["pasta, spaghetti, lasagna, alfredo, italian, italian food", "pasta", [], "olive garden|fazoli|noodles &|carrabba|macaroni grill", [[["amenity", EAT], ["cuisine", "~italian|pasta"]]]],
+  ["steak, steaks, steakhouse, steak house", "steak", [], "texas roadhouse|outback|longhorn|logan.?s|ruth.?s chris|steak", [[["amenity", EAT], ["cuisine", "~steak"]]]],
+  ["seafood, shrimp, fish, crawfish, catfish, oyster, oysters, crab, crab legs, fish and chips", "seafood", [], "red lobster|captain d|long john|boil|crab|oyster|seafood|catfish", [[["amenity", EAT], ["cuisine", "~seafood|fish|crawfish|oyster|cajun"]]]],
+  ["hot dog, hot dogs, corn dog, corn dogs", "hot dogs", [], "sonic|portillo|nathan.?s|wienerschnitzel|hot dog", [[["amenity", EAT], ["cuisine", "~hot_dog"]]]],
+  ["gyro, gyros, falafel, hummus, shawarma, kebab, kebabs, mediterranean, greek food", "Mediterranean food", [], "zoe.?s|cava|garbanzo|pita|halal guys|greek", [[["amenity", EAT], ["cuisine", "~mediterranean|greek|kebab|lebanese|middle_eastern|turkish|falafel"]]]],
+  ["pretzel, pretzels", "pretzels", ["bakery"], "auntie anne|wetzel"],
+  ["cookie, cookies", "cookies", ["bakery", "dessert"], "crumbl|insomnia|great american cookie|tiff.?s treats|cookie"],
+  ["shaved ice, snow cone, snow cones, snowball, sno ball, sno cone, italian ice", "shaved ice", ["dessert"], "sno|snow|shaved|kona ice|bahama buck|rita.?s"],
+  ["vegan, vegan food, plant based", "vegan options", [], "", [[["amenity", EAT], ["diet:vegan", "~yes|only"]]], "offer"],
+  ["vegetarian, vegetarian food", "vegetarian options", [], "", [[["amenity", EAT], ["diet:vegetarian", "~yes|only"]], [["amenity", EAT], ["diet:vegan", "~yes|only"]]], "offer"],
+  ["gluten free", "gluten-free options", [], "", [[["amenity", EAT], ["diet:gluten_free", "~yes|only"]]], "offer"],
+  ["halal, halal food", "halal food", [], "halal", [[["amenity", EAT], ["diet:halal", "~yes|only"]]], "offer"],
+  ["kosher, kosher food", "kosher food", [], "", [[["amenity", EAT], ["diet:kosher", "~yes|only"]]], "offer"],
+  ["phone charger, phone chargers, charging cable, charging cord, laptop charger, headphones, earbuds, airpods", "chargers and headphones", ["devices", "supplies"], "best buy|target|walmart|cvs|walgreens", [], "sell"],
+  ["umbrella, umbrellas, poncho, rain jacket", "umbrellas", ["supplies"], "walgreens|cvs|target|walmart|dollar", [], "sell"],
+  ["toothbrush, toothpaste, deodorant, shampoo, toiletries, razor, razors, lotion, sunscreen, soap", "toiletries", ["pharmacy", "grocery"], "", [], "sell"],
+  ["battery, batteries", "batteries", ["grocery", "supplies"], "walgreens|cvs|dollar", [], "sell"],
+  ["scantron, scantrons, blue book, bluebook, blue books, pencil, pencils, pen, pens, notebook, notebooks, binder, binders, calculator, graph paper, index cards, highlighter, highlighters, printer paper", "school supplies", ["supplies"], "", [], "sell"],
+  ["cap and gown, graduation gown, graduation cap, school shirt, hoodie, hoodies, merch, apparel, spirit wear, tshirt, t shirt", "campus gear", ["books"], "", [["shop", "clothes"]], "sell"],
+  ["flower, flowers, bouquet", "flowers", ["grocery"], "", [["shop", "florist"]], "sell"],
+  ["birthday card, card, cards, gift, gifts, balloon, balloons, party supplies", "cards and gifts", ["pharmacy"], "dollar|party city|target|walmart", [["shop", "gift"], ["shop", "party"]], "sell"],
+  ["clothes, clothing, shirt, shirts, jeans", "clothes", [], "target|walmart|ross|tj maxx|old navy", [["shop", "clothes"], ["shop", "department_store"]], "sell"],
+  ["shoe, shoes, sneakers", "shoes", [], "", [["shop", "shoes"], ["shop", "sports"]], "sell"]
+];
+const MENU_ICONS = { sell: "building", offer: "food", have: "food" };
+for (const [phrases, what, kinds, chains = "", extra = [], verb = "have"] of MENU) {
+  const key = `menu-${what.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "")}`;
+  const tags = [...kinds.flatMap(k => CATEGORIES[k].tags), ...extra, ...(chains ? [["name", `~${chains}`], ["brand", `~${chains}`]] : [])];
+  CATEGORIES[key] = {
+    label: what.charAt(0).toUpperCase() + what.slice(1), icon: verb === "sell" ? MENU_ICONS.sell : "food",
+    query: phrases.split(",")[0].trim(), tags, menu: true,
+    reason: verb === "sell" ? `Places that usually sell ${what}` : verb === "offer" ? `Places with ${what}` : `Places that usually have ${what}`
+  };
+  for (const p of phrases.split(",")) { const k = p.trim().split(" ").map(singular).join(" "); if (k && !INTENT_PHRASES.has(k)) INTENT_PHRASES.set(k, key); }
+}
+for (const [key, phrases] of Object.entries(SAME_AS)) {
+  for (const p of phrases.split(",")) { const k = p.trim().split(" ").map(singular).join(" "); if (k && !INTENT_PHRASES.has(k)) INTENT_PHRASES.set(k, key); }
+}
+
+/**
  * Problems people type, mapped to what helps: [category, reason shown to them, phrases].
  * "headache" finds pharmacies, "flat tire" finds tire shops, "locked out" finds locksmiths.
  */
@@ -213,7 +288,7 @@ export function understand(query) {
   if (EMERGENCY_PHRASES.some(p => containsPhrase(text, clean(p)))) return { key: "hospital", reason: "Hospitals and emergency rooms nearby", alert: "emergency" };
   if (SUPPORT_PHRASES.some(p => containsPhrase(text, clean(p)))) return { key: "health", reason: "Campus health and nearby clinics", alert: "support" };
   const key = intentFor(query);
-  if (key) return { key, reason: null, alert: null };
+  if (key) return { key, reason: CATEGORIES[key]?.reason || null, alert: null };
   // A problem described in a sentence: "I have a headache", "got a flat tire on the way".
   const words = text.split(" ");
   if (words.length > 10) return null;

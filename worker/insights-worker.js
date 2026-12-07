@@ -1067,6 +1067,8 @@ async function rwAdminRoute(path, request, env, url, cors) {
 //   POST   /places/admin/pick           ("*" key) add or change a pick; with suggestion: that suggestion is marked added
 //   DELETE /places/admin/pick?id=       ("*" key)
 //   POST   /places/admin/decline        ("*" key) { id }: a suggestion that won't be added
+//   POST   /places/admin/word           ("*" key) { campus, word, means }: teach search a word ("cups" means coffee);
+//                                       campus "*" teaches every campus. Kept in pl_picks beside the picks; removed like one.
 
 const PICK_CATEGORIES = new Set(["academic", "food", "coffee", "library", "books", "atm", "parking", "gym", "pharmacy", "health", "restroom", "water", "printing", "study", "groceries", "gas", "laundry", "other"]);
 const num = (v, min, max) => (Number.isFinite(+v) && v !== null && v !== "" && +v >= min && +v <= max ? +v : null);
@@ -1091,8 +1093,11 @@ async function places(request, env, url, cors) {
   if (path === "/picks" && method === "GET") {
     const campus = str(url.searchParams.get("campus"), 120);
     if (!campus) return json({ error: "campus is required." }, 400, cors);
-    const rows = (await env.DB.prepare("SELECT id, data FROM pl_picks WHERE campus = ?1 ORDER BY created").bind(campus).all()).results;
-    return new Response(JSON.stringify({ picks: rows.map(r => ({ id: r.id, ...JSON.parse(r.data) })) }),
+    const rows = (await env.DB.prepare("SELECT id, campus, data FROM pl_picks WHERE campus = ?1 OR campus = '*' ORDER BY created").bind(campus).all()).results
+      .map(r => ({ id: r.id, campus: r.campus, ...JSON.parse(r.data) }));
+    const picks = rows.filter(r => r.campus === campus && !r.word).map(({ campus: _, ...p }) => p);
+    const words = rows.filter(r => r.word).map(r => ({ word: r.word, means: r.means }));
+    return new Response(JSON.stringify({ picks, words }),
       { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
   }
   if (path === "/suggest" && method === "POST") return suggestPlace(request, env, cors);
@@ -1107,6 +1112,18 @@ async function places(request, env, url, cors) {
     await env.DB.prepare("INSERT INTO pl_picks (id, campus, data, created, updated) VALUES (?1, ?2, ?3, ?4, ?4) ON CONFLICT(id) DO UPDATE SET data = ?3, updated = ?4")
       .bind(id, campus, JSON.stringify(pick), now).run();
     if (/^[a-f0-9]{16}$/.test(body.suggestion || "")) await env.DB.prepare("UPDATE pl_suggestions SET status = 'added', decided = ?2 WHERE id = ?1").bind(body.suggestion, now).run();
+    return json({ ok: true, id }, 200, cors);
+  }
+  if (path === "/admin/word" && method === "POST") {
+    const body = await request.json().catch(() => null);
+    const campus = str(body?.campus, 120);
+    const word = str(String(body?.word || "").toLowerCase().replace(/[^a-z0-9 '&-]+/g, " ").replace(/\s+/g, " "), 40);
+    const means = /^[a-z][a-z-]{1,40}$/.test(body?.means || "") ? body.means : null;
+    if (!campus || !word || !means) return json({ error: "Give a campus, the word and what it means." }, 400, cors);
+    // One entry per campus and word: teaching it again changes what it means.
+    const id = (await sha256(`word|${campus}|${word}`)).slice(0, 16), now = new Date().toISOString();
+    await env.DB.prepare("INSERT INTO pl_picks (id, campus, data, created, updated) VALUES (?1, ?2, ?3, ?4, ?4) ON CONFLICT(id) DO UPDATE SET data = ?3, updated = ?4")
+      .bind(id, campus, JSON.stringify({ word, means }), now).run();
     return json({ ok: true, id }, 200, cors);
   }
   if (path === "/admin/pick" && method === "DELETE") {
@@ -1165,7 +1182,10 @@ async function placesReport(env, url, cors) {
     env.DB.prepare(`SELECT id, campus, data, updated FROM pl_picks WHERE (?1 = '*' OR campus = ?1) ORDER BY updated DESC`).bind(campus).all()
       .then(r => r.results.map(p => ({ id: p.id, campus: p.campus, updated: p.updated, ...JSON.parse(p.data) })))
   ]);
-  return json({ campus, from, to, totals: { searches: totals.searches || 0, empty: totals.empty || 0 }, missing, categories, byCampus, suggestions, picks }, 200, cors);
+  const words = picks.filter(p => p.word), placePicks = picks.filter(p => !p.word);
+  if (!all) words.push(...(await env.DB.prepare("SELECT id, campus, data, updated FROM pl_picks WHERE campus = '*'").all()).results
+    .map(p => ({ id: p.id, campus: p.campus, updated: p.updated, ...JSON.parse(p.data) })).filter(p => p.word));
+  return json({ campus, from, to, totals: { searches: totals.searches || 0, empty: totals.empty || 0 }, missing, categories, byCampus, suggestions, picks: placePicks, words }, 200, cors);
 }
 
 // MARK: - Leave-by push notifications (Web Push)

@@ -114,3 +114,5 @@
 .field .ce-flag, .ce-flag, .admin-page .field > span .ce-flag { color: #1a1420 !important; opacity: 1; font-weight: 700; }
 .ce-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 20; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 999px; background: var(--surface, #1b2238); border: 1px solid var(--line); box-shadow: 0 10px 30px rgb(0 0 0 / .5); white-space: nowrap; }
 .ce-bar[hidden] { display: none; }
+.pa-sub { margin: 18px 0 8px; font-size: 16px; }
+.pa-row-actions { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; }

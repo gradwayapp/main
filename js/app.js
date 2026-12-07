@@ -133,13 +133,31 @@ async function loadCurated() {
   } catch { /* none */ }
 }
 /** Places the GradWay team approved on places-admin.html (often from students' suggestions), served by the Worker. */
-async function loadServerPicks(campus) {
+const picksLoading = {};
+function loadServerPicks(campus) {
   state.serverPicks = state.serverPicks || {};
-  if (!config.picksURL || !campus || state.serverPicks[campus.name]) return;
-  try {
-    const response = await fetch(`${String(config.picksURL).replace(/\/$/, "")}/places/picks?campus=${encodeURIComponent(campus.name)}`);
-    if (response.ok) state.serverPicks[campus.name] = (await response.json()).picks || [];
-  } catch { /* offline: data/curated.json still works */ }
+  state.campusWords = state.campusWords || {};
+  if (!config.picksURL || !campus || state.serverPicks[campus.name]) return Promise.resolve();
+  return (picksLoading[campus.name] ||= (async () => {
+    try {
+      const response = await fetch(`${String(config.picksURL).replace(/\/$/, "")}/places/picks?campus=${encodeURIComponent(campus.name)}`);
+      if (response.ok) {
+        const json = await response.json();
+        state.serverPicks[campus.name] = json.picks || [];
+        // Words the GradWay team taught on places-admin.html ("cups" means coffee here).
+        state.campusWords[campus.name] = new Map((json.words || []).map(w => [normalizeName(w.word), w.means]));
+      }
+    } catch { /* offline: data/curated.json still works */ }
+    finally { delete picksLoading[campus.name]; }
+  })());
+}
+/** What a word taught for this campus (or every campus) means: a category key, or null. */
+function taughtMeaning(campus, query) {
+  const words = state.campusWords?.[campus?.name];
+  if (!words?.size) return null;
+  const q = normalizeName(query);
+  const means = words.get(q) || words.get(q.replace(/^(where (is|are|can i (get|find|buy)) |the |a |an )+/, "").replace(/ (near me|nearby|on campus)$/, ""));
+  return means && CATEGORIES[means] ? { key: means, reason: CATEGORIES[means].reason || null, alert: null, taught: true } : null;
 }
 function curatedFor(campus) {
   return [...(state.curated?.[campus?.name] || []), ...(state.serverPicks?.[campus?.name] || [])].filter(c => c.name && Number.isFinite(c.lat) && Number.isFinite(c.lng));
@@ -3622,9 +3640,14 @@ async function performSearch({ query, categoryKey, exact }) {
   // A campus building's own name always wins ("Physical Therapy Building", "Counseling Center").
   let understood = null, meaning = null;
   if (!categoryKey && !exact && query) {
+    // Words taught for this campus come first (they're waited for briefly the first time).
+    await Promise.race([loadServerPicks(campus), new Promise(r => setTimeout(r, 1500))]);
+    if (parseRoute().params.get("q") !== query || state.campus !== campus) return; // the person moved on
+    const taught = taughtMeaning(campus, query);
     meaning = understand(query);
+    if (taught && !meaning?.alert) meaning = taught;
     const q = normalizeName(query);
-    const isBuilding = q.length > 2 && campus.buildings.some(b => normalizeName(b).includes(q));
+    const isBuilding = !taught && q.length > 2 && campus.buildings.some(b => normalizeName(b).includes(q));
     if (meaning?.alert === "crisis") {
       showNotice("crisis");
       showStatus("");
