@@ -15,6 +15,7 @@ const KINDS = { academic: "Academic building", food: "Food", coffee: "Coffee", l
   health: "Health clinic", restroom: "Restroom", printing: "Printing", groceries: "Groceries", gas: "Gas station", laundry: "Laundry", water: "Water", study: "Study spot", other: "Something else" };
 const QUICK = { food: "Food", coffee: "Coffee", library: "Library", books: "Bookstore", atm: "ATM", parking: "Parking", gym: "Gym", pharmacy: "Pharmacy", restroom: "Restroom" };
 let data = null, campuses = [];
+const PROBLEMS = { hours: "Hours are wrong", closed: "Closed for good", location: "Wrong spot on the map", door: "Route went to the wrong door", name: "Name is wrong", other: "Something else" };
 
 const status = (el, text, bad = false) => { el.textContent = text; el.classList.toggle("warn", bad); };
 const norm = s => String(s || "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -71,11 +72,14 @@ function covered(query, campus) {
 
 function draw() {
   const all = data.campus === "*";
-  const waiting = data.suggestions.filter(s => s.status === "new");
+  const everything = data.allSuggestions ||= data.suggestions;
+  const reports = data.reports = everything.filter(s => s.category === "report");
+  data.suggestions = everything.filter(s => s.category !== "report");
+  const waiting = [...data.suggestions, ...reports].filter(s => s.status === "new");
   const share = data.totals.searches ? Math.round(100 * data.totals.empty / data.totals.searches) : 0;
   $("#stats").innerHTML = [
     [fmt(data.totals.searches), "searches", ""], [fmt(data.totals.empty), "found nothing", `${share}% of searches`],
-    [fmt(waiting.length), "suggestions waiting", ""], [fmt(data.picks.length), "picks added here", ""]
+    [fmt(waiting.length), "suggestions and reports waiting", ""], [fmt(data.picks.length), "picks added here", ""]
   ].map(([n, label, sub]) => `<div class="rwa-stat"><b>${h(n)}</b><span>${h(label)}</span>${sub ? `<span class="muted small">${h(sub)}</span>` : ""}</div>`).join("");
   $("#by-campus").innerHTML = all && data.byCampus.length ? `<table class="rwa-table"><thead><tr><th scope="col">Campus</th><th scope="col">Searches</th><th scope="col">Found nothing</th></tr></thead><tbody>${data.byCampus.map(r =>
     `<tr><td>${h(r.campus)}</td><td>${fmt(r.searches)}</td><td>${fmt(r.empty)} (${r.searches ? Math.round(100 * r.empty / r.searches) : 0}%)</td></tr>`).join("")}</tbody></table>` : "";
@@ -89,6 +93,15 @@ function draw() {
       ${s.status === "new" ? `<div class="admin-item-actions"><button class="btn btn-gold btn-small" type="button" data-approve>Approve…</button><button class="btn btn-glass btn-small danger" type="button" data-decline>Decline</button></div>`
         : `<span class="admin-badge ${s.status === "added" ? "st-live" : "st-ended"}">${s.status === "added" ? "Added" : "Declined"}</span>`}
     </div>`).join("") : `<p class="muted">No suggestions this month.</p>`;
+  $("#reports").innerHTML = reports.length ? reports.map(r => `
+    <div class="admin-item" data-id="${h(r.id)}">
+      <div class="admin-item-main"><p>${h(r.name)} · ${h(PROBLEMS[r.query] || "Something's wrong")}</p>
+        <span class="muted small">${all ? `${h(r.campus)} · ` : ""}${h(new Date(r.created).toLocaleDateString())}</span>
+        ${r.note ? `<span class="small">“${h(r.note)}”</span>` : ""}
+        <a class="linkish small" href="${h(mapsLink(r.lat, r.lng))}" target="_blank" rel="noopener">See the spot in Google Maps</a></div>
+      ${r.status === "new" ? `<div class="admin-item-actions"><button class="btn btn-gold btn-small" type="button" data-fix>Fix with a pick…</button><button class="btn btn-glass btn-small" type="button" data-fixed>Mark fixed</button><button class="btn btn-glass btn-small danger" type="button" data-decline>Dismiss</button></div>`
+        : `<span class="admin-badge ${r.status === "added" ? "st-live" : "st-ended"}">${r.status === "added" ? "Fixed" : "Dismissed"}</span>`}
+    </div>`).join("") : `<p class="muted">No reports this month.</p>`;
   drawMissing();
   $("#categories").innerHTML = data.categories.length ? `<thead><tr><th scope="col">Quick search</th>${all ? `<th scope="col">Campus</th>` : ""}<th scope="col">Times</th><th></th></tr></thead><tbody>${data.categories.map(c =>
     `<tr><td>${h(QUICK[c.category] || c.category)}</td>${all ? `<td>${h(c.campus)}</td>` : ""}<td>${fmt(c.count)}</td><td><button class="linkish" type="button" data-add-kind="${h(c.category)}" data-campus="${h(c.campus || data.campus)}">Add a pick</button></td></tr>`).join("")}</tbody>`
@@ -179,6 +192,14 @@ $("#panels").addEventListener("click", async event => {
   if (t.matches("[data-approve]")) {
     const s = data.suggestions.find(x => x.id === item.dataset.id);
     openPick({ suggestion: s.id, campus: s.campus, name: s.name, category: s.category, lat: s.lat, lng: s.lng, aliases: s.query && s.query !== s.name.toLowerCase() ? [s.query] : [] });
+  } else if (t.matches("[data-fix]")) {
+    const r = data.reports.find(x => x.id === item.dataset.id);
+    const existing = data.picks.find(p => p.campus === r.campus && norm(p.name) === norm(r.name));
+    openPick(existing ? { ...existing, suggestion: r.id } : { suggestion: r.id, campus: r.campus, name: r.name, category: "other", lat: r.lat, lng: r.lng });
+    status($("#pick-status"), `From a report (${PROBLEMS[r.query] || "something's wrong"}${r.note ? `: “${r.note}”` : ""}): correct the details, then save.`);
+  } else if (t.matches("[data-fixed]")) {
+    t.disabled = true;
+    try { await call("/admin/fixed", { method: "POST", body: { id: item.dataset.id } }); await load(); } catch (error) { status($("#status"), error.message, true); }
   } else if (t.matches("[data-decline]")) {
     t.disabled = true;
     try { await call("/admin/decline", { method: "POST", body: { id: item.dataset.id } }); await load(); } catch (error) { status($("#status"), error.message, true); }

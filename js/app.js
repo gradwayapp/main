@@ -4197,6 +4197,7 @@ function selectItem(item, { zoomMeters } = {}) {
         : `<button class="btn btn-gold btn-block" data-action="tour-add-place">${icon("plus")} Add to ${h(findTour(state.addingToTour).name)}</button>`) : ""}
       ${parkingNote(item)}
       <div class="place-info" id="place-info" hidden></div>
+      ${config.picksURL && !item.unnamed && !item.sponsor ? `<p class="report-row"><button class="link-btn muted small" type="button" data-action="report-place">${icon("flag")} Something wrong here?</button></p>` : ""}
     </div>`;
   expandSheet();
   showPlaceLine(item);
@@ -4207,6 +4208,58 @@ function selectItem(item, { zoomMeters } = {}) {
   cancelRoute();
   if (nearCampus()) requestRoute(item);
   else requestAnimationFrame(() => state.map?.setRegion(region, sheetPadding()));
+}
+
+// MARK: - "Is this right?" reports
+// One tap on a place card: wrong hours, closed for good, wrong spot, wrong door... Reports go to the
+// GradWay team's Missing places page, where a campus pick fixes them for everyone.
+
+const REPORT_PROBLEMS = [
+  ["hours", "The hours are wrong"],
+  ["closed", "It's closed for good"],
+  ["location", "It's in the wrong spot on the map"],
+  ["door", "The route went to the wrong door"],
+  ["name", "The name is wrong"],
+  ["other", "Something else"]
+];
+function openReport(item) {
+  if (!item) return;
+  const dialog = $("#report-dialog");
+  $("#report-body").innerHTML = `
+    <form class="report-form" id="report-form" novalidate>
+      <p class="muted">About <b>${h(item.name)}</b>. The GradWay team checks every report and fixes it for everyone.</p>
+      <fieldset class="report-choices"><legend class="sr-only">What's wrong?</legend>
+        ${REPORT_PROBLEMS.map(([key, label]) => `<label class="report-choice"><input type="radio" name="problem" value="${key}"> <span>${h(label)}</span></label>`).join("")}
+      </fieldset>
+      <label class="field"><span>Details <em>optional</em></span><textarea name="note" maxlength="200" rows="2" placeholder="For example: open until 10 PM on weekdays"></textarea></label>
+      <p class="form-error" id="report-error" role="alert" hidden></p>
+      <button class="btn btn-gold btn-block" type="submit">Send</button>
+    </form>`;
+  const form = $("#report-form");
+  form.addEventListener("change", () => { $("#report-error").hidden = true; });
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const err = $("#report-error"), problem = form.problem.value;
+    err.hidden = true;
+    if (!problem) { err.textContent = "Pick what's wrong first."; err.hidden = false; return; }
+    const button = form.querySelector("button[type=submit]");
+    button.disabled = true;
+    try {
+      const response = await fetch(`${String(config.picksURL).replace(/\/$/, "")}/places/report`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ campus: state.campus.name, name: item.name, lat: item.lat, lng: item.lng, problem, note: form.note.value.trim() }) });
+      const out = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(out.error || "Couldn't send that right now. Try again in a moment.");
+      trackEvent("report-place", problem);
+      $("#report-body").innerHTML = `<div class="report-thanks">${icon("checkmark")}<p><b>Thanks, that helps everyone.</b></p>
+        <p class="muted">We'll check ${h(item.name)} and fix it on GradWay's map.</p>
+        <button class="btn btn-glass btn-block" type="button" data-action="close-dialog">Done</button></div>`;
+    } catch (error) {
+      err.textContent = navigator.onLine === false ? "You're offline. Try again when you're connected." : error.message;
+      err.hidden = false;
+      button.disabled = false;
+    }
+  });
+  dialog.showModal();
 }
 
 // MARK: - Business info (phone, hours, website)
@@ -4699,6 +4752,7 @@ function onClick(event) {
     }
     case "calendar-reminders": downloadCalendarReminders(target); break;
     case "test-notify": testPush(target); break;
+    case "report-place": openReport(state.selected); break;
     case "suggest-place": {
       state.suggest = null;
       const ask = { query: target.dataset.query || "", category: target.dataset.category || "" };

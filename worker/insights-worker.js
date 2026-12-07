@@ -1110,6 +1110,9 @@ async function rwAdminRoute(path, request, env, url, cors) {
 // MARK: - Missing places and suggestions
 //   GET    /places/picks?campus=        approved campus picks, merged into the site's data/curated.json
 //   POST   /places/suggest              { campus, name, category, lat, lng, note, query }: a student's suggestion
+//   POST   /places/report               { campus, name, lat, lng, problem, note }: "Is this right?" on a place card
+//                                       (kept with the suggestions as category "report"; problem in the query column)
+//   POST   /places/admin/fixed          ("*" key) { id }: a report that was fixed
 //   GET    /places/admin?campus=&from=&to=   ("*" key) searches that found nothing, empty quick searches, suggestions, picks
 //   POST   /places/admin/pick           ("*" key) add or change a pick; with suggestion: that suggestion is marked added
 //   DELETE /places/admin/pick?id=       ("*" key)
@@ -1148,6 +1151,7 @@ async function places(request, env, url, cors) {
       { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
   }
   if (path === "/suggest" && method === "POST") return suggestPlace(request, env, cors);
+  if (path === "/report" && method === "POST") return reportPlace(request, env, cors);
   if (!path.startsWith("/admin")) return json({ error: "Not found." }, 404, cors);
   if (!authorized(request, env, "*")) return json({ error: "Not authorized." }, 401, cors);
   if (path === "/admin" && method === "GET") return placesReport(env, url, cors);
@@ -1175,6 +1179,11 @@ async function places(request, env, url, cors) {
   }
   if (path === "/admin/pick" && method === "DELETE") {
     await env.DB.prepare("DELETE FROM pl_picks WHERE id = ?1").bind(String(url.searchParams.get("id") || "")).run();
+    return json({ ok: true }, 200, cors);
+  }
+  if (path === "/admin/fixed" && method === "POST") {
+    const body = await request.json().catch(() => null);
+    await env.DB.prepare("UPDATE pl_suggestions SET status = 'added', decided = ?2 WHERE id = ?1").bind(String(body?.id || ""), new Date().toISOString()).run();
     return json({ ok: true }, 200, cors);
   }
   if (path === "/admin/decline" && method === "POST") {
@@ -1206,6 +1215,24 @@ async function suggestPlace(request, env, cors) {
   await env.DB.prepare("INSERT INTO pl_suggestions (id, campus, name, category, lat, lng, note, query, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)")
     .bind(randomHex(8), campus, name, PICK_CATEGORIES.has(body.category) ? body.category : "other", +lat.toFixed(6), +lng.toFixed(6),
       noLinks(str(body.note, 200)), str(body.query, 40)?.toLowerCase() || null, new Date().toISOString()).run();
+  return json({ ok: true }, 200, cors);
+}
+
+const REPORT_PROBLEMS = new Set(["hours", "closed", "location", "door", "name", "other"]);
+async function reportPlace(request, env, cors) {
+  const text = await request.text();
+  if (text.length > 4000) return json({ error: "Too long." }, 400, cors);
+  let body; try { body = JSON.parse(text); } catch { return json({ error: "That isn't a report GradWay can use." }, 400, cors); }
+  const campus = noLinks(str(body?.campus, 120)), name = noLinks(str(body?.name, 80));
+  const lat = num(body?.lat, -90, 90), lng = num(body?.lng, -180, 180);
+  const problem = REPORT_PROBLEMS.has(body?.problem) ? body.problem : null;
+  if (!campus || !name || lat === null || lng === null || !problem) return json({ error: "Pick what's wrong first." }, 400, cors);
+  if (!(await underLimit(request, env, "report", 10))) return json({ error: "Thanks! That's plenty for today. Try again tomorrow." }, 429, cors);
+  // The same place and problem already waiting: one report is enough (it still counts, as a note on it).
+  const same = await env.DB.prepare("SELECT id FROM pl_suggestions WHERE campus = ?1 AND category = 'report' AND status = 'new' AND name = ?2 AND query = ?3").bind(campus, name, problem).first();
+  if (same) return json({ ok: true, same: true }, 200, cors);
+  await env.DB.prepare("INSERT INTO pl_suggestions (id, campus, name, category, lat, lng, note, query, created) VALUES (?1, ?2, ?3, 'report', ?4, ?5, ?6, ?7, ?8)")
+    .bind(randomHex(8), campus, name, +lat.toFixed(6), +lng.toFixed(6), noLinks(str(body.note, 200)), problem, new Date().toISOString()).run();
   return json({ ok: true }, 200, cors);
 }
 
