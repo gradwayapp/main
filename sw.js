@@ -2,7 +2,7 @@
 // online (like the iPhone app) and falls back to the last copy offline.
 // Map tiles and searches are never cached here.
 
-const VERSION = "gradway-web-v110";
+const VERSION = "gradway-web-v111";
 const SHELL = [
   "./",
   "index.html",
@@ -66,6 +66,7 @@ const SHELL = [
   "data/campus.sample.json",
   "manifest.webmanifest",
   "icons/icon-192.png",
+  "icons/badge-96.png",
   "icons/icon-512.png"
 ];
 
@@ -159,7 +160,7 @@ self.addEventListener("push", event => {
   let m = {};
   try { m = event.data ? event.data.json() : {}; } catch { m = { title: "GradWay", body: event.data?.text() || "" }; }
   event.waitUntil(self.registration.showNotification(m.title || "GradWay", {
-    body: m.body || "", tag: m.tag || undefined, icon: "icons/icon-192.png", badge: "icons/icon-192.png", data: { url: m.url || "./" }
+    body: m.body || "", tag: m.tag || undefined, icon: "icons/icon-192.png", badge: "icons/badge-96.png", data: { url: m.url || "./" }
   }));
 });
 
