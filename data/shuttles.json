@@ -1,0 +1,7 @@
+{
+  "_about": "Campus bus systems with a public GTFS Realtime feed, shown live on GradWay's map. passio: the campus's name on Passio (passio3.com/<name>/passioTransit). feed: a name in the Worker's SHUTTLE_FEEDS secret, for other providers. tracker: the official live map, linked from GradWay.",
+  "campuses": {
+    "University of Georgia": { "name": "UGA Campus Transit", "passio": "uga", "tracker": "https://routes.uga.edu" },
+    "University of Arkansas": { "name": "Razorback Transit", "passio": "uark", "tracker": "https://uark.passiogo.com" }
+  }
+}

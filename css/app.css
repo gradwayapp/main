@@ -2529,3 +2529,16 @@ html[data-theme="light"] .permit-later { color: #9a6a12; }
 .permit-line { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15px; }
 .permit-card .link-btn { text-decoration: underline; text-underline-offset: 2px; display: inline-flex; align-items: center; gap: 6px; }
 .permit-card .link-btn .icon { width: 16px; height: 16px; }
+
+/* MARK: Live campus buses */
+.detail-bus { color: #1f6feb; }
+/* No position or transform here: the map places markers with position: absolute and a transform. */
+.bus-pin { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; background: none; cursor: pointer; }
+.bus-pin > .bus-body { position: relative; }
+.bus-body { display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 15px; background: var(--route, #1f6feb); color: var(--route-text, #fff); border: 2.5px solid #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 0.4); box-sizing: border-box; font: 800 11px/1 system-ui, sans-serif; letter-spacing: 0.02em; }
+.bus-body .icon { width: 15px; height: 15px; flex: none; }
+.bus-pin.has-route .bus-body .icon { width: 13px; height: 13px; }
+.bus-route:empty { display: none; }
+.bus-arrow { position: absolute; inset: -9px; pointer-events: none; transition: transform 0.6s; }
+.bus-arrow::before { content: ""; position: absolute; left: 50%; top: 0; transform: translateX(-50%); border: 6px solid transparent; border-bottom: 8px solid var(--route, #1f6feb); border-top: 0; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
+@media (prefers-reduced-motion: reduce) { .bus-arrow { transition: none; } }

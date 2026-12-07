@@ -100,6 +100,10 @@ export const store = {
   get permits() { return read("permits", {}); },
   set permits(value) { write("permits", value && typeof value === "object" ? value : {}); },
 
+  /** "Live buses" on the map, where the campus has a live feed (on unless turned off). */
+  get mapShuttles() { return read("mapShuttles", true); },
+  set mapShuttles(value) { write("mapShuttles", Boolean(value)); },
+
   get recapHidden() { return read("recapHidden", []); },
   set recapHidden(value) { write("recapHidden", (value || []).slice(-8)); },
 

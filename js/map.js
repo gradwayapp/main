@@ -639,6 +639,47 @@ export class CampusMap {
    */
   setClassPins(items, { icon }) { this.setLabeledPins("classes", items, { icon }); }
 
+  /**
+   * Live campus buses: one marker per bus, moved (not redrawn) when new positions arrive, so they glide.
+   * Each bus is a colored circle with its route's short name and an arrow for its heading.
+   */
+  setShuttles(buses, { onSelect } = {}) {
+    if (!this.map) return;
+    const markers = this.shuttleMarkers || (this.shuttleMarkers = new Map());
+    const seen = new Set();
+    for (const bus of buses) {
+      seen.add(bus.id);
+      let entry = markers.get(bus.id);
+      if (!entry) {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "bus-pin";
+        el.innerHTML = `<span class="bus-arrow" aria-hidden="true"></span><span class="bus-body"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="14" rx="3"/><path d="M5 11h14M8 20.5v-3M16 20.5v-3"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg><span class="bus-route"></span></span>`;
+        el.addEventListener("click", event => { event.stopPropagation(); entry.onSelect?.(entry.bus); });
+        const marker = new window.maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([bus.lng, bus.lat]).addTo(this.map);
+        entry = { marker, el };
+        markers.set(bus.id, entry);
+      }
+      entry.bus = bus;
+      entry.onSelect = onSelect;
+      entry.marker.setLngLat([bus.lng, bus.lat]);
+      entry.el.style.setProperty("--route", bus.color || "#1f6feb");
+      entry.el.style.setProperty("--route-text", bus.textColor || "#fff");
+      entry.el.querySelector(".bus-route").textContent = bus.short || "";
+      entry.el.classList.toggle("has-route", Boolean(bus.short));
+      const arrow = entry.el.querySelector(".bus-arrow");
+      arrow.hidden = !Number.isFinite(bus.bearing);
+      if (Number.isFinite(bus.bearing)) arrow.style.transform = `rotate(${bus.bearing}deg)`;
+      entry.el.setAttribute("aria-label", `${bus.routeName ? `${bus.routeName} bus` : "Campus bus"}${bus.label ? `, ${bus.label}` : ""}`);
+    }
+    for (const [id, entry] of markers) if (!seen.has(id)) { entry.marker.remove(); markers.delete(id); }
+  }
+
+  clearShuttles() {
+    for (const entry of this.shuttleMarkers?.values() || []) entry.marker.remove();
+    this.shuttleMarkers?.clear();
+  }
+
   setLabeledPins(key, items, { icon, variant = key }) {
     this.clearOverlay(key);
     if (!this.map) return;

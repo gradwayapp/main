@@ -9,6 +9,8 @@
 //   GET  /osrm/:profile/...   walking, biking and driving routes, kept at Cloudflare's edge so each route is worked out once
 //   GET  /place-info          a place's hours, phone and website from OpenStreetMap, kept at Cloudflare's edge for a week
 //   GET  /entrances           a building's public doors from OpenStreetMap (routes end at a door), kept for a week
+//   GET  /shuttles/vehicles?passio=uga   live campus buses (GTFS Realtime), as JSON, kept 10 seconds
+//   GET  /shuttles/routes?passio=uga     the routes' names and colors (from the campus's GTFS file), kept a day
 //   /places/...               missing places: approved campus picks (public), student suggestions, the staff report ("*" key)
 //   /push/...                 leave-by notifications that arrive when GradWay is closed (Web Push; sent by the cron trigger)
 //   /rewards/...              GradWay Rewards: school-email sign-in, the points ledger, trip checks, redeeming at the bookstore
@@ -43,6 +45,7 @@ export default {
       if (url.pathname.startsWith("/osrm/") && request.method === "GET") return await osrm(url, env, ctx, cors);
       if (url.pathname === "/place-info" && request.method === "GET") return await placeInfo(url, env, ctx, cors);
       if (url.pathname === "/entrances" && request.method === "GET") return await entrances(url, env, ctx, cors);
+      if (url.pathname.startsWith("/shuttles/") && request.method === "GET") return await shuttles(url, env, ctx, cors);
       return new Response("GradWay Insights", { status: 404, headers: cors });
     } catch (error) {
       console.error(error);
@@ -457,6 +460,153 @@ async function entrances(url, env, ctx, cors) {
     if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
   }
   return new Response(body, { headers: { ...headers, "X-GradWay-Info": "new" } });
+}
+
+// MARK: - Live campus shuttles
+// Many campus bus systems publish GTFS Realtime: vehicle positions as Protocol Buffers. This reads them and hands
+// the site plain JSON. Only feeds GradWay knows are fetched (so this can't be used to fetch anything else):
+//   ?passio=uga        a campus on Passio (UGA, Arkansas...): https://passio3.com/<name>/passioTransit/gtfs/...
+//   ?feed=name         a feed listed in the SHUTTLE_FEEDS secret: {"name": {"vehicles": "https://...", "gtfs": "https://...zip"}}
+
+function shuttleSource(url, env) {
+  const passio = /^[a-z0-9]{2,30}$/.exec(url.searchParams.get("passio") || "");
+  if (passio) return { key: `passio-${passio[0]}`, vehicles: `https://passio3.com/${passio[0]}/passioTransit/gtfs/realtime/vehiclePositions`, gtfs: `https://passio3.com/${passio[0]}/passioTransit/gtfs/google_transit.zip` };
+  const name = url.searchParams.get("feed") || "";
+  let feeds = {};
+  try { feeds = JSON.parse(env.SHUTTLE_FEEDS || "{}"); } catch { /* none */ }
+  const f = /^[a-z0-9-]{2,40}$/.test(name) ? feeds[name] : null;
+  return f?.vehicles ? { key: `feed-${name}`, vehicles: f.vehicles, gtfs: f.gtfs || null } : null;
+}
+
+async function shuttles(url, env, ctx, cors) {
+  const source = shuttleSource(url, env);
+  if (!source) return json({ error: "Unknown shuttle feed." }, 400, cors);
+  const what = url.pathname === "/shuttles/vehicles" ? "vehicles" : url.pathname === "/shuttles/routes" ? "routes" : null;
+  if (!what || (what === "routes" && !source.gtfs)) return json({ error: "Not found." }, 404, cors);
+  const ttl = what === "vehicles" ? 10 : 86_400;
+  const headers = { ...cors, "Content-Type": "application/json", "Cache-Control": `public, max-age=${what === "vehicles" ? 5 : 3600}` };
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const key = new Request(`https://shuttles.gradway.invalid/${what}/${source.key}`);
+  const hit = cache && await cache.match(key);
+  if (hit) return new Response(hit.body, { headers });
+  let body;
+  try {
+    const response = await fetch(what === "vehicles" ? source.vehicles : source.gtfs, { signal: AbortSignal.timeout(what === "vehicles" ? 6000 : 15000), headers: { "User-Agent": env.ROUTE_USER_AGENT || "GradWay campus navigation (gradwayapp.com)" } });
+    if (!response.ok) return json({ error: "The shuttle feed didn't answer." }, 502, cors);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    body = JSON.stringify(what === "vehicles" ? { at: Math.floor(Date.now() / 1000), vehicles: vehiclePositions(bytes) } : { routes: await gtfsRoutes(bytes) });
+  } catch (error) {
+    console.error("shuttles", error);
+    return json({ error: "The shuttle feed didn't answer." }, 502, cors);
+  }
+  if (cache) {
+    const put = cache.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${ttl}` } }));
+    if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
+  }
+  return new Response(body, { headers });
+}
+
+/** Protocol Buffers, just enough to read GTFS Realtime: a message is a list of [field number, value]. */
+function protoFields(bytes, start = 0, end = bytes.length) {
+  const out = [];
+  let i = start;
+  const varint = () => { let v = 0, mul = 1, b; do { b = bytes[i++]; v += (b & 0x7f) * mul; mul *= 128; } while (b & 0x80 && i < end); return v; };
+  while (i < end) {
+    const tag = varint(), field = Math.floor(tag / 8), wire = tag & 7;
+    if (wire === 0) out.push([field, varint()]);
+    else if (wire === 1) { out.push([field, new DataView(bytes.buffer, bytes.byteOffset + i, 8).getFloat64(0, true)]); i += 8; }
+    else if (wire === 2) { const len = varint(); out.push([field, { start: i, end: i + len }]); i += len; }
+    else if (wire === 5) { out.push([field, new DataView(bytes.buffer, bytes.byteOffset + i, 4).getFloat32(0, true)]); i += 4; }
+    else break; // groups (3, 4) aren't used by GTFS Realtime
+  }
+  return out;
+}
+const protoText = (bytes, v) => (v && typeof v === "object" ? new TextDecoder().decode(bytes.subarray(v.start, v.end)) : "");
+const protoGet = (fields, n) => fields.find(([f]) => f === n)?.[1];
+
+/** GTFS Realtime FeedMessage -> [{ id, label, route, trip, lat, lng, bearing, at }] (vehicles with a position). */
+function vehiclePositions(bytes) {
+  const list = [];
+  for (const [field, entity] of protoFields(bytes)) {
+    if (field !== 2 || typeof entity !== "object") continue; // FeedMessage.entity
+    const e = protoFields(bytes, entity.start, entity.end);
+    const vp = protoGet(e, 4); // FeedEntity.vehicle
+    if (!vp || typeof vp !== "object") continue;
+    const v = protoFields(bytes, vp.start, vp.end);
+    const pos = protoGet(v, 2), trip = protoGet(v, 1), desc = protoGet(v, 8);
+    if (!pos || typeof pos !== "object") continue;
+    const p = protoFields(bytes, pos.start, pos.end);
+    const lat = protoGet(p, 1), lng = protoGet(p, 2), bearing = protoGet(p, 3);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || (lat === 0 && lng === 0)) continue;
+    const t = trip && typeof trip === "object" ? protoFields(bytes, trip.start, trip.end) : [];
+    const d = desc && typeof desc === "object" ? protoFields(bytes, desc.start, desc.end) : [];
+    list.push({
+      id: (protoText(bytes, protoGet(d, 1)) || protoText(bytes, protoGet(e, 1))).slice(0, 40),
+      label: protoText(bytes, protoGet(d, 2)).slice(0, 40) || undefined,
+      route: protoText(bytes, protoGet(t, 5)).slice(0, 40) || undefined,
+      trip: protoText(bytes, protoGet(t, 1)).slice(0, 60) || undefined,
+      lat: +lat.toFixed(6), lng: +lng.toFixed(6),
+      bearing: Number.isFinite(bearing) ? Math.round(bearing) : undefined,
+      at: Number.isFinite(protoGet(v, 5)) ? protoGet(v, 5) : undefined
+    });
+    if (list.length >= 300) break;
+  }
+  return list;
+}
+
+/** routes.txt from a GTFS zip -> [{ id, name, long, color, text }]. */
+async function gtfsRoutes(zip) {
+  const text = await unzipFile(zip, "routes.txt");
+  if (!text) return [];
+  const rows = csvRows(text);
+  const head = rows.shift()?.map(h => h.trim().replace(/^﻿/, "")) || [];
+  const col = name => head.indexOf(name);
+  const hex = v => (/^[0-9a-fA-F]{6}$/.test(v || "") ? `#${v.toUpperCase()}` : undefined);
+  return rows.filter(r => r[col("route_id")]).slice(0, 200).map(r => ({
+    id: r[col("route_id")].slice(0, 40),
+    name: (r[col("route_short_name")] || r[col("route_long_name")] || "").slice(0, 40),
+    long: (r[col("route_long_name")] || "").slice(0, 80) || undefined,
+    color: hex(r[col("route_color")]), text: hex(r[col("route_text_color")])
+  }));
+}
+function csvRows(text) {
+  const rows = []; let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') quoted = false; else cell += c; }
+    else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(v => v !== ""));
+}
+/** One file out of a zip (stored or deflated), found through the zip's central directory. */
+async function unzipFile(zip, wanted) {
+  const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  let eocd = -1;
+  for (let i = zip.length - 22; i >= Math.max(0, zip.length - 65_557); i--) if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) return null;
+  let at = view.getUint32(eocd + 16, true);
+  const count = view.getUint16(eocd + 10, true);
+  for (let n = 0; n < count && at + 46 <= zip.length; n++) {
+    if (view.getUint32(at, true) !== 0x02014b50) return null;
+    const method = view.getUint16(at + 10, true), size = view.getUint32(at + 20, true);
+    const nameLen = view.getUint16(at + 28, true), extraLen = view.getUint16(at + 30, true), commentLen = view.getUint16(at + 32, true);
+    const local = view.getUint32(at + 42, true);
+    const name = new TextDecoder().decode(zip.subarray(at + 46, at + 46 + nameLen));
+    if (name.split("/").pop() === wanted) {
+      const dataAt = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+      const data = zip.subarray(dataAt, dataAt + size);
+      if (method === 0) return new TextDecoder().decode(data);
+      if (method !== 8) return null;
+      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return await new Response(stream).text();
+    }
+    at += 46 + nameLen + extraLen + commentLen;
+  }
+  return null;
 }
 
 // MARK: - Calendar file (a copy of js/ics.js, so this Worker is one file you can paste into Cloudflare's editor)

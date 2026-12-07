@@ -36,6 +36,7 @@ import { forgetFeed, loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds,
 import { qrSVG, qrPNG, qrCardPNG } from "./qr.js";
 import { warmParking, parkingNow, peakNow, garageFor, isParkingPlace } from "./parking.js";
 import { lotStatus, teamLots, COMMON_PERMITS, VISITOR } from "./permits.js";
+import { shuttleSystemFor, shuttleVehicles, reportedAgo } from "./shuttles.js";
 import { setupRewards, warmRewards, rewardsNow, rewardsCard, renderRewards, refreshMe, tripStarted, tripArrived, signedIn as rewardsSignedIn } from "./rewards.js";
 
 const config = window.GRADWAY_CONFIG;
@@ -474,6 +475,7 @@ function render() {
   document.title = [screenTitles[route.name], state.campus?.name, "GradWay"].filter(Boolean).join(" · ");
   const showsMap = route.name === "map" || (desktop.matches && state.campus && route.name !== "confirm");
   mapPane.hidden = !showsMap;
+  showsMap ? startShuttles() : stopShuttles();
   // Leaving the map ends the trip; the place card is back, with its route, on return.
   if (!showsMap && navigation?.active) navigation.stop();
   document.body.classList.toggle("no-map", !showsMap);
@@ -3126,6 +3128,9 @@ function buildLayersPanel() {
       ${!state.campus ? "" : `
         <label class="detail-toggle"><input type="checkbox" data-spots="1" ${store.mapSpots ? "checked" : ""}>
           <span class="detail-dot detail-spots">${icon("star")}</span><span>My spots</span><span class="muted small" data-count="spots">${spotsHere().length ? `${spotsHere().length} saved` : "Star places to save them"}</span></label>`}
+      ${state.shuttleSystem ? `
+        <label class="detail-toggle"><input type="checkbox" data-shuttles="1" ${store.mapShuttles ? "checked" : ""}>
+          <span class="detail-dot detail-bus">${icon("bus")}</span><span>Live buses</span><span class="muted small" data-count="shuttles">${h(shuttleNote())}</span></label>` : ""}
       ${config.trafficTilesURL ? `
         <label class="detail-toggle"><input type="checkbox" data-traffic="1" ${store.traffic ? "checked" : ""}>
           <span class="detail-dot detail-traffic">${icon("car")}</span><span>Live traffic</span><span class="muted small">TomTom</span></label>` : ""}
@@ -3138,7 +3143,7 @@ function buildLayersPanel() {
       ${Object.entries(DETAIL_LAYERS).filter(([, d]) => d.group === "Accessibility").map(([key, d]) => detailToggle(key, d, on)).join("")}
     </div>
     <p class="muted small layers-note">Details come from OpenStreetMap and may be incomplete on some campuses.</p>`;
-  for (const [key, text] of Object.entries(counts)) { const el = panel.querySelector(`[data-count="${key}"]`); if (el && key !== "classes" && key !== "spots") el.textContent = text; } // those two are worked out fresh
+  for (const [key, text] of Object.entries(counts)) { const el = panel.querySelector(`[data-count="${key}"]`); if (el && key !== "classes" && key !== "spots" && key !== "shuttles") el.textContent = text; } // those two are worked out fresh
   if (panel.dataset.wired) return;
   panel.dataset.wired = "1";
   panel.addEventListener("change", event => {
@@ -3146,6 +3151,12 @@ function buildLayersPanel() {
       store.traffic = event.target.checked;
       state.map?.setTraffic(event.target.checked);
       if (event.target.checked) trackEvent("traffic-on", state.campus?.name);
+      return;
+    }
+    if (event.target.dataset.shuttles) {
+      store.mapShuttles = event.target.checked;
+      event.target.checked ? startShuttles(true) : stopShuttles();
+      trackEvent("shuttles", event.target.checked ? "on" : "off");
       return;
     }
     if (event.target.dataset.spots) {
@@ -3261,6 +3272,61 @@ async function ensureMap() {
   applySpotPins();
   requestAnimationFrame(() => state.map.resize());
   return state.map;
+}
+
+// MARK: - Live campus buses
+
+const SHUTTLE_EVERY = 15_000;
+function shuttleNote() {
+  const n = state.shuttleBuses?.length;
+  return !store.mapShuttles ? state.shuttleSystem?.name || "" : n == null ? state.shuttleSystem?.name || "" : n ? `${n} running now` : state.shuttleFailed ? "Not available right now" : "None running now";
+}
+function updateShuttleNote() { const el = document.querySelector('[data-count="shuttles"]'); if (el) el.textContent = shuttleNote(); }
+
+/** Starts (or keeps) the 15-second updates while the map is showing. */
+async function startShuttles(now = false) {
+  const campus = state.campus;
+  if (!campus) return stopShuttles();
+  if (state.shuttleCampus !== campus.name) {
+    stopShuttles();
+    state.shuttleCampus = campus.name;
+    state.shuttleSystem = await shuttleSystemFor(campus.name);
+    if (state.campus !== campus) return;
+  }
+  if (!state.shuttleSystem || !store.mapShuttles || !String(config.insightsEndpoint || "")) return;
+  if (state.shuttleTimer && !now) return;
+  clearTimeout(state.shuttleTimer);
+  const tick = async () => {
+    state.shuttleTimer = null;
+    if (mapPane.hidden || !store.mapShuttles || state.campus !== campus) return;
+    if (!document.hidden) {
+      try {
+        const buses = await shuttleVehicles(String(config.insightsEndpoint).replace(/\/$/, ""), state.shuttleSystem);
+        if (state.campus !== campus || !store.mapShuttles || mapPane.hidden) return;
+        state.shuttleFailed = buses === null;
+        state.shuttleBuses = buses || [];
+        await state.map?.ready;
+        state.map?.setShuttles(state.shuttleBuses, { onSelect: showBus });
+      } catch { state.shuttleFailed = true; }
+      updateShuttleNote();
+    }
+    state.shuttleTimer = setTimeout(tick, SHUTTLE_EVERY);
+  };
+  tick();
+}
+function stopShuttles() {
+  clearTimeout(state.shuttleTimer);
+  state.shuttleTimer = null;
+  state.map?.clearShuttles?.();
+  state.shuttleBuses = null;
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !mapPane.hidden) startShuttles(true); });
+
+/** Tapping a bus: which route, how fresh, and the campus's own live map for arrival times. */
+function showBus(bus) {
+  const ago = reportedAgo(bus.at);
+  showStatus(`${bus.routeName ? `${bus.routeName} bus` : "Campus bus"}${bus.label ? ` · ${bus.label}` : ""}${ago ? ` · updated ${ago}` : ""}`);
+  trackEvent("shuttle-tap", state.shuttleSystem?.name);
 }
 
 // MARK: - My spots on the map
