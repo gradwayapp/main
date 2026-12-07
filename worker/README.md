@@ -131,3 +131,5 @@ Three things that share one setup:
 5. **Cron trigger:** Worker › Settings › Triggers › Cron Triggers › Add › `* * * * *` (every minute).
 
 Check: `places-admin.html` shows "set up" next to **Set up leave-by notifications**. Then in GradWay, Plan your class day › turn on notifications › **Send a test notification**.
+
+- **Campus news on time**: GitHub runs the hourly "Campus feed" schedule late, sometimes hours apart. With a `GH_DISPATCH_TOKEN` secret (a fine-grained GitHub token for gradwayapp/main with Actions: Read and write), the Worker's every-minute timer starts that job at :17 past each hour. places-admin shows when it last started, or GitHub's error.

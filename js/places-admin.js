@@ -325,6 +325,15 @@ async function pushState() {
       ok.innerHTML = ready
         ? `<b>Leave-by notifications are on.</b> Students who turn them on get a reminder at each class's leave time, even with GradWay closed.${"timer" in out ? "" : " (Paste the latest Worker code to see the timer's last run here.)"}`
         : `<b>The key is set up, but the every-minute timer isn't running</b>, so reminders won't go out. In Cloudflare: Worker › Settings › Triggers › Cron Triggers › Add: <code>* * * * *</code>, then reload this page in a minute.`;
+      if (out.feed) {
+        // The campus news job that the Worker starts every hour at :17.
+        const f = out.feed, mins = f.last > 0 ? Math.round((Date.now() / 1000 - f.last) / 60) : null;
+        ok.insertAdjacentHTML("beforeend", `<br><br>${!f.set
+          ? `<b>Campus news isn't on the hourly timer yet.</b> GitHub runs its own hourly schedule late, sometimes hours apart. To fix it: on GitHub, make a fine-grained token for <b>gradwayapp/main</b> with <b>Actions: Read and write</b>, then in Cloudflare add it to this Worker as a secret named <code>GH_DISPATCH_TOKEN</code>.`
+          : f.last < 0 ? `<b>GitHub refused to start the campus news job</b> (error ${-f.last}). The <code>GH_DISPATCH_TOKEN</code> may have expired or be missing <b>Actions: Read and write</b> for gradwayapp/main.`
+          : mins == null ? `<b>Campus news:</b> the token is set. The first hourly start is at :17 past the hour.`
+          : `<b>Campus news is on the hourly timer.</b> Last started ${mins < 1 ? "under a minute" : `${mins} min`} ago.`}`);
+      }
       $("#push-steps").hidden = true;
       if (!ok.nextElementSibling?.matches?.("#push-show-steps")) {
         const again = document.createElement("button");

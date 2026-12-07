@@ -241,7 +241,7 @@ export function feedPageHTML({ campus, feed, tab, allowEmbeds, privacyURL, teams
   const body = parts.filter(Boolean).join("");
   const empty = tab !== "social" && !body ? `<section class="card glass"><p>GradWay can't read ${h(campus.name)}'s ${tab === "athletics" ? "athletics" : tab === "events" ? "events calendar" : "news"} feed yet.</p>${campus.links.news && tab !== "athletics" ? `<a class="btn btn-glass btn-block" href="${h(campus.links.news)}" target="_blank" rel="noopener">Open ${h(hostOf(campus.links.news))}</a>` : ""}</section>` : "";
   const sources = (tab === "events" ? [feed?.sources?.events] : [feed?.sources?.news, feed?.sources?.athletics]).map(hostOf).filter(Boolean);
-  const note = tab !== "social" && sources.length ? `<p class="muted small feed-note">From ${[...new Set(sources)].map(h).join(" and ")}. Updated every hour${feed?.updated ? `, last ${h(timeAgo(feed.updated))}` : ""}.</p>` : "";
+  const note = tab !== "social" && sources.length ? `<p class="muted small feed-note">From ${[...new Set(sources)].map(h).join(" and ")}. ${feed?.updated ? `Updated ${h(timeAgo(feed.updated).replace(/^Just/, "just"))}` : "Updated hourly"}.</p>` : "";
   return `${header}${body}${empty}${note}`;
 }
 

@@ -59,9 +59,27 @@ export default {
     // Heartbeat for places-admin ("timer ran 1 min ago"): kept in pl_limits so no new table is needed.
     ctx.waitUntil(env.DB.prepare("INSERT OR REPLACE INTO pl_limits (key, n, day) VALUES ('cron:last', ?1, ?2)")
       .bind(Math.floor(Date.now() / 1000), new Date().toISOString().slice(0, 10)).run().catch(() => {}));
+    // GitHub runs its own hourly schedule late or not at all when busy, so the campus news went hours
+    // without updating. Starting the "Campus feed" job from here each hour isn't delayed.
+    if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 17 && env.GH_DISPATCH_TOKEN) ctx.waitUntil(startFeedJob(env));
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 7) ctx.waitUntil(env.DB.prepare("DELETE FROM pl_limits WHERE day < ?1").bind(new Date().toISOString().slice(0, 10)).run());
   }
 };
+
+/** Ask GitHub to run the "Campus feed" workflow now (needs GH_DISPATCH_TOKEN: Actions read and write on gradwayapp/main). */
+async function startFeedJob(env) {
+  try {
+    const res = await fetch("https://api.github.com/repos/gradwayapp/main/actions/workflows/campus-feeds.yml/dispatches", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.GH_DISPATCH_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "gradway-insights", "X-GitHub-Api-Version": "2022-11-28" },
+      body: JSON.stringify({ ref: "main" })
+    });
+    // Remembered for places-admin: when the news job was last started, and whether GitHub accepted it.
+    await env.DB.prepare("INSERT OR REPLACE INTO pl_limits (key, n, day) VALUES ('feed:last', ?1, ?2)")
+      .bind(res.status === 204 ? Math.floor(Date.now() / 1000) : -res.status, new Date().toISOString().slice(0, 10)).run();
+    if (res.status !== 204) console.error("feed job", res.status, (await res.text()).slice(0, 200));
+  } catch (error) { console.error("feed job", error); }
+}
 
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
@@ -1583,7 +1601,10 @@ async function push(request, env, url, cors) {
     const jwk = vapidKey(env);
     const last = await env.DB.prepare("SELECT n FROM pl_limits WHERE key = 'cron:last'").first().catch(() => null);
     const timer = last?.n ? Number(last.n) : null; // when the every-minute Cron Trigger last ran (seconds)
-    return jwk ? json({ key: b64u(vapidPublic(jwk)), timer }, 200, cors) : json({ error: "Notifications aren't set up yet.", timer }, 503, cors);
+    // The hourly campus news job: not set up, last started (seconds), or GitHub's refusal (negative status).
+    const feedRow = await env.DB.prepare("SELECT n FROM pl_limits WHERE key = 'feed:last'").first().catch(() => null);
+    const feed = { set: Boolean(env.GH_DISPATCH_TOKEN), last: feedRow?.n != null ? Number(feedRow.n) : null };
+    return jwk ? json({ key: b64u(vapidPublic(jwk)), timer, feed }, 200, cors) : json({ error: "Notifications aren't set up yet.", timer, feed }, 503, cors);
   }
   if (!vapidKey(env)) return json({ error: "Notifications aren't set up yet." }, 503, cors);
   const read = async () => { const t = await request.text(); if (t.length > 50_000) return null; try { return JSON.parse(t); } catch { return null; } };
