@@ -1113,6 +1113,9 @@ async function rwAdminRoute(path, request, env, url, cors) {
 //   POST   /places/report               { campus, name, lat, lng, problem, note }: "Is this right?" on a place card
 //                                       (kept with the suggestions as category "report"; problem in the query column)
 //   POST   /places/admin/fixed          ("*" key) { id }: a report that was fixed
+//   POST   /places/admin/parking-rules  ("*" key) { campus, permits: ["Commuter", ...], openAfter, openUntil, openWeekends, anyoneAfter, tz, source }
+//   POST   /places/admin/lot            ("*" key) { campus, id?, name, lat, lng, permits: [ids or "visitor"], reserved, note }
+//                                       Parking by permit: kept in pl_picks beside the picks; a lot is removed like a pick.
 //   GET    /places/admin?campus=&from=&to=   ("*" key) searches that found nothing, empty quick searches, suggestions, picks
 //   POST   /places/admin/pick           ("*" key) add or change a pick; with suggestion: that suggestion is marked added
 //   DELETE /places/admin/pick?id=       ("*" key)
@@ -1145,9 +1148,11 @@ async function places(request, env, url, cors) {
     if (!campus) return json({ error: "campus is required." }, 400, cors);
     const rows = (await env.DB.prepare("SELECT id, campus, data FROM pl_picks WHERE campus = ?1 OR campus = '*' ORDER BY created").bind(campus).all()).results
       .map(r => ({ id: r.id, campus: r.campus, ...JSON.parse(r.data) }));
-    const picks = rows.filter(r => r.campus === campus && !r.word).map(({ campus: _, ...p }) => p);
+    const picks = rows.filter(r => r.campus === campus && r.name && !r.word && !r.lot && !r.parkingRules).map(({ campus: _, ...p }) => p);
     const words = rows.filter(r => r.word).map(r => ({ word: r.word, means: r.means }));
-    return new Response(JSON.stringify({ picks, words }),
+    const mine = rows.filter(r => r.campus === campus);
+    const parking = { rules: mine.find(r => r.parkingRules)?.parkingRules || null, lots: mine.filter(r => r.lot).map(r => ({ id: r.id, ...r.lot })) };
+    return new Response(JSON.stringify({ picks, words, parking }),
       { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
   }
   if (path === "/suggest" && method === "POST") return suggestPlace(request, env, cors);
@@ -1175,6 +1180,36 @@ async function places(request, env, url, cors) {
     const id = (await sha256(`word|${campus}|${word}`)).slice(0, 16), now = new Date().toISOString();
     await env.DB.prepare("INSERT INTO pl_picks (id, campus, data, created, updated) VALUES (?1, ?2, ?3, ?4, ?4) ON CONFLICT(id) DO UPDATE SET data = ?3, updated = ?4")
       .bind(id, campus, JSON.stringify({ word, means }), now).run();
+    return json({ ok: true, id }, 200, cors);
+  }
+  if (path === "/admin/parking-rules" && method === "POST") {
+    const body = await request.json().catch(() => null);
+    const campus = str(body?.campus, 120);
+    if (!campus || campus === "*") return json({ error: "Pick one campus." }, 400, cors);
+    const names = (Array.isArray(body.permits) ? body.permits : String(body.permits || "").split(",")).map(n => noLinks(str(String(n), 40))).filter(Boolean).slice(0, 12);
+    const hhmm = v => (/^([01]\d|2[0-3]):[0-5]\d$/.test(v || "") ? v : null);
+    const source = str(body.source, 200);
+    const rules = {
+      permits: names.map(name => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "permit", name })),
+      openAfter: hhmm(body.openAfter), openUntil: hhmm(body.openUntil) || "07:00", openWeekends: Boolean(body.openWeekends), anyoneAfter: Boolean(body.anyoneAfter),
+      tz: /^[A-Za-z_]+\/[A-Za-z_]+$/.test(body.tz || "") ? body.tz : undefined,
+      source: source && /^https:\/\/[^\s"<>]+$/.test(source) ? source : undefined
+    };
+    const id = (await sha256(`parking-rules|${campus}`)).slice(0, 16), now = new Date().toISOString();
+    await env.DB.prepare("INSERT INTO pl_picks (id, campus, data, created, updated) VALUES (?1, ?2, ?3, ?4, ?4) ON CONFLICT(id) DO UPDATE SET data = ?3, updated = ?4")
+      .bind(id, campus, JSON.stringify({ parkingRules: rules }), now).run();
+    return json({ ok: true, id, rules }, 200, cors);
+  }
+  if (path === "/admin/lot" && method === "POST") {
+    const body = await request.json().catch(() => null);
+    const campus = str(body?.campus, 120), name = noLinks(str(body?.name, 80));
+    const lat = num(body?.lat, -90, 90), lng = num(body?.lng, -180, 180);
+    if (!campus || campus === "*" || !name || lat === null || lng === null) return json({ error: "A lot needs a campus, a name and its latitude and longitude." }, 400, cors);
+    const permits = (Array.isArray(body.permits) ? body.permits : []).map(p => String(p)).filter(p => /^[a-z0-9-]{1,30}$/.test(p)).slice(0, 13);
+    const lot = { name, lat: +lat.toFixed(6), lng: +lng.toFixed(6), permits, reserved: Boolean(body.reserved), note: noLinks(str(body.note, 80)) || undefined };
+    const id = /^[a-f0-9]{16}$/.test(body.id || "") ? body.id : randomHex(8), now = new Date().toISOString();
+    await env.DB.prepare("INSERT INTO pl_picks (id, campus, data, created, updated) VALUES (?1, ?2, ?3, ?4, ?4) ON CONFLICT(id) DO UPDATE SET data = ?3, updated = ?4")
+      .bind(id, campus, JSON.stringify({ lot }), now).run();
     return json({ ok: true, id }, 200, cors);
   }
   if (path === "/admin/pick" && method === "DELETE") {
@@ -1256,10 +1291,11 @@ async function placesReport(env, url, cors) {
     env.DB.prepare(`SELECT id, campus, data, updated FROM pl_picks WHERE (?1 = '*' OR campus = ?1) ORDER BY updated DESC`).bind(campus).all()
       .then(r => r.results.map(p => ({ id: p.id, campus: p.campus, updated: p.updated, ...JSON.parse(p.data) })))
   ]);
-  const words = picks.filter(p => p.word), placePicks = picks.filter(p => !p.word);
+  const words = picks.filter(p => p.word), placePicks = picks.filter(p => p.name && !p.word && !p.lot && !p.parkingRules);
+  const parking = { rules: all ? null : picks.find(p => p.parkingRules)?.parkingRules || null, lots: picks.filter(p => p.lot).map(p => ({ id: p.id, campus: p.campus, ...p.lot })) };
   if (!all) words.push(...(await env.DB.prepare("SELECT id, campus, data, updated FROM pl_picks WHERE campus = '*'").all()).results
     .map(p => ({ id: p.id, campus: p.campus, updated: p.updated, ...JSON.parse(p.data) })).filter(p => p.word));
-  return json({ campus, from, to, totals: { searches: totals.searches || 0, empty: totals.empty || 0 }, missing, categories, byCampus, suggestions, picks: placePicks, words }, 200, cors);
+  return json({ campus, from, to, totals: { searches: totals.searches || 0, empty: totals.empty || 0 }, missing, categories, byCampus, suggestions, picks: placePicks, words, parking }, 200, cors);
 }
 
 // MARK: - Leave-by push notifications (Web Push)

@@ -110,6 +110,38 @@
         <div class="admin-list" id="words"></div>
       </section>
 
+      <section class="ad-step card glass" aria-labelledby="park-title" id="park-card">
+        <h2 id="park-title">Parking by permit</h2>
+        <p class="muted">Students choose their permit and see where it works right now. Copy the rules from the campus's parking office. Until a lot is described here, GradWay only labels lots named after a permit ("Commuter Lot 4") and tells students to check the signs.</p>
+        <p class="muted small" id="park-all" hidden>Pick one campus above to set its parking rules.</p>
+        <form id="park-rules" class="rwa-form" novalidate>
+          <label class="field"><span>Permits sold <em>comma-separated, in the parking office's words</em></span><input name="permits" maxlength="300" placeholder="Commuter, Resident, Faculty and staff, Motorcycle"></label>
+          <div class="ad-two">
+            <label class="field"><span>Any permit can park in unreserved lots after <em>weekdays, optional</em></span><input name="openAfter" type="time"></label>
+            <label class="field"><span>…until <em>the next morning</em></span><input name="openUntil" type="time" value="07:00"></label>
+          </div>
+          <label class="check-row"><input type="checkbox" name="openWeekends"> <span>And all weekend</span></label>
+          <label class="check-row"><input type="checkbox" name="anyoneAfter"> <span>Then, cars without a permit can park there too</span></label>
+          <label class="field"><span>The parking office's rules page <em>https, optional</em></span><input name="source" maxlength="200" inputmode="url"></label>
+          <p class="form-error" id="park-error" role="alert" hidden></p>
+          <div class="admin-row"><button class="btn btn-gold" type="submit">Save permits</button><span class="muted small" id="park-status" role="status"></span></div>
+        </form>
+        <h3 class="pa-sub">Lots</h3>
+        <form id="lot" class="rwa-form" novalidate>
+          <input type="hidden" name="id">
+          <div class="ad-two">
+            <label class="field"><span>Lot name</span><input name="name" maxlength="80" placeholder="Commuter Lot 12"></label>
+            <label class="field"><span>Latitude, longitude</span><input name="coords" placeholder="33.45351, -88.79302" inputmode="decimal"></label>
+          </div>
+          <fieldset class="field"><legend>Who can park here</legend><div class="lot-permits" id="lot-permits"></div></fieldset>
+          <label class="check-row"><input type="checkbox" name="reserved"> <span>Reserved at all hours (the evening rule doesn't apply)</span></label>
+          <label class="field"><span>Note <em>optional</em></span><input name="note" maxlength="80" placeholder="Enforced until 10 PM"></label>
+          <p class="form-error" id="lot-error" role="alert" hidden></p>
+          <div class="admin-row"><button class="btn btn-gold" type="submit">Save lot</button><button class="btn btn-glass" type="reset">Clear</button><span class="muted small" id="lot-status" role="status"></span></div>
+        </form>
+        <div class="admin-list" id="lots"></div>
+      </section>
+
       <section class="ad-step card glass" aria-labelledby="live-title">
         <h2 id="live-title">Picks added here</h2>
         <p class="muted">Picks in <code>data/curated.json</code> are separate and don't show in this list.</p>

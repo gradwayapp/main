@@ -35,6 +35,7 @@ import { rectOf, animateConfirmIn, animateConfirmOut, washFrom } from "./confirm
 import { forgetFeed, loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds, eventsStripHTML, gameDayHTML, tickCountdowns } from "./feed.js";
 import { qrSVG, qrPNG, qrCardPNG } from "./qr.js";
 import { warmParking, parkingNow, peakNow, garageFor, isParkingPlace } from "./parking.js";
+import { lotStatus, teamLots, COMMON_PERMITS, VISITOR } from "./permits.js";
 import { setupRewards, warmRewards, rewardsNow, rewardsCard, renderRewards, refreshMe, tripStarted, tripArrived, signedIn as rewardsSignedIn } from "./rewards.js";
 
 const config = window.GRADWAY_CONFIG;
@@ -146,6 +147,9 @@ function loadServerPicks(campus) {
         state.serverPicks[campus.name] = json.picks || [];
         // Words the GradWay team taught on places-admin.html ("cups" means coffee here).
         state.campusWords[campus.name] = new Map((json.words || []).map(w => [normalizeName(w.word), w.means]));
+        // Parking by permit: the campus's permits and lot rules (set on places-admin.html).
+        state.campusParking = state.campusParking || {};
+        state.campusParking[campus.name] = json.parking || null;
       }
     } catch { /* offline: data/curated.json still works */ }
     finally { delete picksLoading[campus.name]; }
@@ -3619,6 +3623,10 @@ async function performSearch({ query, categoryKey, exact }) {
   if (!campus.region) { showStatus("This campus doesn't have a map location yet."); return; }
 
   resetSearch();
+  // The team's picks, taught words and parking rules: waited for briefly (and retried if they didn't load before).
+  const ticket = state.searchTicket = (state.searchTicket || 0) + 1;
+  await Promise.race([loadServerPicks(campus), new Promise(r => setTimeout(r, 1500))]);
+  if (state.campus !== campus || ticket !== state.searchTicket) return; // a newer search started meanwhile
   // "MCCL 214", "Lee 101", "SWLM": a building code or a building with a room number opens that building.
   if (!categoryKey && !exact && query) {
     const hit = resolveBuilding(query, campus.buildings, await codeIndexFor(campus));
@@ -3640,9 +3648,7 @@ async function performSearch({ query, categoryKey, exact }) {
   // A campus building's own name always wins ("Physical Therapy Building", "Counseling Center").
   let understood = null, meaning = null;
   if (!categoryKey && !exact && query) {
-    // Words taught for this campus come first (they're waited for briefly the first time).
-    await Promise.race([loadServerPicks(campus), new Promise(r => setTimeout(r, 1500))]);
-    if (parseRoute().params.get("q") !== query || state.campus !== campus) return; // the person moved on
+    // Words taught for this campus come first (loaded above).
     const taught = taughtMeaning(campus, query);
     meaning = understand(query);
     if (taught && !meaning?.alert) meaning = taught;
@@ -3686,6 +3692,11 @@ async function performSearch({ query, categoryKey, exact }) {
       const onCampusNow = items.filter(i => isInsideCampus(i)).length;
       // A pick on campus means the search didn't come up empty, whatever the map had.
       result = { ...result, items, onCampus: onCampusNow, widenedFrom: onCampusNow ? null : result.widenedFrom };
+    }
+    // Parking: lots the GradWay team described that the map doesn't have (or names differently).
+    if (categoryKey === "parking") {
+      const extra = teamLots(parkingRulesFor(campus).lots).filter(l => !result.items.some(i => distanceMeters(i, l) < 60));
+      if (extra.length) result = { ...result, items: [...result.items, ...extra], onCampus: (result.onCampus || 0) + extra.filter(l => isInsideCampus(l)).length };
     }
     const reference = distanceReference();
     let sorted = sortByDistance(result.items, reference);
@@ -4048,19 +4059,79 @@ async function sendSuggestion(button) {
   }
 }
 
+// MARK: - Parking by permit
+
+function parkingRulesFor(campus = state.campus) {
+  const p = state.campusParking?.[campus?.name];
+  const rules = p?.rules ? { ...p.rules, tz: p.rules.tz || parkingNow(campus?.name)?.tz } : null;
+  return { rules, lots: p?.lots || [] };
+}
+function permitsFor(campus = state.campus) { return parkingRulesFor(campus).rules?.permits?.length ? parkingRulesFor(campus).rules.permits : COMMON_PERMITS; }
+function myPermit(campus = state.campus) { return store.permits?.[campus?.name] || null; }
+function permitName(id, campus = state.campus) { return id === VISITOR ? "No permit" : permitsFor(campus).find(p => p.id === id)?.name || "Permit"; }
+/** Can the student's permit park here now? Null when they haven't picked one or it isn't a lot. */
+function permitStatus(item) {
+  const permitId = myPermit();
+  if (!permitId || !isParkingPlace(item)) return null;
+  const { rules, lots } = parkingRulesFor();
+  return lotStatus(item, { rules, lots, permitId });
+}
+const PERMIT_ICONS = { yes: "checkmark", later: "clock", no: "close", visitor: "parking", unknown: "info" };
+function permitBadge(status, { block = false } = {}) {
+  if (!status) return "";
+  return `<span class="permit-${status.state}${block ? " permit-line" : ""}">${icon(PERMIT_ICONS[status.state] || "info")} ${h(status.text)}</span>`;
+}
+function openPermitChooser() {
+  const current = myPermit();
+  const { rules } = parkingRulesFor();
+  const dialog = $("#report-dialog");
+  $("#report-title").textContent = "Your parking permit";
+  $("#report-body").innerHTML = `
+    <form class="report-form" id="permit-form">
+      <p class="muted">GradWay shows which lots it works in right now${rules ? "" : ". Until your campus's lot rules are added, lots are labeled from their names, so always check the signs"}.</p>
+      <fieldset class="report-choices"><legend class="sr-only">Your permit</legend>
+        ${[...permitsFor().map(p => [p.id, p.name]), [VISITOR, "No permit (visitor)"]].map(([id, name]) =>
+          `<label class="report-choice"><input type="radio" name="permit" value="${h(id)}" ${current === id ? "checked" : ""}> <span>${h(name)}</span></label>`).join("")}
+      </fieldset>
+      ${rules?.source ? `<a class="muted small alt-maps" href="${h(rules.source)}" target="_blank" rel="noopener">Your campus's parking rules</a>` : ""}
+      <button class="btn btn-gold btn-block" type="submit">Save</button>
+      ${current ? `<button class="link-btn muted small" type="button" data-clear-permit>Don't use a permit filter</button>` : ""}
+    </form>`;
+  const form = $("#permit-form");
+  const done = id => {
+    const all = { ...store.permits };
+    if (id) all[state.campus.name] = id; else delete all[state.campus.name];
+    store.permits = all;
+    trackEvent("permit", id || "cleared");
+    dialog.close();
+    $("#report-title").textContent = "Is something wrong?";
+    if (state.selected) selectItem(state.selected); else if (state.results.length) showResultsList();
+  };
+  form.addEventListener("submit", event => { event.preventDefault(); if (form.permit.value) done(form.permit.value); });
+  form.querySelector("[data-clear-permit]")?.addEventListener("click", () => done(null));
+  dialog.addEventListener("close", () => { $("#report-title").textContent = "Is something wrong?"; }, { once: true });
+  dialog.showModal();
+}
+
 function showResultsList() {
-  const items = state.results;
+  let items = state.results;
+  // Parking: which lots the student's permit works in right now, those first.
+  const parkingList = items.length && items.filter(isParkingPlace).length >= items.length / 2;
+  const statuses = new Map(parkingList ? items.map(item => [item, permitStatus(item)]) : []);
+  if (parkingList && myPermit()) items = [...items].sort((a, b) => (statuses.get(a)?.rank ?? 3) - (statuses.get(b)?.rank ?? 3) || (a.distance ?? 0) - (b.distance ?? 0));
   sheet.hidden = false;
   expandSheet();
   sheet.innerHTML = `
     ${sheetHandle()}
-    <div class="sheet-head"><p class="sheet-title">${items.length} places</p><p class="muted small">Closest first</p>
+    <div class="sheet-head"><p class="sheet-title">${items.length} places</p><p class="muted small">${parkingList && myPermit() ? "Where you can park first" : "Closest first"}</p>
       <button class="icon-btn subtle sheet-min" data-action="toggle-sheet" aria-label="Minimize the list">${icon("chevronDown")}</button></div>
+    ${parkingList ? `<button class="permit-chip" type="button" data-action="choose-permit">${icon("parking")} ${myPermit() ? `Your permit: <b>${h(permitName(myPermit()))}</b> · change` : "Choose your permit to see where you can park"}</button>` : ""}
     <ol class="result-list">${items.map(item => `
       <li><button class="result" data-result="${h(item.id)}">
         <span class="result-pin" aria-hidden="true"></span>
         <span class="result-text"><span class="result-name">${h(item.name)}</span>
-        <span class="muted small">${item.sponsored ? `<span class="sponsored-tag">Sponsored</span> ` : item.curated ? `<span class="pick-tag">Campus pick</span> ` : ""}${h([item.sponsored ? item.offer : item.kind, formatDistance(item.distance)].filter(Boolean).join(" · "))}</span></span>
+        <span class="muted small">${item.sponsored ? `<span class="sponsored-tag">Sponsored</span> ` : item.curated ? `<span class="pick-tag">Campus pick</span> ` : ""}${h([item.sponsored ? item.offer : item.kind, formatDistance(item.distance)].filter(Boolean).join(" · "))}</span>
+        ${permitBadge(statuses.get(item))}</span>
         ${icon("chevronRight", "row-chevron")}
       </button></li>`).join("")}</ol>
     ${config.picksURL ? `<p class="suggest-foot muted small">Missing a place? <button class="link-btn" type="button" data-action="suggest-place">Suggest one</button></p>` : ""}`;
@@ -4185,6 +4256,8 @@ function selectItem(item, { zoomMeters } = {}) {
       </div>
       ${travelToggle()}
       <p class="detail-distance" id="route-line" aria-live="polite"><span class="route-icon"></span> <span class="route-text"></span></p>
+      ${isParkingPlace(item) ? (permitStatus(item) ? `<p class="permit-card">${permitBadge(permitStatus(item), { block: true })} <button class="link-btn muted small" type="button" data-action="choose-permit">${h(permitName(myPermit()))} · change</button></p>`
+        : `<p class="permit-card"><button class="link-btn muted small" type="button" data-action="choose-permit">${icon("parking")} Can I park here? Choose your permit</button></p>`) : ""}
       ${nearCampus() ? "" : `<button class="btn btn-gold btn-block route-me" data-action="route-me">${icon("directions")} ${routeButtonLabel()}</button>`}
       <div class="detail-actions is-compact">
         <a class="btn btn-glass directions-btn" href="${directionsURL(item)}" target="_blank" rel="noopener" ${item.sponsored ? `data-sponsor-link="${h(item.name)}"` : ""}>${icon(isIOS ? "apple" : "pin")} ${isIOS ? "Apple Maps" : "Google Maps"}</a>
@@ -4225,6 +4298,7 @@ const REPORT_PROBLEMS = [
 function openReport(item) {
   if (!item) return;
   const dialog = $("#report-dialog");
+  $("#report-title").textContent = "Is something wrong?";
   $("#report-body").innerHTML = `
     <form class="report-form" id="report-form" novalidate>
       <p class="muted">About <b>${h(item.name)}</b>. The GradWay team checks every report and fixes it for everyone.</p>
@@ -4753,6 +4827,7 @@ function onClick(event) {
     case "calendar-reminders": downloadCalendarReminders(target); break;
     case "test-notify": testPush(target); break;
     case "report-place": openReport(state.selected); break;
+    case "choose-permit": openPermitChooser(); break;
     case "suggest-place": {
       state.suggest = null;
       const ask = { query: target.dataset.query || "", category: target.dataset.category || "" };

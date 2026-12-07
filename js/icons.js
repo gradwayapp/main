@@ -11,6 +11,7 @@ const paths = {
   wheelchair: '<circle cx="11" cy="4.5" r="1.8"/><path d="M11 7.5v6h5l2.5 5"/><path d="M11 10h4.5"/><path d="M8.5 11.2a5.5 5.5 0 1 0 7.4 6.8"/>',
   elevator: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M12 3.5v17M8 10l1.5-2 1.5 2M13 14l1.5 2 1.5-2"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H20"/>',
   library: '<path d="M4 4h3v16H4zM9.5 4h3v16h-3z"/><path d="m15.2 4.7 2.9-.8 3.9 15.3-2.9.8z"/>',
   portal: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M6.8 18.5a6 6 0 0 1 10.4 0"/>',

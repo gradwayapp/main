@@ -116,3 +116,6 @@
 .ce-bar[hidden] { display: none; }
 .pa-sub { margin: 18px 0 8px; font-size: 16px; }
 .pa-row-actions { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; }
+.check-row { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 15px; }
+.check-row input { width: 20px; height: 20px; accent-color: var(--gold); flex: none; }
+.lot-permits { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 2px 14px; }

@@ -116,6 +116,7 @@ function draw() {
   $("#pick-campus-field").hidden = !all;
   drawWords();
   fillMeanings(); fillWordCampuses();
+  drawParking();
 }
 
 /** A word already taught for this campus or every campus. */
@@ -140,6 +141,30 @@ function fillWordCampuses() {
   sel.innerHTML = [...current, ...campuses.map(c => c.name).filter(n => n !== data.campus)].map(n => `<option value="${h(n)}">${h(n)}</option>`).join("")
     + `<option value="*">Every campus</option>`;
 }
+// Parking by permit: a campus's permits and evening rule, and its lots.
+const COMMON = [{ id: "commuter", name: "Commuter" }, { id: "resident", name: "Resident" }, { id: "faculty", name: "Faculty and staff" }];
+function drawParking() {
+  const all = data.campus === "*", parking = data.parking || { rules: null, lots: [] };
+  $("#park-all").hidden = !all;
+  $("#park-rules").hidden = all; $("#lot").hidden = all;
+  const r = parking.rules, f = $("#park-rules");
+  if (!all) {
+    f.permits.value = r?.permits?.map(p => p.name).join(", ") || "";
+    f.openAfter.value = r?.openAfter || ""; f.openUntil.value = r?.openUntil || "07:00";
+    f.openWeekends.checked = Boolean(r?.openWeekends); f.anyoneAfter.checked = Boolean(r?.anyoneAfter); f.source.value = r?.source || "";
+    const permits = [...(r?.permits?.length ? r.permits : COMMON), { id: "visitor", name: "Visitors (paid or timed)" }];
+    $("#lot-permits").innerHTML = permits.map(p => `<label class="check-row"><input type="checkbox" name="permit" value="${h(p.id)}"> <span>${h(p.name)}</span></label>`).join("");
+  }
+  const name = id => [...(r?.permits || COMMON), { id: "visitor", name: "Visitors" }].find(p => p.id === id)?.name || id;
+  $("#lots").innerHTML = parking.lots.length ? parking.lots.map(l => `
+    <div class="admin-item" data-pick="${h(l.id)}">
+      <div class="admin-item-main"><p>${h(l.name)}</p>
+        <span class="muted small">${l.permits.length ? h(l.permits.map(name).join(", ")) : "No permits chosen"}${l.reserved ? " · reserved at all hours" : ""}${l.note ? ` · ${h(l.note)}` : ""}${all ? ` · ${h(l.campus)}` : ""}</span>
+        <a class="linkish small" href="${h(mapsLink(l.lat, l.lng))}" target="_blank" rel="noopener">See the spot in Google Maps</a></div>
+      <div class="admin-item-actions"><button class="btn btn-glass btn-small" type="button" data-edit-lot>Edit</button><button class="btn btn-glass btn-small danger" type="button" data-remove>Remove</button></div>
+    </div>`).join("") : `<p class="muted">No lots described yet.</p>`;
+}
+
 function drawWords() {
   const all = data.campus === "*";
   $("#words").innerHTML = (data.words || []).length ? data.words.map(w => `
@@ -197,6 +222,11 @@ $("#panels").addEventListener("click", async event => {
     const existing = data.picks.find(p => p.campus === r.campus && norm(p.name) === norm(r.name));
     openPick(existing ? { ...existing, suggestion: r.id } : { suggestion: r.id, campus: r.campus, name: r.name, category: "other", lat: r.lat, lng: r.lng });
     status($("#pick-status"), `From a report (${PROBLEMS[r.query] || "something's wrong"}${r.note ? `: “${r.note}”` : ""}): correct the details, then save.`);
+  } else if (t.matches("[data-edit-lot]")) {
+    const l = data.parking.lots.find(x => x.id === pickItem.dataset.pick), f = $("#lot");
+    f.reset(); f.id.value = l.id; f.name.value = l.name; f.coords.value = `${l.lat}, ${l.lng}`; f.reserved.checked = Boolean(l.reserved); f.note.value = l.note || "";
+    f.querySelectorAll("[name=permit]").forEach(c => { c.checked = l.permits.includes(c.value); });
+    f.scrollIntoView({ behavior: "smooth", block: "start" });
   } else if (t.matches("[data-fixed]")) {
     t.disabled = true;
     try { await call("/admin/fixed", { method: "POST", body: { id: item.dataset.id } }); await load(); } catch (error) { status($("#status"), error.message, true); }
@@ -244,6 +274,34 @@ $("#word").addEventListener("submit", async event => {
     const where = f.campus.value === "*" ? "every campus" : f.campus.value;
     await load();
     status($("#word-status"), `Saved. Searching “${word}” at ${where} shows ${meaningLabel(f.means.value).toLowerCase()} within 5 minutes.`);
+  } catch (error) { err.textContent = error.message; err.hidden = false; }
+});
+
+$("#park-rules").addEventListener("submit", async event => {
+  event.preventDefault();
+  const f = event.target, err = $("#park-error");
+  err.hidden = true;
+  if (!f.permits.value.trim()) { err.textContent = "List the permits the campus sells, like Commuter, Resident."; err.hidden = false; return; }
+  try {
+    await call("/admin/parking-rules", { method: "POST", body: { campus: data.campus, permits: f.permits.value, openAfter: f.openAfter.value || null, openUntil: f.openUntil.value || "07:00",
+      openWeekends: f.openWeekends.checked, anyoneAfter: f.anyoneAfter.checked, source: f.source.value.trim() } });
+    await load();
+    status($("#park-status"), `Saved. Students at ${data.campus} see these permits within 5 minutes.`);
+  } catch (error) { err.textContent = error.message; err.hidden = false; }
+});
+$("#lot").addEventListener("submit", async event => {
+  event.preventDefault();
+  const f = event.target, err = $("#lot-error");
+  err.hidden = true;
+  const m = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(f.coords.value);
+  const permits = [...f.querySelectorAll("[name=permit]:checked")].map(c => c.value);
+  if (!f.name.value.trim() || !m) { err.textContent = "A lot needs a name and its latitude and longitude, like 33.45351, -88.79302."; err.hidden = false; return; }
+  if (!permits.length && !f.reserved.checked) { err.textContent = "Choose who can park here."; err.hidden = false; return; }
+  try {
+    await call("/admin/lot", { method: "POST", body: { campus: data.campus, id: f.id.value || undefined, name: f.name.value, lat: +m[1], lng: +m[2], permits, reserved: f.reserved.checked, note: f.note.value } });
+    f.reset();
+    await load();
+    status($("#lot-status"), "Saved. It shows in Parking within 5 minutes.");
   } catch (error) { err.textContent = error.message; err.hidden = false; }
 });
 

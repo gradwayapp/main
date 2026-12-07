@@ -2511,3 +2511,21 @@ html[data-theme="light"] .section-academic .rows { border-color: #d9a54b; backgr
 .report-thanks > .icon { width: 40px; height: 40px; color: var(--gold); }
 .report-thanks p { margin: 0; }
 .report-thanks .btn { margin-top: 12px; }
+
+/* MARK: Parking by permit */
+.permit-chip { display: flex; align-items: center; gap: 8px; width: 100%; margin: 2px 0 8px; padding: 10px 12px; border-radius: 12px; border: 1px dashed rgb(228 180 99 / 0.55); background: rgb(228 180 99 / 0.08); color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.permit-chip .icon { width: 18px; height: 18px; color: var(--gold); flex: none; }
+.result-text [class^="permit-"] { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 13px; font-weight: 600; }
+[class^="permit-"] .icon, .permit-line .icon { width: 15px; height: 15px; flex: none; }
+.permit-yes { color: #4fc98a; }
+.permit-later { color: var(--gold); }
+.permit-no { color: #ff8a8a; }
+.permit-visitor { color: var(--sky); }
+.permit-unknown { color: var(--muted); }
+html[data-theme="light"] .permit-yes { color: #12804a; }
+html[data-theme="light"] .permit-no { color: #c0392b; }
+html[data-theme="light"] .permit-later { color: #9a6a12; }
+.permit-card { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; }
+.permit-line { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15px; }
+.permit-card .link-btn { text-decoration: underline; text-underline-offset: 2px; display: inline-flex; align-items: center; gap: 6px; }
+.permit-card .link-btn .icon { width: 16px; height: 16px; }

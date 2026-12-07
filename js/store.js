@@ -96,6 +96,10 @@ export const store = {
   set walkLog(value) { write("walkLog", (value || []).filter(w => w.at > Date.now() - 60 * 86_400_000).slice(-400)); },
 
   /** Weekly recaps the person closed (week start dates). */
+  /** The parking permit chosen per campus: { "Mississippi State University": "commuter" } ("visitor" = no permit). */
+  get permits() { return read("permits", {}); },
+  set permits(value) { write("permits", value && typeof value === "object" ? value : {}); },
+
   get recapHidden() { return read("recapHidden", []); },
   set recapHidden(value) { write("recapHidden", (value || []).slice(-8)); },
 
