@@ -609,6 +609,72 @@ async function detailTags(config, signal, workerQuery, overpassBody) {
   throw lastError;
 }
 
+// MARK: - Building entrances
+// Walking routes end at a door, not the middle of the building. Doors come from OpenStreetMap through
+// GradWay's Worker (looked up once, kept a week for everyone), or straight from Overpass without it.
+
+const OPEN_DOOR = /^(|main|secondary|entrance|home|staircase)$/;
+function doorsFrom(elements = []) {
+  return elements.filter(e => e.type === "node" && Number.isFinite(e.lat) && Number.isFinite(e.lon)).map(e => ({ t: e.tags || {}, lat: e.lat, lng: e.lon }))
+    .filter(({ t }) => OPEN_DOOR.test(t.entrance === "yes" ? "" : t.entrance || "") && !/^(private|no|delivery)$/.test(t.access || ""))
+    .map(({ t, lat, lng }) => ({ lat, lng, main: t.entrance === "main" || undefined, name: t.name || (t.ref ? `Entrance ${t.ref}` : undefined),
+      wheelchair: /^(yes|designated|limited)$/.test(t.wheelchair || "") ? t.wheelchair : t.wheelchair === "no" ? "no" : undefined,
+      automatic: t.automatic_door === "yes" || t.door === "automatic" || undefined }));
+}
+
+/** A building's public doors (maybe none). Never throws: no doors just means the route ends where it always did. */
+export async function buildingEntrances(config, item, signal) {
+  const type = item.osm ? OSM_TYPES[item.osm.type] : null;
+  if (type === "node") return []; // a shop or a point, not a building outline
+  const where = type ? `osm=${type}/${Number(item.osm.id)}` : `lat=${item.lat.toFixed(6)}&lng=${item.lng.toFixed(6)}`;
+  const key = `doors.${where}`;
+  const saved = cacheGet(key, 7 * 86_400_000);
+  if (saved) return saved;
+  let doors = null;
+  const base = String(config.placeInfoURL || "").replace(/\/$/, "");
+  if (base) {
+    try {
+      const attempt = withTimeout(signal, 8000);
+      try {
+        const response = await fetch(`${base}/entrances?${where}`, { signal: attempt.signal });
+        if (response.ok) doors = (await response.json()).entrances || [];
+      } finally { attempt.done(); }
+    } catch { /* fall back below */ }
+  }
+  if (!doors) {
+    const body = type === "way" ? `[out:json][timeout:10];way(${Number(item.osm.id)});node(w)[entrance];out;`
+      : type === "relation" ? `[out:json][timeout:10];relation(${Number(item.osm.id)});way(r);node(w)[entrance];out;`
+      : `[out:json][timeout:10];is_in(${item.lat.toFixed(6)},${item.lng.toFixed(6)})->.a;way(pivot.a)["building"];node(w)[entrance];out;`;
+    try { doors = doorsFrom((await overpassQuery(config, body, signal, { timeoutMs: 8000, hedgeMs: 1500 })).elements); }
+    catch { return []; } // unknown: not saved, so the next route tries again
+  }
+  // A building's doors are near it; anything far off is a different building with the same id trouble.
+  doors = doors.filter(d => distanceMeters(d, item) < 250);
+  cacheSet(key, doors);
+  return doors;
+}
+
+/**
+ * The door to walk to: the nearest one from where the walk starts. Step-free walks take a
+ * wheelchair-accessible door when one is mapped. Returns null when there's nothing better than the building itself.
+ */
+export function chooseEntrance(doors, from, { stepFree = false } = {}) {
+  if (!doors?.length || !from) return null;
+  let pool = doors.filter(d => d.wheelchair !== "no" || !stepFree);
+  let accessible = false;
+  if (stepFree) {
+    const marked = doors.filter(d => d.wheelchair === "yes" || d.wheelchair === "designated" || d.automatic);
+    if (marked.length) { pool = marked; accessible = true; }
+  }
+  if (!pool.length) return null;
+  const near = pool.map(d => ({ d, m: distanceMeters(from, d) })).sort((a, b) => a.m - b.m);
+  // The main entrance wins a near tie (within 30 m): it's the door people expect.
+  const main = near.find(x => x.d.main);
+  const best = main && main.m - near[0].m < 30 ? main.d : near[0].d;
+  const label = best.name ? best.name : best.main ? "the main entrance" : accessible ? "the accessible entrance" : "the nearest entrance";
+  return { lat: best.lat, lng: best.lng, label, accessible, main: Boolean(best.main) };
+}
+
 /** Overpass (OpenStreetMap places by category), for parking lots and other unnamed places. */
 async function overpassSearch(config, { category, region, radiusMiles, signal }) {
   const area = radiusMiles

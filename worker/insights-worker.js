@@ -8,6 +8,7 @@
 //   GET  /calendar/:id.ics    the feed itself, which Apple, Google and Outlook calendars subscribe to
 //   GET  /osrm/:profile/...   walking, biking and driving routes, kept at Cloudflare's edge so each route is worked out once
 //   GET  /place-info          a place's hours, phone and website from OpenStreetMap, kept at Cloudflare's edge for a week
+//   GET  /entrances           a building's public doors from OpenStreetMap (routes end at a door), kept for a week
 //   /places/...               missing places: approved campus picks (public), student suggestions, the staff report ("*" key)
 //   /push/...                 leave-by notifications that arrive when GradWay is closed (Web Push; sent by the cron trigger)
 //   /rewards/...              GradWay Rewards: school-email sign-in, the points ledger, trip checks, redeeming at the bookstore
@@ -41,6 +42,7 @@ export default {
       if (url.pathname.startsWith("/push/") || url.pathname === "/push") return await push(request, env, url, cors);
       if (url.pathname.startsWith("/osrm/") && request.method === "GET") return await osrm(url, env, ctx, cors);
       if (url.pathname === "/place-info" && request.method === "GET") return await placeInfo(url, env, ctx, cors);
+      if (url.pathname === "/entrances" && request.method === "GET") return await entrances(url, env, ctx, cors);
       return new Response("GradWay Insights", { status: 404, headers: cors });
     } catch (error) {
       console.error(error);
@@ -384,19 +386,7 @@ async function placeInfo(url, env, ctx, cors) {
   const hit = cache && await cache.match(key);
   if (hit) return new Response(hit.body, { headers: { ...headers, "X-GradWay-Info": "stored" } });
 
-  const servers = String(env.OVERPASS_URLS || "").split(",").map(s => s.trim()).filter(Boolean);
-  let data = null;
-  for (const server of (servers.length ? servers : OVERPASS_DEFAULTS)) {
-    try {
-      const response = await fetch(server, {
-        method: "POST", body: "data=" + encodeURIComponent(query), signal: AbortSignal.timeout(9000),
-        headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": env.ROUTE_USER_AGENT || "GradWay campus navigation (gradwayapp.com)" }
-      });
-      if (!response.ok) continue;
-      const parsed = await response.json();
-      if (Array.isArray(parsed?.elements)) { data = parsed; break; }
-    } catch { /* busy or slow: try the next server */ }
-  }
+  const data = await overpassAsk(env, query);
   if (!data) return json({ error: "OpenStreetMap didn't answer." }, 502, cors);
   const tags = {};
   const source = data.elements[0]?.tags || {};
@@ -406,6 +396,63 @@ async function placeInfo(url, env, ctx, cors) {
   if (cache) {
     // Found: a week. Nothing listed yet: a day, so new OpenStreetMap edits show up soon.
     const stored = new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${found ? 7 * 86_400 : 86_400}` } });
+    const put = cache.put(key, stored);
+    if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
+  }
+  return new Response(body, { headers: { ...headers, "X-GradWay-Info": "new" } });
+}
+
+/** Asks each Overpass server in turn (the public ones are often busy); null when none answered. */
+async function overpassAsk(env, query) {
+  const servers = String(env.OVERPASS_URLS || "").split(",").map(s => s.trim()).filter(Boolean);
+  for (const server of (servers.length ? servers : OVERPASS_DEFAULTS)) {
+    try {
+      const response = await fetch(server, {
+        method: "POST", body: "data=" + encodeURIComponent(query), signal: AbortSignal.timeout(9000),
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": env.ROUTE_USER_AGENT || "GradWay campus navigation (gradwayapp.com)" }
+      });
+      if (!response.ok) continue;
+      const parsed = await response.json();
+      if (Array.isArray(parsed?.elements)) return parsed;
+    } catch { /* busy or slow: try the next server */ }
+  }
+  return null;
+}
+
+// MARK: - Building entrances
+// A building's doors from OpenStreetMap, so a walking route ends at a door instead of the middle of the building
+// (which can be a locked side or a loading dock). Service doors, emergency exits and private doors are left out.
+//   ?osm=way/123                   a building GradWay found as an OpenStreetMap way or relation
+//   ?lat=33.45&lng=-88.79          the building that contains this spot (a tapped building, a campus pick)
+const OPEN_DOOR = /^(|main|secondary|entrance|home|staircase)$/;
+
+async function entrances(url, env, ctx, cors) {
+  let query, keyPart;
+  const osm = /^(way|relation)\/(\d{1,15})$/.exec(url.searchParams.get("osm") || "");
+  const lat = Number(url.searchParams.get("lat")), lng = Number(url.searchParams.get("lng"));
+  if (osm) {
+    query = osm[1] === "way" ? `[out:json][timeout:12];way(${osm[2]});node(w)[entrance];out;` : `[out:json][timeout:12];relation(${osm[2]});way(r);node(w)[entrance];out;`;
+    keyPart = `osm=${osm[1]}/${osm[2]}`;
+  } else if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && url.searchParams.get("lat") && url.searchParams.get("lng")) {
+    query = `[out:json][timeout:12];is_in(${lat.toFixed(6)},${lng.toFixed(6)})->.a;way(pivot.a)["building"];node(w)[entrance];out;`;
+    keyPart = `at=${lat.toFixed(5)},${lng.toFixed(5)}`;
+  } else return json({ error: "Give osm, or lat and lng." }, 400, cors);
+  const headers = { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=3600" };
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const key = new Request(`https://entrances.gradway.invalid/v1?${keyPart}`);
+  const hit = cache && await cache.match(key);
+  if (hit) return new Response(hit.body, { headers: { ...headers, "X-GradWay-Info": "stored" } });
+  const data = await overpassAsk(env, query);
+  if (!data) return json({ error: "OpenStreetMap didn't answer." }, 502, cors);
+  const doors = data.elements.filter(e => e.type === "node" && Number.isFinite(e.lat) && Number.isFinite(e.lon)).map(e => ({ t: e.tags || {}, lat: e.lat, lng: e.lon }))
+    .filter(({ t }) => OPEN_DOOR.test(t.entrance === "yes" ? "" : t.entrance || "") && !/^(private|no|delivery)$/.test(t.access || "") && t.entrance !== "service" && t.entrance !== "emergency" && t.entrance !== "exit")
+    .slice(0, 40)
+    .map(({ t, lat, lng }) => ({ lat: +lat.toFixed(7), lng: +lng.toFixed(7), main: t.entrance === "main" || undefined,
+      name: str(t.name || (t.ref ? `Entrance ${t.ref}` : ""), 60) || undefined, wheelchair: /^(yes|designated|limited)$/.test(t.wheelchair || "") ? t.wheelchair : t.wheelchair === "no" ? "no" : undefined,
+      automatic: t.automatic_door === "yes" || t.door === "automatic" || undefined }));
+  const body = JSON.stringify({ entrances: doors });
+  if (cache) {
+    const stored = new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${doors.length ? 7 * 86_400 : 86_400}` } });
     const put = cache.put(key, stored);
     if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
   }

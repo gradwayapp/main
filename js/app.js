@@ -3,7 +3,7 @@
 
 import { loadCampuses, resolveBuildings, regionAround, formatDistance, walkMinutes, distanceMeters } from "./data.js";
 import { isBlockedQuery } from "./screen.js";
-import { runSearch, sortByDistance, bestNameMatch, nameMatchScore, prefetchCampus, placesFileKey, placeDetails, intentFor, understand, CATEGORIES, QUICK_CATEGORIES, DETAIL_LAYERS, SEARCH_RADIUS_MILES } from "./search.js";
+import { runSearch, sortByDistance, bestNameMatch, nameMatchScore, prefetchCampus, placesFileKey, placeDetails, buildingEntrances, chooseEntrance, intentFor, understand, CATEGORIES, QUICK_CATEGORIES, DETAIL_LAYERS, SEARCH_RADIUS_MILES } from "./search.js";
 import { parseOpeningHours, openStatus, formatWeek } from "./hours.js";
 import { initAnalytics, trackPage, trackEvent as countEvent, totalVisits } from "./analytics.js";
 import { initInsights, record, recordVisit, cellOf } from "./insights-client.js";
@@ -2982,7 +2982,7 @@ function setupNavigation() {
     reroute: (from, signal) => {
       const plan = state.navPlan;
       state.userPosition = from;
-      return travelRoute(config, plan.mode, from, plan.item, signal, { stepFree: plan.stepFree });
+      return travelRoute(config, plan.mode, from, plan.target || plan.item, signal, { stepFree: plan.stepFree });
     },
     onStart: info => tripStarted({ ...info, campusName: state.campus?.name }),
     onArrive: info => tripArrived({ ...info, campusName: state.campus?.name }),
@@ -4354,7 +4354,7 @@ function startNavigation() {
   if (!plan || !navigation || state.selected !== plan.item) return;
   state.map?.stopPreview();
   collapseSheet();
-  navigation.start({ route: plan.route, destination: plan.item, mode: plan.mode, from: state.userPosition, stepFree: plan.stepFree });
+  navigation.start({ route: plan.route, destination: plan.target || plan.item, mode: plan.mode, from: state.userPosition, stepFree: plan.stepFree });
 }
 
 function previewRoute() {
@@ -4410,6 +4410,17 @@ function arrivalTime(seconds) {
  * line to the destination, and puts the time and arrival in the place card.
  * If no routing server answers, a straight dashed line still shows the way.
  */
+/**
+ * The door a walk should end at (nearest public door, or an accessible one for step-free routes), or null.
+ * Waits up to 1.5 s the first time; the doors are saved, so later routes to the building have them at once.
+ */
+async function doorFor(item, from, stepFree, signal) {
+  if (!item || item.unnamed || item.sponsor || !Number.isFinite(item.lat)) return null;
+  if (distanceMeters(from, item) < 25) return null; // already at the building
+  const doors = await Promise.race([buildingEntrances(config, item, signal), new Promise(r => setTimeout(() => r(null), 1500))]);
+  return doors ? chooseEntrance(doors, from, { stepFree }) : null;
+}
+
 async function requestRoute(item) {
   // A directions link can carry a fixed start (a sign, a door); otherwise routes start where the person is.
   const fixed = state.linkStart?.item === item ? state.linkStart : null;
@@ -4455,15 +4466,18 @@ async function requestRoute(item) {
     if (controller.signal.aborted || state.selected !== item) return;
     if (parking) {
       const lot = { name: parking.name, lat: parking.at.lat, lng: parking.at.lng };
+      const lotDoor = await doorFor(item, lot, store.stepFree, controller.signal);
+      if (controller.signal.aborted || state.selected !== item) return;
+      const walkTo = lotDoor ? { ...item, lat: lotDoor.lat, lng: lotDoor.lng } : item;
       const [drive, walk] = await Promise.all([
         travelRoute(config, "drive", from, lot, controller.signal),
-        travelRoute(config, "walk", lot, item, controller.signal, { stepFree: store.stepFree }).catch(() => null)
+        travelRoute(config, "walk", lot, walkTo, controller.signal, { stepFree: store.stepFree }).catch(() => null)
       ]);
       if (controller.signal.aborted || state.selected !== item) return;
-      const walkSeconds = walk ? walk.seconds : walkMinutes(distanceMeters(lot, item)) * 60;
+      const walkSeconds = walk ? walk.seconds : walkMinutes(distanceMeters(lot, walkTo)) * 60;
       const walkMins = Math.max(1, Math.round(walkSeconds / 60));
       setRouteLine(`${fixed ? `From ${fixed.name} · ` : ""}${formatDuration(drive.seconds)} drive · ${walkMins} min walk · arrive ${arrivalTime(drive.seconds + walkSeconds)}`, "drive");
-      state.map?.showRoute(drive.coordinates, { mode: "drive", padding, tail: walk?.coordinates?.length > 1 ? walk.coordinates : [[lot.lng, lot.lat], [item.lng, item.lat]] });
+      state.map?.showRoute(drive.coordinates, { mode: "drive", padding, tail: walk?.coordinates?.length > 1 ? walk.coordinates : [[lot.lng, lot.lat], [walkTo.lng, walkTo.lat]] });
       finish();
       state.parkingPlan = { item, lot, spot: parking };
       setMapsButton(true);
@@ -4476,11 +4490,16 @@ async function requestRoute(item) {
       record("route", { mode: "drive", meters: Math.round(drive.meters / 50) * 50, minutes: Math.round((drive.seconds + walkSeconds) / 60), dest: String(item.name).slice(0, 80), kind: "parking-then-walk", cell: cellOf(item), onCampus: 1 });
       return;
     }
-    const route = await travelRoute(config, mode, from, item, controller.signal, { stepFree });
+    // Walking to a building: end at its nearest public door (an accessible one for step-free routes).
+    const door = mode === "walk" ? await doorFor(item, from, stepFree, controller.signal) : null;
+    if (controller.signal.aborted || state.selected !== item) return;
+    const target = door ? { ...item, lat: door.lat, lng: door.lng } : item;
+    const route = await travelRoute(config, mode, from, target, controller.signal, { stepFree });
     if (controller.signal.aborted || state.selected !== item) return;
     const verb = { drive: "drive", bike: "by bike", walk: "walk" }[mode];
     const prefix = (fixed ? `From ${fixed.name} · ` : "") + (tooFarToWalk ? `Too far to ${chosen === "bike" ? "bike" : "walk"} · ` : stepFree ? (route.stepFree ? "Step-free · " : "No step-free route found · standard route · ") : "");
-    setRouteLine(`${prefix}${formatDuration(route.seconds)} ${verb} · ${formatDistance(route.meters)} · arrive ${arrivalTime(route.seconds)}`, mode);
+    setRouteLine(`${prefix}${formatDuration(route.seconds)} ${verb} · ${formatDistance(route.meters)} · arrive ${arrivalTime(route.seconds)}${door ? ` · to ${door.label}` : ""}`, mode);
+    if (door) trackEvent("route-door", door.accessible ? "accessible" : door.main ? "main" : "nearest");
     state.map?.showRoute(route.coordinates, { mode, padding });
     finish();
     setPreviewButton(route.meters <= PREVIEW_MAX_METERS && route.coordinates.length > 1);
@@ -4488,7 +4507,7 @@ async function requestRoute(item) {
     // Guided directions follow the phone, so a fixed start only gets them when the person is standing at it.
     const atStart = !fixed || (state.userPosition && distanceMeters(state.userPosition, fixed) < 150);
     if (mode !== "drive" && !tooFarToWalk && route.coordinates.length > 1 && atStart) {
-      state.navPlan = { route, item, mode, stepFree: Boolean(stepFree && route.stepFree) };
+      state.navPlan = { route, item, target, mode, stepFree: Boolean(stepFree && route.stepFree) };
       setStartButton(true);
     } else setMapsButton(true);
     record("route", {
