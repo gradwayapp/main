@@ -568,7 +568,9 @@ body:not([data-route="map"]) .map-pane:not([hidden]) { display: none; }
 .detail-actions .directions-btn { grid-column: 1 / -1; }
 .alt-maps { text-align: center; text-decoration: underline; text-underline-offset: 2px; }
 
-.pin { position: relative; display: grid; justify-items: center; cursor: pointer; }
+/* No position here: the map places each marker with position: absolute. Setting it (relative) stacked every
+   pin below the one before it, so pins drifted across the streets while zooming. */
+.pin { display: grid; justify-items: center; cursor: pointer; }
 .pin-dot {
   width: 18px; height: 18px;
   border-radius: 50%;
@@ -1702,7 +1704,7 @@ html[data-theme="light"] .map-notice.is-danger { background: linear-gradient(160
 .nav-arrived-class .icon { color: var(--gold); }
 
 /* The person, with a soft cone showing which way they face. Rotated by MapLibre (rotationAlignment: map). */
-.nav-puck { width: 30px; height: 30px; position: relative; }
+.nav-puck { width: 30px; height: 30px; }
 .nav-puck-dot { position: absolute; inset: 0; border-radius: 50%; background: #2f8cff; border: 3px solid #fff; box-shadow: 0 0 0 7px rgb(47 140 255 / 0.22), 0 4px 10px rgb(0 0 0 / 0.35); display: grid; place-items: center; color: #fff; }
 .nav-puck-dot svg { width: 16px; height: 16px; }
 .nav-puck-cone { position: absolute; left: 50%; bottom: 50%; width: 64px; height: 56px; transform: translateX(-50%); background: radial-gradient(closest-side at 50% 100%, rgb(47 140 255 / 0.4), rgb(47 140 255 / 0)); clip-path: polygon(50% 100%, 8% 0, 92% 0); opacity: 0; transition: opacity 0.3s; }
