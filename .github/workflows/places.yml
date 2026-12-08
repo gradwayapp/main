@@ -22,7 +22,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 180   # 30+ campuses, each with its town list, take about 2 hours
     steps:
       - uses: actions/checkout@v4
 
@@ -31,9 +31,12 @@ jobs:
           node-version: 20
 
       - name: Build the campus files
+        timeout-minutes: 165
         run: node tools/build-places.mjs ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
 
       - name: Save them to the site
+        # Also after a failure or a timeout: every campus that finished is kept.
+        if: always()
         run: |
           git config user.name "GradWay bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
