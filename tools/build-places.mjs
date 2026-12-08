@@ -89,8 +89,13 @@ for (const [i, campus] of campuses.entries()) {
     try {
       await sleep(Math.min(pauseMs, 5000));
       const town = townQuery(campus.region);
-      const found = prefetchFromOverpass(await overpass(town.body), town.groups);
-      for (const [k] of town.groups) byKey[k] = found[k];
+      const elements = [];
+      for (const [n, body] of town.bodies.entries()) {
+        if (n) await sleep(3000);
+        elements.push(...((await overpass(body)).elements || []));
+      }
+      const found = prefetchFromOverpass({ elements }, town.groups);
+      for (const [k] of town.groups) byKey[k] = (found[k] || []).filter(town.within);
     } catch (error) {
       console.warn(`  town places failed (${error.message}); keeping last week's`);
       for (const [k, list] of Object.entries(previous?.key === key ? previous.byKey : {})) if (k.startsWith("town.")) byKey[k] = list;

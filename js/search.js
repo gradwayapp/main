@@ -792,11 +792,17 @@ export const TOWN_CATEGORIES = ["coffee", "food", "atm", "pharmacy", "gym", "lib
 
 export function townQuery(campusRegion, radiusMiles = SEARCH_RADIUS_MILES) {
   const groups = TOWN_CATEGORIES.filter(k => CATEGORIES[k]).map(k => [`town.${k}`, CATEGORIES[k].label, CATEGORIES[k].tags.filter(t => !(t[0] === "name"))]);
-  const around = `(around:${Math.round(radiusMiles * METERS_PER_MILE)},${campusRegion.center.lat.toFixed(6)},${campusRegion.center.lng.toFixed(6)})`;
-  const allTags = [...new Map(groups.flatMap(([, , tags]) => tags).map(t => [JSON.stringify(t), t])).values()];
-  // Named places only: an unnamed shop in town isn't something anyone searches for.
-  const body = `[out:json][timeout:60][maxsize:134217728];(${allTags.map(t => `nwr${tagSelector(t)}["name"]${around};`).join("")});out center 4000;`;
-  return { body, groups };
+  // A box is far quicker for Overpass than a 6-mile circle; places outside the circle are dropped afterwards.
+  const [w, s, e, n] = bboxOf(regionAround(campusRegion.center, radiusMiles * METERS_PER_MILE * 2));
+  const box = `(${s.toFixed(5)},${w.toFixed(5)},${n.toFixed(5)},${e.toFixed(5)})`;
+  // Several small requests instead of one big one, so a busy server doesn't time out.
+  const bodies = [];
+  for (let i = 0; i < groups.length; i += 4) {
+    const tags = [...new Map(groups.slice(i, i + 4).flatMap(([, , t]) => t).map(t => [JSON.stringify(t), t])).values()];
+    // Named places only: an unnamed shop in town isn't something anyone searches for.
+    bodies.push(`[out:json][timeout:90];(${tags.map(t => `nwr${tagSelector(t)}["name"]${box};`).join("")});out center 2500;`);
+  }
+  return { bodies, groups, body: bodies[0], within: item => distanceMeters(item, campusRegion.center) <= radiusMiles * METERS_PER_MILE };
 }
 
 /** Sorts an Overpass answer into { [category or map detail]: places[], landmarks: named buildings[] }. */
