@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T20:49:00.695Z",
+ "updated": "2026-12-08T20:53:30.568Z",
  "campuses": {
   "texas-southern-university": {
    "name": "Texas Southern University",
@@ -150,7 +150,7 @@
   },
   "texas-woman-s-university": {
    "name": "Texas Woman's University",
-   "built": "2026-12-08T20:49:00.694Z",
+   "built": "2026-12-08T20:53:30.567Z",
    "places": 176
   }
  }
