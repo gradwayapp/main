@@ -123,7 +123,7 @@ export function googleNewsFeed(siteURL) {
 
 // MARK: - Games (SIDEARM Sports calendar feed)
 
-const SPORTS = /((?:Men's|Women's|Mens|Womens)\s+)?(Football|Basketball|Baseball|Softball|Beach Volleyball|Volleyball|Soccer|Tennis|Golf|Indoor Track & Field|Outdoor Track & Field|Track & Field|Track and Field|Cross Country|Swimming & Diving|Swimming and Diving|Swimming|Gymnastics|Bowling|Rowing|Lacrosse|Wrestling|Equestrian|Rifle|Ice Hockey|Hockey|Cheer|Acrobatics & Tumbling|Esports|Triathlon|Fencing|Water Polo|Field Hockey|Wheelchair Basketball)\s*$/i;
+const SPORTS = /((?:Men's|Women's|Mens|Womens)\s+)?(Football|Basketball|Baseball|Softball|Beach Volleyball|Volleyball|Soccer|Tennis|Golf|Indoor Track & Field|Outdoor Track & Field|Track & Field|Track and Field|Cross Country|Swimming & Diving|Swimming and Diving|Artistic Swimming|Swimming|Gymnastics|Bowling|Rowing|Lacrosse|Wrestling|Equestrian|Rifle|Ice Hockey|Hockey|Cheer|STUNT|Dance|Acrobatics & Tumbling|Esports|Triathlon|Fencing|Water Polo|Field Hockey|Wheelchair Basketball)\s*$/i;
 
 /**
  * A SIDEARM Sports calendar item. Title: "11/5 3:00 PM [L] Texas Southern University Women's Soccer at Jackson State"

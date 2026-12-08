@@ -10,6 +10,7 @@
     "University of Alabama": { "students": 42000, "term": "Fall 2025", "status": "approx", "source": "University announcement: more than 42,000 students" },
     "Auburn University": { "students": 33000, "status": "approx" },
     "Alabama A&M University": { "students": 6500, "status": "approx" },
+    "Texas Woman's University": { "students": 15500, "status": "approx", "source": "About 12,800 Denton, 1,400 Dallas and 1,300 Houston students" },
     "Louisiana State University": { "students": 39000, "status": "approx" },
     "University of Georgia": { "students": 41000, "status": "approx" },
     "University of Memphis": { "students": 22000, "status": "approx" },
