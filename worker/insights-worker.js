@@ -45,6 +45,7 @@ export default {
       if (url.pathname.startsWith("/osrm/") && request.method === "GET") return await osrm(url, env, ctx, cors);
       if (url.pathname === "/place-info" && request.method === "GET") return await placeInfo(url, env, ctx, cors);
       if (url.pathname === "/entrances" && request.method === "GET") return await entrances(url, env, ctx, cors);
+      if (url.pathname === "/overpass" && request.method === "GET") return await overpassProxy(request, url, env, ctx, cors);
       if (url.pathname.startsWith("/shuttles/") && request.method === "GET") return await shuttles(url, env, ctx, cors);
       return new Response("GradWay Insights", { status: 404, headers: cors });
     } catch (error) {
@@ -421,6 +422,33 @@ async function placeInfo(url, env, ctx, cors) {
     if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
   }
   return new Response(body, { headers: { ...headers, "X-GradWay-Info": "new" } });
+}
+
+// MARK: - Map search lookups
+// GradWay's place searches (coffee near campus, a Starbucks across town) as OpenStreetMap Overpass queries.
+// Asked from here, the app doesn't depend on a phone reaching the busy public servers, and the same search
+// from other students is answered from Cloudflare's cache for 6 hours.
+//   GET /overpass?q=<Overpass QL, at most 3,000 characters>
+async function overpassProxy(request, url, env, ctx, cors) {
+  const q = url.searchParams.get("q") || "";
+  // Only the read-only JSON searches GradWay makes: a small query limited to an area.
+  if (!q || q.length > 3000 || !/^\[out:json\]/.test(q) || !/\(around:\d{1,5},-?\d|\(-?\d{1,2}\.\d+,-?\d{1,3}\.\d+,-?\d{1,2}\.\d+,-?\d{1,3}\.\d+\)|\b(?:way|relation|node)\(\d+\)|is_in\(/.test(q)) {
+    return json({ error: "Not a GradWay map search." }, 400, cors);
+  }
+  const headers = { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=1800" };
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const key = new Request(`https://overpass.gradway.invalid/v1/${await sha256(q)}`);
+  const hit = cache && await cache.match(key);
+  if (hit) return new Response(hit.body, { headers: { ...headers, "X-GradWay-Search": "stored" } });
+  if (!(await underLimit(request, env, "overpass", 600))) return json({ error: "Too many searches today from this connection." }, 429, cors);
+  const data = await overpassAsk(env, q);
+  if (!data) return json({ error: "OpenStreetMap didn't answer." }, 502, cors);
+  const body = JSON.stringify({ elements: data.elements });
+  if (cache) {
+    const put = cache.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=21600" } }));
+    if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
+  }
+  return new Response(body, { headers: { ...headers, "X-GradWay-Search": "new" } });
 }
 
 /** Asks each Overpass server in turn (the public ones are often busy); null when none answered. */

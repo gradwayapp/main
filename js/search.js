@@ -10,6 +10,8 @@ import { bboxOf, distanceMeters, isInside, regionAround, METERS_PER_MILE } from 
 import { isAdultPlace } from "./screen.js";
 
 export const SEARCH_RADIUS_MILES = 6;
+/** Off campus, places this close to the person are included as well. */
+export const NEAR_YOU_MILES = 3;
 
 /**
  * Tidies building codes that some campuses' map data appends to names (copied from the campus PDF map):
@@ -423,6 +425,21 @@ async function overpassFetch(url, body, signal) {
  * whichever answers first. The slower request is cancelled.
  */
 async function overpassQuery(config, body, signal, { timeoutMs = 10000, hedgeMs = 2500 } = {}) {
+  // GradWay's Worker first: it asks several Overpass servers from Cloudflare and keeps answers for hours,
+  // so a phone on a busy network doesn't depend on reaching the public servers itself.
+  const base = String(config.placeInfoURL || "").replace(/\/$/, "");
+  if (base && body.length <= 3000 && typeof fetch !== "undefined") {
+    const attempt = withTimeout(signal, Math.min(timeoutMs, 12000));
+    try {
+      const response = await fetch(`${base}/overpass?q=${encodeURIComponent(body)}`, { signal: attempt.signal });
+      if (response.ok) {
+        const json = await response.json();
+        if (Array.isArray(json?.elements)) return json;
+      }
+    } catch (error) {
+      if (signal?.aborted) throw error;
+    } finally { attempt.done(); }
+  }
   const servers = config.overpassURLs || [config.overpassURL].filter(Boolean);
   if (!servers.length) throw new Error("No Overpass server configured");
   const attempts = [];
@@ -766,6 +783,22 @@ export function prefetchQuery(campusRegion) {
   return { body, groups };
 }
 
+/**
+ * Everyday places in town, not just on campus: the weekly places file also keeps these named places
+ * within SEARCH_RADIUS_MILES of campus, under "town.<category>", so a search for coffee or a Starbucks
+ * 4 miles away answers from GradWay's own file even when the public map servers are busy.
+ */
+export const TOWN_CATEGORIES = ["coffee", "food", "atm", "pharmacy", "gym", "library", "books", "grocery", "gas", "dessert", "bakery", "bar", "laundry", "print", "post"];
+
+export function townQuery(campusRegion, radiusMiles = SEARCH_RADIUS_MILES) {
+  const groups = TOWN_CATEGORIES.filter(k => CATEGORIES[k]).map(k => [`town.${k}`, CATEGORIES[k].label, CATEGORIES[k].tags.filter(t => !(t[0] === "name"))]);
+  const around = `(around:${Math.round(radiusMiles * METERS_PER_MILE)},${campusRegion.center.lat.toFixed(6)},${campusRegion.center.lng.toFixed(6)})`;
+  const allTags = [...new Map(groups.flatMap(([, , tags]) => tags).map(t => [JSON.stringify(t), t])).values()];
+  // Named places only: an unnamed shop in town isn't something anyone searches for.
+  const body = `[out:json][timeout:60][maxsize:134217728];(${allTags.map(t => `nwr${tagSelector(t)}["name"]${around};`).join("")});out center 4000;`;
+  return { body, groups };
+}
+
 /** Sorts an Overpass answer into { [category or map detail]: places[], landmarks: named buildings[] }. */
 export function prefetchFromOverpass(json, groups) {
   const byKey = Object.fromEntries(groups.map(([k]) => [k, []]));
@@ -861,10 +894,10 @@ async function fetchPlaces(config, campusRegion, slug) {
 export function prefetchCampus(config, campusRegion, slug) {
   const key = campusKey(campusRegion);
   if (prefetches.has(key)) return prefetches.get(key);
-  const saved = readSaved(`poi3.${key}`);
+  const saved = readSaved(`poi4.${key}`);
   const age = saved ? Date.now() - saved.t : Infinity;
   const refresh = () => fetchPlaces(config, campusRegion, slug).then(({ byKey, built }) => {
-    savePlaces(`poi3.${key}`, byKey, Math.min(Date.now(), built || Date.now()));
+    savePlaces(`poi4.${key}`, byKey, Math.min(Date.now(), built || Date.now()));
     return byKey;
   });
 
@@ -931,18 +964,22 @@ async function categorySearch(config, { category, region, radiusMiles, signal })
  * `onPartial` is called once with campus-only results for categories, so
  * the list shows at once while places within 6 miles are still loading.
  */
-export async function runSearch(config, { query, categoryKey, campusRegion, isExactLookup, signal, onPartial }) {
+export async function runSearch(config, { query, categoryKey, campusRegion, isExactLookup, signal, onPartial, near }) {
   const category = categoryKey ? CATEGORIES[categoryKey] : null;
   const radiusMeters = SEARCH_RADIUS_MILES * METERS_PER_MILE;
   const nearby = regionAround(campusRegion.center, radiusMeters * 2);
-  const withinRadius = item => distanceMeters(item, campusRegion.center) <= radiusMeters;
+  // Someone off campus but in or near town (not across the country): places around them count too.
+  const fromCenter = near && Number.isFinite(near.lat) ? distanceMeters(near, campusRegion.center) : Infinity;
+  const aroundYou = fromCenter > 1.5 * METERS_PER_MILE && fromCenter < 30 * METERS_PER_MILE ? near : null;
+  const youMeters = NEAR_YOU_MILES * METERS_PER_MILE;
+  const withinRadius = item => distanceMeters(item, campusRegion.center) <= radiusMeters || (aroundYou && distanceMeters(item, aroundYou) <= youMeters);
   const finish = (items, radiusMiles = SEARCH_RADIUS_MILES) => {
     const list = dedupe(items).filter(radiusMiles ? withinRadius : item => isInside(item, campusRegion));
     return { items: list, onCampus: list.filter(item => isInside(item, campusRegion)).length, radiusMiles };
   };
 
   // Buildings and places already saved on this device answer name searches instantly and offline.
-  const prefetched = cacheGet(`poi3.${campusKey(campusRegion)}`, KEEP_DAYS * 86_400_000);
+  const prefetched = cacheGet(`poi4.${campusKey(campusRegion)}`, KEEP_DAYS * 86_400_000);
   const local = query ? localNameMatches(prefetched, query) : [];
 
   // A class's building: campus only, so a same-named building elsewhere never wins.
@@ -953,21 +990,27 @@ export async function runSearch(config, { query, categoryKey, campusRegion, isEx
   }
 
   if (category) {
-    const key = `cat8.${categoryKey}.${campusKey(campusRegion)}`;
+    const youKey = aroundYou ? `.${aroundYou.lat.toFixed(2)},${aroundYou.lng.toFixed(2)}` : "";
+    const key = `cat9.${categoryKey}.${campusKey(campusRegion)}${youKey}`;
     const saved = cacheGet(key, 86_400_000);
     if (saved) return saved;
 
-    // Campus results from the weekly prefetch, if it has already run on this device.
-    const campusItems = (prefetched?.[categoryKey] || []).filter(item => isInside(item, campusRegion));
+    // Campus results, and named places in town, from the weekly places file saved on this device.
+    const campusItems = [...(prefetched?.[categoryKey] || []).filter(item => isInside(item, campusRegion)), ...(prefetched?.[`town.${categoryKey}`] || [])];
     if (campusItems.length) onPartial?.(finish(campusItems));
 
-    let near = [];
-    try {
-      near = await categorySearch(config, { category, region: nearby, radiusMiles: SEARCH_RADIUS_MILES, signal });
-    } catch (error) {
-      if (signal?.aborted || !campusItems.length) throw error;
-      console.warn("GradWay: nearby search failed; showing campus results only.", error?.message || error);
+    let found = [];
+    const live = [categorySearch(config, { category, region: nearby, radiusMiles: SEARCH_RADIUS_MILES, signal })];
+    if (aroundYou) live.push(categorySearch(config, { category, region: regionAround(aroundYou, youMeters * 2), radiusMiles: NEAR_YOU_MILES, signal }));
+    const answers = await Promise.allSettled(live);
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    for (const a of answers) if (a.status === "fulfilled") found.push(...a.value);
+    const liveFailed = answers.some(a => a.status === "rejected");
+    if (answers.every(a => a.status === "rejected")) {
+      if (!campusItems.length) throw answers[0].reason;
+      console.warn("GradWay: nearby search failed; showing saved results.", answers[0].reason?.message || answers[0].reason);
     }
+    const near = found;
     let result = finish(nameUnnamed([...campusItems, ...near], prefetched?.landmarks));
     // Nothing within 6 miles (a small town, or a place OpenStreetMap hasn't mapped yet): look further.
     if (!result.items.length && !signal?.aborted) {
@@ -981,11 +1024,12 @@ export async function runSearch(config, { query, categoryKey, campusRegion, isEx
         console.warn("GradWay: wider search failed.", error?.message || error);
       }
     }
-    if (result.items.length) cacheSet(key, result);
+    // Only a complete answer is kept for the day; after a failed lookup the next search tries again.
+    if (result.items.length && !liveFailed) cacheSet(key, result);
     return result;
   }
 
-  const key = `q7.${query.toLowerCase()}.${campusKey(campusRegion)}`;
+  const key = `q8.${query.toLowerCase()}.${campusKey(campusRegion)}${aroundYou ? `.${aroundYou.lat.toFixed(2)},${aroundYou.lng.toFixed(2)}` : ""}`;
   const saved = cacheGet(key, 3_600_000);
   if (saved) return saved;
   if (local.length) onPartial?.(finish(local));

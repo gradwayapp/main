@@ -3268,7 +3268,7 @@ async function applyOverlays() {
   }
 }
 
-const prefetchReady = campus => { try { return Boolean(localStorage.getItem(`gradway.cache.poi3.${placesFileKey(campus.region)}`)); } catch { return false; } };
+const prefetchReady = campus => { try { return Boolean(localStorage.getItem(`gradway.cache.poi4.${placesFileKey(campus.region)}`)); } catch { return false; } };
 
 async function ensureMap() {
   if (!state.map) {
@@ -3952,6 +3952,7 @@ async function performSearch({ query, categoryKey, exact }) {
   try {
     const result = await runSearch(config, {
       query, categoryKey, campusRegion: campus.region, isExactLookup: exact, signal: controller.signal,
+      near: state.userPosition && Date.now() - (state.userPositionAt || 0) < 30 * 60_000 ? state.userPosition : null,
       onPartial: partial => present(partial, { partial: true })
     });
     present(result);

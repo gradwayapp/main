@@ -14,7 +14,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { normalizeCampus } from "../js/data.js";
-import { prefetchQuery, prefetchFromOverpass, placesFileKey } from "../js/search.js";
+import { prefetchQuery, prefetchFromOverpass, placesFileKey, townQuery } from "../js/search.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = Object.fromEntries(process.argv.slice(2).reduce((pairs, a, i, all) => (a.startsWith("--") ? [...pairs, [a.slice(2), all[i + 1] && !all[i + 1].startsWith("--") ? all[i + 1] : true]] : pairs), []));
@@ -84,13 +84,27 @@ for (const [i, campus] of campuses.entries()) {
   try {
     const { body, groups } = prefetchQuery(campus.region);
     const byKey = prefetchFromOverpass(await overpass(body), groups);
-    const before = previous?.key === key ? total(previous.byKey) : 0;
-    const now = total(byKey);
+    // Named everyday places within 6 miles (coffee, food, ATMs…), so searches reach into town without
+    // depending on the public servers at that moment. If this part fails, last week's town list is kept.
+    try {
+      await sleep(Math.min(pauseMs, 5000));
+      const town = townQuery(campus.region);
+      const found = prefetchFromOverpass(await overpass(town.body), town.groups);
+      for (const [k] of town.groups) byKey[k] = found[k];
+    } catch (error) {
+      console.warn(`  town places failed (${error.message}); keeping last week's`);
+      for (const [k, list] of Object.entries(previous?.key === key ? previous.byKey : {})) if (k.startsWith("town.")) byKey[k] = list;
+    }
+    const campusOnly = list => Object.fromEntries(Object.entries(list).filter(([k]) => !k.startsWith("town.")));
+    // The shrink check compares campus places only, so a town list appearing or not doesn't trip it.
+    const before = previous?.key === key ? total(campusOnly(previous.byKey)) : 0;
+    const now = total(campusOnly(byKey));
     if (before >= 20 && now < before * 0.5) throw new Error(`only ${now} places this time vs ${before} last time; keeping the last file`);
     const counts = Object.fromEntries(Object.entries(byKey).map(([k, list]) => [k, list.length]));
     fs.writeFileSync(file, JSON.stringify({ v: 1, campus: campus.name, slug: campus.slug, key, built: new Date().toISOString(), source: "© OpenStreetMap contributors (ODbL), via Overpass", counts, byKey }));
     summary.push({ slug: campus.slug, name: campus.name, built: new Date().toISOString(), places: now, ok: true });
-    console.log(`${now} places, ${byKey.landmarks.length} named buildings`);
+    const townCount = Object.entries(byKey).filter(([k]) => k.startsWith("town.")).reduce((n, [, l]) => n + l.length, 0);
+    console.log(`${now} places, ${byKey.landmarks.length} named buildings, ${townCount} in town`);
   } catch (error) {
     failed++;
     const kept = previous ? `kept the file from ${previous.built?.slice(0, 10)}` : "no file yet";
