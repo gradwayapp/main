@@ -2531,7 +2531,7 @@ html[data-theme="light"] .permit-later { color: #9a6a12; }
 .permit-card .link-btn .icon { width: 16px; height: 16px; }
 
 /* MARK: Live campus buses */
-.detail-bus { color: #1f6feb; }
+.detail-shuttle { background: #1f6feb; } /* Live buses: blue, so it isn't mistaken for the purple Bus stops */
 /* No position or transform here: the map places markers with position: absolute and a transform. */
 .bus-pin { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; background: none; cursor: pointer; }
 .bus-pin > .bus-body { position: relative; }

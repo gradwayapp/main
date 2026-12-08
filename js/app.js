@@ -3163,7 +3163,7 @@ function buildLayersPanel() {
           <span class="detail-dot detail-spots">${icon("star")}</span><span>My spots</span><span class="muted small" data-count="spots">${spotsHere().length ? `${spotsHere().length} saved` : "Star places to save them"}</span></label>`}
       ${state.shuttleSystem ? `
         <label class="detail-toggle"><input type="checkbox" data-shuttles="1" ${store.mapShuttles ? "checked" : ""}>
-          <span class="detail-dot detail-bus">${icon("bus")}</span><span>Live buses</span><span class="muted small" data-count="shuttles">${h(shuttleNote())}</span></label>` : ""}
+          <span class="detail-dot detail-shuttle">${icon("bus")}</span><span>Live buses</span><span class="muted small" data-count="shuttles">${h(shuttleNote())}</span></label>` : ""}
       ${config.trafficTilesURL ? `
         <label class="detail-toggle"><input type="checkbox" data-traffic="1" ${store.traffic ? "checked" : ""}>
           <span class="detail-dot detail-traffic">${icon("car")}</span><span>Live traffic</span><span class="muted small">TomTom</span></label>` : ""}
