@@ -318,7 +318,15 @@ $("#ce-save").addEventListener("click", async () => {
     const response = await fetch(api(), { method: "PUT", headers: { ...headers(), "Content-Type": "application/json" },
       body: JSON.stringify({ message: $("#ce-message").value.trim() || "Update campus.json", content: encode(body), branch: $("#gh-branch").value.trim(), sha: state.sha }) });
     if (response.status === 409 || response.status === 422) throw new Error("campus.json changed on GitHub since you loaded it. Copy your changes somewhere, load again, and redo them.");
-    if (response.status === 401 || response.status === 403 || response.status === 404) throw new Error("The token can't save to this repository. It needs Contents: Read and write on it.");
+    if (response.status === 401 || response.status === 403 || response.status === 404) {
+      // Say which refusal it was, in GitHub's own words, and which token was used (its first characters only).
+      const said = await response.json().then(j => j.message || "").catch(() => "");
+      const which = `The token in the box starts "${token().slice(0, 15)}…".`;
+      const why = response.status === 401 ? "GitHub doesn't recognize this token: it may be cut off, expired or deleted. Copy it again from your password manager."
+        : response.status === 404 ? `GitHub says this token can't see ${$("#gh-repo").value.trim()}. In the token's settings, Resource owner must be the account that owns it, and Repository access must include it.`
+        : "GitHub says this token isn't allowed to change files there. In the token's settings, Repository permissions › Contents must be Read and write.";
+      throw new Error(`${why} ${which} (GitHub: ${response.status}${said ? ` "${said}"` : ""})`);
+    }
     if (!response.ok) throw new Error(`GitHub answered ${response.status}. Nothing was saved.`);
     const json = await response.json();
     state.sha = json.content?.sha || state.sha;
