@@ -162,13 +162,19 @@ export async function stickerPNG(text, { variant = "find", business = "", campus
   for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) if (dark(r, col)) g.fillRect(qx + col * scale, qy + r * scale, scale, scale);
 
   // The business, and what scanning does.
-  g.fillStyle = paper; g.font = `700 54px ${display}`;
-  g.fillText(fit(g, business, 720), c, by + box + 78);
+  // Long names ("Vaught-Hemingway Stadium") get smaller type first; very long ones go on two lines.
+  g.fillStyle = paper;
+  let nameSize = 54;
+  do { g.font = `700 ${nameSize}px ${display}`; } while (g.measureText(business).width > 720 && (nameSize -= 2) >= 42);
+  let nameLines = [business];
+  if (g.measureText(business).width > 720) { g.font = `700 42px ${display}`; nameLines = wrap(g, business, 720); }
+  const extra = (nameLines.length - 1) * 48;
+  nameLines.forEach((line, i) => g.fillText(fit(g, line, 720), c, by + box + 78 + i * 48));
   g.fillStyle = gold; g.font = `700 28px ${ui}`;
   if ("letterSpacing" in g) g.letterSpacing = "5px";
-  g.fillText("SCAN FOR WALKING DIRECTIONS", c, by + box + 130);
+  g.fillText("SCAN FOR WALKING DIRECTIONS", c, by + box + 130 + extra);
   if ("letterSpacing" in g) g.letterSpacing = "0px";
-  if (campus) { g.fillStyle = "rgba(246,241,231,.62)"; g.font = `500 28px ${ui}`; g.fillText(fit(g, campus, 520), c, by + box + 180); }
+  if (campus) { g.fillStyle = "rgba(246,241,231,.62)"; g.font = `500 28px ${ui}`; g.fillText(fit(g, campus, extra ? 440 : 520), c, by + box + 180 + extra); }
 
   return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
 }
@@ -181,7 +187,7 @@ function wrap(g, text, width) {
     if (g.measureText(next).width > width && line) { lines.push(line); line = word; } else line = next;
   }
   if (line) lines.push(line);
-  if (lines.length > 2) lines[1] = fit(g, lines.slice(1).join(" "), width);
+  if (lines.length > 2) lines.splice(1, lines.length, fit(g, lines.slice(1).join(" "), width));
   return lines.map(l => fit(g, l, width));
 }
 function fit(g, text, width) {
