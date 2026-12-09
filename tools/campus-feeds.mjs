@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { normalizeCampus } from "../js/data.js";
 
 const UA = "Mozilla/5.0 (compatible; GradWay campus feed; +https://campus.gradwayapp.com/)";
-const NEWS_COUNT = 8, GAME_COUNT = 16, EVENT_COUNT = 12, EVENT_DAYS = 8;
+const NEWS_COUNT = 8, GAME_COUNT = 16, EVENT_COUNT = 12, EVENT_DAYS = 8, PRESS_DAYS = 120;
 
 // MARK: - RSS and Atom
 
@@ -326,7 +326,7 @@ async function findEvents(campus, override, log) {
   return null;
 }
 
-async function buildCampus(campus, override, log, probe) {
+async function buildCampus(campus, override, log, probe, press = null) {
   const result = { campus: campus.name, updated: new Date().toISOString(), sources: {}, news: [], athletics: [], recent: [], upcoming: [], events: [] };
   const sportsSite = campus.links.sports;
 
@@ -382,7 +382,28 @@ async function buildCampus(campus, override, log, probe) {
     const found = await findEvents(campus, override, log);
     if (found) { result.sources.events = found.url; result.events = found.events; if (probe) log(`    events sample: ${JSON.stringify(found.events[0])}`); }
   }
+
+  // The student newspaper (data/student-press.json): what students are writing about their campus.
+  if (press?.site || press?.feed) {
+    const candidates = press.feed ? [press.feed] : await candidatesFor(press.site, ["/feed/", "/plugin/feeds/all.xml", "/search/?f=rss&t=article&l=25&s=start_time&sd=desc", "/home?format=rss", "/feed.xml", "/rss.xml", "/rss"], log);
+    const feed = await firstFeed(candidates, log);
+    if (feed) {
+      // A paper that stopped publishing drops out on its own: only stories from the last 120 days.
+      const fresh = feed.items.filter(i => Date.now() - (Date.parse(i.date) || 0) < PRESS_DAYS * 86_400_000);
+      result.sources.press = feed.url;
+      result.pressName = String(press.name || "").slice(0, 60);
+      result.pressSite = press.site || "";
+      result.press = fresh.slice(0, NEWS_COUNT).map(({ title, link, date, summary, image }) => ({ title, link, date, summary, image }));
+    }
+  }
   return result;
+}
+
+/** data/student-press.json by campus name (trimmed, since campus.json has the odd trailing space). */
+export function pressFor(list, name) {
+  const key = String(name || "").trim();
+  for (const [k, v] of Object.entries(list || {})) if (!k.startsWith("_") && k.trim() === key && v && typeof v === "object") return v;
+  return null;
 }
 
 // MARK: - Main
@@ -413,6 +434,8 @@ async function main() {
   }
   let overrides = {};
   try { overrides = sanitizeOverrides(JSON.parse(fs.readFileSync(path.join(root, "data/feeds.json"), "utf8"))); } catch {}
+  let pressList = {};
+  try { pressList = JSON.parse(fs.readFileSync(path.join(root, "data/student-press.json"), "utf8")); } catch {}
 
   const summary = [];
   const queue = [...campuses];
@@ -421,11 +444,11 @@ async function main() {
       const lines = [`• ${campus.name}`];
       const log = line => lines.push(line);
       let built;
-      try { built = await buildCampus(campus, overrides[campus.name] || {}, log, !!args.probe); } catch (error) { log(`    failed: ${error.message}`); }
+      try { built = await buildCampus(campus, overrides[campus.name] || {}, log, !!args.probe, pressFor(pressList, campus.name)); } catch (error) { log(`    failed: ${error.message}`); }
       const file = path.join(outDir, `${campus.slug}.json`);
-      const count = built ? built.news.length + built.athletics.length + built.recent.length + built.upcoming.length + built.events.length : 0;
+      const count = built ? built.news.length + (built.press || []).length + built.athletics.length + built.recent.length + built.upcoming.length + built.events.length : 0;
       if (count) fs.writeFileSync(file, JSON.stringify(built) + "\n");
-      lines[0] += count ? `: ${built.news.length} news, ${built.athletics.length} athletics, ${built.recent.length} results, ${built.upcoming.length} upcoming, ${built.events.length} events` : (fs.existsSync(file) ? ": nothing new, kept the last file" : ": no feeds found");
+      lines[0] += count ? `: ${built.news.length} news, ${(built.press || []).length} student press, ${built.athletics.length} athletics, ${built.recent.length} results, ${built.upcoming.length} upcoming, ${built.events.length} events` : (fs.existsSync(file) ? ": nothing new, kept the last file" : ": no feeds found");
       if (built) for (const [kind, url] of Object.entries(built.sources)) lines.push(`    ${kind}: ${url}`);
       summary.push([campus.name, count]);
       console.log(lines.join("\n"));

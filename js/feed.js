@@ -113,21 +113,27 @@ function gameCard(game, kind) {
   </${tag}>`;
 }
 
+/** Who a story is from: "Athletics", the student paper's name ("The Reflector"), or "Campus news". */
+const sourceLabel = item => item.source === "athletics" ? "Athletics" : item.source === "press" ? (item.paper || "Student press") : "Campus news";
+
 function storyRow(item, pos, source) {
   const link = safeURL(item.link);
   if (!link) return "";
   const image = safeURL(item.image);
   return `<a class="row feed-row row-${pos}" href="${h(link)}" target="_blank" rel="noopener">
-    ${image ? `<img class="feed-thumb" src="${h(image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : `<span class="row-icon">${icon(source === "athletics" ? "sports" : "events")}</span>`}
-    <span class="row-text"><span class="row-title feed-title">${h(item.title)}</span><span class="row-sub">${h([source === "athletics" ? "Athletics" : "Campus news", timeAgo(item.date)].filter(Boolean).join(" · "))}</span></span>
+    ${image ? `<img class="feed-thumb" src="${h(image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : `<span class="row-icon">${icon(source === "athletics" ? "sports" : source === "press" ? "news" : "events")}</span>`}
+    <span class="row-text"><span class="row-title feed-title">${h(item.title)}</span><span class="row-sub">${source === "press" ? `<span class="press-tag">${h(sourceLabel({ ...item, source }))}</span> · ${h(timeAgo(item.date))}` : h([sourceLabel({ ...item, source }), timeAgo(item.date)].filter(Boolean).join(" · "))}</span></span>
   </a>`;
 }
+
+/** The student paper's stories, tagged with its name. */
+const pressStories = feed => (feed?.press || []).map(x => ({ ...x, source: "press", paper: String(feed?.pressName || "") }));
 
 const position = (i, n) => (n === 1 ? "only" : i === 0 ? "first" : i === n - 1 ? "last" : "middle");
 
 /** Newest first, news and athletics together. */
 export function mergedStories(feed, limit = 12) {
-  const tagged = [...(feed?.news || []).map(x => ({ ...x, source: "news" })), ...(feed?.athletics || []).map(x => ({ ...x, source: "athletics" }))];
+  const tagged = [...(feed?.news || []).map(x => ({ ...x, source: "news" })), ...pressStories(feed), ...(feed?.athletics || []).map(x => ({ ...x, source: "athletics" }))];
   const seen = new Set();
   return tagged.filter(x => safeURL(x.link) && !seen.has(x.link) && seen.add(x.link))
     .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)).slice(0, limit);
@@ -197,7 +203,7 @@ export function feedCardHTML(campus, feed, teams = []) {
     ${top ? `<a class="card news-card feed-top ${topImage ? "has-image" : ""}" href="${h(top.link)}" target="_blank" rel="noopener">
       ${topImage ? `<img class="feed-top-img" src="${h(topImage)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('has-image');this.remove()">` : ""}
       <span class="feed-top-text">
-        <span class="eyebrow accent">${top.source === "athletics" ? "Athletics" : "Campus News"} · ${h(timeAgo(top.date))}</span>
+        <span class="eyebrow accent">${h(top.source === "news" ? "Campus News" : sourceLabel(top))} · ${h(timeAgo(top.date))}</span>
         <span class="news-headline">${h(top.title)}</span>
       </span></a>` : ""}
     ${rest.length ? `<div class="rows feed-rows">${rest.map((s, i) => storyRow(s, position(i, rest.length), s.source)).join("")}</div>` : ""}
@@ -247,7 +253,14 @@ export function feedPageHTML({ campus, feed, tab, allowEmbeds, privacyURL, teams
   } else if (tab === "events") {
     parts.push(eventsByDay(feed));
   } else if (tab === "news") {
-    parts.push(list("", (feed?.news || []).map(x => ({ ...x, source: "news" }))));
+    const press = pressStories(feed);
+    parts.push(list(press.length ? "Campus news" : "", (feed?.news || []).map(x => ({ ...x, source: "news" }))));
+    if (press.length) {
+      const site = safeURL(feed.pressSite);
+      parts.push(`<section class="section press-section"><h2 class="section-title">From ${h(feed.pressName || "the student paper")}</h2>
+        <p class="muted small press-note">Written by ${h(campus.name)} students.${site ? ` <a href="${h(site)}" target="_blank" rel="noopener">Read ${h(feed.pressName || "the paper")}</a>` : ""}</p>
+        <div class="rows feed-rows">${press.map((x, i) => storyRow(x, position(i, press.length), "press")).join("")}</div></section>`);
+    }
   } else if (tab === "athletics") {
     parts.push(teamsPickerHTML(feed, teams));
     parts.push(games(teams.length ? "Your teams" : "Scores"));
@@ -258,7 +271,7 @@ export function feedPageHTML({ campus, feed, tab, allowEmbeds, privacyURL, teams
   }
   const body = parts.filter(Boolean).join("");
   const empty = tab !== "social" && !body ? `<section class="card glass"><p>GradWay can't read ${h(campus.name)}'s ${tab === "athletics" ? "athletics" : tab === "events" ? "events calendar" : "news"} feed yet.</p>${campus.links.news && tab !== "athletics" ? `<a class="btn btn-glass btn-block" href="${h(campus.links.news)}" target="_blank" rel="noopener">Open ${h(hostOf(campus.links.news))}</a>` : ""}</section>` : "";
-  const sources = (tab === "events" ? [feed?.sources?.events] : [feed?.sources?.news, feed?.sources?.athletics]).map(hostOf).filter(Boolean);
+  const sources = (tab === "events" ? [feed?.sources?.events] : [feed?.sources?.news, feed?.sources?.press, feed?.sources?.athletics]).map(hostOf).filter(Boolean);
   const note = tab !== "social" && sources.length ? `<p class="muted small feed-note">From ${[...new Set(sources)].map(h).join(" and ")}. ${feed?.updated ? `Updated ${h(timeAgo(feed.updated).replace(/^Just/, "just"))}` : "Updated hourly"}.</p>` : "";
   return `${header}${body}${empty}${note}`;
 }

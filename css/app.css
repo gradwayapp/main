@@ -2589,3 +2589,10 @@ html:not([data-theme="light"]) .dash-hero .theme-btn { box-shadow: 0 4px 14px rg
 html:not([data-theme="light"]) .dash-hero .pill:hover { background: rgb(12 17 31 / 0.75); color: #fff; }
 html:not([data-theme="light"]) .dash-hero .pill .icon { color: #ffd98f; }
 html:not([data-theme="light"]) .dash-hero .theme-btn { color: #ffd98f; }
+
+/* MARK: Student press in the Campus feed */
+.press-tag { color: var(--gold); font-weight: 700; }
+html[data-theme="light"] .press-tag { color: #8a5d0e; }
+.press-note { margin: -4px 0 10px; }
+.press-note a { color: var(--gold); font-weight: 600; }
+html[data-theme="light"] .press-note a { color: #8a5d0e; }
