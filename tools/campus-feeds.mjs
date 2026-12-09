@@ -121,6 +121,13 @@ export function googleNewsFeed(siteURL) {
   return `https://news.google.com/rss/search?q=${encodeURIComponent(`site:${host} when:30d`)}&hl=en-US&gl=US&ceid=US:en`;
 }
 
+/** Google News's feed of a student paper's recent stories: its exact host and path, not the whole university domain. */
+export function pressGoogleFeed(siteURL) {
+  const u = new URL(siteURL);
+  const where = (u.hostname.replace(/^www\./, "") + u.pathname.replace(/\/$/, "")).replace(/\/$/, "");
+  return `https://news.google.com/rss/search?q=${encodeURIComponent(`site:${where} when:60d`)}&hl=en-US&gl=US&ceid=US:en`;
+}
+
 // MARK: - Games (SIDEARM Sports calendar feed)
 
 const SPORTS = /((?:Men's|Women's|Mens|Womens)\s+)?(Football|Basketball|Baseball|Softball|Beach Volleyball|Volleyball|Soccer|Tennis|Golf|Indoor Track & Field|Outdoor Track & Field|Track & Field|Track and Field|Cross Country|Swimming & Diving|Swimming and Diving|Artistic Swimming|Swimming|Gymnastics|Bowling|Rowing|Lacrosse|Wrestling|Equestrian|Rifle|Ice Hockey|Hockey|Cheer|STUNT|Dance|Acrobatics & Tumbling|Esports|Triathlon|Fencing|Water Polo|Field Hockey|Wheelchair Basketball)\s*$/i;
@@ -386,11 +393,21 @@ async function buildCampus(campus, override, log, probe, press = null) {
   // The student newspaper (data/student-press.json): what students are writing about their campus.
   if (press?.site || press?.feed) {
     const candidates = press.feed ? [press.feed] : await candidatesFor(press.site, ["/feed/", "/plugin/feeds/all.xml", "/search/?f=rss&t=article&l=25&s=start_time&sd=desc", "/home?format=rss", "/feed.xml", "/rss.xml", "/rss"], log);
-    const feed = await firstFeed(candidates, log);
+    let feed = await firstFeed(candidates, log);
+    const freshIn = f => (f?.items || []).filter(i => Date.now() - (Date.parse(i.date) || 0) < PRESS_DAYS * 86_400_000);
+    // Many papers' sites turn away requests from GitHub's servers (403/405/429). Google News lists
+    // their stories anyway; the links open the paper's own article.
+    if (!freshIn(feed).length && press.site) {
+      const viaGoogle = await firstFeed([pressGoogleFeed(press.site)], log);
+      if (viaGoogle) {
+        viaGoogle.items = viaGoogle.items.map(item => ({ ...item, title: item.title.replace(/\s+[-–—]\s+[^-–—]{3,80}$/, "").trim(), image: "" })).filter(item => isHeadline(item.title));
+        if (freshIn(viaGoogle).length) feed = viaGoogle;
+      }
+    }
     if (feed) {
       // A paper that stopped publishing drops out on its own: only stories from the last 120 days.
-      const fresh = feed.items.filter(i => Date.now() - (Date.parse(i.date) || 0) < PRESS_DAYS * 86_400_000);
-      result.sources.press = feed.url;
+      const fresh = freshIn(feed);
+      if (fresh.length) result.sources.press = feed.url;
       result.pressName = String(press.name || "").slice(0, 60);
       result.pressSite = press.site || "";
       result.press = fresh.slice(0, NEWS_COUNT).map(({ title, link, date, summary, image }) => ({ title, link, date, summary, image }));
