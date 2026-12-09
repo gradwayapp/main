@@ -2,6 +2,8 @@
 // building directory and a campus map with the app's search behaviour.
 
 import { loadCampuses, resolveBuildings, regionAround, formatDistance, walkMinutes, distanceMeters } from "./data.js";
+import { cleanVisit, visitFromParams } from "./future.js";
+import { renderVisit as visitPage, renderDay as dayPage } from "./future-pages.js";
 import { isBlockedQuery } from "./screen.js";
 import { runSearch, sortByDistance, bestNameMatch, nameMatchScore, prefetchCampus, placesFileKey, placeDetails, buildingEntrances, chooseEntrance, intentFor, understand, CATEGORIES, QUICK_CATEGORIES, DETAIL_LAYERS, SEARCH_RADIUS_MILES } from "./search.js";
 import { parseOpeningHours, openStatus, formatWeek } from "./hours.js";
@@ -89,7 +91,7 @@ async function boot() {
     blocked: () => Boolean(state.arriving || navigation?.active || document.querySelector(".tour, .arrival")),
     onEvent: (name, detail) => trackEvent(name, state.campus?.name, detail)
   });
-  initInsights(config, () => ({ campus: state.campus?.name, role: state.campus ? (isVisitor() ? "visitor" : store.modeFor(state.campus.name) ? "student" : "unknown") : null }));
+  initInsights(config, () => ({ campus: state.campus?.name, role: state.campus ? (isFuture() ? "future" : isVisitor() ? "visitor" : store.modeFor(state.campus.name) ? "student" : "unknown") : null }));
   if (state.campus) recordVisit();
   buildMapChrome();
   // The Confirm page runs its own motion (js/confirm-motion.js), so no cross-fade into or out of it.
@@ -471,7 +473,7 @@ function render() {
   // On the dashboard our pull to refresh takes over from the browser's own (Android), so there's one.
   document.documentElement.classList.toggle("own-pull-refresh", route.name === "dashboard");
   // WCAG 2.4.2: the tab title names the screen, so a screen reader (and the tab bar) says where you are.
-  const screenTitles = { map: "Map", buildings: "Buildings", schedule: "My classes", import: "Import classes", tours: "Your tours", tour: "Tour", parking: (state.campus && parkingNow(state.campus.name)?.title) || "Visitor & hourly parking", rewards: "Rewards", feed: "Campus feed", campuses: "Choose your campus", welcome: "Welcome", confirm: "Your campus" };
+  const screenTitles = { map: "Map", buildings: "Buildings", schedule: "My classes", import: "Import classes", tours: "Your tours", tour: "Tour", parking: (state.campus && parkingNow(state.campus.name)?.title) || "Visitor & hourly parking", rewards: "Rewards", visit: "Plan your visit", day: "A day as a student", feed: "Campus feed", campuses: "Choose your campus", welcome: "Welcome", confirm: "Your campus" };
   document.title = [screenTitles[route.name], state.campus?.name, "GradWay"].filter(Boolean).join(" · ");
   const showsMap = route.name === "map" || (desktop.matches && state.campus && route.name !== "confirm");
   mapPane.hidden = !showsMap;
@@ -483,6 +485,7 @@ function render() {
   // The list the person came from (dashboard, buildings, classes) stays where it was:
   // beside the map on a wide screen, and one tap back on a phone.
   const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, feed: renderFeed, tour: () => renderTour(route.name === "tour" ? route.arg : parseRoute(state.leftHash || "").arg), parking: renderParking,
+    visit: () => renderVisitRoute(route.params), day: () => dayPage(futureCtx()),
     rewards: () => renderRewards({ view, campus: state.campus, footer, track: trackEvent, isCurrent: () => state.renderedLeft === "rewards" && state.campus?.name === store.campusName }) };
   trackPage(route.name === "confirm" ? state.campuses.find(c => c.slug === route.arg) : state.campus,
     route.name === "map" ? (route.params.get("cat") ? `map/${route.params.get("cat")}` : route.params.get("q") ? "map/search" : "map") : route.name);
@@ -543,7 +546,9 @@ function markActiveBuilding(route) {
 
 // MARK: - Dashboard
 
-const isVisitor = () => store.modeFor(state.campus.name) === "visitor";
+// Future students (choosing a college) see the campus as visitors do: no classes or class reminders.
+const isFuture = () => store.modeFor(state.campus.name) === "future";
+const isVisitor = () => ["visitor", "future"].includes(store.modeFor(state.campus.name));
 
 /** Always the school's initials, never a university logo (campus.json's Logo field is ignored here). */
 function badge(campus, size = "") {
@@ -976,14 +981,68 @@ function installCard() {
     <a class="btn btn-gold" href="${h(config.appStoreURL)}" target="_blank" rel="noopener">${icon("apple")} App Store</a></div></div>`;
 }
 
+/** Future student mode, top of the dashboard: plan a visit, walk a day here, and the campuses on the shortlist. */
+function futureCards(campus) {
+  const visit = store.visitFor(campus.name) ? cleanVisit(store.visitFor(campus.name)) : null;
+  const when = visit?.date ? new Date(`${visit.date}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) : "";
+  const first = visit?.items.find(i => i.time);
+  const shortlist = store.shortlist.map(name => state.campuses.find(c => c.name === name)).filter(Boolean);
+  return `<section class="future-cards" aria-label="Get to know ${h(campus.name)}">
+    <a class="card glass future-card" href="#/visit">
+      <span class="future-icon">${icon("calendar")}</span>
+      <span class="future-text"><span class="eyebrow accent">${visit?.date ? "Your visit" : "Plan your visit"}</span>
+        <span class="future-title">${visit?.date ? h(when) : "Visit day, sorted"}</span>
+        <span class="muted small">${visit?.date ? h(first ? `${first.label} at ${formatTime(first.time)}` : "Add your info session and tour times") : "Where to park, where admissions is, your schedule, lunch after"}</span></span>
+      ${icon("chevronRight", "row-chevron")}</a>
+    <a class="card glass future-card" href="#/day">
+      <span class="future-icon">${icon("walk")}</span>
+      <span class="future-text"><span class="eyebrow accent">A day here</span>
+        <span class="future-title">Walk a day as a student</span>
+        <span class="muted small">Residence hall to dining to class to the library, with real walk times</span></span>
+      ${icon("chevronRight", "row-chevron")}</a>
+    <div class="shortlist">
+      <p class="eyebrow">Your shortlist</p>
+      <div class="chips scroller">
+        ${shortlist.map(c => c.name === campus.name
+          ? `<span class="chip is-active" aria-current="true">${h(c.initials)} · Here now</span>`
+          : `<button class="chip" type="button" data-campus="${h(c.name)}">${h(c.initials)} · ${h(c.name)}</button>`).join("")}
+        <a class="chip" href="#/campuses">${icon("plus")} Add a campus</a>
+      </div>
+    </div>
+  </section>`;
+}
+
+/** What the Future student pages (future-pages.js) use from the app. */
+function futureCtx() {
+  return { view, state, store, icon, h, formatTime, footer, trackEvent, qrSVG, isInsideCampus, preferredParking, parkingCost, parkingNow,
+    feedNow: campus => feedNow(campus), prefetchCampus: () => state.campus?.region ? prefetchCampus(config, state.campus.region, state.campus.slug) : Promise.resolve({}) };
+}
+
+/** #/visit — a shared plan (?c=&d=&e=) is saved for that campus first, so family opening the link sees the same plan. */
+function renderVisitRoute(params) {
+  const slug = params?.get("c");
+  if (slug && params.get("e")) {
+    const campus = state.campuses.find(c => c.slug === slug);
+    if (campus) {
+      store.saveVisit(campus.name, visitFromParams(params));
+      if (campus.name !== state.campus?.name) { go(`#/confirm/${campus.slug}`); return; }
+      history.replaceState(null, "", "#/visit");
+    }
+  }
+  return visitPage(futureCtx());
+}
+
 function renderDashboard() {
   const campus = state.campus;
   const visitor = isVisitor();
+  const future = isFuture();
   const next = nextClass();
   const links = campus.links;
 
   // Each card says what you can do there, not just where it goes.
-  const academic = (visitor
+  const academic = (future
+    ? [["Book an official visit", "calendar", links.visit, "Campus tours and admissions events"], ["Explore the university", "globe", links.website, "Majors, costs and applying"], ["Check important dates", "calendar", links.academic, "When the semester starts and ends"]]
+    : visitor
     ? [["Explore the university", "globe", links.website, "Admissions, tours and more"], ["Check important dates", "calendar", links.academic, "Breaks, events and the term calendar"], ["Shop the bookstore", "book", links.bookstore, "Gear, gifts and books"]]
     : [["Open your student portal", "portal", links.student, "Registration, grades and fees"], ["Check important dates", "calendar", links.academic, "Drop deadlines, breaks and finals"], ["Get your books", "book", links.bookstore, "Textbooks, supplies and gear"]]
   ).filter(([, , url]) => url).map(([title, iconName, url, sub]) => ({ title, icon: iconName, url, sub }));
@@ -1009,13 +1068,13 @@ function renderDashboard() {
         ${themeButton()}
       </header>
       <div class="header-actions">
-        <button class="pill" data-action="mode">${icon(visitor ? "visitor" : "student")} ${visitor ? "Visiting" : "Student"}</button>
+        <button class="pill" data-action="mode">${icon(future ? "star" : visitor ? "visitor" : "student")} ${future ? "Future student" : visitor ? "Visiting" : "Student"}</button>
         <a class="pill" href="#/campuses">${icon("swap")} Change campus</a>
         <span class="pill weather-pill" id="weather-pill" hidden></span>
       </div>
     </div>
 
-    ${greetingHTML({ name: store.firstName, visitor, campusName: campus.name, summary: daySummary(store.classes, new Date(), { minutesOf, formatTime }).text, editIcon: icon("pencil") })}
+    ${greetingHTML({ name: store.firstName, visitor, future, campusName: campus.name, summary: daySummary(store.classes, new Date(), { minutesOf, formatTime }).text, editIcon: icon("pencil") })}
 
     <div class="alerts" id="campus-alerts" aria-live="polite"></div>
 
@@ -1023,7 +1082,7 @@ function renderDashboard() {
 
     ${recapCard()}
 
-    ${(() => {
+    ${future ? futureCards(campus) : (() => {
       const card = `<a class="card glass next-card" href="${next.href}" ${next.walk ? `aria-label="${h(next.eyebrow)}. ${h(next.text)}. Walk there"` : ""}>
       <span><span class="eyebrow">${h(next.eyebrow)}</span><span class="next-text">${h(next.text)}</span>${next.cls ? `<span class="leave-line" id="leave-line" hidden></span>` : ""}</span>
       ${next.walk ? `<span class="walk-glyph">${icon("walk")}</span>` : next.add ? `<span class="walk-glyph">${icon("plus")}</span>` : ""}
@@ -1062,7 +1121,9 @@ function renderDashboard() {
 
     ${dealsSection(campus)}
 
-    ${visitor
+    ${future
+      ? section(`Get to know ${campus.name}`, `<div class="rows">${tourRow(academic.length ? "first" : "only", "Take a campus tour", "Pick the buildings you want to see; GradWay walks you through them")}${academic.map((item, i) => linkRow(item, i + 1, academic.length + 1)).join("")}</div>`, "section-academic")
+      : visitor
       // Visitors: the custom tour leads Campus Info.
       ? section("Campus Info", `<div class="rows">${tourRow(academic.length ? "first" : "only", "Take a campus tour", "Pick the buildings you want to see; GradWay walks you through them")}${parkingSlot()}${academic.map((item, i) => linkRow(item, i + 1, academic.length + 1)).join("")}</div>`, "section-academic")
       : section("Academic", academic.length ? `<div class="rows">${academic.map((item, i) => linkRow(item, i, academic.length)).join("")}</div>` : "", "section-academic")}
@@ -4989,6 +5050,7 @@ function onClick(event) {
   }
   if (target.dataset.mode) {
     store.setMode(state.campus.name, target.dataset.mode);
+    if (target.dataset.mode === "future") store.shortlist = [...store.shortlist, state.campus.name];
     $("#mode-dialog").close();
     rerender();
     checkPush(); // visitors don't get class reminders

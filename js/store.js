@@ -137,6 +137,13 @@ export const store = {
   get socialEmbeds() { return read("socialEmbeds", false); },
   set socialEmbeds(value) { write("socialEmbeds", Boolean(value)); },
 
+  // Future student mode: the campuses being considered, a visit plan per campus, and the buildings picked for "a day here".
+  get shortlist() { return read("shortlist", []); },
+  set shortlist(list) { write("shortlist", [...new Set(list)].slice(0, 12)); },
+  visitFor(campusName) { return read("visits", {})[campusName] || null; },
+  saveVisit(campusName, visit) { const all = read("visits", {}); if (visit) all[campusName] = visit; else delete all[campusName]; write("visits", all); },
+  dayPicksFor(campusName) { return read("dayPicks", {})[campusName] || {}; },
+  saveDayPick(campusName, key, name) { const all = read("dayPicks", {}); all[campusName] = { ...(all[campusName] || {}), [key]: name }; write("dayPicks", all); },
   get installDismissed() { return read("installDismissed", false); },
   set installDismissed(value) { write("installDismissed", value); }
 };

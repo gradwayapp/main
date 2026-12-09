@@ -220,7 +220,9 @@ export function normalizeCampus(raw) {
       events: asURL(raw.Events),
       emergency: asURL(raw.Emergency),
       sports: asURL(raw.Sports),
-      news: asURL(raw.News)
+      news: asURL(raw.News),
+      // The school's campus visit / tour booking page, for Future student mode.
+      visit: asURL(raw.Visit)
     },
     socials: {
       // Only real profile links: a placeholder (the school's own site) isn't a Facebook page.

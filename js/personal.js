@@ -41,11 +41,11 @@ export function weatherTip(w) {
   return "";
 }
 
-export function greetingHTML({ name, visitor, campusName, summary, editIcon }) {
+export function greetingHTML({ name, visitor, future, campusName, summary, editIcon }) {
   const hello = `${partOfDay()}${name ? `, ${h(name)}` : ""}.`;
   return `<section class="greeting" aria-live="polite">
     <h2 class="greet-hello"><button type="button" class="greet-name" data-action="greet-name" aria-label="${name ? "Change your name" : "Add your name"}">${hello}${editIcon}</button></h2>
-    <p class="greet-line">${visitor ? `Welcome to ${h(campusName)}.` : h(summary)} <span id="greet-weather"></span></p>
+    <p class="greet-line">${future ? `Thinking about ${h(campusName)}? Here's how to get to know it.` : visitor ? `Welcome to ${h(campusName)}.` : h(summary)} <span id="greet-weather"></span></p>
     <form class="greet-form" data-form="greet-name" hidden>
       <label class="sr-only" for="greet-input">Your first name</label>
       <input id="greet-input" name="name" maxlength="24" autocomplete="given-name" placeholder="Your first name" value="${h(name || "")}">

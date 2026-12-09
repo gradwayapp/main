@@ -13,7 +13,7 @@ const STORE = "gradway.campusEditor";
 // The fields, in the order the editor shows them. Others in the file are kept and shown under "Other fields".
 const LINKS = [
   ["edu", "Main website"], ["Academic Calendar", "Academic calendar"], ["Events", "Events"], ["News", "News"], ["Sports", "Athletics"],
-  ["Student", "Student portal"], ["Dining", "Dining"], ["Bookstore", "Bookstore"], ["Emergency", "Emergency info"],
+  ["Student", "Student portal"], ["Visit", "Campus visits and tours"], ["Dining", "Dining"], ["Bookstore", "Bookstore"], ["Emergency", "Emergency info"],
   ["Facebook", "Facebook"], ["Instagram", "Instagram"], ["Tiktok", "TikTok"]
 ];
 const KNOWN = new Set(["Name", "Initials", "Theme", "Center", "Span", "Buildings", "Logo", "Campus", ...LINKS.map(([k]) => k)]);
