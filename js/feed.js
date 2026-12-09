@@ -73,6 +73,11 @@ export function finalDay(when, now = new Date()) {
 }
 
 const outcome = result => { const c = String(result || "").trim()[0]?.toUpperCase(); return c === "W" ? "win" : c === "L" ? "loss" : c === "T" ? "tie" : ""; };
+/** "3–1 (25–16, 28–30)" → ["3–1", "25–16, 28–30"]; "84–56" → ["84–56", ""]; "84–80 (OT)" → ["84–80", "OT"]. */
+export function splitScore(score) {
+  const m = /^(.*?)\s*\((.+)\)\s*$/.exec(String(score || ""));
+  return m && m[1] ? [m[1], m[2]] : [String(score || ""), ""];
+}
 const scoreOf = result => String(result || "").replace(/^[WLT]\b\s*,?\s*/i, "").replace(/-/g, "–");
 
 function opponentLine(game) {
@@ -98,7 +103,11 @@ function gameCard(game, kind) {
   const tag = link ? "a" : "div";
   return `<${tag} class="game-card ${result ? `is-${result}` : ""}" ${link ? `href="${h(link)}" target="_blank" rel="noopener"` : ""}>
     <span class="game-when">${kind === "recent" ? `Final${game.start ? ` · ${h(finalDay(gameDate(game)))}` : ""}` : h(gameWhen(gameDate(game), new Date(), game.allDay))}</span>
-    ${kind === "recent" && game.result ? `<span class="game-score"><b class="game-wl">${h(result ? result[0].toUpperCase() : "")}</b>${h(scoreOf(game.result))}</span>` : ""}
+    ${kind === "recent" && game.result ? (() => {
+      // "3–1 (25–16, 28–30, 25–17, 25–19)": the match score big, the set scores small underneath.
+      const [main, detail] = splitScore(scoreOf(game.result));
+      return `<span class="game-score"><b class="game-wl">${h(result ? result[0].toUpperCase() : "")}</b>${h(main)}</span>${detail ? `<span class="game-sets">${h(detail)}</span>` : ""}`;
+    })() : ""}
     <span class="game-opp">${h(opponentLine(game))}</span>
     ${game.sport ? `<span class="game-sport">${h(game.sport)}</span>` : ""}
   </${tag}>`;
