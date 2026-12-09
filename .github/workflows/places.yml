@@ -43,8 +43,27 @@ jobs:
           git add data/places
           if git diff --cached --quiet; then
             echo "Nothing changed."
-          else
-            git commit -m "Update campus map details"
-            git pull --rebase origin main   # another run may have saved first
-            git push
+            exit 0
           fi
+          # Another run may have saved meanwhile. Start from the latest copy, put back only the campus
+          # files this run built, and merge this run's index entries in, so the two never conflict.
+          changed=$(git diff --cached --name-only -- data/places | grep -v 'data/places/index.json' || true)
+          rm -rf /tmp/built && cp -r data/places /tmp/built
+          for attempt in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            for f in $changed; do cp "/tmp/built/${f#data/places/}" "$f"; done
+            node -e '
+              const fs = require("fs"), mine = JSON.parse(fs.readFileSync("/tmp/built/index.json", "utf8"));
+              let theirs = { campuses: {} }; try { theirs = JSON.parse(fs.readFileSync("data/places/index.json", "utf8")); } catch {}
+              const slugs = process.argv.slice(1).map(f => f.replace(/^.*\//, "").replace(/\.json$/, ""));
+              for (const s of slugs) if (mine.campuses[s]) theirs.campuses[s] = mine.campuses[s];
+              theirs.updated = new Date().toISOString();
+              fs.writeFileSync("data/places/index.json", JSON.stringify(theirs, null, 1));
+            ' $changed
+            git add data/places
+            git diff --cached --quiet && { echo "Nothing new after merging."; exit 0; }
+            git commit -q -m "Update campus map details"
+            git push -q origin HEAD:main && exit 0
+            echo "Push raced another run; trying again."; sleep 5
+          done
+          exit 1
