@@ -28,12 +28,12 @@
       <h2><span class="import-num">1</span> Connect to GitHub</h2>
       <label class="field"><span>GitHub token</span><input id="gh-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
       <label class="admin-check"><input type="checkbox" id="gh-remember"> Remember the token on this device</label>
-      <p class="muted small" id="reuse-note" hidden>Filled in from the Campus alerts editor. It works here once the token also includes the campus repository (see below).</p>
+      <p class="muted small" id="reuse-note" hidden>Filled in from the Campus alerts editor. That token only works here if one account owns both repositories; otherwise make a campus token (see below) and paste it instead.</p>
       <details class="ad-details">
         <summary>The token (once)</summary>
         <ol class="admin-steps">
-          <li>Already made one for Campus alerts? On GitHub, open <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Settings → Developer settings → Fine-grained tokens</a>, choose it, and under <b>Repository access</b> add <b id="repo-name-hint">the campus repository</b>. Save. The same token then works on both pages.</li>
-          <li>New token: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Generate new token</a>, <b>Only select repositories</b> → the campus repository, <b>Contents: Read and write</b>.</li>
+          <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Generate new token</a>. <b>Resource owner</b>: the account that owns <b id="repo-name-hint">the campus repository</b>. <b>Only select repositories</b> → that repository. <b>Contents: Read and write</b>.</li>
+          <li>The Campus alerts token can be reused only if the same account owns both repositories: a fine-grained token reaches one owner's repositories. The alerts file is in gradwayapp/main, so for a campus list in a personal account, make a separate token.</li>
           <li>It's sent only to GitHub. Keep a copy in your password manager.</li>
         </ol>
       </details>
