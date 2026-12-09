@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T00:31:08.007Z",
+ "updated": "2026-12-09T00:43:32.988Z",
  "campuses": {
   "texas-southern-university": {
    "name": "Texas Southern University",
@@ -48,8 +48,8 @@
   },
   "auburn-university": {
    "name": "Auburn University",
-   "built": "2026-12-08T22:46:35.452Z",
-   "places": 647
+   "built": "2026-12-09T00:43:32.987Z",
+   "places": 649
   },
   "jackson-state-university": {
    "name": "Jackson State University",
