@@ -406,7 +406,7 @@ async function buildCampus(campus, override, log, probe, press = null) {
     }
     if (feed) {
       // A paper that stopped publishing drops out on its own: only stories from the last 120 days.
-      const fresh = freshIn(feed);
+      const fresh = freshIn(feed).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
       if (fresh.length) result.sources.press = feed.url;
       result.pressName = String(press.name || "").slice(0, 60);
       result.pressSite = press.site || "";
