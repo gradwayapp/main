@@ -109,6 +109,8 @@ window.GRADWAY_CONFIG = {
   sponsorFormURL: null,
 
   appStoreURL: "https://apps.apple.com/us/app/gradway-college-made-easy/id1069778462",
+  // Off while the web app leads: no App Store buttons or links anywhere. Set to true when iOS catches up.
+  showAppStore: false,
   feedbackURL: "https://forms.gle/mjoaj1DDdrEfJWRt9",
   contactEmail: "oaklandsoftwareco@gmail.com",
   privacyURL: "privacy.html",

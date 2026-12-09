@@ -935,6 +935,15 @@ function section(title, body, extraClass = "") {
 function installCard() {
   if (store.installDismissed) return "";
   const close = `<button class="card-close" data-action="dismiss-install" aria-label="Hide this">${icon("close")}</button>`;
+  if (isIOS && !config.showAppStore) {
+    // iPhone and iPad: Safari's Share › Add to Home Screen (GradWay University shows the steps).
+    return `<div class="card install">${close}
+      <span class="install-icon">${icon("install")}</span>
+      <div><p class="eyebrow">On iPhone or iPad?</p>
+      <p class="install-title">Add GradWay to your Home Screen</p>
+      <p class="muted">It opens full screen like an app, and can remind you when to leave for class.</p>
+      <a class="btn btn-gold" href="university.html#install-app/safari">${icon("play")} Show me how</a></div></div>`;
+  }
   if (isIOS) {
     return `<div class="card install">${close}
       <span class="install-icon">${icon("apple")}</span>
@@ -959,6 +968,7 @@ function installCard() {
       <p class="muted">It takes a few taps in your browser's menu, and it's a little different in each browser.</p>
       <a class="btn btn-gold" href="university.html#install-app">${icon("play")} Show me how</a></div></div>`;
   }
+  if (!config.showAppStore) return "";
   return `<div class="card install">${close}
     <span class="install-icon">${icon("apple")}</span>
     <div><p class="eyebrow">On iPhone?</p>
@@ -1782,7 +1792,7 @@ function footer() {
     config.privacyURL && `<a href="${h(config.privacyURL)}" target="_blank" rel="noopener">Privacy Policy</a>`,
     config.termsURL && `<a href="${h(config.termsURL)}" target="_blank" rel="noopener">Terms of Use</a>`,
     config.accessibilityURL && `<a href="${h(config.accessibilityURL)}" target="_blank" rel="noopener">Accessibility</a>`,
-    `<a href="${h(config.appStoreURL)}" target="_blank" rel="noopener">GradWay on the App Store</a>`
+    config.showAppStore && `<a href="${h(config.appStoreURL)}" target="_blank" rel="noopener">GradWay on the App Store</a>`
   ].filter(Boolean).join("<span aria-hidden=\"true\"> · </span>");
   return `<footer class="footer">
     <p>${legal}</p>
@@ -2479,7 +2489,7 @@ function renderWelcome() {
         <p class="lead">Class buildings, dining, parking and campus links for students and visitors. Free on any phone, no download needed.</p>
         <div class="welcome-cta">
           <a class="btn btn-gold btn-big" href="#/campuses">${icon("search")} Find my campus</a>
-          <a class="btn btn-glass btn-big" href="${h(config.appStoreURL)}" target="_blank" rel="noopener">${icon("apple")} iPhone app</a>
+          ${config.showAppStore ? `<a class="btn btn-glass btn-big" href="${h(config.appStoreURL)}" target="_blank" rel="noopener">${icon("apple")} iPhone app</a>` : ""}
         </div>
         <div class="stats welcome-stats">
           <div><span class="stat">${campusCount > 15 ? campusCount : "15+"}</span><span class="muted small">campuses</span></div>

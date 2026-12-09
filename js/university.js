@@ -353,7 +353,7 @@ function installSteps(id) {
     s(() => browserScreen(id, { menu: true }), "Scroll down and tap Add to Home Screen.", { tap: "add" }),
     s(() => browserScreen(id, { dialog: true }), "Tap Add. On newer iPhones, leave Open as Web App on.", { tap: "confirm" }),
     home,
-    s(() => dash(), "It opens full screen like an app. Want even more? The GradWay iPhone app is free on the App Store.", { hold: 4200 })];
+    s(() => dash(), "It opens full screen like an app, and it can remind you when it's time to leave for class.", { hold: 4200 })];
 }
 
 const safetySheet = `<div class="m-scrim"></div><div class="m-sheet">
@@ -506,7 +506,7 @@ const FAQ = [
   ["Does GradWay cost anything?", "No. GradWay is free for students, families and visitors."],
   ["Do students need to make an account?", "No. GradWay works without a sign-up. For registration, grades and fees, GradWay opens the university's own student portal, and students sign in there."],
   ["Is my location tracked?", "GradWay uses your location only on your phone, to show where you are and find routes. It never stores where you've been. Campus reports count trips anonymously, in totals only."],
-  ["Does it work on iPhone and Android?", "Yes. The web app works in any modern browser, and there's also a GradWay app on the App Store for iPhone. To keep the web app on your home screen, watch the lesson Put GradWay on your home screen and pick your browser."],
+  ["Does it work on iPhone and Android?", "Yes. GradWay works in any modern browser on iPhone, iPad, Android and computers. To keep it on your home screen, watch the lesson Put GradWay on your home screen and pick your browser."],
   ["Is it official for my university?", "GradWay is independent and isn't affiliated with any university. It uses public campus information and maps. Universities can partner with us for checked building data and campus alerts."],
   ["Which campuses does it cover?", "23 campuses across Mississippi, Alabama, Louisiana, Georgia, Texas and more. You can see the full list when you choose your campus."],
   ["What if something looks wrong?", "Tap Tell us what to improve on the dashboard, and we'll fix it."]
