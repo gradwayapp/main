@@ -22,5 +22,8 @@
   "Mississippi University for Women": { "name": "The Spectator", "site": "https://www.muwspectator.com/" },
   "Tuskegee University": { "name": "The Campus Digest", "site": "https://tucampusdigest.com/" },
   "Florida A&M University": { "name": "The Famuan", "site": "https://www.thefamuan.com/" },
-  "Texas Woman's University": { "name": "The Lasso", "site": "https://www.twulasso.com/" }
+  "Texas Woman's University": { "name": "The Lasso", "site": "https://www.twulasso.com/" },
+  "Texas Tech University": { "name": "The Daily Toreador", "site": "https://www.dailytoreador.com/" },
+  "East Carolina University": { "name": "The East Carolinian", "site": "https://www.theeastcarolinian.com/" },
+  "Grambling State University": { "name": "The Gramblinite", "site": "https://www.thegramblinite.com/" }
 }
