@@ -970,6 +970,9 @@ async function categorySearch(config, { category, region, radiusMiles, signal })
  * `onPartial` is called once with campus-only results for categories, so
  * the list shows at once while places within 6 miles are still loading.
  */
+/** How far past the campus edge a building tapped in the list may be (stadiums, research parks). */
+const EXACT_NEARBY_MILES = 3;
+
 export async function runSearch(config, { query, categoryKey, campusRegion, isExactLookup, signal, onPartial, near }) {
   const category = categoryKey ? CATEGORIES[categoryKey] : null;
   const radiusMeters = SEARCH_RADIUS_MILES * METERS_PER_MILE;
@@ -992,7 +995,17 @@ export async function runSearch(config, { query, categoryKey, campusRegion, isEx
   if (isExactLookup) {
     const onCampus = local.filter(item => isInside(item, campusRegion));
     if (onCampus.length) return finish(onCampus, null);
-    return finish(await nameSearch(config, { query, region: campusRegion, signal }), null);
+    const found = await nameSearch(config, { query, region: campusRegion, signal }).catch(error => { if (signal?.aborted) throw error; return []; });
+    const inside = finish(found, null);
+    if (inside.items.length) return inside;
+    // Some listed buildings sit just off the main campus (a stadium across the highway, a research park).
+    // Look within a few miles, keeping only places whose name has every word of the building's name.
+    const near = regionAround(campusRegion.center, EXACT_NEARBY_MILES * METERS_PER_MILE * 2);
+    const words = nameWords(query);
+    const named = item => { const n = item.name.toLowerCase(); return words.length && words.every(w => n.includes(w.toLowerCase())); };
+    const nearby = [...local, ...await nameSearch(config, { query, region: near, signal })]
+      .filter(item => named(item) && distanceMeters(item, campusRegion.center) <= EXACT_NEARBY_MILES * METERS_PER_MILE);
+    return finish(nearby, EXACT_NEARBY_MILES);
   }
 
   if (category) {
