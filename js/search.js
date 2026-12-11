@@ -993,16 +993,17 @@ export async function runSearch(config, { query, categoryKey, campusRegion, isEx
 
   // A class's building: campus only, so a same-named building elsewhere never wins.
   if (isExactLookup) {
-    const onCampus = local.filter(item => isInside(item, campusRegion));
+    // Only places whose name has every word of the building's name: the map search also matches addresses,
+    // so "Tate Hall" could otherwise land on Senatobia City Hall (in Tate County).
+    const named = item => nameMatchScore(item.name || "", query) === 1;
+    const onCampus = local.filter(item => named(item) && isInside(item, campusRegion));
     if (onCampus.length) return finish(onCampus, null);
-    const found = await nameSearch(config, { query, region: campusRegion, signal }).catch(error => { if (signal?.aborted) throw error; return []; });
+    const found = (await nameSearch(config, { query, region: campusRegion, signal }).catch(error => { if (signal?.aborted) throw error; return []; })).filter(named);
     const inside = finish(found, null);
     if (inside.items.length) return inside;
     // Some listed buildings sit just off the main campus (a stadium across the highway, a research park).
     // Look within a few miles, keeping only places whose name has every word of the building's name.
     const near = regionAround(campusRegion.center, EXACT_NEARBY_MILES * METERS_PER_MILE * 2);
-    const words = nameWords(query);
-    const named = item => { const n = item.name.toLowerCase(); return words.length && words.every(w => n.includes(w.toLowerCase())); };
     const nearby = [...local, ...await nameSearch(config, { query, region: near, signal })]
       .filter(item => named(item) && distanceMeters(item, campusRegion.center) <= EXACT_NEARBY_MILES * METERS_PER_MILE);
     return finish(nearby, EXACT_NEARBY_MILES);
