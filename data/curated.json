@@ -19,6 +19,16 @@
           "cfa",
           "dining"
         ]
+      },
+      {
+        "name": "Tate Hall",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 34.625062,
+        "lng": -89.969313,
+        "aliases": [
+          "tate"
+        ]
       }
     ],
     "Tuskegee University": [
