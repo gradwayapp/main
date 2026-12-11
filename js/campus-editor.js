@@ -20,30 +20,38 @@ const KNOWN = new Set(["Name", "Initials", "Theme", "Center", "Span", "Buildings
 
 const state = { file: null, original: null, sha: null, current: -1, filter: "all", find: "" };
 const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE) || "{}"); } catch { return {}; } })();
-const alertsSaved = (() => { try { return JSON.parse(localStorage.getItem("gradway.alertsEditor") || "{}"); } catch { return {}; } })();
 
 $("#gh-repo").value = saved.repo || DEFAULTS.repo;
 $("#gh-branch").value = saved.branch || DEFAULTS.branch;
 $("#gh-path").value = saved.path || DEFAULTS.path;
-$("#gh-token").value = saved.token || alertsSaved.token || "";
-$("#gh-remember").checked = Boolean(saved.token || alertsSaved.token);
-$("#reuse-note").hidden = !(!saved.token && alertsSaved.token);
+// Only this editor's own token. (The alerts editor's token belongs to a different repository owner, so it can't open campus.json.)
+$("#gh-token").value = saved.token || "";
+$("#gh-remember").checked = saved.remember !== false;
 $("#repo-name-hint").textContent = $("#gh-repo").value;
 
 const token = () => $("#gh-token").value.trim();
+const tail = t => t ? `…${t.slice(-4)}` : "none";
+// The token that opened the file. A browser or password manager can autofill a different saved one into the box later.
+let loadedWith = "";
 const api = () => {
   const [owner, repo] = $("#gh-repo").value.trim().split("/");
   return `https://api.github.com/repos/${encodeURIComponent(owner || "")}/${encodeURIComponent(repo || "")}/contents/${$("#gh-path").value.trim().split("/").map(encodeURIComponent).join("/")}`;
 };
-const headers = () => ({ Accept: "application/vnd.github+json", Authorization: `Bearer ${token()}`, "X-GitHub-Api-Version": "2022-11-28" });
+const headers = (t = token()) => ({ Accept: "application/vnd.github+json", Authorization: `Bearer ${t}`, "X-GitHub-Api-Version": "2022-11-28" });
 const say = (el, text, bad = false) => { el.textContent = text; el.classList.toggle("warn", bad); };
 const encode = text => btoa(unescape(encodeURIComponent(text)));
 const decode = b64 => decodeURIComponent(escape(atob(b64.replace(/\s/g, ""))));
 const strip = u => String(u || "").trim().replace(/\/+$/, "").replace(/^http:\/\//, "https://").toLowerCase();
 
 function remember() {
-  try { localStorage.setItem(STORE, JSON.stringify({ repo: $("#gh-repo").value.trim(), branch: $("#gh-branch").value.trim(), path: $("#gh-path").value.trim(), token: $("#gh-remember").checked ? token() : "" })); } catch { /* private mode */ }
+  const keep = $("#gh-remember").checked;
+  try { localStorage.setItem(STORE, JSON.stringify({ repo: $("#gh-repo").value.trim(), branch: $("#gh-branch").value.trim(), path: $("#gh-path").value.trim(), token: keep ? token() : "", remember: keep })); } catch { /* private mode */ }
 }
+$("#gh-remember").addEventListener("change", remember);
+$("#gh-token").addEventListener("change", () => {
+  if (loadedWith && token() !== loadedWith) say($("#token-note"), `This isn't the token the file was loaded with (that one ends ${tail(loadedWith)}). Saving tries this one first, then the one that loaded the file.`);
+  else say($("#token-note"), "");
+});
 
 // MARK: - Load
 
@@ -56,10 +64,16 @@ async function load() {
     let raw;
     if (token()) {
       const response = await fetch(`${api()}?ref=${encodeURIComponent($("#gh-branch").value.trim())}`, { headers: headers(), cache: "no-store" });
-      if (response.status === 401) throw new Error("GitHub didn't accept the token. Check that it hasn't expired.");
-      if (response.status === 403 || response.status === 404) throw new Error(`The token can't open ${$("#gh-repo").value.trim()}. Add that repository to the token (see "The token" below), then try again.`);
+      if (response.status === 401 || response.status === 403 || response.status === 404) {
+        const said = await response.json().then(j => j.message || "").catch(() => "");
+        const why = response.status === 401 ? "GitHub doesn't recognize this token (cut off, expired or deleted)."
+          : `This token can't open ${$("#gh-repo").value.trim()}. Its Resource owner must be the account that owns that repository, and Repository access must include it.`;
+        throw new Error(`${why} The token in the box ends ${tail(token())}. (GitHub: ${response.status}${said ? ` "${said}"` : ""})`);
+      }
       if (!response.ok) throw new Error(`GitHub answered ${response.status}.`);
       const json = await response.json();
+      loadedWith = token();
+      say($("#token-note"), "");
       state.sha = json.sha;
       raw = json.content ? decode(json.content) : await (await fetch(json.download_url, { cache: "no-store" })).text();
       say($("#gh-status"), `Loaded from GitHub. Saving makes a commit on ${$("#gh-branch").value.trim()}.`);
@@ -315,13 +329,21 @@ $("#ce-save").addEventListener("click", async () => {
   button.disabled = true;
   say($("#save-status"), "Saving…");
   try {
-    const response = await fetch(api(), { method: "PUT", headers: { ...headers(), "Content-Type": "application/json" },
+    const put = t => fetch(api(), { method: "PUT", headers: { ...headers(t), "Content-Type": "application/json" },
       body: JSON.stringify({ message: $("#ce-message").value.trim() || "Update campus.json", content: encode(body), branch: $("#gh-branch").value.trim(), sha: state.sha }) });
+    let used = token();
+    let response = await put(used);
+    // If the box was changed (often by autofill) and GitHub refuses it, use the token that opened the file.
+    if ([401, 403, 404].includes(response.status) && loadedWith && loadedWith !== used) {
+      used = loadedWith;
+      response = await put(used);
+      if (response.ok) { $("#gh-token").value = used; say($("#token-note"), `Saved with the token that loaded the file (ends ${tail(used)}). The one that was in the box was refused.`); }
+    }
     if (response.status === 409 || response.status === 422) throw new Error("campus.json changed on GitHub since you loaded it. Copy your changes somewhere, load again, and redo them.");
     if (response.status === 401 || response.status === 403 || response.status === 404) {
       // Say which refusal it was, in GitHub's own words, and which token was used (its first characters only).
       const said = await response.json().then(j => j.message || "").catch(() => "");
-      const which = `The token in the box starts "${token().slice(0, 15)}…".`;
+      const which = `The token used ends ${tail(used)}${loadedWith && loadedWith !== used ? `; the file was loaded with one ending ${tail(loadedWith)}` : ""}.`;
       const why = response.status === 401 ? "GitHub doesn't recognize this token: it may be cut off, expired or deleted. Copy it again from your password manager."
         : response.status === 404 ? `GitHub says this token can't see ${$("#gh-repo").value.trim()}. In the token's settings, Resource owner must be the account that owns it, and Repository access must include it.`
         : "GitHub says this token isn't allowed to change files there. In the token's settings, Repository permissions › Contents must be Read and write.";
@@ -329,6 +351,8 @@ $("#ce-save").addEventListener("click", async () => {
     }
     if (!response.ok) throw new Error(`GitHub answered ${response.status}. Nothing was saved.`);
     const json = await response.json();
+    loadedWith = used;
+    remember();
     state.sha = json.content?.sha || state.sha;
     state.original = parseCampusFile(body);
     state.file = parseCampusFile(body);

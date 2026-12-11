@@ -26,9 +26,9 @@
 
     <section class="ad-step card glass" id="connect">
       <h2><span class="import-num">1</span> Connect to GitHub</h2>
-      <label class="field"><span>GitHub token</span><input id="gh-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <label class="field"><span>GitHub token</span><input id="gh-token" type="password" name="gw-campus-token" autocomplete="new-password" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" spellcheck="false" placeholder="github_pat_…"></label>
       <label class="admin-check"><input type="checkbox" id="gh-remember"> Remember the token on this device</label>
-      <p class="muted small" id="reuse-note" hidden>Filled in from the Campus alerts editor. That token only works here if one account owns both repositories; otherwise make a campus token (see below) and paste it instead.</p>
+      <p class="muted small" id="token-note" role="status"></p>
       <details class="ad-details">
         <summary>The token (once)</summary>
         <ol class="admin-steps">
