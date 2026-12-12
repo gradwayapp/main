@@ -4936,9 +4936,13 @@ async function routeFromMyLocation() {
 /** Steps to allow location in the browser this person is using. */
 function locationSteps() {
   const ua = navigator.userAgent;
-  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const standalone = ["standalone", "minimal-ui", "window-controls-overlay"].some(mode => matchMedia(`(display-mode: ${mode})`).matches) || navigator.standalone;
   const host = location.hostname;
+  // Installed GradWay (Home Screen, Dock or app window) has no address bar, so the steps go through the device's settings.
   if (isIOS && standalone) return ["Open the Settings app", "Privacy & Security › Location Services", "Safari Websites › While Using the App", "Come back and tap Try again"];
+  if (standalone && /Android/.test(ua)) return ["Press and hold the GradWay icon on your Home Screen › App info", "Permissions › Location › Allow only while using the app", "Come back and tap Try again", `Not listed there? Open Chrome › Settings › Site settings › Location, and allow ${host}`];
+  if (standalone && /Macintosh/.test(ua) && !/Chrome|Edg|Firefox/.test(ua)) return ["In the menu bar choose GradWay › Settings, and allow Location", `Or open Safari › Settings › Websites › Location, and set ${host} to Allow`, "Come back and click Try again"];
+  if (standalone) return ["Click the GradWay icon or ⋮ menu at the top of this window › Site settings (or App info)", "Set Location to Allow", "Click Try again"];
   if (isIOS && /CriOS/.test(ua)) return [`Tap the icon to the left of ${host} in the address bar`, "Turn on Location (or Permissions › Location)", "Tap Try again"];
   if (isIOS) return [`Tap the page menu (aA or ⋯) next to ${host}`, "Website Settings › Location › Allow", "Tap Try again", "Still off? Settings › Privacy & Security › Location Services › Safari Websites › While Using the App"];
   if (/Android/.test(ua)) return [`Tap the icon to the left of ${host} in the address bar`, "Permissions › Location › Allow", "Tap Try again"];
