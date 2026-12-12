@@ -2654,3 +2654,4 @@ html[data-theme="light"] .future-card:hover { background: #fff; }
 .location-actions { display: grid; gap: 8px; }
 .btn-quiet { background: transparent; border: 0; color: var(--muted); }
 .btn-quiet:hover { color: inherit; }
+.location-code { margin: 10px 0 0; text-align: center; opacity: .7; }
