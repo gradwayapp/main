@@ -4925,12 +4925,39 @@ async function routeFromMyLocation() {
   try {
     await locate();
     requestRoute(item);
-  } catch {
+  } catch (error) {
     if (button) { button.disabled = false; button.lastChild.textContent = ` ${routeButtonLabel()}`; button.classList.replace("btn-gold", "btn-glass"); }
     // Without location GradWay can't draw the route, so the other map app becomes the way to go.
     setMapsButton(true);
-    showStatus("Location is off for this site. Allow it in your browser's settings to get a route.");
+    showLocationHelp(error);
   }
+}
+
+/** Steps to allow location in the browser this person is using. */
+function locationSteps() {
+  const ua = navigator.userAgent;
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const host = location.hostname;
+  if (isIOS && standalone) return ["Open the Settings app", "Privacy & Security › Location Services", "Safari Websites › While Using the App", "Come back and tap Try again"];
+  if (isIOS && /CriOS/.test(ua)) return [`Tap the icon to the left of ${host} in the address bar`, "Turn on Location (or Permissions › Location)", "Tap Try again"];
+  if (isIOS) return [`Tap the page menu (aA or ⋯) next to ${host}`, "Website Settings › Location › Allow", "Tap Try again", "Still off? Settings › Privacy & Security › Location Services › Safari Websites › While Using the App"];
+  if (/Android/.test(ua)) return [`Tap the icon to the left of ${host} in the address bar`, "Permissions › Location › Allow", "Tap Try again"];
+  if (/Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Edg|Firefox/.test(ua)) return [`In the menu bar choose Safari › Settings for ${host}`, "Location › Allow", "Click Try again"];
+  return [`Click the icon to the left of ${host} in the address bar`, "Set Location to Allow", "Click Try again"];
+}
+
+/** A clear prompt when the route can't start because location is off (or the device couldn't find itself). */
+function showLocationHelp(error) {
+  const dialog = document.getElementById("location-dialog");
+  const denied = !error || error.code === 1 || error.message === "unsupported";
+  document.getElementById("location-title").textContent = denied ? "Turn on location to see your route" : "GradWay couldn't find you";
+  document.getElementById("location-why").textContent = denied
+    ? "GradWay needs to know where you are to draw the route. Your location stays on this device."
+    : "Your device didn't share a location in time. Make sure Location Services is on, then try again.";
+  document.getElementById("location-steps").innerHTML = denied ? locationSteps().map(step => `<li>${h(step)}</li>`).join("") : "";
+  dialog.querySelector("[data-action=location-maps]").textContent = `Open in ${isIOS ? "Apple Maps" : "Google Maps"} instead`;
+  trackEvent("location-help", state.campus?.name || "", denied ? "denied" : "unavailable");
+  if (!dialog.open) dialog.showModal();
 }
 
 /** If location was already allowed, find the user quietly when the map opens. */
@@ -5119,6 +5146,8 @@ function onClick(event) {
     case "tour-play": case "tour-stop-play": case "tour-go": case "tour-share": case "tour-google": case "tour-from-map": case "tour-delete": case "tour-done": case "tour-mode":
       handleTourAction(target.dataset.action, target); break;
     case "reset-confirm": resetAllData(target); break;
+    case "location-retry": target.closest("dialog")?.close(); routeFromMyLocation(); break;
+    case "location-maps": target.closest("dialog")?.close(); document.querySelector(".directions-btn")?.click(); break;
     case "calendar-feed-off": stopCalendarFeed(target); break;
     case "copy-calendar": copyCalendarLink(target); break;
     case "tour": startTour(); break;

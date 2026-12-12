@@ -86,6 +86,19 @@
     </div>
   </dialog>
 
+  <dialog id="location-dialog" class="sheet-dialog" aria-labelledby="location-title">
+    <div class="location-icon" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+    </div>
+    <h2 id="location-title" class="dialog-title">Turn on location to see your route</h2>
+    <p class="muted" id="location-why">GradWay needs to know where you are to draw the route. It isn't saved or shared.</p>
+    <ol class="location-steps" id="location-steps"></ol>
+    <div class="location-actions">
+      <button class="btn btn-gold btn-block" type="button" data-action="location-retry">Try again</button>
+      <button class="btn btn-glass btn-block" type="button" data-action="location-maps">Open in Maps</button>
+      <button class="btn btn-quiet btn-block" type="button" data-action="close-dialog">Not now</button>
+    </div>
+  </dialog>
   <dialog id="reset-dialog" class="sheet-dialog" aria-labelledby="reset-title">
     <h2 id="reset-title" class="dialog-title">Reset GradWay on this device?</h2>
     <p class="muted">This removes everything GradWay has saved in this browser and starts over as a new visitor:</p>

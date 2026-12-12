@@ -2643,3 +2643,14 @@ html[data-theme="light"] .future-card:hover { background: #fff; }
 .day-card .future-change select { width: 100%; min-width: 0; text-overflow: ellipsis; }
 .row .future-change select { width: 100%; min-width: 0; text-overflow: ellipsis; }
 .visit-item input[type="time"] { width: 7.6em; }
+
+/* Location-off prompt (tapping See route without location permission) */
+#location-dialog { text-align: left; }
+.location-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 10px; border-radius: 16px; background: var(--gold); color: #1a1420; }
+.location-icon .icon { width: 28px; height: 28px; }
+.location-steps { margin: 4px 0 16px; padding-left: 1.3em; display: grid; gap: 8px; line-height: 1.4; }
+.location-steps:empty { display: none; }
+.location-steps li::marker { color: var(--gold); font-weight: 700; }
+.location-actions { display: grid; gap: 8px; }
+.btn-quiet { background: transparent; border: 0; color: var(--muted); }
+.btn-quiet:hover { color: inherit; }
