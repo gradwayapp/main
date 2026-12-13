@@ -84,6 +84,429 @@
           "mayberry hall"
         ]
       }
+    ],
+    "Mississippi University for Women": [
+      {
+        "name": "Barbara Garrett Tennis Facility",
+        "category": "academic",
+        "kind": "Tennis courts",
+        "lat": 33.488995,
+        "lng": -88.420665
+      },
+      {
+        "name": "Barrow Hall and Physical Plant",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 33.490735,
+        "lng": -88.42318
+      },
+      {
+        "name": "Callaway Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 33.494857,
+        "lng": -88.418563
+      },
+      {
+        "name": "Carrier Chapel",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 33.493933,
+        "lng": -88.418879
+      },
+      {
+        "name": "Child/Parent Development Center",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 33.491003,
+        "lng": -88.420919,
+        "aliases": [
+          "child parent development center"
+        ]
+      },
+      {
+        "name": "Columbus Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 33.494908,
+        "lng": -88.418112
+      },
+      {
+        "name": "Cromwell Communications Center",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 33.489791,
+        "lng": -88.421722,
+        "aliases": [
+          "cromwell communication center",
+          "cromwell"
+        ]
+      },
+      {
+        "name": "Culinary Arts Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 33.493661,
+        "lng": -88.416372
+      },
+      {
+        "name": "Eckford Building (Health Center)",
+        "category": "health",
+        "kind": "Campus building",
+        "lat": 33.492492,
+        "lng": -88.419249,
+        "aliases": [
+          "health center",
+          "eckford"
+        ]
+      },
+      {
+        "name": "Education & Human Sciences",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 33.491107,
+        "lng": -88.420439,
+        "aliases": [
+          "education and human sciences"
+        ]
+      },
+      {
+        "name": "Emma Ody Pohl Physical Education Building",
+        "category": "gym",
+        "kind": "Academic building",
+        "lat": 33.490551,
+        "lng": -88.420576,
+        "aliases": [
+          "pohl building",
+          "emma ody pohl building"
+        ]
+      },
+      {
+        "name": "Eudora Welty Hall",
+        "category": "academic",
+        "kind": "Administrative building",
+        "lat": 33.494013,
+        "lng": -88.418219
+      },
+      {
+        "name": "Facilities Maintenance Shop",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 33.486705,
+        "lng": -88.420602
+      },
+      {
+        "name": "Fant Memorial Library",
+        "category": "library",
+        "kind": "Academic building",
+        "lat": 33.491198,
+        "lng": -88.418422
+      },
+      {
+        "name": "Frazer Hall",
+        "category": "academic",
+        "kind": "MSMS building",
+        "lat": 33.489771,
+        "lng": -88.418606,
+        "aliases": [
+          "frazier hall"
+        ]
+      },
+      {
+        "name": "Goen Hall",
+        "category": "academic",
+        "kind": "MSMS building",
+        "lat": 33.490233,
+        "lng": -88.41817
+      },
+      {
+        "name": "Grossnickle Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 33.493697,
+        "lng": -88.419884
+      },
+      {
+        "name": "Grounds Maintenance & Automotive Building",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 33.494448,
+        "lng": -88.415364
+      },
+      {
+        "name": "Hastings-Simmons Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 33.494615,
+        "lng": -88.417804
+      },
+      {
+        "name": "Hogarth Student Union",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 33.491706,
+        "lng": -88.417384,
+        "aliases": [
+          "hogarth student center",
+          "student union"
+        ]
+      },
+      {
+        "name": "Hooper Science Hall",
+        "category": "academic",
+        "kind": "MSMS building",
+        "lat": 33.491651,
+        "lng": -88.418083
+      },
+      {
+        "name": "Jones Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 33.489747,
+        "lng": -88.419094
+      },
+      {
+        "name": "Kincannon Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 33.490236,
+        "lng": -88.419535
+      },
+      {
+        "name": "Legacy Garden",
+        "category": "academic",
+        "kind": "Garden",
+        "lat": 33.492132,
+        "lng": -88.417953
+      },
+      {
+        "name": "Marie Charlotte Stark Recreation Building",
+        "category": "gym",
+        "kind": "Campus building",
+        "lat": 33.49075,
+        "lng": -88.419854,
+        "aliases": [
+          "stark recreation center",
+          "stark"
+        ]
+      },
+      {
+        "name": "Martin Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 33.492808,
+        "lng": -88.419493
+      },
+      {
+        "name": "Mary Wilson Home",
+        "category": "academic",
+        "kind": "MSMS building",
+        "lat": 33.492148,
+        "lng": -88.418244
+      },
+      {
+        "name": "McDevitt Hall",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 33.492646,
+        "lng": -88.417679
+      },
+      {
+        "name": "Motor Pool",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 33.49405,
+        "lng": -88.415553
+      },
+      {
+        "name": "MSMS Performing Arts Center",
+        "category": "academic",
+        "kind": "MSMS building",
+        "lat": 33.490596,
+        "lng": -88.416585
+      },
+      {
+        "name": "MSMS Student Services",
+        "category": "academic",
+        "kind": "MSMS building",
+        "lat": 33.491711,
+        "lng": -88.417188
+      },
+      {
+        "name": "MUW Counseling Center",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 33.493051,
+        "lng": -88.420419,
+        "aliases": [
+          "counseling center"
+        ]
+      },
+      {
+        "name": "Nancy Harris Hogarth Cafeteria",
+        "category": "food",
+        "kind": "Campus dining",
+        "lat": 33.492235,
+        "lng": -88.416846,
+        "aliases": [
+          "hogarth cafeteria",
+          "cafeteria"
+        ]
+      },
+      {
+        "name": "Orr Annex",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 33.494602,
+        "lng": -88.419006
+      },
+      {
+        "name": "Painter Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 33.493782,
+        "lng": -88.419396
+      },
+      {
+        "name": "Parkinson Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 33.493192,
+        "lng": -88.419651
+      },
+      {
+        "name": "Poindexter Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 33.494125,
+        "lng": -88.41734
+      },
+      {
+        "name": "President's Home",
+        "category": "academic",
+        "kind": "Campus landmark",
+        "lat": 33.495654,
+        "lng": -88.418658
+      },
+      {
+        "name": "Puckett House",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 33.494393,
+        "lng": -88.42017
+      },
+      {
+        "name": "Reneau Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 33.491942,
+        "lng": -88.418666
+      },
+      {
+        "name": "Shackleford Hall",
+        "category": "academic",
+        "kind": "MSMS building",
+        "lat": 33.491207,
+        "lng": -88.416281
+      },
+      {
+        "name": "Shattuck Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 33.494774,
+        "lng": -88.416749
+      },
+      {
+        "name": "Soccer Field",
+        "category": "academic",
+        "kind": "Athletic field",
+        "lat": 33.49003,
+        "lng": -88.416305
+      },
+      {
+        "name": "Stovall House (Welcome Center)",
+        "category": "academic",
+        "kind": "Administrative building",
+        "lat": 33.494191,
+        "lng": -88.420033,
+        "aliases": [
+          "welcome center",
+          "stovall"
+        ]
+      },
+      {
+        "name": "Summer Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 33.491107,
+        "lng": -88.41926
+      },
+      {
+        "name": "Thad & Rose Cochran Hall",
+        "category": "academic",
+        "kind": "Administrative building",
+        "lat": 33.494498,
+        "lng": -88.418516,
+        "aliases": [
+          "cochran hall"
+        ]
+      },
+      {
+        "name": "Turner Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 33.491921,
+        "lng": -88.4197
+      },
+      {
+        "name": "University Apartment Bld. 1",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 33.49054,
+        "lng": -88.421728
+      },
+      {
+        "name": "University Apartment Bld. 2",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 33.490761,
+        "lng": -88.422048
+      },
+      {
+        "name": "University Apartment Bld. 3",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 33.490595,
+        "lng": -88.421446
+      },
+      {
+        "name": "University Apartment Bld. 4",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 33.491084,
+        "lng": -88.421822
+      },
+      {
+        "name": "University Apartment Bld. 5",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 33.491253,
+        "lng": -88.422167
+      },
+      {
+        "name": "University Apartment Bld. 6",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 33.491267,
+        "lng": -88.421461
+      },
+      {
+        "name": "Whitfield Hall",
+        "category": "academic",
+        "kind": "Administrative building",
+        "lat": 33.494583,
+        "lng": -88.419864
+      }
     ]
   }
 }
