@@ -3051,14 +3051,14 @@ async function shareLocation() {
 }
 
 function locate() {
-  const ask = options => new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(
-    p => { state.userPosition = { lat: p.coords.latitude, lng: p.coords.longitude }; state.userPositionAt = Date.now(); resolve(state.userPosition); },
-    reject, options));
-  if (!navigator.geolocation) return Promise.reject(new Error("unsupported"));
-  // A precise fix first. iPads and laptops have no GPS and can miss that indoors, so on a timeout or
-  // "unavailable" try once more with Wi-Fi accuracy before giving up. A refusal (code 1) is final.
-  return ask({ enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 })
-    .catch(error => error?.code === 1 ? Promise.reject(error) : ask({ enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }));
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error("unsupported"));
+    navigator.geolocation.getCurrentPosition(
+      p => { state.userPosition = { lat: p.coords.latitude, lng: p.coords.longitude }; state.userPositionAt = Date.now(); resolve(state.userPosition); },
+      reject,
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+    );
+  });
 }
 
 // MARK: - Map screen
@@ -4939,12 +4939,12 @@ function locationSteps() {
   const standalone = ["standalone", "minimal-ui", "window-controls-overlay"].some(mode => matchMedia(`(display-mode: ${mode})`).matches) || navigator.standalone;
   const host = location.hostname;
   // Installed GradWay (Home Screen, Dock or app window) has no address bar, so the steps go through the device's settings.
-  if (isIOS && standalone) return ["Open the Settings app › Apps › Safari", "Location › set it to Ask or Allow", "Also check Privacy & Security › Location Services › Safari Websites › While Using the App", "Come back and tap Try again", "Still blocked? Remove GradWay from your Home Screen and add it again; iOS then asks fresh"];
+  if (isIOS && standalone) return ["Open the Settings app", "Privacy & Security › Location Services", "Safari Websites › While Using the App", "Come back and tap Try again"];
   if (standalone && /Android/.test(ua)) return ["Press and hold the GradWay icon on your Home Screen › App info", "Permissions › Location › Allow only while using the app", "Come back and tap Try again", `Not listed there? Open Chrome › Settings › Site settings › Location, and allow ${host}`];
   if (standalone && /Macintosh/.test(ua) && !/Chrome|Edg|Firefox/.test(ua)) return ["In the menu bar choose GradWay › Settings, and allow Location", `Or open Safari › Settings › Websites › Location, and set ${host} to Allow`, "Come back and click Try again"];
   if (standalone) return ["Click the GradWay icon or ⋮ menu at the top of this window › Site settings (or App info)", "Set Location to Allow", "Click Try again"];
   if (isIOS && /CriOS/.test(ua)) return [`Tap the icon to the left of ${host} in the address bar`, "Turn on Location (or Permissions › Location)", "Tap Try again"];
-  if (isIOS) return [`Tap the page menu (aA or ⋯) next to ${host}`, "Website Settings › Location › Allow", "Tap Try again", "Still blocked? Settings › Apps › Safari › Location › Ask or Allow (and Settings › Privacy & Security › Location Services › Safari Websites › While Using the App)"];
+  if (isIOS) return [`Tap the page menu (aA or ⋯) next to ${host}`, "Website Settings › Location › Allow", "Tap Try again", "Still off? Settings › Privacy & Security › Location Services › Safari Websites › While Using the App"];
   if (/Android/.test(ua)) return [`Tap the icon to the left of ${host} in the address bar`, "Permissions › Location › Allow", "Tap Try again"];
   if (/Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Edg|Firefox/.test(ua)) return [`In the menu bar choose Safari › Settings for ${host}`, "Location › Allow", "Click Try again"];
   return [`Click the icon to the left of ${host} in the address bar`, "Set Location to Allow", "Click Try again"];
@@ -4959,7 +4959,6 @@ function showLocationHelp(error) {
     ? "GradWay needs to know where you are to draw the route. Your location stays on this device."
     : "Your device didn't share a location in time. Make sure Location Services is on, then try again.";
   document.getElementById("location-steps").innerHTML = denied ? locationSteps().map(step => `<li>${h(step)}</li>`).join("") : "";
-  document.getElementById("location-code").textContent = `Browser said: ${error?.code === 1 ? "permission denied" : error?.code === 2 ? "position unavailable" : error?.code === 3 ? "timed out" : error?.message || "no location support"}`;
   dialog.querySelector("[data-action=location-maps]").textContent = `Open in ${isIOS ? "Apple Maps" : "Google Maps"} instead`;
   trackEvent("location-help", state.campus?.name || "", denied ? "denied" : "unavailable");
   if (!dialog.open) dialog.showModal();
