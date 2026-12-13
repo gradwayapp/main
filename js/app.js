@@ -884,7 +884,15 @@ async function pickFrom(option) {
   if (start) {
     $(".route-me")?.remove();
     requestRoute(item);
-  } else if (state.userPosition) requestRoute(item);
+    return pointMapsAt(state.parkingPlan?.item === item ? state.parkingPlan.lot : item);
+  }
+  // Back to Your location: the route from the old start (and its pins) goes away until a new one is drawn.
+  cancelRoute();
+  setStartButton(false);
+  setPreviewButton(false);
+  const line = $("#route-line");
+  if (line) { line.dataset.kind = "place"; showPlaceLine(item); }
+  if (state.userPosition) requestRoute(item);
   else routeFromMyLocation();
   pointMapsAt(state.parkingPlan?.item === item ? state.parkingPlan.lot : item);
 }
@@ -4918,6 +4926,9 @@ async function doorFor(item, from, stepFree, signal) {
   return doors ? chooseEntrance(doors, from, { stepFree }) : null;
 }
 
+/** Start and End pins, only when the route starts somewhere the person picked (not where they are). */
+const routeEnds = (fixed, item) => fixed ? { from: fixed, to: { lat: item.lat, lng: item.lng, name: item.name } } : null;
+
 async function requestRoute(item) {
   // A directions link can carry a fixed start (a sign, a door); otherwise routes start where the person is.
   const fixed = state.linkStart?.item === item ? state.linkStart : null;
@@ -4974,7 +4985,7 @@ async function requestRoute(item) {
       const walkSeconds = walk ? walk.seconds : walkMinutes(distanceMeters(lot, walkTo)) * 60;
       const walkMins = Math.max(1, Math.round(walkSeconds / 60));
       setRouteLine(`${fixed ? `From ${fixed.name} · ` : ""}${formatDuration(drive.seconds)} drive · ${walkMins} min walk · arrive ${arrivalTime(drive.seconds + walkSeconds)}`, "drive");
-      state.map?.showRoute(drive.coordinates, { mode: "drive", padding, tail: walk?.coordinates?.length > 1 ? walk.coordinates : [[lot.lng, lot.lat], [walkTo.lng, walkTo.lat]] });
+      state.map?.showRoute(drive.coordinates, { mode: "drive", padding, tail: walk?.coordinates?.length > 1 ? walk.coordinates : [[lot.lng, lot.lat], [walkTo.lng, walkTo.lat]], ends: routeEnds(fixed, item) });
       finish();
       state.parkingPlan = { item, lot, spot: parking };
       setMapsButton(true);
@@ -4997,7 +5008,7 @@ async function requestRoute(item) {
     const prefix = (fixed ? `From ${fixed.name} · ` : "") + (tooFarToWalk ? `Too far to ${chosen === "bike" ? "bike" : "walk"} · ` : stepFree ? (route.stepFree ? "Step-free · " : "No step-free route found · standard route · ") : "");
     setRouteLine(`${prefix}${formatDuration(route.seconds)} ${verb} · ${formatDistance(route.meters)} · arrive ${arrivalTime(route.seconds)}${door ? ` · to ${door.label}` : ""}`, mode);
     if (door) trackEvent("route-door", door.accessible ? "accessible" : door.main ? "main" : "nearest");
-    state.map?.showRoute(route.coordinates, { mode, padding });
+    state.map?.showRoute(route.coordinates, { mode, padding, ends: routeEnds(fixed, item) });
     finish();
     setPreviewButton(route.meters <= PREVIEW_MAX_METERS && route.coordinates.length > 1);
     // Walking and biking get GradWay's own directions; driving keeps Apple Maps, Google Maps and Waze.
@@ -5020,7 +5031,7 @@ async function requestRoute(item) {
       : mode === "bike" ? `about ${Math.max(1, Math.round(straight * 1.3 / 4.5 / 60))} min by bike`
       : `about ${walkMinutes(straight)} min walk`;
     setRouteLine(`Route servers didn't answer · ${formatDistance(straight)} straight line, ${estimate}`, mode);
-    state.map?.showRoute([[from.lng, from.lat], [item.lng, item.lat]], { mode, straight: true, padding });
+    state.map?.showRoute([[from.lng, from.lat], [item.lng, item.lat]], { mode, straight: true, padding, ends: routeEnds(fixed, item) });
     finish();
     setMapsButton(true);
     if (mode === "drive" && travelMode() === "drive") aimMapsAtParking(item); // the maps apps can still go to the parking

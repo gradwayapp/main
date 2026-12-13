@@ -2660,3 +2660,15 @@ html[data-theme="light"] .future-card:hover { background: #fff; }
 .from-option > span { display: flex; flex-direction: column; min-width: 0; }
 .from-option-title { font-weight: 600; }
 .from-note:empty { display: none; }
+
+/* Start and End pins when directions start from a picked place */
+.end-pin { display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; }
+.end-pin-head { position: relative; width: 28px; height: 30px; }
+.end-pin-head::before { content: ""; position: absolute; left: 2px; top: 0; width: 24px; height: 24px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--end-pin, #2fb36b); border: 3px solid #fff; box-shadow: 0 3px 8px rgb(0 0 0 / .35); animation: pin-drop .35s cubic-bezier(.2, .9, .3, 1.3); }
+.end-pin-head::after { content: ""; position: absolute; left: 11px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.end-pin.is-end { --end-pin: #e0505f; }
+.has-end-pins .pin.is-selected { visibility: hidden; }
+.end-pin-label { max-width: 180px; padding: 4px 9px; border-radius: 999px; background: #fff; color: #141821; font: 600 12px/1.2 system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 8px rgb(0 0 0 / .25); }
+.end-pin-label b { color: var(--end-pin, #2fb36b); font-weight: 800; }
+.end-pin.is-end .end-pin-label b { color: #c73646; }
+@media (prefers-reduced-motion: reduce) { .end-pin-head::before { animation: none; } }

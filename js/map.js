@@ -447,9 +447,10 @@ export class CampusMap {
    * The map canvas is darkened with a CSS invert filter, so the colors here are
    * the inverse of what shows: navy casing, sky-blue walking, gold driving.
    */
-  showRoute(coordinates, { mode = "walk", straight = false, padding = {}, tail = null } = {}) {
+  showRoute(coordinates, { mode = "walk", straight = false, padding = {}, tail = null, ends = null } = {}) {
     if (!this.map || !coordinates?.length) return;
     this.clearRoute();
+    this.#drawEnds(ends);
     const token = (this.routeToken = (this.routeToken || 0) + 1);
 
     // A "tail" is the walk after a drive (from the parking to the door), drawn as walking dots.
@@ -457,7 +458,7 @@ export class CampusMap {
     const lngs = all.map(c => c[0]), lats = all.map(c => c[1]);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], {
-      padding: { top: 80, bottom: 80, left: 70, right: 70, ...padding },
+      padding: (p => (ends ? { ...p, top: p.top + 60 } : p))({ top: 80, bottom: 80, left: 70, right: 70, ...padding }), // room for the Start/End labels
       maxZoom: 17.5,
       duration: reduce ? 0 : 700
     });
@@ -859,7 +860,36 @@ export class CampusMap {
     this.map.easeTo({ ...(camera || {}), pitch: 0, bearing: 0, duration: 900 });
   }
 
+  /**
+   * Pins for a route that doesn't start where the person is: a start pin and a destination pin, each labeled.
+   * ends: { from: { lat, lng, name }, to: { lat, lng, name } }
+   */
+  #drawEnds(ends) {
+    this.endPins?.forEach(m => m.remove());
+    this.endPins = [];
+    if (!ends?.from || !ends?.to || !this.map) return;
+    const pin = (spot, kind, word) => {
+      const el = document.createElement("div");
+      el.className = `end-pin is-${kind}`;
+      el.setAttribute("role", "img");
+      el.setAttribute("aria-label", `${word}: ${spot.name || ""}`);
+      const label = document.createElement("span");
+      label.className = "end-pin-label";
+      label.innerHTML = `<b>${word}</b> `;
+      label.append(String(spot.name || "").slice(0, 40));
+      const head = document.createElement("span");
+      head.className = "end-pin-head";
+      el.append(label, head);
+      return new window.maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([spot.lng, spot.lat]).addTo(this.map);
+    };
+    this.endPins = [pin(ends.from, "start", "Start"), pin(ends.to, "end", "End")];
+    this.map.getContainer().classList.add("has-end-pins"); // the End pin stands in for the selected place's dot
+  }
+
   clearRoute() {
+    this.endPins?.forEach(m => m.remove());
+    this.endPins = [];
+    this.map?.getContainer().classList.remove("has-end-pins");
     if (this.previewHead || this.previewTimer) this.stopPreview();
     this.lastRoute = null;
     this.routeToken = (this.routeToken || 0) + 1;
