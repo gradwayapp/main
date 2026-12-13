@@ -96,7 +96,7 @@ export async function renderDay(ctx) {
 // MARK: - Plan your visit
 
 export async function renderVisit(ctx) {
-  const { view, state, store, icon, h, formatTime, footer, prefetchCampus, isInsideCampus, preferredParking, parkingCost, parkingNow, feedNow, qrSVG, trackEvent } = ctx;
+  const { view, state, store, icon, h, formatTime, footer, prefetchCampus, isInsideCampus, preferredParking, parkingCost, parkingNow, feedNow, qrSVG, trackEvent, driveURL, mapsApp } = ctx;
   const campus = state.campus;
   const saved = store.visitFor(campus.name);
   const visit = cleanVisit(saved || { items: DEFAULT_ITEMS });
@@ -201,6 +201,7 @@ export async function renderVisit(ctx) {
           : `<div class="row row-first"><span class="row-icon">${icon("building")}</span><span class="row-text"><span class="row-title">Where does your visit start?</span><span class="row-sub">Your booking email says. Pick the building:</span></span>${picker(ctx, "admissions", buildings, "")}</div>`}
         ${spot ? `<a class="row row-middle" href="${mapLink(spot.name)}"><span class="row-icon">${icon("parking")}</span><span class="row-text"><span class="row-title">Park at ${h(spot.name)}</span><span class="row-sub">${h([info && parkingCost(info, spot), `then a ${walkFromParking} min walk`].filter(Boolean).join(" · "))}</span></span>${icon("chevronRight", "row-chevron")}</a>`
           : visit.driving ? `<a class="row row-middle" href="#/parking"><span class="row-icon">${icon("parking")}</span><span class="row-text"><span class="row-title">Visitor parking</span><span class="row-sub">See where visitors can park at ${h(campus.name)}</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
+        ${visit.driving && (spot || admissions) && driveURL ? `<a class="row row-middle" href="${h(driveURL(spot ? { lat: spot.at.lat, lng: spot.at.lng } : admissions))}" target="_blank" rel="noopener" data-visit-drive="1"><span class="row-icon">${icon("car")}</span><span class="row-text"><span class="row-title">Drive to ${h(spot ? spot.name : admissions.name)}</span><span class="row-sub">Opens ${h(mapsApp)} with directions${spot ? " to the parking, not the building" : ""}</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
         <div class="row row-last"><span class="row-icon">${icon("clock")}</span><span class="row-text"><span class="row-title">${plan ? (spot ? `Get to ${h(spot.name)} by ${h(formatTime(plan.park))}` : `Be at ${h(admissions?.name || "admissions")} by ${h(formatTime(plan.arrive))}`) : "When to arrive"}</span><span class="row-sub">${plan ? `15 minutes before your ${h(plan.first.label.toLowerCase())} at ${h(formatTime(plan.first.time))}` : "Add your schedule times above"}</span></span></div>
       </div>
     </section>

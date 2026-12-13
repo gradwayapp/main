@@ -817,6 +817,37 @@ function parkingCost(info, spot) {
   return pay ? [pay.rates?.[0] && `${pay.rates[0][1]} ${pay.rates[0][0].toLowerCase()}`, `pay with ${pay.provider}`].filter(Boolean).join(", ") : "";
 }
 
+/** Points the Apple Maps / Google Maps button and the small links under it (Waze too) at a place. */
+function pointMapsAt(place) {
+  document.querySelector(".directions-btn")?.setAttribute("href", directionsURL(place, isIOS, travelMode()));
+  const alt = document.querySelector(".maps-links");
+  if (alt) alt.innerHTML = altMapsLinks(place);
+}
+
+/**
+ * Driving: the maps apps go to the visitor parking GradWay picked for this building, not its front door.
+ * Needs no location, so it works before "See driving route" and when location is off.
+ */
+async function aimMapsAtParking(item) {
+  const stillWanted = () => state.selected === item && travelMode() === "drive" && state.driveToDoor !== item && state.parkingPlan?.item !== item;
+  if (!item || !state.campus || !stillWanted()) return;
+  const parking = await preferredParking(item).catch(() => null);
+  if (!parking || !stillWanted()) return;
+  const lot = { name: parking.name, lat: parking.at.lat, lng: parking.at.lng };
+  state.parkingPlan = { item, lot, spot: parking };
+  pointMapsAt(lot);
+  if (!document.querySelector(".parking-plan")) showParkingPlan(item, parking, walkMinutes(distanceMeters(lot, item)));
+  trackEvent("maps-to-parking", state.campus.name, parking.name);
+}
+
+/** Back to the building itself (walking, biking, or "Drive to the door instead"). */
+function dropParkingPlan(item) {
+  if (!state.parkingPlan) return;
+  state.parkingPlan = null;
+  document.querySelector(".parking-plan")?.remove();
+  if (item) pointMapsAt(item);
+}
+
 function showParkingPlan(item, spot, walkMinutes) {
   document.querySelector(".parking-plan")?.remove();
   const info = parkingNow(state.campus.name);
@@ -1015,6 +1046,7 @@ function futureCards(campus) {
 /** What the Future student pages (future-pages.js) use from the app. */
 function futureCtx() {
   return { view, state, store, icon, h, formatTime, footer, trackEvent, qrSVG, isInsideCampus, preferredParking, parkingCost, parkingNow,
+    driveURL: place => directionsURL(place, isIOS, "drive"), mapsApp: isIOS ? "Apple Maps" : "Google Maps",
     feedNow: campus => feedNow(campus), prefetchCampus: () => state.campus?.region ? prefetchCampus(config, state.campus.region, state.campus.slug) : Promise.resolve({}) };
 }
 
@@ -4477,12 +4509,12 @@ function setTravelMode(mode) {
   });
   const item = state.selected;
   if (!item) return;
-  document.querySelector(".directions-btn")?.setAttribute("href", directionsURL(item));
-  const alt = document.querySelector(".maps-links");
-  if (alt) alt.innerHTML = altMapsLinks(item);
+  if (state.parkingPlan?.item === item && mode !== "drive") dropParkingPlan(item);
+  pointMapsAt(state.parkingPlan?.item === item ? state.parkingPlan.lot : item);
   const maps = document.querySelector(".directions-btn");
   if (maps?.classList.contains("btn-gold")) setMapsButton(true);
   showPlaceLine(item);
+  aimMapsAtParking(item);
   const routeMe = document.querySelector(".route-me");
   if (routeMe) routeMe.lastChild.textContent = ` ${routeButtonLabel()}`;
   // Re-route whenever a route is (or was being) shown for this place, near campus or not.
@@ -4542,6 +4574,7 @@ function selectItem(item, { zoomMeters } = {}) {
   cancelRoute();
   if (nearCampus()) requestRoute(item);
   else requestAnimationFrame(() => state.map?.setRegion(region, sheetPadding()));
+  aimMapsAtParking(item);
 }
 
 // MARK: - "Is this right?" reports
@@ -4914,6 +4947,7 @@ async function requestRoute(item) {
     state.map?.showRoute([[from.lng, from.lat], [item.lng, item.lat]], { mode, straight: true, padding });
     finish();
     setMapsButton(true);
+    if (mode === "drive" && travelMode() === "drive") aimMapsAtParking(item); // the maps apps can still go to the parking
   }
 }
 
@@ -5202,6 +5236,7 @@ function onClick(event) {
       const item = state.selected;
       if (!item) break;
       state.driveToDoor = item;
+      dropParkingPlan(item);
       trackEvent("drive-to-door", state.campus.name);
       requestRoute(item);
       break;
