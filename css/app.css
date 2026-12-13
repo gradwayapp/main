@@ -2643,3 +2643,20 @@ html[data-theme="light"] .future-card:hover { background: #fff; }
 .day-card .future-change select { width: 100%; min-width: 0; text-overflow: ellipsis; }
 .row .future-change select { width: 100%; min-width: 0; text-overflow: ellipsis; }
 .visit-item input[type="time"] { width: 7.6em; }
+
+/* Starting point: "From Your location · Change" on the place card */
+.from-row { display: flex; align-items: center; gap: 10px; margin: 10px 0 2px; padding: 10px 12px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); }
+.from-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: var(--accent, var(--gold)); flex: none; }
+.from-icon svg { width: 18px; height: 18px; }
+.from-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.from-row .link-btn { flex: none; font-weight: 600; }
+.from-picker { margin: 6px 0 4px; padding: 10px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.from-filter { width: 100%; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; }
+.from-options { display: flex; flex-direction: column; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; }
+.from-option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.from-option:hover, .from-option:focus-visible { background: var(--line); }
+.from-option[hidden] { display: none; }
+.from-option svg { width: 18px; height: 18px; flex: none; opacity: 0.8; }
+.from-option > span { display: flex; flex-direction: column; min-width: 0; }
+.from-option-title { font-weight: 600; }
+.from-note:empty { display: none; }

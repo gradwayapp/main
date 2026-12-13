@@ -817,6 +817,78 @@ function parkingCost(info, spot) {
   return pay ? [pay.rates?.[0] && `${pay.rates[0][1]} ${pay.rates[0][0].toLowerCase()}`, `pay with ${pay.provider}`].filter(Boolean).join(", ") : "";
 }
 
+// MARK: - Starting point: "From Your location · Change". Lets students check walks and drives ahead of time.
+
+function fromRow(item) {
+  const start = state.linkStart?.item === item ? state.linkStart : null;
+  return `<div class="from-row" id="from-row">
+    <span class="from-icon">${icon(start ? "pin" : "locate")}</span>
+    <span class="from-text"><span class="muted small">From</span> <b>${h(start ? start.name : "Your location")}</b></span>
+    <button type="button" class="link-btn small" data-action="from-change" aria-expanded="false" aria-controls="from-picker">Change</button>
+  </div>
+  <div class="from-picker" id="from-picker" hidden></div>`;
+}
+
+function openFromPicker(button) {
+  const box = $("#from-picker");
+  const item = state.selected;
+  if (!box || !item) return;
+  if (!box.hidden) { box.hidden = true; button?.setAttribute("aria-expanded", "false"); return; }
+  const spots = spotsHere().filter(s => Number.isFinite(s.lat) && s.name !== item.name);
+  const buildings = (state.campus.buildings || []).filter(n => n !== item.name);
+  const row = (attrs, glyph, title, sub = "") => `<button type="button" class="from-option" data-action="from-pick" ${attrs}>${icon(glyph)}<span><span class="from-option-title">${h(title)}</span>${sub ? `<span class="muted small">${h(sub)}</span>` : ""}</span></button>`;
+  box.innerHTML = `
+    <input type="search" class="from-filter" placeholder="Start from a building" aria-label="Start from a building" autocomplete="off">
+    <div class="from-options" role="list">
+      ${row('data-from="me"', "locate", "Your location", "Where you are now")}
+      ${spots.map(s => row(`data-from="spot" data-lat="${s.lat}" data-lng="${s.lng}" data-name="${h(s.name)}" data-search="${h(s.name.toLowerCase())}"`, "star", s.name, "Your spot")).join("")}
+      ${buildings.map(n => row(`data-from="building" data-name="${h(n)}" data-search="${h(n.toLowerCase())}"`, "building", n)).join("")}
+    </div>
+    <p class="muted small from-note" aria-live="polite"></p>`;
+  box.hidden = false;
+  button?.setAttribute("aria-expanded", "true");
+  const filter = box.querySelector(".from-filter");
+  filter.addEventListener("input", () => {
+    const term = filter.value.trim().toLowerCase();
+    box.querySelectorAll(".from-option[data-search]").forEach(o => { o.hidden = Boolean(term) && !o.dataset.search.includes(term); });
+  });
+  expandSheet();
+  if (!isPhone()) filter.focus();
+}
+
+/** Redraws "From …" after the start changes (a pick, or "Walk from there"). */
+function refreshFromRow(item) {
+  const row = $("#from-row");
+  if (row && state.selected === item) row.outerHTML = fromRow(item).replace(/<div class="from-picker"[\s\S]*$/, "").trim();
+}
+
+async function pickFrom(option) {
+  const item = state.selected;
+  if (!item) return;
+  const box = $("#from-picker");
+  const note = box?.querySelector(".from-note");
+  let start = null;
+  if (option.dataset.from === "spot") start = { lat: +option.dataset.lat, lng: +option.dataset.lng, name: option.dataset.name };
+  else if (option.dataset.from === "building") {
+    if (note) note.textContent = `Finding ${option.dataset.name}…`;
+    const spot = await spotFor(option.dataset.name);
+    if (state.selected !== item) return;
+    if (!spot) { if (note) note.textContent = `${option.dataset.name} isn't on the map yet. Try another building.`; return; }
+    start = { ...spot, name: option.dataset.name };
+  }
+  state.chosenStart = start;
+  state.linkStart = start ? { ...start, item } : null;
+  trackEvent("route-from", state.campus.name, start ? option.dataset.from : "me");
+  refreshFromRow(item);
+  if (box) box.hidden = true;
+  if (start) {
+    $(".route-me")?.remove();
+    requestRoute(item);
+  } else if (state.userPosition) requestRoute(item);
+  else routeFromMyLocation();
+  pointMapsAt(state.parkingPlan?.item === item ? state.parkingPlan.lot : item);
+}
+
 /** Points the Apple Maps / Google Maps button and the small links under it (Waze too) at a place. */
 function pointMapsAt(place) {
   document.querySelector(".directions-btn")?.setAttribute("href", directionsURL(place, isIOS, travelMode()));
@@ -3646,7 +3718,6 @@ function openDirectionsLink(params, at) {
   state.map?.setPins([item], selectItem);
   $("#map-clear").hidden = false;
   selectItem(item, { zoomMeters: 600 });
-  if (state.linkStart && !nearCampus()) requestRoute(item);
   trackEvent("link-open", state.campus.name, `${mode || ""}${start ? "+from" : ""}`);
   // Scanned from a business's "Find us on GradWay" sticker: offer to keep it in Your spots.
   if (params.get("ref") === "sticker" || params.get("ref") === "embed") {
@@ -4434,13 +4505,15 @@ function showResultsList() {
 
 function directionsURL(item, apple = isIOS, mode = travelMode()) {
   const at = `${item.lat},${item.lng}`;
+  // A start the person picked goes along, so the maps app shows the same trip; otherwise it starts where they are.
+  const start = state.linkStart && state.linkStart.item === state.selected && distanceMeters(state.linkStart, item) > 5 ? `${state.linkStart.lat},${state.linkStart.lng}` : "";
   if (apple) {
     // Apple's newer Maps links (iOS 18.4+) know cycling and "avoid stairs"; the classic link covers walk and drive everywhere.
-    if (mode === "bike") return `https://maps.apple.com/directions?destination=${at}&mode=cycling`;
-    if (mode === "walk" && store.stepFree) return `https://maps.apple.com/directions?destination=${at}&mode=walking&avoid=stairs`;
-    return `https://maps.apple.com/?daddr=${at}&dirflg=${mode === "drive" ? "d" : "w"}`;
+    if (mode === "bike") return `https://maps.apple.com/directions?${start ? `source=${start}&` : ""}destination=${at}&mode=cycling`;
+    if (mode === "walk" && store.stepFree) return `https://maps.apple.com/directions?${start ? `source=${start}&` : ""}destination=${at}&mode=walking&avoid=stairs`;
+    return `https://maps.apple.com/?${start ? `saddr=${start}&` : ""}daddr=${at}&dirflg=${mode === "drive" ? "d" : "w"}`;
   }
-  return `https://www.google.com/maps/dir/?api=1&destination=${at}&travelmode=${{ drive: "driving", bike: "bicycling", walk: "walking" }[mode] || "walking"}`;
+  return `https://www.google.com/maps/dir/?api=1${start ? `&origin=${start}` : ""}&destination=${at}&travelmode=${{ drive: "driving", bike: "bicycling", walk: "walking" }[mode] || "walking"}`;
 }
 
 /** Waze (driving only). Opens the Waze app if it's installed, or waze.com. */
@@ -4524,6 +4597,8 @@ function setTravelMode(mode) {
 function selectItem(item, { zoomMeters } = {}) {
   if (!item) return;
   if (state.linkStart && state.linkStart.item !== item) state.linkStart = null;
+  // A start the person picked ("From Hightower Hall") stays for every place until they go back to their location.
+  if (!state.linkStart && state.chosenStart && distanceMeters(state.chosenStart, item) > 30) state.linkStart = { ...state.chosenStart, item };
   if (state.selected !== item) record("place", { name: item.unnamed ? null : String(item.name).slice(0, 80), kind: String(item.categoryKey || item.kind || "").slice(0, 40), cell: cellOf(item) });
   state.selected = item;
   state.map?.select(item);
@@ -4548,10 +4623,11 @@ function selectItem(item, { zoomMeters } = {}) {
         <button class="icon-btn subtle" data-action="close-selection" aria-label="Close">${icon("close")}</button>
       </div>
       ${travelToggle()}
+      ${fromRow(item)}
       <p class="detail-distance" id="route-line" aria-live="polite"><span class="route-icon"></span> <span class="route-text"></span></p>
       ${isParkingPlace(item) ? (permitStatus(item) ? `<p class="permit-card">${permitBadge(permitStatus(item), { block: true })} <button class="link-btn muted small" type="button" data-action="choose-permit">${h(permitName(myPermit()))} · change</button></p>`
         : `<p class="permit-card"><button class="link-btn muted small" type="button" data-action="choose-permit">${icon("parking")} Can I park here? Choose your permit</button></p>`) : ""}
-      ${nearCampus() ? "" : `<button class="btn btn-gold btn-block route-me" data-action="route-me">${icon("directions")} ${routeButtonLabel()}</button>`}
+      ${nearCampus() || state.linkStart?.item === item ? "" : `<button class="btn btn-gold btn-block route-me" data-action="route-me">${icon("directions")} ${routeButtonLabel()}</button>`}
       <div class="detail-actions is-compact">
         <a class="btn btn-glass directions-btn" href="${directionsURL(item)}" target="_blank" rel="noopener" ${item.sponsored ? `data-sponsor-link="${h(item.name)}"` : ""}>${icon(isIOS ? "apple" : "pin")} ${isIOS ? "Apple Maps" : "Google Maps"}</a>
         <a class="btn btn-glass streetview-btn" href="${streetViewURL(item)}" target="_blank" rel="noopener" data-streetview="1">${icon("streetview")} Street View</a>
@@ -4572,7 +4648,7 @@ function selectItem(item, { zoomMeters } = {}) {
   aimStreetView(item);
   const region = regionAround(item, zoomMeters || 700);
   cancelRoute();
-  if (nearCampus()) requestRoute(item);
+  if (nearCampus() || state.linkStart?.item === item) requestRoute(item);
   else requestAnimationFrame(() => state.map?.setRegion(region, sheetPadding()));
   aimMapsAtParking(item);
 }
@@ -5223,12 +5299,15 @@ function onClick(event) {
     case "close-selection": closeSelection(); break;
     case "preview-route": previewRoute(); break;
     case "share-place": sharePlace(); break;
+    case "from-change": openFromPicker(target); break;
+    case "from-pick": pickFrom(target); break;
     case "walk-from-parking": {
       const plan = state.parkingPlan;
       if (!plan || state.selected !== plan.item) break;
       state.linkStart = { lat: plan.lot.lat, lng: plan.lot.lng, name: plan.lot.name, item: plan.item };
       trackEvent("walk-from-parking", state.campus.name, plan.lot.name);
       setTravelMode("walk");
+      refreshFromRow(plan.item);
       requestRoute(plan.item);
       break;
     }
