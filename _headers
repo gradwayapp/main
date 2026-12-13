@@ -4,6 +4,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Content-Security-Policy: frame-ancestors 'none'
   X-Frame-Options: DENY
+  # No geolocation entry: same-site is already the default, and Safari refused location with geolocation=(self) listed.
   Permissions-Policy: camera=(), microphone=(), payment=()
   X-Robots-Tag: noai, noimageai
 
