@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="js/move.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dr. Gladys West · GradWay</title>
+  <meta name="description" content="GradWay's tribute to Dr. Gladys West (1930–2026), the mathematician whose model of the Earth's shape helped make GPS possible.">
+  <meta name="theme-color" content="#0d1322">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+  <style>
+    :root {
+      --bg: #0d1322; --bg2: #141b2e; --fg: #f3eee4; --muted: #b9b3a7; --line: rgba(243, 238, 228, 0.14);
+      --gold: #e4b463; --gold-ink: #e4b463; --card: rgba(255, 255, 255, 0.04);
+      color-scheme: dark;
+    }
+    @media (prefers-color-scheme: light) {
+      :root { --bg: #f7f3ea; --bg2: #efe8da; --fg: #1b2238; --muted: #5d5a55; --line: rgba(27, 34, 56, 0.14); --gold: #c98a2c; --gold-ink: #8a5d10; --card: rgba(27, 34, 56, 0.04); color-scheme: light; }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.65 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+    a { color: var(--gold-ink); }
+    .wrap { max-width: 760px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 64px max(20px, env(safe-area-inset-left)); }
+    .back { display: inline-block; margin-bottom: 28px; color: var(--muted); text-decoration: none; font-size: 15px; }
+    .back:hover { color: var(--fg); }
+    .eyebrow { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-ink); }
+    h1 { margin: 8px 0 4px; font: 800 clamp(40px, 9vw, 64px)/1.02 Fraunces, Georgia, serif; letter-spacing: -0.01em; text-wrap: balance; }
+    .years { margin: 0 0 18px; font: 600 20px Fraunces, Georgia, serif; color: var(--muted); }
+    .lead { font-size: 20px; line-height: 1.55; margin: 0 0 8px; text-wrap: pretty; }
+    figure.earth { margin: 28px 0 8px; }
+    figure.earth svg { width: 100%; height: auto; display: block; }
+    figure.earth figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+    h2 { margin: 48px 0 12px; font: 700 28px/1.2 Fraunces, Georgia, serif; text-wrap: balance; }
+    p { margin: 0 0 16px; text-wrap: pretty; }
+    .timeline { list-style: none; margin: 18px 0 0; padding: 0; border-left: 2px solid var(--line); }
+    .timeline li { position: relative; padding: 0 0 20px 24px; }
+    .timeline li::before { content: ""; position: absolute; left: -7px; top: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--gold); }
+    .timeline li.key::before { background: var(--gold); }
+    .timeline b { display: block; font: 700 15px "IBM Plex Sans", sans-serif; letter-spacing: 0.04em; color: var(--gold-ink); }
+    .quote { margin: 32px 0; padding: 22px 24px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+    .quote p { margin: 0; font: 600 24px/1.35 Fraunces, Georgia, serif; }
+    .quote span { display: block; margin-top: 10px; font-size: 14px; color: var(--muted); }
+    .note { margin: 40px 0 0; padding: 24px; border-radius: 16px; background: var(--bg2); border: 1px solid var(--line); }
+    .note h2 { margin-top: 0; }
+    .note .sign { margin: 0; font-weight: 600; }
+    .sources { font-size: 15px; color: var(--muted); }
+    .sources ul { padding-left: 1.2em; margin: 8px 0 0; }
+    footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="./">← Back to GradWay</a>
+  <p class="eyebrow">In honor of</p>
+  <h1>Dr. Gladys West</h1>
+  <p class="years">1930 – 2026 · Mathematician · A hidden figure of GPS</p>
+
+  <p class="lead">Every walking route, parking pin and "you are here" dot in GradWay depends on GPS. And GPS depends on knowing the true shape of the Earth. For decades, Dr. Gladys West did that math.</p>
+
+  <figure class="earth" aria-labelledby="earth-cap">
+    <svg viewBox="0 0 720 300" role="img" aria-label="The Earth drawn slightly lumpy, with satellites in orbit and a dotted route ending at a pin">
+      <defs>
+        <radialGradient id="g" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#2b5a8a"/><stop offset="1" stop-color="#10243f"/></radialGradient>
+      </defs>
+      <ellipse cx="360" cy="160" rx="260" ry="118" fill="none" stroke="#e4b463" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+      <path d="M360 72 C 420 70 470 96 476 140 C 484 196 440 242 372 246 C 300 250 246 214 244 160 C 242 108 296 74 360 72 Z" fill="url(#g)"/>
+      <path d="M360 72 C 420 70 470 96 476 140 C 484 196 440 242 372 246 C 300 250 246 214 244 160 C 242 108 296 74 360 72 Z" fill="none" stroke="#e4b463" stroke-width="2"/>
+      <circle cx="360" cy="160" r="88" fill="none" stroke="#f3eee4" stroke-opacity="0.35" stroke-dasharray="4 6"/>
+      <path d="M300 186 Q 340 150 392 166 T 430 132" fill="none" stroke="#e4b463" stroke-width="3" stroke-dasharray="0 9" stroke-linecap="round"/>
+      <circle cx="430" cy="132" r="7" fill="none" stroke="#e4b463" stroke-width="3"/><circle cx="430" cy="132" r="2.5" fill="#e4b463"/>
+      <g fill="#f3eee4"><rect x="114" y="150" width="14" height="10" rx="2"/><rect x="100" y="153" width="12" height="4"/><rect x="130" y="153" width="12" height="4"/></g>
+      <g fill="#f3eee4"><rect x="576" y="110" width="14" height="10" rx="2"/><rect x="562" y="113" width="12" height="4"/><rect x="592" y="113" width="12" height="4"/></g>
+      <g fill="#f3eee4"><rect x="420" y="38" width="14" height="10" rx="2"/><rect x="406" y="41" width="12" height="4"/><rect x="436" y="41" width="12" height="4"/></g>
+    </svg>
+    <figcaption id="earth-cap">The Earth isn't a perfect sphere (dashed circle). It's a slightly lumpy shape called a geoid (gold outline, exaggerated here). GPS satellites only know where you are when that shape is modeled precisely.</figcaption>
+  </figure>
+
+  <h2>Her work</h2>
+  <p>Gravity, tides and the planet's spin pull the Earth out of round. Dr. West wrote the programs and led the calculations that modeled those forces in fine detail, using data from early ocean-measuring satellites and some of the most powerful computers of the time. Her model of the Earth's shape, the geoid, became a foundation for the satellite orbits GPS would later use. The U.S. Space Force has said the accuracy of GPS would not have been possible without it.</p>
+  <p>Most of her work was classified, and for most of her life even her family didn't know what she had built. Recognition came late, when she was 87.</p>
+
+  <h2>Her life</h2>
+  <ol class="timeline">
+    <li><b>1930</b>Born Gladys Mae Brown on October 27 in Sutherland, Virginia. She grows up on her family's farm in Dinwiddie County, in the Jim Crow South.</li>
+    <li><b>1948</b>Graduates first in her class from a segregated high school and wins a scholarship.</li>
+    <li class="key"><b>1952 – 1955</b>Earns a bachelor's and then a master's degree in mathematics at Virginia State College, an HBCU, now Virginia State University. Teaches math and science in Virginia's segregated schools.</li>
+    <li class="key"><b>1956</b>Joins the Naval Proving Ground in Dahlgren, Virginia, as a mathematician and programmer. She is one of only four Black employees there. She meets mathematician Ira West, whom she marries in 1957.</li>
+    <li><b>Early 1960s</b>Works on an award-winning study showing the regularity of Pluto's motion relative to Neptune.</li>
+    <li class="key"><b>1970s – 1980s</b>Leads work for the Seasat ocean satellite, and leads a small team computing a precise model of the Earth's shape on the IBM Stretch. In 1986 she writes the data-processing specifications for the Geosat satellite's radar altimeter.</li>
+    <li><b>1998</b>Retires after 42 years at Dahlgren.</li>
+    <li><b>2000</b>Earns a PhD in public administration from Virginia Tech, finishing it after a stroke.</li>
+    <li class="key"><b>2017 – 2018</b>Sorority sisters in Alpha Kappa Alpha read a short biography she wrote for a reunion, and the world finally learns her story. In 2018 she is inducted into the Space and Missile Pioneers Hall of Fame.</li>
+    <li><b>2020 – 2025</b>Publishes her memoir, <i>It Began with a Dream</i>. Becomes the first woman to receive the Royal Academy of Engineering's Prince Philip Medal (2021), and is honored by the IEEE (2024) and the GIS Hall of Fame (2025).</li>
+    <li><b>2026</b>Dies on January 17, at 95.</li>
+  </ol>
+
+  <div class="quote">
+    <p>"I'm pretty satisfied that I used myself up."</p>
+    <span>Dr. Gladys West, reflecting on her career (NPR)</span>
+  </div>
+
+  <h2>Why she matters to GradWay</h2>
+  <p>GradWay was born at Mississippi State and serves many HBCUs, the same kind of school that set Dr. West on her path. A farm girl from Dinwiddie County who loved geometry helped give the whole world a way to find where it is. Every student who opens GradWay to find a classroom is standing on her math.</p>
+  <p>She was a hidden figure for too long. We don't want her to be forgotten.</p>
+
+  <div class="note">
+    <h2>From one Black founder to another</h2>
+    <p>Dr. West didn't call herself a founder, but she built something the whole world runs on. GradWay helps students find their way because she helped the world find its own. Thank you, Dr. West.</p>
+    <p class="sign">Terence Williams, founder of GradWay</p>
+  </div>
+
+  <div class="sources">
+    <h2>Learn more</h2>
+    <ul>
+      <li><a href="https://www.npr.org/2026/01/23/nx-s1-5685027/gladys-west-gps-mathematician" target="_blank" rel="noopener">Gladys West, GPS pioneer and mathematician, dies at 95</a> (NPR)</li>
+      <li><a href="https://mathshistory.st-andrews.ac.uk/Biographies/West_Gladys/" target="_blank" rel="noopener">Gladys Mae Brown West</a> (MacTutor History of Mathematics, University of St Andrews)</li>
+      <li><a href="https://ncwit.org/?p=6817" target="_blank" rel="noopener">Gladys West, 2021 Pioneer in Tech Award</a> (NCWIT)</li>
+      <li>Her memoir: <i>It Began with a Dream</i>, by Dr. Gladys B. West (2020)</li>
+    </ul>
+  </div>
+
+  <footer>© 2026 Oakland Software Co. · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></footer>
+</main>
+</body>
+</html>

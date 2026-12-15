@@ -1997,6 +1997,7 @@ function footer() {
   return `<footer class="footer">
     <p>${legal}</p>
     <p>© ${new Date().getFullYear()} Oakland Software Co. All rights reserved. GradWay is a trademark of Oakland Software Co. · Not affiliated with any university.</p>
+    <p class="footer-tribute">In honor of <a href="gladys-west.html">Dr. Gladys West</a> (1930–2026), the mathematician whose model of the Earth helped make GPS, and every route in GradWay, possible.</p>
     <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · Imagery: USGS · Weather: National Weather Service</p>
     ${config.universityURL ? `<p><a href="${h(config.universityURL)}">GradWay University: learn the app</a></p>` : ""}
     ${config.partnersURL ? `<p><a href="${h(config.partnersURL)}${state.campus ? `?campus=${encodeURIComponent(state.campus.slug)}` : ""}">Partner with GradWay</a></p>` : ""}

@@ -2738,3 +2738,7 @@ html[data-theme="light"] .move-error { color: #b3261e; }
 .welcome-move { margin: 4px 0 0; }
 .welcome-move a { display: inline-flex; align-items: center; gap: 8px; color: inherit; opacity: 0.9; }
 .welcome-move .icon { width: 18px; height: 18px; }
+
+/* Footer tribute to Dr. Gladys West (gladys-west.html) */
+.footer-tribute a { color: var(--gold); font-weight: 600; }
+html[data-theme="light"] .footer-tribute a { color: var(--gold-deep); }
