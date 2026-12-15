@@ -2680,17 +2680,22 @@ html[data-theme="light"] .future-card:hover { background: #fff; }
 :root[data-theme="light"] .greet-error, .theme-light .greet-error { color: #b3261e; }
 :root[data-theme="light"] .greet-form input[aria-invalid="true"] { border-color: #b3261e; }
 
-/* Change campus: stands apart from the Student Help rows with a gold outline */
+/* Change campus: stands apart from the Student Help rows with a gold outline.
+   Plain rgba() first for older Safari (before iOS 16.2), which skips color-mix(). */
 .change-campus [data-change-campus] {
+  border: 1.5px solid rgba(228, 180, 99, 0.75);
   border: 1.5px solid color-mix(in srgb, var(--gold) 75%, transparent);
-  background: color-mix(in srgb, var(--gold) 9%, var(--surface, transparent));
+  background-color: rgba(228, 180, 99, 0.09);
+  background-color: color-mix(in srgb, var(--gold) 9%, var(--surface, transparent));
+  box-shadow: 0 0 0 4px rgba(228, 180, 99, 0.10);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 10%, transparent);
 }
 .change-campus [data-change-campus]:hover, .change-campus [data-change-campus]:focus-visible { border-color: var(--gold); }
-.change-campus [data-change-campus]-icon { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); }
-.change-campus [data-change-campus]-title { color: var(--gold); }
-.change-campus [data-change-campus]-chevron { color: var(--gold); }
-html[data-theme="light"] .change-campus [data-change-campus]-title { color: var(--gold-deep); }
+.change-campus [data-change-campus] .row-icon { background: rgba(228, 180, 99, 0.18); background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); }
+.change-campus [data-change-campus] .row-title, .change-campus [data-change-campus] .row-chevron { color: var(--gold); }
+html[data-theme="light"] .change-campus [data-change-campus] { border-color: rgba(168, 115, 26, 0.75); border-color: color-mix(in srgb, var(--gold) 75%, transparent); background-color: rgba(168, 115, 26, 0.07); background-color: color-mix(in srgb, var(--gold) 7%, var(--surface, transparent)); box-shadow: none; }
+html[data-theme="light"] .change-campus [data-change-campus] .row-icon { background: rgba(168, 115, 26, 0.14); background: color-mix(in srgb, var(--gold) 14%, transparent); }
+html[data-theme="light"] .change-campus [data-change-campus] .row-title { color: var(--gold-deep); }
 
 .change-campus { display: flex; flex-direction: column; gap: 12px; }
 
