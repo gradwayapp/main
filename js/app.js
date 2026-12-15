@@ -39,6 +39,7 @@ import { qrSVG, qrPNG, qrCardPNG, stickerPNG } from "./qr.js";
 import { warmParking, parkingNow, peakNow, garageFor, isParkingPlace } from "./parking.js";
 import { lotStatus, teamLots, COMMON_PERMITS, VISITOR } from "./permits.js";
 import { shuttleSystemFor, shuttleVehicles, reportedAgo } from "./shuttles.js";
+import { renderMove, leaveMove } from "./transfer.js";
 import { setupRewards, warmRewards, rewardsNow, rewardsCard, renderRewards, refreshMe, tripStarted, tripArrived, signedIn as rewardsSignedIn } from "./rewards.js";
 
 const config = window.GRADWAY_CONFIG;
@@ -460,7 +461,7 @@ function render() {
     return;
   }
 
-  if (!state.campus && !["campuses", "welcome", "confirm"].includes(route.name)) {
+  if (!state.campus && !["campuses", "welcome", "confirm", "move"].includes(route.name)) {
     history.replaceState(null, "", "#/welcome");
     return render();
   }
@@ -473,7 +474,7 @@ function render() {
   // On the dashboard our pull to refresh takes over from the browser's own (Android), so there's one.
   document.documentElement.classList.toggle("own-pull-refresh", route.name === "dashboard");
   // WCAG 2.4.2: the tab title names the screen, so a screen reader (and the tab bar) says where you are.
-  const screenTitles = { map: "Map", buildings: "Buildings", schedule: "My classes", import: "Import classes", tours: "Your tours", tour: "Tour", parking: (state.campus && parkingNow(state.campus.name)?.title) || "Visitor & hourly parking", rewards: "Rewards", visit: "Plan your visit", day: "A day as a student", feed: "Campus feed", campuses: "Choose your campus", welcome: "Welcome", confirm: "Your campus" };
+  const screenTitles = { map: "Map", buildings: "Buildings", schedule: "My classes", import: "Import classes", tours: "Your tours", tour: "Tour", parking: (state.campus && parkingNow(state.campus.name)?.title) || "Visitor & hourly parking", rewards: "Rewards", visit: "Plan your visit", day: "A day as a student", feed: "Campus feed", campuses: "Choose your campus", welcome: "Welcome", confirm: "Your campus", move: "Move to another device" };
   document.title = [screenTitles[route.name], state.campus?.name, "GradWay"].filter(Boolean).join(" · ");
   const showsMap = route.name === "map" || (desktop.matches && state.campus && route.name !== "confirm");
   mapPane.hidden = !showsMap;
@@ -486,10 +487,12 @@ function render() {
   // beside the map on a wide screen, and one tap back on a phone.
   const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, feed: renderFeed, tour: () => renderTour(route.name === "tour" ? route.arg : parseRoute(state.leftHash || "").arg), parking: renderParking,
     visit: () => renderVisitRoute(route.params), day: () => dayPage(futureCtx()),
+    move: () => renderMove({ view, footer, track: trackEvent, endpoint: config.insightsEndpoint, code: route.arg, isCurrent: () => state.renderedLeft === "move" }),
     rewards: () => renderRewards({ view, campus: state.campus, footer, track: trackEvent, isCurrent: () => state.renderedLeft === "rewards" && state.campus?.name === store.campusName }) };
   trackPage(route.name === "confirm" ? state.campuses.find(c => c.slug === route.arg) : state.campus,
     route.name === "map" ? (route.params.get("cat") ? `map/${route.params.get("cat")}` : route.params.get("q") ? "map/search" : "map") : route.name);
   const cameFrom = state.lastRouteName;
+  if (cameFrom === "move" && route.name !== "move") leaveMove(); // the camera and the waiting stop
   if (cameFrom && cameFrom !== "map" && route.name === "map") saveScroll(cameFrom);
   if (route.name !== "map" && renderers[route.name]) { state.leftRoute = route.name; state.leftHash = location.hash || "#/"; }
   const leftRoute = route.name === "map" ? (desktop.matches ? (state.leftRoute || "dashboard") : null) : route.name;
@@ -1261,6 +1264,7 @@ function renderDashboard() {
 
     <section class="section change-campus" aria-label="Campus">
       <div class="rows"><a class="row row-only" href="#/campuses" data-change-campus><span class="row-icon">${icon("swap")}</span><span class="row-text"><span class="row-title">Change campus</span><span class="row-sub">You're on ${h(campus.name)}. Switch to another school anytime.</span></span>${icon("chevronRight", "row-chevron")}</a></div>
+      <div class="rows"><a class="row row-only" href="#/move" data-move-row><span class="row-icon">${icon("devices")}</span><span class="row-text"><span class="row-title">Move to another device</span><span class="row-sub">Copy your GradWay to your phone or laptop with a QR code</span></span>${icon("chevronRight", "row-chevron")}</a></div>
     </section>
 
     ${section("Follow", socials.length && !config.feedsURL ? `<div class="chips wrap">${socials.map(([title, iconName, url]) => `<a class="chip" href="${h(url)}" target="_blank" rel="noopener">${icon(iconName)}Follow on ${title}</a>`).join("")}</div>` : "")}
@@ -2671,6 +2675,7 @@ function renderWelcome() {
           <a class="btn btn-gold btn-big" href="#/campuses">${icon("search")} Find my campus</a>
           ${config.showAppStore ? `<a class="btn btn-glass btn-big" href="${h(config.appStoreURL)}" target="_blank" rel="noopener">${icon("apple")} iPhone app</a>` : ""}
         </div>
+        <p class="welcome-move"><a href="#/move">${icon("devices")} Already use GradWay on another device? Move it here</a></p>
         <div class="stats welcome-stats">
           <div><span class="stat">${campusCount > 15 ? campusCount : "15+"}</span><span class="muted small">campuses</span></div>
           <div><span class="stat">1.3M+</span><span class="muted small">routes walked</span></div>

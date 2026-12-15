@@ -13,6 +13,8 @@
 //   GET  /shuttles/routes?passio=uga     the routes' names and colors (from the campus's GTFS file), kept a day
 //   /places/...               missing places: approved campus picks (public), student suggestions, the staff report ("*" key)
 //   /push/...                 leave-by notifications that arrive when GradWay is closed (Web Push; sent by the cron trigger)
+//   PUT/GET /move/:id         "Move my GradWay": a locked (end-to-end encrypted) copy of one device's GradWay, held up to
+//                             10 minutes for one pickup by the student's other device. The key never reaches this Worker.
 //   /rewards/...              GradWay Rewards: school-email sign-in, the points ledger, trip checks, redeeming at the bookstore
 //                             (tables in rewards.sql; see "GradWay Rewards" below and in README.md)
 // Keys live in the KEYS secret as JSON: {"Mississippi State University": "long-random-key", "*": "admin-key"}.
@@ -39,6 +41,7 @@ export default {
       if (cal && cal[2] && request.method === "GET") return await serveCalendar(cal[1], env, cors);
       if (cal && !cal[2] && request.method === "PUT") return await updateCalendar(cal[1], request, env, cors);
       if (cal && !cal[2] && request.method === "DELETE") return await deleteCalendar(cal[1], request, env, cors);
+      if (url.pathname.startsWith("/move/")) return await moveData(request, env, url, cors);
       if (url.pathname.startsWith("/rewards/")) return await rewards(request, env, url, cors);
       if (url.pathname.startsWith("/places/")) return await places(request, env, url, cors);
       if (url.pathname.startsWith("/push/") || url.pathname === "/push") return await push(request, env, url, cors);
@@ -1680,5 +1683,61 @@ async function push(request, env, url, cors) {
     if (status === 404 || status === 410) { await env.DB.prepare("DELETE FROM push_subs WHERE id = ?1").bind(row.id).run(); return json({ error: "This browser stopped accepting notifications." }, 410, cors); }
     return json({ ok: status >= 200 && status < 300, status }, 200, cors);
   }
+  return json({ error: "Not found." }, 404, cors);
+}
+
+
+// MARK: - Move my GradWay
+// One device locks its GradWay (AES-GCM, key from the code on screen, which never comes here) and leaves it here;
+// the other device, holding the same code, picks it up once. Rows are deleted on pickup's expiry: nothing stays.
+//   PUT /move/:id  {wait:true}         the receiving device shows the code and waits (marks the slot as taken)
+//   PUT /move/:id  {iv, data}          the sending device leaves the locked copy
+//   GET /move/:id?peek=1               state only: none | waiting | ready | picked (polling; doesn't count against limits)
+//   GET /move/:id                      the locked copy, once; after that the row only says "picked"
+const MOVE_TTL_MS = 10 * 60 * 1000;
+const MOVE_MAX_BYTES = 400_000;
+let moveTableReady = false;
+
+async function moveData(request, env, url, cors) {
+  const m = /^\/move\/([a-f0-9]{64})$/.exec(url.pathname);
+  if (!m) return json({ error: "Not found." }, 404, cors);
+  const id = m[1], now = Date.now();
+  if (!moveTableReady) {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS moves (id TEXT PRIMARY KEY, state TEXT NOT NULL, iv TEXT, data TEXT, created INTEGER NOT NULL)").run();
+    moveTableReady = true;
+  }
+  await env.DB.prepare("DELETE FROM moves WHERE created < ?1").bind(now - MOVE_TTL_MS).run();
+  const row = await env.DB.prepare("SELECT state, iv, data FROM moves WHERE id = ?1").bind(id).first();
+
+  if (request.method === "GET") {
+    if (url.searchParams.get("peek")) return json({ state: row?.state || "none" }, 200, cors);
+    if (!(await underLimit(request, env, "move-get", 60))) return json({ error: "Too many tries today. Try again tomorrow." }, 429, cors);
+    if (!row) return json({ state: "none" }, 404, cors);
+    if (row.state !== "ready") return json({ state: row.state }, 200, cors);
+    // Hand it over once, and forget the contents straight away.
+    const taken = await env.DB.prepare("UPDATE moves SET state = 'picked', iv = NULL, data = NULL WHERE id = ?1 AND state = 'ready'").bind(id).run();
+    if (!taken.meta?.changes) return json({ state: "picked" }, 200, cors);
+    return json({ state: "ready", iv: row.iv, data: row.data }, 200, cors);
+  }
+
+  if (request.method === "PUT") {
+    if (!(await underLimit(request, env, "move-put", 40))) return json({ error: "Too many tries today. Try again tomorrow." }, 429, cors);
+    const text = await request.text();
+    if (text.length > MOVE_MAX_BYTES) return json({ error: "That's more than GradWay can move at once." }, 413, cors);
+    let body; try { body = JSON.parse(text); } catch { return json({ error: "That isn't something GradWay can move." }, 400, cors); }
+    if (body?.wait === true) {
+      if (row) return json({ error: "That code is already in use. Start again for a new code." }, 409, cors);
+      await env.DB.prepare("INSERT INTO moves (id, state, created) VALUES (?1, 'waiting', ?2)").bind(id, now).run();
+      return json({ state: "waiting" }, 200, cors);
+    }
+    const iv = typeof body?.iv === "string" && /^[A-Za-z0-9+/=]{12,40}$/.test(body.iv) ? body.iv : null;
+    const data = typeof body?.data === "string" && /^[A-Za-z0-9+/=]+$/.test(body.data) ? body.data : null;
+    if (!iv || !data) return json({ error: "That isn't something GradWay can move." }, 400, cors);
+    if (row && row.state !== "waiting") return json({ error: "The other device is sending too. On one of them, choose Get my GradWay instead." }, 409, cors);
+    if (row) await env.DB.prepare("UPDATE moves SET state = 'ready', iv = ?2, data = ?3 WHERE id = ?1 AND state = 'waiting'").bind(id, iv, data).run();
+    else await env.DB.prepare("INSERT INTO moves (id, state, iv, data, created) VALUES (?1, 'ready', ?2, ?3, ?4)").bind(id, iv, data, now).run();
+    return json({ state: "ready" }, 200, cors);
+  }
+
   return json({ error: "Not found." }, 404, cors);
 }
