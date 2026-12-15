@@ -1640,7 +1640,7 @@ function remindersCard() {
     ${on ? `<button class="link-btn muted small" data-action="test-notify">Send a test notification</button>` : ""}
     <p class="muted small" id="rem-note">${permission === "denied" ? "Notifications are blocked for this site in your browser settings. The calendar reminders still work." :
       on && store.pushReminders ? "Notifications arrive at each leave-by time, even when GradWay is closed. Only your class list is sent, with no name or email."
-      : !canPush() && isIOS && feedBase() ? "On iPhone and iPad, add GradWay to your Home Screen first (Share › Add to Home Screen), then turn this on there, so notifications arrive even when GradWay is closed."
+      : !canPush() && isIOS && feedBase() ? iosPushNote()
       : canPush() ? "Notifications arrive at each leave-by time, even when GradWay is closed. You can also add your classes to your calendar."
       : "Notifications come while GradWay is open or installed on your home screen. For reminders that always arrive, add them to your calendar: each class gets an alarm at its leave-by time."}</p>
   </section>`;
@@ -1797,6 +1797,22 @@ addEventListener("gradway:change", event => { if (["classes", "reminders"].inclu
 // MARK: - Leave-by notifications from GradWay's server (Web Push, sent by the Worker's cron trigger)
 // They arrive even when GradWay is closed. Only the class list goes to the server (as for the calendar feed),
 // with the browser's push address. Needs the Worker's VAPID_KEY; without it, the open-app reminders above still work.
+
+/**
+ * Why an iPhone or iPad can't get leave-by notifications yet, and the one thing to do about it.
+ * Apple allows web notifications only in a GradWay added to the Home Screen and opened from its icon, on iOS 16.4 or later.
+ */
+function iosPushNote() {
+  const installed = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  const ua = navigator.userAgent;
+  const otherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|Ddg\/|GSA\//.test(ua);
+  const version = /OS (\d+)_(\d+)/.exec(ua);
+  const tooOld = version && (+version[1] < 16 || (+version[1] === 16 && +version[2] < 4));
+  if (tooOld) return `Leave-by notifications need iOS 16.4 or later, and this ${/iPad/.test(ua) ? "iPad" : "iPhone"} has iOS ${version[1]}.${version[2]}. Update in Settings › General › Software Update, or add your classes to your calendar for alarms that always arrive.`;
+  if (installed) return "Notifications aren't turned on for GradWay on this device. Delete the GradWay icon, then in Safari open campus.gradwayapp.com, tap Share › Add to Home Screen, keep “Open as Web App” on, and open GradWay from the new icon.";
+  if (otherBrowser) return "On iPhone and iPad, notifications work only in Safari's Home Screen apps. Open campus.gradwayapp.com in Safari, tap Share › Add to Home Screen (keep “Open as Web App” on), then open GradWay from that icon and turn this on there.";
+  return "On iPhone and iPad, add GradWay to your Home Screen first (Share › Add to Home Screen, with “Open as Web App” on), then open it from that icon and turn this on there, so notifications arrive even when GradWay is closed.";
+}
 
 const canPush = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && Boolean(feedBase());
 const keyBytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
