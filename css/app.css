@@ -2679,3 +2679,15 @@ html[data-theme="light"] .future-card:hover { background: #fff; }
 .greet-form input[aria-invalid="true"] { border-color: #ff9aa6; }
 :root[data-theme="light"] .greet-error, .theme-light .greet-error { color: #b3261e; }
 :root[data-theme="light"] .greet-form input[aria-invalid="true"] { border-color: #b3261e; }
+
+/* Change campus: stands apart from the Student Help rows with a gold outline */
+.change-campus .row {
+  border: 1.5px solid color-mix(in srgb, var(--gold) 75%, transparent);
+  background: color-mix(in srgb, var(--gold) 9%, var(--surface, transparent));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 10%, transparent);
+}
+.change-campus .row:hover, .change-campus .row:focus-visible { border-color: var(--gold); }
+.change-campus .row-icon { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); }
+.change-campus .row-title { color: var(--gold); }
+.change-campus .row-chevron { color: var(--gold); }
+html[data-theme="light"] .change-campus .row-title { color: var(--gold-deep); }
