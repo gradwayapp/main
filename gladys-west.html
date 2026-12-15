@@ -47,6 +47,10 @@
     .note .sign { margin: 0; font-weight: 600; }
     .sources { font-size: 15px; color: var(--muted); }
     .sources ul { padding-left: 1.2em; margin: 8px 0 0; }
+    .photo { margin: 28px 0 8px; }
+    .photo img { display: block; width: 100%; height: auto; border-radius: 16px; background: var(--bg2); }
+    .photo figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+    .photo figcaption small { display: block; font-size: 12px; opacity: 0.85; }
     footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
   </style>
 </head>
@@ -77,6 +81,11 @@
     <figcaption id="earth-cap">The Earth isn't a perfect sphere (dashed circle). It's a slightly lumpy shape called a geoid (gold outline, exaggerated here). GPS satellites only know where you are when that shape is modeled precisely.</figcaption>
   </figure>
 
+  <figure class="photo" data-photo hidden>
+    <img src="img/gladys-west-1.jpg" alt="Dr. Gladys West at her desk at the Naval Proving Ground in Dahlgren, Virginia" onload="this.closest('[data-photo]').hidden=false" onerror="this.closest('[data-photo]').remove()">
+    <figcaption>Dr. Gladys West at Dahlgren, where she worked for 42 years.<small>Photo: U.S. Navy</small></figcaption>
+  </figure>
+
   <h2>Her work</h2>
   <p>Gravity, tides and the planet's spin pull the Earth out of round. Dr. West wrote the programs and led the calculations that modeled those forces in fine detail, using data from early ocean-measuring satellites and some of the most powerful computers of the time. Her model of the Earth's shape, the geoid, became a foundation for the satellite orbits GPS would later use. The U.S. Space Force has said the accuracy of GPS would not have been possible without it.</p>
   <p>Most of her work was classified, and for most of her life even her family didn't know what she had built. Recognition came late, when she was 87.</p>
@@ -95,6 +104,11 @@
     <li><b>2020 – 2025</b>Publishes her memoir, <i>It Began with a Dream</i>. Becomes the first woman to receive the Royal Academy of Engineering's Prince Philip Medal (2021), and is honored by the IEEE (2024) and the GIS Hall of Fame (2025).</li>
     <li><b>2026</b>Dies on January 17, at 95.</li>
   </ol>
+
+  <figure class="photo" data-photo hidden>
+    <img src="img/gladys-west-2.jpg" alt="Dr. Gladys West reviewing satellite data with a colleague at Dahlgren in 1985" onload="this.closest('[data-photo]').hidden=false" onerror="this.closest('[data-photo]').remove()">
+    <figcaption>Reviewing satellite data at Dahlgren, 1985.<small>Photo: U.S. Navy</small></figcaption>
+  </figure>
 
   <div class="quote">
     <p>"I'm pretty satisfied that I used myself up."</p>
