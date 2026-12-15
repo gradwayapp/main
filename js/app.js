@@ -521,7 +521,11 @@ function queueHomeTips() {
     { target: ".next-card", when: () => isVisitor(), title: "Start with parking", body: "Tap here to find parking on the map. Pick a lot and GradWay gets you there, then walks you to where you're headed." },
     { target: 'button.pill[data-action="mode"]', title: "Student or visiting?", body: "Switch here anytime. Student mode adds your student portal, class schedule and leave-by reminders.", pad: 5 },
     { target: "a[data-change-campus]", title: "Visiting another school?", body: "Change campus here, at the bottom of your dashboard. GradWay works at dozens of universities across the South.", pad: 5 }
-  ], config.universityURL ? { done: { title: "You're all set", body: "Replay these tips anytime in GradWay University." } } : {});
+  ], {
+    ...(config.universityURL ? { done: { title: "You're all set", body: "Replay these tips anytime in GradWay University." } } : {}),
+    // The last tip sits at the bottom of the dashboard: take them back to the top when the tips close.
+    onEnd: () => (document.querySelector(".dash-hero") || document.querySelector("#view"))?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+  });
 }
 
 function queueMapTips() {

@@ -41,10 +41,11 @@ export function initTips({ blocked, onEvent } = {}) {
  * Queues a set of tips. steps: [{ target, title, body, eyebrow?, when? }]. Steps whose button isn't on screen are left out,
  * and so are steps whose when() is false at the moment the tips start (e.g. after the Student/Visiting question is answered).
  * done: { title, body } shows a short "all set" note after the last step.
+ * onEnd(how): runs when the tips close, how = "done" or "skip" (e.g. scroll back to where they started).
  */
-export function queueTips(id, steps, { done } = {}) {
+export function queueTips(id, steps, { done, onEnd } = {}) {
   if (tipSeen(id) || pending.has(id) || active?.id === id) return;
-  pending.set(id, { steps, done });
+  pending.set(id, { steps, done, onEnd });
   if (!timer) timer = setInterval(tick, 450);
 }
 
@@ -62,14 +63,14 @@ function tick() {
     const steps = set.steps.filter(s => (!s.when || s.when()) && visible(document.querySelector(s.target)));
     if (!visible(document.querySelector(set.steps[0].target)) || !steps.length) continue;
     pending.delete(id);
-    start(id, steps, set.done);
+    start(id, steps, set.done, set.onEnd);
     return;
   }
 }
 
 // MARK: - Showing a set
 
-function start(id, steps, done) {
+function start(id, steps, done, onEnd) {
   const layer = document.createElement("div");
   layer.className = "tips";
   layer.innerHTML = `
@@ -87,7 +88,7 @@ function start(id, steps, done) {
     </div>`;
   document.body.append(layer);
   document.body.classList.add("tips-open");
-  active = { id, steps, done, index: -1, layer, returnFocus: document.activeElement };
+  active = { id, steps, done, onEnd, index: -1, layer, returnFocus: document.activeElement };
 
   layer.addEventListener("click", event => {
     const action = event.target.closest("[data-tips]")?.dataset.tips;
@@ -161,7 +162,7 @@ function place() {
 }
 
 function finish(how) {
-  const { id, done, layer, returnFocus } = active;
+  const { id, done, onEnd, layer, returnFocus } = active;
   removeEventListener("resize", place);
   removeEventListener("scroll", place, true);
   if (how === "skip") { markSeen(id, ALL_OFF); pending.clear(); } else markSeen(id);
@@ -171,6 +172,7 @@ function finish(how) {
   document.body.classList.remove("tips-open");
   setTimeout(() => layer.remove(), reducedMotion.matches ? 0 : 220);
   if (returnFocus?.focus) returnFocus.focus({ preventScroll: true });
+  try { onEnd?.(how); } catch { /* a tip's follow-up never breaks the page */ }
   if (how === "done" && done) toast(done);
 }
 
