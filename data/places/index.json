@@ -1,134 +1,134 @@
 {
- "updated": "2026-12-09T00:46:51.531Z",
+ "updated": "2026-12-15T07:34:39.759Z",
  "campuses": {
   "texas-southern-university": {
    "name": "Texas Southern University",
-   "built": "2026-12-09T00:31:08.007Z",
+   "built": "2026-12-15T05:23:48.292Z",
    "places": 36
   },
   "mississippi-state-university": {
    "name": "Mississippi State University",
-   "built": "2026-12-08T22:18:37.664Z",
+   "built": "2026-12-15T05:26:42.982Z",
    "places": 174
   },
   "university-of-alabama": {
    "name": "University of Alabama",
-   "built": "2026-12-08T22:21:59.194Z",
-   "places": 526
+   "built": "2026-12-15T05:30:09.212Z",
+   "places": 525
   },
   "the-university-of-arizona": {
    "name": "The University of Arizona",
-   "built": "2026-12-08T22:25:50.598Z",
+   "built": "2026-12-15T05:34:02.466Z",
    "places": 367
   },
   "arkansas-state-university": {
    "name": "Arkansas State University",
-   "built": "2026-12-08T22:29:37.312Z",
+   "built": "2026-12-15T05:36:44.587Z",
    "places": 299
   },
   "alabama-a-and-m-university": {
    "name": "Alabama A&M University",
-   "built": "2026-12-08T22:31:43.696Z",
-   "places": 59
+   "built": "2026-12-15T05:41:09.130Z",
+   "places": 58
   },
   "university-of-mississippi": {
    "name": "University of Mississippi",
-   "built": "2026-12-08T22:36:07.411Z",
-   "places": 182
+   "built": "2026-12-15T05:44:24.107Z",
+   "places": 183
   },
   "university-of-southern-mississippi": {
    "name": "University of Southern Mississippi",
-   "built": "2026-12-08T22:39:22.974Z",
+   "built": "2026-12-15T05:48:00.458Z",
    "places": 211
   },
   "alcorn-state-university": {
    "name": "Alcorn State University",
-   "built": "2026-12-08T22:44:41.178Z",
+   "built": "2026-12-15T05:50:45.399Z",
    "places": 35
   },
   "auburn-university": {
    "name": "Auburn University",
-   "built": "2026-12-09T00:43:32.987Z",
+   "built": "2026-12-15T05:55:08.155Z",
    "places": 649
   },
   "jackson-state-university": {
    "name": "Jackson State University",
-   "built": "2026-12-08T22:50:35.725Z",
+   "built": "2026-12-15T05:58:14.760Z",
    "places": 57
   },
   "university-of-memphis": {
    "name": "University of Memphis",
-   "built": "2026-12-08T22:54:17.154Z",
+   "built": "2026-12-15T06:02:18.381Z",
    "places": 45
   },
   "louisiana-state-university": {
    "name": "Louisiana State University",
-   "built": "2026-12-08T22:58:56.346Z",
+   "built": "2026-12-15T06:05:44.596Z",
    "places": 269
   },
   "university-of-georgia": {
    "name": "University of Georgia",
-   "built": "2026-12-08T23:02:52.080Z",
-   "places": 779
+   "built": "2026-12-15T06:08:22.874Z",
+   "places": 781
   },
   "university-of-arkansas": {
    "name": "University of Arkansas",
-   "built": "2026-12-08T23:07:01.484Z",
+   "built": "2026-12-15T06:10:41.094Z",
    "places": 9
   },
   "the-university-of-chicago": {
    "name": "The University of Chicago",
-   "built": "2026-12-08T23:10:53.461Z",
+   "built": "2026-12-15T06:14:19.088Z",
    "places": 192
   },
   "howard-university": {
    "name": "Howard University",
-   "built": "2026-12-08T23:14:44.579Z",
+   "built": "2026-12-15T06:18:27.989Z",
    "places": 124
   },
   "university-of-missouri": {
    "name": "University of Missouri",
-   "built": "2026-12-08T23:18:21.899Z",
+   "built": "2026-12-15T06:20:55.041Z",
    "places": 276
   },
   "washington-university-in-st-louis": {
    "name": "Washington University in St. Louis",
-   "built": "2026-12-08T23:23:50.890Z",
+   "built": "2026-12-15T06:24:10.782Z",
    "places": 595
   },
   "hampton-university": {
    "name": "Hampton University",
-   "built": "2026-12-08T23:27:13.455Z",
+   "built": "2026-12-15T06:27:11.779Z",
    "places": 81
   },
   "university-of-north-texas": {
    "name": "University of North Texas",
-   "built": "2026-12-08T23:30:04.349Z",
-   "places": 344
+   "built": "2026-12-15T06:30:20.301Z",
+   "places": 350
   },
   "southern-illinois-university-edwardsville": {
    "name": "Southern Illinois University Edwardsville",
-   "built": "2026-12-08T23:33:40.089Z",
+   "built": "2026-12-15T06:33:13.389Z",
    "places": 135
   },
   "lindenwood-university": {
    "name": "Lindenwood University",
-   "built": "2026-12-09T00:46:51.530Z",
+   "built": "2026-12-15T06:37:16.238Z",
    "places": 67
   },
   "mississippi-university-for-women": {
    "name": "Mississippi University for Women",
-   "built": "2026-12-08T23:40:43.737Z",
+   "built": "2026-12-15T06:40:50.385Z",
    "places": 19
   },
   "northwest-mississippi-community-college": {
    "name": "Northwest Mississippi Community College",
-   "built": "2026-12-08T23:43:40.812Z",
+   "built": "2026-12-15T06:43:56.738Z",
    "places": 49
   },
   "hinds-community-college": {
    "name": "Hinds Community College",
-   "built": "2026-12-08T23:47:44.900Z",
+   "built": "2026-12-15T06:48:39.180Z",
    "places": 36
   },
   "tougaloo-college": {
@@ -138,18 +138,68 @@
   },
   "tuskegee-university": {
    "name": "Tuskegee University",
-   "built": "2026-12-08T23:54:12.355Z",
+   "built": "2026-12-15T06:54:18.877Z",
    "places": 54
   },
   "florida-a-and-m-university": {
    "name": "Florida A&M University",
-   "built": "2026-12-08T23:59:17.473Z",
+   "built": "2026-12-15T06:58:03.453Z",
    "places": 99
   },
   "texas-woman-s-university": {
    "name": "Texas Woman's University",
-   "built": "2026-12-09T00:01:01.607Z",
+   "built": "2026-12-15T07:01:36.278Z",
    "places": 176
+  },
+  "clark-atlanta-university": {
+   "name": "Clark Atlanta University",
+   "built": "2026-12-15T07:20:39.705Z",
+   "places": 71
+  },
+  "east-carolina-university": {
+   "name": "East Carolina University",
+   "built": "2026-12-15T07:14:27.999Z",
+   "places": 145
+  },
+  "fisk-university": {
+   "name": "Fisk University",
+   "built": "2026-12-15T07:29:06.057Z",
+   "places": 62
+  },
+  "grambling-state-university": {
+   "name": "Grambling State University",
+   "built": "2026-12-15T07:31:48.650Z",
+   "places": 40
+  },
+  "kennesaw-state-university": {
+   "name": "Kennesaw State University",
+   "built": "2026-12-15T07:07:47.034Z",
+   "places": 51
+  },
+  "mississippi-valley-state-university": {
+   "name": "Mississippi Valley State University",
+   "built": "2026-12-15T07:03:26.692Z",
+   "places": 21
+  },
+  "north-carolina-a-and-t-state-university": {
+   "name": "North Carolina A&T State University",
+   "built": "2026-12-15T07:24:23.837Z",
+   "places": 199
+  },
+  "prairie-view-a-and-m-university": {
+   "name": "Prairie View A&M University",
+   "built": "2026-12-15T07:34:39.277Z",
+   "places": 28
+  },
+  "texas-tech-university": {
+   "name": "Texas Tech University",
+   "built": "2026-12-15T07:10:46.624Z",
+   "places": 285
+  },
+  "university-of-south-alabama": {
+   "name": "University of South Alabama",
+   "built": "2026-12-15T07:18:26.872Z",
+   "places": 84
   }
  }
 }
