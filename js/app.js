@@ -32,7 +32,7 @@ import { initTips, queueTips, dismissTip } from "./tips.js";
 import { newTourId, bestOrder, encodeTour, decodeTour, googleMapsLinks, PATH_FACTOR, walkMinutesFor, ROAD_FACTOR, driveMinutesFor, tourMode } from "./tours.js";
 import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, roomLine } from "./building-codes.js";
 import { icon } from "./icons.js";
-import { greetingHTML, daySummary, weatherTip, spotFrom, spotId, weeklyRecap, recapHTML } from "./personal.js";
+import { greetingHTML, checkName, daySummary, weatherTip, spotFrom, spotId, weeklyRecap, recapHTML } from "./personal.js";
 import { rectOf, animateConfirmIn, animateConfirmOut, washFrom } from "./confirm-motion.js";
 import { forgetFeed, loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds, eventsStripHTML, gameDayHTML, tickCountdowns } from "./feed.js";
 import { qrSVG, qrPNG, qrCardPNG, stickerPNG } from "./qr.js";
@@ -520,7 +520,7 @@ function queueHomeTips() {
     { target: ".next-card", when: () => !isVisitor(), title: "Add your class schedule", body: "Tap here to add your classes. Your next class shows up top with the walk time and a reminder to leave." },
     { target: ".next-card", when: () => isVisitor(), title: "Start with parking", body: "Tap here to find parking on the map. Pick a lot and GradWay gets you there, then walks you to where you're headed." },
     { target: 'button.pill[data-action="mode"]', title: "Student or visiting?", body: "Switch here anytime. Student mode adds your student portal, class schedule and leave-by reminders.", pad: 5 },
-    { target: 'a.pill[href="#/campuses"]', title: "Visiting another school?", body: "Change campus here. GradWay works at dozens of universities across the South.", pad: 5 }
+    { target: "a[data-change-campus]", title: "Visiting another school?", body: "Change campus here, at the bottom of your dashboard. GradWay works at dozens of universities across the South.", pad: 5 }
   ], config.universityURL ? { done: { title: "You're all set", body: "Replay these tips anytime in GradWay University." } } : {});
 }
 
@@ -1181,7 +1181,6 @@ function renderDashboard() {
       </header>
       <div class="header-actions">
         <button class="pill" data-action="mode">${icon(future ? "star" : visitor ? "visitor" : "student")} ${future ? "Future student" : visitor ? "Visiting" : "Student"}</button>
-        <a class="pill" href="#/campuses">${icon("swap")} Change campus</a>
         <span class="pill weather-pill" id="weather-pill" hidden></span>
       </div>
     </div>
@@ -1255,6 +1254,10 @@ function renderDashboard() {
       <button class="row row-middle" data-action="safety"><span class="row-icon">${icon("help")}</span><span class="row-text"><span class="row-title">Get help fast</span><span class="row-sub">Call 911, campus safety, share your location</span></span>${icon("chevronRight", "row-chevron")}</button>
       <a class="row row-last" href="${h(config.feedbackURL)}" target="_blank" rel="noopener"><span class="row-icon">${icon("feedback")}</span><span class="row-text"><span class="row-title">Tell us what to improve</span><span class="row-sub">Send feedback to the GradWay team</span></span>${icon("chevronRight", "row-chevron")}</a>
     </div>`)}
+
+    <section class="section change-campus" aria-label="Campus">
+      <div class="rows"><a class="row row-only" href="#/campuses" data-change-campus><span class="row-icon">${icon("swap")}</span><span class="row-text"><span class="row-title">Change campus</span><span class="row-sub">You're on ${h(campus.name)}. Switch to another school anytime.</span></span>${icon("chevronRight", "row-chevron")}</a></div>
+    </section>
 
     ${section("Follow", socials.length && !config.feedsURL ? `<div class="chips wrap">${socials.map(([title, iconName, url]) => `<a class="chip" href="${h(url)}" target="_blank" rel="noopener">${icon(iconName)}Follow on ${title}</a>`).join("")}</div>` : "")}
 
@@ -5336,11 +5339,29 @@ function onClick(event) {
   }
 }
 
+// The name check's message goes away as soon as they change the name.
+document.addEventListener("input", event => {
+  if (event.target.id !== "greet-input") return;
+  event.target.removeAttribute("aria-invalid");
+  const error = document.getElementById("greet-error");
+  if (error) error.hidden = true;
+});
+
 document.addEventListener("submit", event => {
   const form = event.target;
   if (form.dataset.form === "greet-name") {
     event.preventDefault();
-    store.firstName = form.elements.name.value.replace(/[^\p{L}\p{M}' .-]/gu, "").trim();
+    const input = form.elements.name;
+    const error = form.querySelector(".greet-error");
+    const result = checkName(input.value);
+    if (!result.ok) {
+      input.setAttribute("aria-invalid", "true");
+      if (error) { error.textContent = result.error; error.hidden = false; }
+      input.focus();
+      trackEvent("greeting-name", "rejected");
+      return;
+    }
+    store.firstName = result.value;
     trackEvent("greeting-name", store.firstName ? "set" : "clear");
     rerender();
     return;

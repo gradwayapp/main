@@ -90,7 +90,7 @@ export const store = {
 
   /** "Your day" greeting: the first name the person chose to give (optional). */
   get firstName() { return read("firstName", ""); },
-  set firstName(value) { write("firstName", String(value || "").trim().slice(0, 24)); },
+  set firstName(value) { write("firstName", String(value || "").trim().slice(0, 80)); }, // checkName keeps it to 24 characters, emoji counted as one
 
   /** Your spots: places saved with the star, for every campus ({ id, campus, name, kind, lat, lng, … }). */
   get savedSpots() { return read("savedSpots", []); },

@@ -2672,3 +2672,10 @@ html[data-theme="light"] .future-card:hover { background: #fff; }
 .end-pin-label b { color: var(--end-pin, #2fb36b); font-weight: 800; }
 .end-pin.is-end .end-pin-label b { color: #c73646; }
 @media (prefers-reduced-motion: reduce) { .end-pin-head::before { animation: none; } }
+
+/* Name check message under "Your first name" */
+.greet-error { flex: 1 0 100%; margin: 0; font-size: 13px; line-height: 1.35; color: #ff9aa6; }
+.greet-error[hidden] { display: none; }
+.greet-form input[aria-invalid="true"] { border-color: #ff9aa6; }
+:root[data-theme="light"] .greet-error, .theme-light .greet-error { color: #b3261e; }
+:root[data-theme="light"] .greet-form input[aria-invalid="true"] { border-color: #b3261e; }

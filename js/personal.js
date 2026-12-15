@@ -41,6 +41,50 @@ export function weatherTip(w) {
   return "";
 }
 
+// MARK: - Name check
+
+// Words that are never part of a real name, matched anywhere ("fuuuuck", "f.u.c.k", "bullshit").
+const BLOCK_ANYWHERE = ["fuck", "fck", "cocksuck", "shit", "cunt", "nigg", "fagg", "faggot", "bitch", "biatch", "whore", "slut", "pussy", "porn", "penis", "vagina", "boob", "dildo", "jizz", "retard", "rapist", "molest", "pedo", "hitler", "kkk", "motherf", "asshole", "dumbass", "jackass", "bastard", "wank", "twat", "horny", "sexy", "milf", "orgasm"];
+// Words that only count on their own, so real names that contain them pass (Dickson, Hancock, Cassandra, Grape).
+const BLOCK_WORD = ["fuk", "cock", "cum", "tits", "nazi", "anal", "niga", "ass", "arse", "dick", "dik", "fag", "fags", "sex", "rape", "raped", "kike", "spic", "chink", "gook", "coon", "wetback", "tranny", "hoe", "hoes", "thot", "damn", "hell", "crap", "piss", "poop", "butt", "nude", "nudes", "kill", "die", "isis"];
+// A few real names hold a blocked stretch only when spaces and dots are ignored ("Cockburn", "Dumas"…): these pass.
+const NAME_OK = ["hitchcock", "hancock", "babcock", "peacock", "woodcock", "cockburn", "cockrell", "glasscock", "shitara", "scunthorpe", "penistone", "dickson", "dickens", "dickinson", "cumberbatch", "cumming", "cummings", "cumberland", "assunta", "cassandra", "anallely", "titsworth"];
+// Emoji that are rude on their own.
+const BLOCK_EMOJI = ["\u{1F595}", "\u{1F346}", "\u{1F4A6}", "\u{1F351}\u{1F4A6}"];
+
+const fold = text => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
+  .replace(/[@4]/g, "a").replace(/[$5]/g, "s").replace(/0/g, "o").replace(/[1!|]/g, "i").replace(/3/g, "e").replace(/7/g, "t");
+const squeeze = text => text.replace(/(.)\1+/g, "$1");
+const graphemes = text => (typeof Intl !== "undefined" && Intl.Segmenter
+  ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map(s => s.segment)
+  : Array.from(text));
+
+/**
+ * Checks a name before it's saved: letters in any language, spaces, ' . - and emoji.
+ * Returns { ok: true, value } or { ok: false, error } with words for the person.
+ */
+export function checkName(raw) {
+  const value = String(raw ?? "").normalize("NFC").replace(/\s+/g, " ").trim();
+  if (!value) return { ok: true, value: "" };
+  if (BLOCK_EMOJI.some(e => value.includes(e))) return { ok: false, error: "Let's keep it friendly. Try another emoji." };
+  // Rude words first, so "sh1t" gets the friendly message rather than "no numbers".
+  const words = fold(value).replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean);
+  const joined = words.join("");
+  const ok = NAME_OK.some(n => joined.includes(n)) ? NAME_OK.reduce((t, n) => t.split(n).join(" "), joined) : joined;
+  const rude = BLOCK_ANYWHERE.some(w => ok.includes(w) || squeeze(ok).includes(w))
+    || words.some(w => !NAME_OK.includes(w) && (BLOCK_WORD.includes(w) || BLOCK_WORD.includes(squeeze(w))))
+    // "f u c k": single letters run together
+    || (words.length > 2 && words.every(w => w.length <= 2) && BLOCK_WORD.concat(BLOCK_ANYWHERE).some(b => squeeze(joined).includes(b)));
+  if (rude) return { ok: false, error: "Let's keep it friendly. Try another name." };
+  // Letters, marks, ' . - space, and emoji (with their joiners, skin tones, flags and keycaps).
+  const allowed = /^(?:[\p{L}\p{M}' .\-\u2019]|\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\u200d\ufe0f\u20e3])+$/u;
+  if (!allowed.test(value)) return { ok: false, error: "Use letters and emoji only, no numbers, links or symbols." };
+  if (/\bwww\b|\p{L}\.(?:com|net|org|io|co|app|gg|me|edu|xyz|ly|tv|us|info|biz)\b/iu.test(value)) return { ok: false, error: "Use letters and emoji only, no numbers, links or symbols." };
+  if (!/[\p{L}\p{Extended_Pictographic}\p{Regional_Indicator}]/u.test(value)) return { ok: false, error: "Add at least one letter or emoji." };
+  if (graphemes(value).length > 24) return { ok: false, error: "Keep it to 24 characters or fewer." };
+  return { ok: true, value };
+}
+
 export function greetingHTML({ name, visitor, future, campusName, summary, editIcon }) {
   const hello = `${partOfDay()}${name ? `, ${h(name)}` : ""}.`;
   return `<section class="greeting" aria-live="polite">
@@ -48,9 +92,10 @@ export function greetingHTML({ name, visitor, future, campusName, summary, editI
     <p class="greet-line">${future ? `Thinking about ${h(campusName)}? Here's how to get to know it.` : visitor ? `Welcome to ${h(campusName)}.` : h(summary)} <span id="greet-weather"></span></p>
     <form class="greet-form" data-form="greet-name" hidden>
       <label class="sr-only" for="greet-input">Your first name</label>
-      <input id="greet-input" name="name" maxlength="24" autocomplete="given-name" placeholder="Your first name" value="${h(name || "")}">
+      <input id="greet-input" name="name" maxlength="80" autocomplete="given-name" autocapitalize="words" spellcheck="false" placeholder="Your first name" value="${h(name || "")}" aria-describedby="greet-error">
       <button class="btn btn-gold btn-small" type="submit">Save</button>
       ${name ? `<button class="btn btn-glass btn-small" type="button" data-action="greet-clear">Remove</button>` : ""}
+      <p class="greet-error" id="greet-error" role="alert" hidden></p>
     </form>
   </section>`;
 }
