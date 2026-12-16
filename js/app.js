@@ -2555,10 +2555,10 @@ function renderCampuses() {
 
 function campusRow(c) {
   const current = state.campus;
-  const where = c.state ? ` ${c.state.name.toLowerCase()} ${c.state.abbr.toLowerCase()}` : "";
+  const where = (c.state ? ` ${c.state.name.toLowerCase()} ${c.state.abbr.toLowerCase()}` : "") + (c.city ? ` ${c.city.toLowerCase()}` : "");
   return `
     <button class="campus-row ${current?.name === c.name ? "is-current" : ""}" data-campus="${h(c.name)}" data-search="${h(c.name.toLowerCase() + where)}">
-      ${badge(c, "small")}<span>${h(c.name)}</span>${current?.name === c.name ? `<span class="tag">Current</span>` : icon("chevronRight", "row-chevron")}
+      ${badge(c, "small")}<span class="campus-row-text"><span class="campus-row-name">${h(c.name)}</span>${c.city ? `<span class="campus-row-city">${h(c.city)}</span>` : ""}</span>${current?.name === c.name ? `<span class="tag">Current</span>` : icon("chevronRight", "row-chevron")}
     </button>`;
 }
 
@@ -2782,9 +2782,9 @@ function renderSchedule() {
       </section>`).join("") : `
       <div class="empty card glass">
         <p class="card-title">Add your first class</p>
-        <p class="muted">Your next class shows on the dashboard. Tap it to see the building on the map.</p>
+        <p class="muted">Your next class shows on the dashboard. Tap it to see the building on the map. Fastest way: snap a screenshot of your schedule and GradWay reads it for you.</p>
         <div class="empty-actions">
-          <a class="btn btn-gold" href="#/import">${icon("calendar")} Import my schedule</a>
+          <a class="btn btn-gold" href="#/import">${icon("camera")} Snap or import my schedule</a>
           <button class="btn btn-glass" data-action="add-class">${icon("plus")} Add one class</button>
         </div>
       </div>`}
@@ -2805,11 +2805,23 @@ function renderImport() {
       <div><p class="eyebrow accent">${h(state.campus.name)}</p><h1 class="page-title">Import your schedule</h1></div>
     </header>
     ${draft ? importReview(draft) : importStart()}
-    <p class="muted small center">Your schedule stays in this browser. Nothing is uploaded.</p>`;
+    <p class="muted small center">Your classes stay in this browser. A screenshot is read once by GradWay's AI and never stored.</p>`;
 }
 
 function importStart() {
+  const reading = state.photoReading;
   return `
+    <section class="card glass import-card import-snap">
+      <div class="import-step"><span class="import-num import-num-gold">${icon("camera")}</span><div>
+        <p class="card-title">Snap your schedule <span class="import-new">New</span></p>
+        <p class="muted small">Take a screenshot of your class schedule in your student portal (or a photo of a printout) and GradWay's AI will read your classes. You'll check each one before it's added.</p>
+      </div></div>
+      <label class="drop-zone drop-zone-gold ${reading ? "is-busy" : ""}" id="photo-drop" aria-busy="${reading ? "true" : "false"}">
+        <input type="file" id="photo-file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" hidden ${reading ? "disabled" : ""}>
+        ${reading ? `<span class="spinner" aria-hidden="true"></span><span><b>Reading your schedule…</b><span class="muted small">This takes a few seconds</span></span>`
+          : `${icon("upload")}<span><b>Choose a screenshot</b><span class="muted small">or drop it here</span></span>`}
+      </label>
+    </section>
     <section class="card glass import-card">
       <div class="import-step"><span class="import-num">1</span><div>
         <p class="card-title">From a calendar file</p>
@@ -2840,7 +2852,7 @@ function importReview(draft) {
   return `
     <section class="import-summary card glass">
       <p class="card-title">Found ${draft.classes.length} ${draft.classes.length === 1 ? "class" : "classes"} in ${h(draft.source)}</p>
-      <p class="muted small">${matched} matched to a building${unsure ? ` · ${unsure} still ${unsure === 1 ? "needs" : "need"} a building (you can add it later)` : ""}. Check each one, then add them.</p>
+      <p class="muted small">${matched} matched to a building${unsure ? ` · ${unsure} still ${unsure === 1 ? "needs" : "need"} a building (you can add it later)` : ""}. Check each one, then add them.${draft.skipped ? ` ${draft.skipped} online or no-set-time ${draft.skipped === 1 ? "class was" : "classes were"} left out.` : ""}${draft.source === "your screenshot" ? " AI can misread a picture, so check the days and times." : ""}</p>
     </section>
     <datalist id="import-buildings">${state.campus.buildings.map(b => `<option value="${h(b)}">`).join("")}</datalist>
     <div class="import-list">
@@ -2873,13 +2885,69 @@ function importReview(draft) {
 }
 
 async function readSchedule(text, source) {
-  const error = $("#import-error");
   let classes = [];
   try {
     classes = /BEGIN:VCALENDAR|BEGIN:VEVENT/.test(text) ? parseICS(text) : parsePasted(text);
   } catch (e) {
     console.warn("GradWay: schedule import", e);
   }
+  return draftFromClasses(classes, source, text);
+}
+
+// MARK: - Snap your schedule (a screenshot read by GradWay's Worker with Workers AI)
+
+/** A phone photo can be 12 MB: shrink it to what's readable (1600 px on the long side) as a JPEG. */
+async function shrinkPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => reject(new Error("unreadable")); i.src = url; });
+    const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * scale); canvas.height = Math.round(img.naturalHeight * scale);
+    const g = canvas.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.85);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function readSchedulePhoto(file) {
+  if (state.photoReading) return;
+  const fail = message => { state.photoReading = false; renderImport(); const error = $("#import-error"); if (error) { error.textContent = message; error.hidden = false; } };
+  const base = String(config.insightsEndpoint || "").replace(/\/$/, "");
+  if (!base) return fail("Reading screenshots isn't available right now. Paste your schedule or use a calendar file instead.");
+  if (!/^image\//.test(file.type) && !/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name)) return fail("Choose a picture: a screenshot or photo of your class schedule.");
+  state.photoReading = true;
+  renderImport();
+  let image;
+  try { image = await shrinkPhoto(file); } catch { return fail("That picture couldn't be opened. Try a PNG or JPEG screenshot."); }
+  trackEvent("schedule-photo", state.campus.name, "sent");
+  let result;
+  try {
+    const response = await fetch(`${base}/schedule/read`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image, campus: state.campus.name }) });
+    result = await response.json().catch(() => ({}));
+    if (!response.ok) return fail(result.error || "GradWay couldn't read that picture. Try again, or paste your schedule instead.");
+  } catch { return fail("You're offline, or GradWay couldn't be reached. Try again, or paste your schedule instead."); }
+  state.photoReading = false;
+  const found = Array.isArray(result.classes) ? result.classes : [];
+  const skipped = found.filter(c => !c.start || !c.days?.length).length;
+  const classes = found.filter(c => c.start && c.days?.length).map(c => ({
+    name: (c.code || c.title || "Class").slice(0, 40),
+    title: c.code ? c.title || "" : "",
+    days: c.days, time: c.start,
+    location: [c.building, c.room].filter(Boolean).join(" "), room: c.room || "",
+    oneTime: false, lab: c.note === "lab"
+  }));
+  trackEvent("schedule-photo", state.campus.name, `found ${classes.length}`);
+  if (!classes.length) return fail(found.length
+    ? "The classes in that picture are online or have no set time, so there's nothing to add to a walking schedule."
+    : "No classes were found in that picture. Try a clearer screenshot that shows each class's days, time and room.");
+  await draftFromClasses(classes, "your screenshot");
+  if (skipped && state.importDraft) { state.importDraft.skipped = skipped; renderImport(); }
+}
+
+async function draftFromClasses(classes, source, text = "") {
+  const error = $("#import-error");
   if (!classes.length) {
     if (error) {
       error.textContent = /BEGIN:V/.test(text)
@@ -2953,13 +3021,16 @@ function updateImportButton() {
 
 document.addEventListener("change", event => {
   if (event.target.id === "rem-start") { store.reminders = { ...store.reminders, start: event.target.value }; return; }
+  if (event.target.id === "photo-file" && event.target.files?.[0]) { readSchedulePhoto(event.target.files[0]); return; }
   if (event.target.id !== "ics-file" || !event.target.files?.[0]) return;
   const file = event.target.files[0];
   file.text().then(text => readSchedule(text, file.name));
 });
-document.addEventListener("dragover", event => { if (event.target.closest?.("#ics-drop")) { event.preventDefault(); event.target.closest("#ics-drop").classList.add("is-over"); } });
-document.addEventListener("dragleave", event => { event.target.closest?.("#ics-drop")?.classList.remove("is-over"); });
+document.addEventListener("dragover", event => { const snap = event.target.closest?.("#photo-drop"); if (snap) { event.preventDefault(); snap.classList.add("is-over"); return; } if (event.target.closest?.("#ics-drop")) { event.preventDefault(); event.target.closest("#ics-drop").classList.add("is-over"); } });
+document.addEventListener("dragleave", event => { event.target.closest?.("#ics-drop, #photo-drop")?.classList.remove("is-over"); });
 document.addEventListener("drop", event => {
+  const snap = event.target.closest?.("#photo-drop");
+  if (snap) { event.preventDefault(); snap.classList.remove("is-over"); const file = event.dataTransfer?.files?.[0]; if (file) readSchedulePhoto(file); return; }
   const zone = event.target.closest?.("#ics-drop");
   if (!zone) return;
   event.preventDefault();

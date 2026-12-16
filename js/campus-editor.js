@@ -16,7 +16,7 @@ const LINKS = [
   ["Student", "Student portal"], ["Visit", "Campus visits and tours"], ["Dining", "Dining"], ["Bookstore", "Bookstore"], ["Emergency", "Emergency info"],
   ["Facebook", "Facebook"], ["Instagram", "Instagram"], ["Tiktok", "TikTok"]
 ];
-const KNOWN = new Set(["Name", "Initials", "Theme", "Center", "Span", "Buildings", "Logo", "Campus", ...LINKS.map(([k]) => k)]);
+const KNOWN = new Set(["Name", "City", "Initials", "Theme", "Center", "Span", "Buildings", "Logo", "Campus", ...LINKS.map(([k]) => k)]);
 
 const state = { file: null, original: null, sha: null, current: -1, filter: "all", find: "" };
 const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE) || "{}"); } catch { return {}; } })();
@@ -195,6 +195,7 @@ function drawEditor() {
     </fieldset>
     <details class="ce-group ce-more"><summary>Name, images and other fields</summary>
       <label class="field"><span>Name <em>renaming also renames this campus's alerts, parking and picks, so do that only with a plan</em></span><input name="Name" value="${h(v.Name)}" autocomplete="off"></label>
+      <label class="field"><span>City <em>shown under the name on Change campus, so students can tell campuses apart (like "Starkville, MS")</em></span><input name="City" value="${h(v.City || "")}" placeholder="City, ST" autocomplete="off"></label>
       <label class="field"><span>Logo URL <em>not shown; GradWay uses initials</em></span><input name="Logo" value="${h(v.Logo || "")}" spellcheck="false" autocomplete="off"></label>
       <label class="field"><span>Campus image URL</span><input name="Campus" value="${h(v.Campus || "")}" spellcheck="false" autocomplete="off"></label>
       ${others.map(k => `<label class="field"><span>${h(k)}</span><input name="${h(k)}" data-json="${typeof v[k] === "string" ? "" : "1"}" value="${h(typeof v[k] === "string" ? v[k] : JSON.stringify(v[k]))}" spellcheck="false" autocomplete="off"></label>`).join("")}

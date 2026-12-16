@@ -86,6 +86,9 @@
   <h2>Routes</h2>
   <p>To find a route, your starting point and destination go to a routing service. GradWay sends them through its Cloudflare server first, which rounds the starting point to about 10 meters and keeps a copy of the route for up to a week, so the same trip loads faster for the next person. The copy holds only the two points and the route, never who asked for it. Your device also keeps its last 60 routes for a week, so trips you repeat don't need the internet.</p>
 
+  <h2>Snap your schedule</h2>
+  <p>If you choose a screenshot or photo of your class schedule, GradWay shrinks it on your device and sends it through its Cloudflare server to Cloudflare Workers AI, which reads the classes in it (course, days, times, building and room). The classes come back to your device for you to check, and are saved only in your browser. GradWay doesn't save the picture anywhere; it's used only to read your classes. Workers AI is run by Cloudflare under Cloudflare's own privacy policy. To avoid sharing more than you need to, crop out anything that isn't your class list, like your name or student ID.</p>
+
   <h2>Class calendar feed</h2>
   <p>If you tap "Add my classes to my calendar", GradWay stores your class list on its Cloudflare server so your calendar app can subscribe to it: class names, buildings, rooms, days, times and when to leave. It doesn't include your name, email or location. The calendar's address is a long random link, so only someone with that link can see it, and only your device can change it. "Stop updating this calendar", or "Reset all data" in GradWay, deletes it from the server.</p>
 

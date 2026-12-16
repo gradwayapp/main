@@ -2742,3 +2742,16 @@ html[data-theme="light"] .move-error { color: #b3261e; }
 /* Footer tribute to Dr. Gladys West (gladys-west.html) */
 .footer-tribute a { color: var(--gold); font-weight: 600; }
 html[data-theme="light"] .footer-tribute a { color: var(--gold-deep); }
+
+/* Change campus: the city under each name ("Starkville, MS") */
+.campus-row-text { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.campus-row-city { font-size: 14px; font-weight: 500; color: var(--muted); }
+
+/* Snap your schedule (screenshot import) */
+.import-snap { border-color: rgba(228, 180, 99, 0.45); border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); }
+.import-num-gold { background: var(--gold); color: #1a1206; }
+.import-num-gold .icon { width: 18px; height: 18px; }
+.import-new { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: #1a1206; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: 2px; }
+.drop-zone-gold { border-color: var(--gold); }
+.drop-zone.is-busy { cursor: progress; }
+.drop-zone.is-busy .spinner { width: 26px; height: 26px; flex: none; }

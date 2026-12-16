@@ -15,6 +15,8 @@
 //   /push/...                 leave-by notifications that arrive when GradWay is closed (Web Push; sent by the cron trigger)
 //   PUT/GET /move/:id         "Move my GradWay": a locked (end-to-end encrypted) copy of one device's GradWay, held up to
 //                             10 minutes for one pickup by the student's other device. The key never reaches this Worker.
+//   POST /schedule/read       "Snap your schedule": reads a screenshot of a class schedule with Workers AI (binding AI)
+//                             and sends back the classes it found. The picture is never stored.
 //   /rewards/...              GradWay Rewards: school-email sign-in, the points ledger, trip checks, redeeming at the bookstore
 //                             (tables in rewards.sql; see "GradWay Rewards" below and in README.md)
 // Keys live in the KEYS secret as JSON: {"Mississippi State University": "long-random-key", "*": "admin-key"}.
@@ -42,6 +44,7 @@ export default {
       if (cal && !cal[2] && request.method === "PUT") return await updateCalendar(cal[1], request, env, cors);
       if (cal && !cal[2] && request.method === "DELETE") return await deleteCalendar(cal[1], request, env, cors);
       if (url.pathname.startsWith("/move/")) return await moveData(request, env, url, cors);
+      if (url.pathname === "/schedule/read" && request.method === "POST") return await readSchedulePhoto(request, env, cors);
       if (url.pathname.startsWith("/rewards/")) return await rewards(request, env, url, cors);
       if (url.pathname.startsWith("/places/")) return await places(request, env, url, cors);
       if (url.pathname.startsWith("/push/") || url.pathname === "/push") return await push(request, env, url, cors);
@@ -1796,4 +1799,67 @@ async function moveData(request, env, url, cors) {
   }
 
   return json({ error: "Not found." }, 404, cors);
+}
+
+
+// MARK: - Snap your schedule
+// A student's screenshot of their class schedule (portal, PDF or app) is read by a vision model on Workers AI and the
+// classes come back as data for GradWay's review screen, where the student checks each one before saving it.
+// Nothing is kept: the picture lives only for this request. Needs a Workers AI binding named AI.
+const SCHEDULE_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
+const SCHEDULE_MAX_BYTES = 3_000_000;
+const SCHEDULE_PROMPT = `You read screenshots of college class schedules. List every class meeting you can actually see.
+Return ONLY a JSON object, no other words: {"classes":[{"code":"","title":"","days":[],"start":"","end":"","building":"","room":"","note":""}]}
+- code: the course code exactly as shown, like "CSE 1284" or "BIO 1134-02" (empty if none).
+- title: the course name, like "Intro to Programming" (empty if none).
+- days: weekday names it meets, from "Mon","Tue","Wed","Thu","Fri","Sat","Sun". Letters: M=Mon, T or Tu=Tue, W=Wed, R or Th=Thu, F=Fri, S or Sa=Sat, U or Su=Sun. "TR" means Tue and Thu.
+- start and end: 24-hour "HH:MM", like "14:00".
+- building and room: where it meets, as shown ("McCool Hall", "215"). Empty if not shown.
+- note: "online" for online or TBA classes, "lab" for a lab section, otherwise empty.
+If a class meets at different times on different days (a lecture and a lab), list each meeting separately.
+Never guess or invent a class, time or place that isn't in the picture. If the picture isn't a class schedule, return {"classes":[]}.`;
+
+async function readSchedulePhoto(request, env, cors) {
+  if (!env.AI) return json({ error: "Reading screenshots isn't turned on yet. Paste your schedule or use a calendar file instead." }, 503, cors);
+  if (!(await underLimit(request, env, "schedule-read", 20))) return json({ error: "That's a lot of screenshots for one day. Try again tomorrow, or paste your schedule instead." }, 429, cors);
+  const text = await request.text();
+  if (text.length > SCHEDULE_MAX_BYTES) return json({ error: "That picture is too large. Try a screenshot of just your class list." }, 413, cors);
+  let body; try { body = JSON.parse(text); } catch { return json({ error: "That picture couldn't be read." }, 400, cors); }
+  const image = typeof body?.image === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(body.image) ? body.image : null;
+  if (!image) return json({ error: "Choose a picture (a screenshot or photo of your schedule)." }, 400, cors);
+  let answer;
+  try {
+    const result = await env.AI.run(SCHEDULE_MODEL, {
+      messages: [
+        { role: "system", content: SCHEDULE_PROMPT },
+        { role: "user", content: [{ type: "text", text: "Read the classes in this schedule." }, { type: "image_url", image_url: { url: image } }] }
+      ],
+      max_tokens: 2000, temperature: 0
+    });
+    answer = result?.response;
+  } catch (error) {
+    console.log("schedule read failed", String(error).slice(0, 200));
+    return json({ error: "GradWay couldn't read that picture right now. Try again, or paste your schedule instead." }, 502, cors);
+  }
+  const classes = cleanScheduleAnswer(answer);
+  return json({ classes }, 200, cors);
+}
+
+/** Whatever the model sent (an object, or text with JSON in it), cut down to clean classes only. */
+function cleanScheduleAnswer(answer) {
+  let data = answer;
+  if (typeof data === "string") {
+    const start = data.indexOf("{"), end = data.lastIndexOf("}");
+    try { data = start >= 0 && end > start ? JSON.parse(data.slice(start, end + 1)) : null; } catch { data = null; }
+  }
+  const list = Array.isArray(data?.classes) ? data.classes : Array.isArray(data) ? data : [];
+  const DAY = { mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6, sun: 0 };
+  const hhmm = v => { const m = /^(\d{1,2}):(\d{2})/.exec(String(v || "").trim()); return m && +m[1] < 24 && +m[2] < 60 ? `${m[1].padStart(2, "0")}:${m[2]}` : ""; };
+  const t = (v, n) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+  return list.slice(0, 40).map(c => ({
+    code: t(c?.code, 24), title: t(c?.title, 80),
+    days: [...new Set((Array.isArray(c?.days) ? c.days : []).map(d => DAY[String(d).slice(0, 3).toLowerCase()]).filter(d => d !== undefined))],
+    start: hhmm(c?.start), end: hhmm(c?.end),
+    building: t(c?.building, 80), room: t(c?.room, 20), note: /online|tba|lab/i.test(c?.note || "") ? t(c.note, 12).toLowerCase() : ""
+  })).filter(c => (c.code || c.title) && (c.start || c.note === "online"));
 }

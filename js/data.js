@@ -209,6 +209,8 @@ export function normalizeCampus(raw) {
     theme: toHex(themeRGB),
     themeRGB: themeRGB.join(" "),
     accent: toHex(accentFor(themeRGB)),
+    // "Starkville, MS": shown under the name on Change campus, since a school can have more than one campus.
+    city: clean(raw.City) || "",
     center,
     region: regionFor(center, raw.Span),
     links: {
