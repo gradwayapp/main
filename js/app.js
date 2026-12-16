@@ -1252,15 +1252,18 @@ function renderDashboard() {
     ${campusFeedSection(campus)}
 
     ${section(visitor ? "Help" : "Student Help", `<div class="rows">
-      <button class="row row-first" data-action="tour"><span class="row-icon">${icon("play")}</span><span class="row-text"><span class="row-title">See how GradWay works</span><span class="row-sub">A one-minute tour of the dashboard and map</span></span>${icon("chevronRight", "row-chevron")}</button>
-      <button class="row row-middle" data-action="story"><span class="row-icon">${icon("sparkle")}</span><span class="row-text"><span class="row-title">The GradWay story</span><span class="row-sub">From Bully Walk at Mississippi State to GradWay, made in Mississippi</span></span>${icon("chevronRight", "row-chevron")}</button>
-      ${visitor ? "" : tourRow("middle", "Create your own tour", "Pick buildings, play an animated walking or driving tour, share it")}
-      ${config.universityURL ? `<a class="row row-middle" href="${h(config.universityURL)}"><span class="row-icon">${icon("book")}</span><span class="row-text"><span class="row-title">GradWay University</span><span class="row-sub">Short animated lessons for students and parents</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
+      ${visitor ? "" : tourRow("first", "Create your own tour", "Pick buildings, play an animated walking or driving tour, share it")}
       ${!visitor ? `<a class="row row-middle" href="#/schedule"><span class="row-icon">${icon("clock")}</span><span class="row-text"><span class="row-title">Plan your class day</span><span class="row-sub">My classes, imports and leave-by reminders</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
       ${visitor ? "" : parkingSlot()}
-      <button class="row row-middle" data-action="safety"><span class="row-icon">${icon("help")}</span><span class="row-text"><span class="row-title">Get help fast</span><span class="row-sub">Call 911, campus safety, share your location</span></span>${icon("chevronRight", "row-chevron")}</button>
-      <a class="row row-last" href="${h(config.feedbackURL)}" target="_blank" rel="noopener"><span class="row-icon">${icon("feedback")}</span><span class="row-text"><span class="row-title">Tell us what to improve</span><span class="row-sub">Send feedback to the GradWay team</span></span>${icon("chevronRight", "row-chevron")}</a>
+      <button class="row ${visitor ? "row-only" : "row-last"}" data-action="safety"><span class="row-icon">${icon("help")}</span><span class="row-text"><span class="row-title">Get help fast</span><span class="row-sub">Call 911, campus safety, share your location</span></span>${icon("chevronRight", "row-chevron")}</button>
     </div>`)}
+
+    ${section("About GradWay", `<div class="rows">
+      <button class="row row-first" data-action="tour"><span class="row-icon">${icon("play")}</span><span class="row-text"><span class="row-title">See how GradWay works</span><span class="row-sub">A one-minute tour of the dashboard and map</span></span>${icon("chevronRight", "row-chevron")}</button>
+      <button class="row row-middle" data-action="story"><span class="row-icon">${icon("sparkle")}</span><span class="row-text"><span class="row-title">The GradWay story</span><span class="row-sub">From Bully Walk at Mississippi State to GradWay, made in Mississippi</span></span>${icon("chevronRight", "row-chevron")}</button>
+      ${config.universityURL ? `<a class="row row-middle" href="${h(config.universityURL)}"><span class="row-icon">${icon("book")}</span><span class="row-text"><span class="row-title">GradWay University</span><span class="row-sub">Short animated lessons for students and parents</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
+      <a class="row row-last" href="${h(config.feedbackURL)}" target="_blank" rel="noopener"><span class="row-icon">${icon("feedback")}</span><span class="row-text"><span class="row-title">Tell us what to improve</span><span class="row-sub">Send feedback to the GradWay team</span></span>${icon("chevronRight", "row-chevron")}</a>
+    </div>`, "section-about")}
 
     <section class="section change-campus" aria-label="Campus">
       <div class="rows"><a class="row row-only" href="#/campuses" data-change-campus><span class="row-icon">${icon("swap")}</span><span class="row-text"><span class="row-title">Change campus</span><span class="row-sub">You're on ${h(campus.name)}. Switch to another school anytime.</span></span>${icon("chevronRight", "row-chevron")}</a></div>
