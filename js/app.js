@@ -1262,6 +1262,7 @@ function renderDashboard() {
       <button class="row row-first" data-action="tour"><span class="row-icon">${icon("play")}</span><span class="row-text"><span class="row-title">See how GradWay works</span><span class="row-sub">A one-minute tour of the dashboard and map</span></span>${icon("chevronRight", "row-chevron")}</button>
       <button class="row row-middle" data-action="story"><span class="row-icon">${icon("sparkle")}</span><span class="row-text"><span class="row-title">The GradWay story</span><span class="row-sub">From Bully Walk at Mississippi State to GradWay, made in Mississippi</span></span>${icon("chevronRight", "row-chevron")}</button>
       ${config.universityURL ? `<a class="row row-middle" href="${h(config.universityURL)}"><span class="row-icon">${icon("book")}</span><span class="row-text"><span class="row-title">GradWay University</span><span class="row-sub">Short animated lessons for students and parents</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
+      <a class="row row-middle" href="ambassadors.html${state.campus?.slug ? `?campus=${encodeURIComponent(state.campus.slug)}&src=app` : "?src=app"}"><span class="row-icon">${icon("star")}</span><span class="row-text"><span class="row-title">Become a Campus Ambassador</span><span class="row-sub">Help new students on your campus and build your résumé</span></span>${icon("chevronRight", "row-chevron")}</a>
       <a class="row row-last" href="${h(config.feedbackURL)}" target="_blank" rel="noopener"><span class="row-icon">${icon("feedback")}</span><span class="row-text"><span class="row-title">Tell us what to improve</span><span class="row-sub">Send feedback to the GradWay team</span></span>${icon("chevronRight", "row-chevron")}</a>
     </div>`, "section-about")}
 
@@ -2003,6 +2004,7 @@ function footer() {
     <p class="footer-tribute">In honor of <a href="gladys-west.html">Dr. Gladys West</a> (1930–2026), the mathematician whose model of the Earth helped make GPS, and every route in GradWay, possible.</p>
     <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · Imagery: USGS · Weather: National Weather Service</p>
     ${config.universityURL ? `<p><a href="${h(config.universityURL)}">GradWay University: learn the app</a></p>` : ""}
+    <p><a href="ambassadors.html${state.campus ? `?campus=${encodeURIComponent(state.campus.slug)}&src=footer` : ""}">Become a Campus Ambassador</a></p>
     ${config.partnersURL ? `<p><a href="${h(config.partnersURL)}${state.campus ? `?campus=${encodeURIComponent(state.campus.slug)}` : ""}">Partner with GradWay</a></p>` : ""}
     ${config.advertiseURL ? `<p><a href="${h(config.advertiseURL)}${state.campus && !/^mailto:/.test(config.advertiseURL) ? `?campus=${encodeURIComponent(state.campus.slug)}` : ""}">Advertise on GradWay</a></p>` : ""}
     <p><button class="link-btn" data-action="reset-data">Reset all data</button></p>

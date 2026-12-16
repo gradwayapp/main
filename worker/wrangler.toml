@@ -10,3 +10,9 @@ database_id = "PASTE-THE-ID-FROM-wrangler-d1-create"
 [vars]
 # Where the GradWay site lives (for browser access rules). Add your own domain if you use one.
 ALLOWED_ORIGINS = "https://campus.gradwayapp.com,https://gradwayapp.github.io,https://gradway.pages.dev,https://gradwayapp.com,https://www.gradwayapp.com"
+
+# Campus Ambassadors: lets applicants upload a short video (optional; without it they share a link).
+# Create the bucket in Cloudflare (R2 › Create bucket › gradway-ambassador-videos), then uncomment:
+# [[r2_buckets]]
+# binding = "AMB_VIDEOS"
+# bucket_name = "gradway-ambassador-videos"

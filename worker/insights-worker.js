@@ -17,6 +17,8 @@
 //                             10 minutes for one pickup by the student's other device. The key never reaches this Worker.
 //   POST /schedule/read       "Snap your schedule": reads a screenshot of a class schedule with Workers AI (binding AI)
 //                             and sends back the classes it found. The picture is never stored.
+//   /ambassadors/...          Campus Ambassador applications, student government nominations and the review screen
+//                             (optional R2 binding AMB_VIDEOS for uploaded videos; see "Campus Ambassadors" below)
 //   /rewards/...              GradWay Rewards: school-email sign-in, the points ledger, trip checks, redeeming at the bookstore
 //                             (tables in rewards.sql; see "GradWay Rewards" below and in README.md)
 // Keys live in the KEYS secret as JSON: {"Mississippi State University": "long-random-key", "*": "admin-key"}.
@@ -46,6 +48,7 @@ export default {
       if (url.pathname.startsWith("/move/")) return await moveData(request, env, url, cors);
       if (url.pathname === "/schedule/read" && request.method === "POST") return await readSchedulePhoto(request, env, cors);
       if (url.pathname.startsWith("/rewards/")) return await rewards(request, env, url, cors);
+      if (url.pathname.startsWith("/ambassadors/")) return await ambassadors(request, env, url, cors, ctx);
       if (url.pathname.startsWith("/places/")) return await places(request, env, url, cors);
       if (url.pathname.startsWith("/push/") || url.pathname === "/push") return await push(request, env, url, cors);
       if (url.pathname.startsWith("/osrm/") && request.method === "GET") return await osrm(url, env, ctx, cors);
@@ -69,6 +72,8 @@ export default {
     // GitHub runs its own hourly schedule late or not at all when busy, so the campus news went hours
     // without updating. Starting the "Campus feed" job from here each hour isn't delayed.
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 17 && env.GH_DISPATCH_TOKEN) ctx.waitUntil(startFeedJob(env));
+    const at = new Date(event.scheduledTime || Date.now());
+    if (at.getUTCHours() === 9 && at.getUTCMinutes() === 23) ctx.waitUntil(ambCleanup(env).catch(error => console.error("amb cleanup", error)));
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 7) ctx.waitUntil(env.DB.prepare("DELETE FROM pl_limits WHERE day < ?1").bind(new Date().toISOString().slice(0, 10)).run());
   }
 };
@@ -1862,4 +1867,286 @@ function cleanScheduleAnswer(answer) {
     start: hhmm(c?.start), end: hhmm(c?.end),
     building: t(c?.building, 80), room: t(c?.room, 20), note: /online|tba|lab/i.test(c?.note || "") ? t(c.note, 12).toLowerCase() : ""
   })).filter(c => (c.code || c.title) && (c.start || c.note === "online"));
+}
+
+// MARK: - Campus Ambassadors
+//   GET    /ambassadors/campuses            which campuses are recruiting, spots and how many are accepted (public)
+//   POST   /ambassadors/apply               an application from ambassadors.html: returns { id, uploadToken }
+//   PUT    /ambassadors/video/:id?t=token   the applicant's short video (needs the R2 binding AMB_VIDEOS; else students share a link)
+//   POST   /ambassadors/nominate            a student government officer nominates a student
+//   /ambassadors/admin/...                  the review screen (ambassadors-admin.html), with the admin key ("*")
+// Each application gets a starting score (a sort aid, never a decision); see ambScore. Tables are made on first use.
+
+const AMB = {
+  spots: 3,                       // founding spots at a campus until the team sets its own number
+  videoMB: 95,                    // Workers accept request bodies up to 100 MB
+  perDay: 6,                      // applications or nominations a day from one connection
+  notify: "oaklandsoftwareco@gmail.com",
+  statuses: ["new", "shortlist", "interview", "accepted", "waitlist", "declined"],
+  // Ambassadors are students who want to create content and market a brand: these interests count most.
+  interests: { content: 5, social: 5, marketing: 5, branding: 5, video: 5, writing: 5 },
+  orgs: { orientation: 8, sga: 6, media: 6, reslife: 4, greek: 4, clubs: 4, athletics: 4, multicultural: 4 },
+  years: { freshman: 6, sophomore: 10, junior: 10, senior: 4, grad: 5 },
+  hours: { "2-3": 5, "4-6": 10, "7+": 12 },
+  reach: { "<500": 3, "500-2k": 6, "2k+": 8 }
+};
+let ambReady = false;
+
+async function ambTables(env) {
+  if (ambReady) return;
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS amb_apps (id TEXT PRIMARY KEY, created TEXT NOT NULL, updated TEXT NOT NULL, campus TEXT NOT NULL,
+      listed INTEGER NOT NULL DEFAULT 1, city TEXT, name TEXT NOT NULL, email TEXT NOT NULL, year TEXT, major TEXT, orgs TEXT, leader INTEGER,
+      hours TEXT, reach TEXT, socials TEXT, interests TEXT, portfolio TEXT, why TEXT, idea TEXT, uses INTEGER, video_url TEXT, video_key TEXT, video_type TEXT, src TEXT,
+      nominated INTEGER NOT NULL DEFAULT 0, score INTEGER NOT NULL DEFAULT 0, parts TEXT, status TEXT NOT NULL DEFAULT 'new', stars INTEGER,
+      notes TEXT, decided TEXT, UNIQUE(email, campus))`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS amb_campuses (campus TEXT PRIMARY KEY, open INTEGER NOT NULL DEFAULT 1, spots INTEGER NOT NULL DEFAULT 3,
+      sga_name TEXT, sga_email TEXT, note TEXT)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS amb_noms (id TEXT PRIMARY KEY, created TEXT NOT NULL, campus TEXT NOT NULL, by_name TEXT NOT NULL,
+      by_role TEXT, by_email TEXT NOT NULL, nominee_name TEXT NOT NULL, nominee_email TEXT NOT NULL, reason TEXT, status TEXT NOT NULL DEFAULT 'new')`)
+  ]);
+  ambReady = true;
+}
+
+/** The starting score, out of 100, with each part named so the team can see why. */
+function ambScore(a) {
+  const parts = [];
+  const add = (label, pts) => { if (pts) parts.push([label, pts]); };
+  const interests = (a.interests || []).filter(i => AMB.interests[i]);
+  add("Content and marketing interests", Math.min(20, interests.reduce((t, i) => t + AMB.interests[i], 0)));
+  add("Work they've made", a.portfolio ? 8 : 0);
+  const orgs = (a.orgs || []).filter(o => AMB.orgs[o]);
+  add("Campus involvement", Math.min(18, orgs.reduce((t, o) => t + AMB.orgs[o], 0)));
+  add("Leadership role", a.leader ? 6 : 0);
+  add("Time each week", AMB.hours[a.hours] || 0);
+  add("Class year", AMB.years[a.year] || 0);
+  add("Video", a.video_url || a.video_key ? 12 : 0);
+  const why = (a.why || "").length, idea = (a.idea || "").length;
+  add("Why GradWay", why >= 250 ? 8 : why >= 100 ? 4 : 0);
+  add("Content pitch", idea >= 100 ? 6 : idea >= 40 ? 3 : 0);
+  add("Already uses GradWay", a.uses ? 3 : 0);
+  add("Social reach", AMB.reach[a.reach] || 0);
+  add("Nominated by student government", a.nominated ? 8 : 0);
+  return { score: Math.min(100, parts.reduce((t, p) => t + p[1], 0)), parts };
+}
+
+async function ambassadors(request, env, url, cors, ctx) {
+  await ambTables(env);
+  const path = url.pathname.replace(/^\/ambassadors/, "") || "/";
+  const method = request.method;
+  if (path === "/campuses" && method === "GET") {
+    const rows = (await env.DB.prepare(`SELECT c.campus, c.open, c.spots, (SELECT COUNT(*) FROM amb_apps a WHERE a.campus = c.campus AND a.status = 'accepted') AS accepted
+      FROM amb_campuses c`).all()).results;
+    const acc = (await env.DB.prepare("SELECT campus, COUNT(*) AS n FROM amb_apps WHERE status = 'accepted' GROUP BY campus").all()).results;
+    const campuses = {};
+    for (const r of acc) campuses[r.campus] = { open: true, spots: AMB.spots, accepted: r.n };
+    for (const r of rows) campuses[r.campus] = { open: Boolean(r.open), spots: r.spots, accepted: r.accepted };
+    return json({ campuses, defaults: { open: true, spots: AMB.spots }, videoUpload: Boolean(env.AMB_VIDEOS), videoMB: AMB.videoMB }, 200, cors);
+  }
+  if (path === "/apply" && method === "POST") return ambApply(request, env, cors, ctx);
+  if (path === "/nominate" && method === "POST") return ambNominate(request, env, cors, ctx);
+  const up = /^\/video\/([a-f0-9]{32})$/.exec(path);
+  if (up && method === "PUT") return ambUpload(request, env, url, up[1], cors);
+  if (path.startsWith("/admin")) {
+    let keys = {};
+    try { keys = JSON.parse(env.KEYS || "{}"); } catch {}
+    const given = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    if (!given || given !== keys["*"]) return json({ error: "Not authorized." }, 401, cors);
+    return ambAdmin(request, env, path.slice("/admin".length) || "/", cors);
+  }
+  return json({ error: "Not found." }, 404, cors);
+}
+
+const ambId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+const ambEmailOK = e => Boolean(e && /^[^@\s]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(e));
+const ambUploadToken = async (env, id) => (await sha256(`amb-upload|${id}|${env.REWARDS_PEPPER || "gradway"}`)).slice(0, 32);
+
+async function ambLimit(request, env, what) {
+  try { return await underLimit(request, env, what, AMB.perDay); } catch { return true; } // pl_limits not set up: no limit
+}
+
+async function ambBody(request, max) {
+  const text = await request.text();
+  if (text.length > max) return null;
+  try { return JSON.parse(text); } catch { return null; }
+}
+
+async function ambApply(request, env, cors, ctx) {
+  const e = await ambBody(request, 12000);
+  if (!e) return json({ error: "Something was wrong with the form. Please try again." }, 400, cors);
+  if (e.website) return json({ ok: true, id: ambId() }, 200, cors); // the hidden field only bots fill in
+  const name = str(e.name, 100), email = str(e.email, 160)?.toLowerCase(), campus = str(e.campus, 160);
+  if (!name || !ambEmailOK(email) || !campus) return json({ error: "Your name, email and campus are required." }, 400, cors);
+  if (e.adult !== true) return json({ error: "Ambassadors need to be 18 or older." }, 400, cors);
+  let video = str(e.videoURL, 500), portfolio = str(e.portfolio, 500);
+  if (video && !/^https:\/\/[^\s]+$/i.test(video)) return json({ error: "The video link should start with https://" }, 400, cors);
+  if (portfolio && !/^https:\/\/[^\s]+$/i.test(portfolio)) return json({ error: "The link to your work should start with https://" }, 400, cors);
+  const interests = Array.isArray(e.interests) ? [...new Set(e.interests.filter(i => AMB.interests[i]))] : [];
+  if (!interests.length) return json({ error: "Pick at least one: content creation, social media, marketing, branding, video or writing." }, 400, cors);
+  if (!await ambLimit(request, env, "amb")) return json({ error: "Too many applications from here today. Please try again tomorrow." }, 429, cors);
+  const nominated = await env.DB.prepare("SELECT 1 FROM amb_noms WHERE nominee_email = ?1 AND campus = ?2 AND status != 'removed' LIMIT 1").bind(email, campus).first();
+  const a = {
+    campus, listed: e.listed === false ? 0 : 1, city: str(e.city, 120), name, email,
+    year: AMB.years[e.year] != null ? e.year : null, major: str(e.major, 120),
+    orgs: Array.isArray(e.orgs) ? e.orgs.filter(o => AMB.orgs[o]).slice(0, 10) : [], leader: e.leader ? 1 : 0,
+    hours: AMB.hours[e.hours] != null ? e.hours : null, reach: AMB.reach[e.reach] != null ? e.reach : null,
+    socials: str(e.socials, 300), interests, portfolio, why: str(e.why, 1500), idea: str(e.idea, 1500), uses: e.uses ? 1 : 0,
+    video_url: video, video_key: null, src: str(e.src, 40), nominated: nominated ? 1 : 0
+  };
+  if (e.willUpload && env.AMB_VIDEOS) a.video_key = "pending"; // counts toward the score once the upload lands; cleared if it never does
+  const now = new Date().toISOString();
+  const prior = await env.DB.prepare("SELECT id, video_key, video_url, status FROM amb_apps WHERE email = ?1 AND campus = ?2").bind(email, campus).first();
+  const id = prior?.id || ambId();
+  // Sending the form again without a video keeps the one already sent.
+  if (prior?.video_key && prior.video_key !== "pending" && !a.video_key) a.video_key = prior.video_key;
+  if (prior?.video_url && !a.video_url && !a.video_key) a.video_url = prior.video_url;
+  const { score, parts } = ambScore(a);
+  await env.DB.prepare(`INSERT INTO amb_apps (id, created, updated, campus, listed, city, name, email, year, major, orgs, leader, hours, reach, socials, why, idea, uses,
+      video_url, video_key, src, nominated, score, parts, interests, portfolio) VALUES (?1, ?2, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23, ?24, ?25)
+    ON CONFLICT(email, campus) DO UPDATE SET updated = ?2, listed = ?4, city = ?5, name = ?6, year = ?8, major = ?9, orgs = ?10, leader = ?11, hours = ?12, reach = ?13,
+      socials = ?14, why = ?15, idea = ?16, uses = ?17, video_url = ?18, video_key = ?19, nominated = ?21, score = ?22, parts = ?23, interests = ?24, portfolio = ?25`)
+    .bind(id, now, campus, a.listed, a.city, name, email, a.year, a.major, JSON.stringify(a.orgs), a.leader, a.hours, a.reach, a.socials, a.why, a.idea, a.uses,
+      a.video_url, a.video_key, a.src, a.nominated, score, JSON.stringify(parts), JSON.stringify(interests), portfolio).run();
+  if (!prior) ctx?.waitUntil(ambMail(env, {
+    to: env.AMB_NOTIFY || AMB.notify, subject: `New ambassador application: ${name}, ${campus} (${score})`,
+    text: `${name} applied to be a GradWay Campus Ambassador at ${campus}${a.listed ? "" : " (not on GradWay yet)"}.\nStarting score: ${score}/100${a.nominated ? " · nominated by student government" : ""}\n\nReview it on ambassadors-admin.html.`
+  }));
+  if (!prior) ctx?.waitUntil(ambMail(env, {
+    to: email, subject: "We got your GradWay Campus Ambassador application",
+    text: `Hi ${name.split(" ")[0]},\n\nThanks for applying to be a GradWay Campus Ambassador at ${campus}. We read every application and reply within two weeks.\n\nQuestions? Reply to this email or write to ${AMB.notify}.\n\nTerence Williams\nFounder, GradWay · Oakland Software Co.`
+  }));
+  return json({ ok: true, id, updated: Boolean(prior), uploadToken: a.video_key === "pending" ? await ambUploadToken(env, id) : null }, 200, cors);
+}
+
+async function ambUpload(request, env, url, id, cors) {
+  if (!env.AMB_VIDEOS) return json({ error: "Video uploads aren't turned on. Share a link instead." }, 503, cors);
+  if (url.searchParams.get("t") !== await ambUploadToken(env, id)) return json({ error: "Not authorized." }, 401, cors);
+  const row = await env.DB.prepare("SELECT updated, video_key FROM amb_apps WHERE id = ?1").bind(id).first();
+  if (!row || row.video_key !== "pending" || Date.now() - Date.parse(row.updated) > 3_600_000) return json({ error: "This upload link has expired. Send the form again." }, 400, cors);
+  const type = (request.headers.get("Content-Type") || "").split(";")[0];
+  if (!/^video\/(mp4|quicktime|webm|x-m4v|3gpp)$/.test(type)) return json({ error: "Send an MP4, MOV or WebM video." }, 415, cors);
+  const size = Number(request.headers.get("Content-Length") || 0);
+  if (!size || size > AMB.videoMB * 1024 * 1024) return json({ error: `Videos can be up to ${AMB.videoMB} MB. Share a link instead.` }, 413, cors);
+  const key = `apps/${id}`;
+  await env.AMB_VIDEOS.put(key, request.body, { httpMetadata: { contentType: type } });
+  await env.DB.prepare("UPDATE amb_apps SET video_key = ?2, video_type = ?3 WHERE id = ?1").bind(id, key, type).run();
+  return json({ ok: true }, 200, cors);
+}
+
+async function ambNominate(request, env, cors, ctx) {
+  const e = await ambBody(request, 6000);
+  if (!e) return json({ error: "Something was wrong with the form. Please try again." }, 400, cors);
+  if (e.website) return json({ ok: true }, 200, cors);
+  const campus = str(e.campus, 160), byName = str(e.byName, 100), byEmail = str(e.byEmail, 160)?.toLowerCase();
+  const nomName = str(e.nomineeName, 100), nomEmail = str(e.nomineeEmail, 160)?.toLowerCase();
+  if (!campus || !byName || !ambEmailOK(byEmail) || !nomName || !ambEmailOK(nomEmail)) return json({ error: "Fill in your name and email and the student's name and email." }, 400, cors);
+  if (!await ambLimit(request, env, "amb-nom")) return json({ error: "Too many nominations from here today. Please try again tomorrow." }, 429, cors);
+  await env.DB.prepare(`INSERT INTO amb_noms (id, created, campus, by_name, by_role, by_email, nominee_name, nominee_email, reason) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`)
+    .bind(ambId(), new Date().toISOString(), campus, byName, str(e.byRole, 100), byEmail, nomName, nomEmail, str(e.reason, 1000)).run();
+  // An application that's already in gets the nomination now.
+  const app = await env.DB.prepare("SELECT * FROM amb_apps WHERE email = ?1 AND campus = ?2").bind(nomEmail, campus).first();
+  if (app && !app.nominated) await ambRescore(env, { ...app, nominated: 1 });
+  ctx?.waitUntil(ambMail(env, {
+    to: env.AMB_NOTIFY || AMB.notify, subject: `Ambassador nomination: ${nomName}, ${campus}`,
+    text: `${byName}${str(e.byRole, 100) ? ` (${str(e.byRole, 100)})` : ""} nominated ${nomName} <${nomEmail}> to be a GradWay Campus Ambassador at ${campus}.${app ? "\nThey've already applied." : "\nThey haven't applied yet."}`
+  }));
+  return json({ ok: true }, 200, cors);
+}
+
+async function ambRescore(env, app) {
+  const list = v => { try { return JSON.parse(v || "[]"); } catch { return []; } };
+  const a = { ...app, orgs: list(app.orgs), interests: list(app.interests) };
+  const { score, parts } = ambScore(a);
+  await env.DB.prepare("UPDATE amb_apps SET nominated = ?2, score = ?3, parts = ?4, video_key = ?5 WHERE id = ?1")
+    .bind(app.id, a.nominated ? 1 : 0, score, JSON.stringify(parts), app.video_key ?? null).run();
+}
+
+async function ambAdmin(request, env, path, cors) {
+  const method = request.method;
+  if (path === "/" && method === "GET") {
+    // Uploads that never arrived stop counting toward the score.
+    const stale = (await env.DB.prepare("SELECT * FROM amb_apps WHERE video_key = 'pending' AND updated < ?1").bind(new Date(Date.now() - 3_600_000).toISOString()).all()).results;
+    for (const app of stale) await ambRescore(env, { ...app, video_key: null });
+    const [apps, campuses, noms] = await Promise.all([
+      env.DB.prepare("SELECT * FROM amb_apps ORDER BY created DESC LIMIT 3000").all(),
+      env.DB.prepare("SELECT * FROM amb_campuses").all(),
+      env.DB.prepare("SELECT * FROM amb_noms ORDER BY created DESC LIMIT 1000").all()
+    ]);
+    return json({ apps: apps.results, campuses: campuses.results, noms: noms.results, defaults: { spots: AMB.spots }, videoUpload: Boolean(env.AMB_VIDEOS) }, 200, cors);
+  }
+  const appM = /^\/app\/([a-f0-9]{32})$/.exec(path);
+  if (appM && method === "POST") {
+    const e = await ambBody(request, 6000) || {};
+    const row = await env.DB.prepare("SELECT status FROM amb_apps WHERE id = ?1").bind(appM[1]).first();
+    if (!row) return json({ error: "Not found." }, 404, cors);
+    const status = AMB.statuses.includes(e.status) ? e.status : row.status;
+    const decided = ["accepted", "declined", "waitlist"].includes(status) && status !== row.status ? new Date().toISOString() : null;
+    await env.DB.prepare(`UPDATE amb_apps SET status = ?2, stars = CASE WHEN ?3 IS NULL THEN stars WHEN ?3 = 0 THEN NULL ELSE ?3 END,
+        notes = CASE WHEN ?4 IS NULL THEN notes ELSE ?4 END, decided = COALESCE(?5, decided) WHERE id = ?1`)
+      .bind(appM[1], status, e.stars === undefined ? null : int(e.stars, 0, 5), typeof e.notes === "string" ? e.notes.slice(0, 4000) : null, decided).run();
+    return json({ ok: true }, 200, cors);
+  }
+  if (appM && method === "DELETE") {
+    const row = await env.DB.prepare("SELECT video_key FROM amb_apps WHERE id = ?1").bind(appM[1]).first();
+    if (row?.video_key && row.video_key !== "pending" && env.AMB_VIDEOS) await env.AMB_VIDEOS.delete(row.video_key);
+    await env.DB.prepare("DELETE FROM amb_apps WHERE id = ?1").bind(appM[1]).run();
+    return json({ ok: true }, 200, cors);
+  }
+  const vidM = /^\/video\/([a-f0-9]{32})$/.exec(path);
+  if (vidM) {
+    const row = await env.DB.prepare("SELECT * FROM amb_apps WHERE id = ?1").bind(vidM[1]).first();
+    if (!row?.video_key || row.video_key === "pending" || !env.AMB_VIDEOS) return json({ error: "No video." }, 404, cors);
+    if (method === "DELETE") {
+      await env.AMB_VIDEOS.delete(row.video_key);
+      await env.DB.prepare("UPDATE amb_apps SET video_key = NULL, video_type = NULL WHERE id = ?1").bind(row.id).run();
+      return json({ ok: true }, 200, cors);
+    }
+    const obj = await env.AMB_VIDEOS.get(row.video_key);
+    if (!obj) return json({ error: "No video." }, 404, cors);
+    return new Response(obj.body, { headers: { ...cors, "Content-Type": row.video_type || "video/mp4", "Cache-Control": "no-store" } });
+  }
+  if (path === "/campus" && method === "POST") {
+    const e = await ambBody(request, 4000) || {};
+    const campus = str(e.campus, 160);
+    if (!campus) return json({ error: "Which campus?" }, 400, cors);
+    await env.DB.prepare(`INSERT INTO amb_campuses (campus, open, spots, sga_name, sga_email, note) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+      ON CONFLICT(campus) DO UPDATE SET open = ?2, spots = ?3, sga_name = ?4, sga_email = ?5, note = ?6`)
+      .bind(campus, e.open === false ? 0 : 1, int(e.spots, 0, 50) ?? AMB.spots, str(e.sgaName, 160), str(e.sgaEmail, 160), str(e.note, 1000)).run();
+    return json({ ok: true }, 200, cors);
+  }
+  const nomM = /^\/nom\/([a-f0-9]{32})$/.exec(path);
+  if (nomM && method === "POST") {
+    const e = await ambBody(request, 1000) || {};
+    const status = ["new", "contacted", "removed"].includes(e.status) ? e.status : "new";
+    await env.DB.prepare("UPDATE amb_noms SET status = ?2 WHERE id = ?1").bind(nomM[1], status).run();
+    if (status === "removed") {
+      const nom = await env.DB.prepare("SELECT campus, nominee_email FROM amb_noms WHERE id = ?1").bind(nomM[1]).first();
+      const others = nom && await env.DB.prepare("SELECT 1 FROM amb_noms WHERE nominee_email = ?1 AND campus = ?2 AND status != 'removed' LIMIT 1").bind(nom.nominee_email, nom.campus).first();
+      const app = nom && !others && await env.DB.prepare("SELECT * FROM amb_apps WHERE email = ?1 AND campus = ?2").bind(nom.nominee_email, nom.campus).first();
+      if (app) await ambRescore(env, { ...app, nominated: 0 });
+    }
+    return json({ ok: true }, 200, cors);
+  }
+  return json({ error: "Not found." }, 404, cors);
+}
+
+/** Email through Resend when it's set up (the same sender as Rewards); otherwise nothing is sent. */
+async function ambMail(env, { to, subject, text }) {
+  if (!env.RESEND_API_KEY || !env.REWARDS_FROM) return;
+  try {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST", headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: env.REWARDS_FROM, to: [to], reply_to: AMB.notify, subject, text })
+    });
+  } catch (error) { console.error("amb mail", error); }
+}
+
+/** Once a day: applications declined over a year ago, and their videos, are deleted. */
+async function ambCleanup(env) {
+  await ambTables(env);
+  const cutoff = new Date(Date.now() - 365 * 86_400_000).toISOString();
+  const old = (await env.DB.prepare("SELECT id, video_key FROM amb_apps WHERE status = 'declined' AND decided < ?1").bind(cutoff).all()).results;
+  for (const r of old) if (r.video_key && r.video_key !== "pending" && env.AMB_VIDEOS) await env.AMB_VIDEOS.delete(r.video_key);
+  await env.DB.prepare("DELETE FROM amb_apps WHERE status = 'declined' AND decided < ?1").bind(cutoff).run();
+  await env.DB.prepare("DELETE FROM amb_noms WHERE created < ?1").bind(new Date(Date.now() - 730 * 86_400_000).toISOString()).run();
 }

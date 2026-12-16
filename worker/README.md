@@ -133,3 +133,12 @@ Three things that share one setup:
 Check: `places-admin.html` shows "set up" next to **Set up leave-by notifications**. Then in GradWay, Plan your class day › turn on notifications › **Send a test notification**.
 
 - **Campus news on time**: GitHub runs the hourly "Campus feed" schedule late, sometimes hours apart. With a `GH_DISPATCH_TOKEN` secret (a fine-grained GitHub token for gradwayapp/main with Actions: Read and write), the Worker's every-minute timer starts that job at :17 past each hour. places-admin shows when it last started, or GitHub's error.
+
+## Campus Ambassadors
+
+`ambassadors.html` takes applications and student government nominations; `ambassadors-admin.html` is the review screen (sign in with the `"*"` admin key). The tables (`amb_apps`, `amb_campuses`, `amb_noms`) are created on first use.
+
+- **Video uploads (optional):** create an R2 bucket and bind it to the Worker as `AMB_VIDEOS` (Settings › Bindings › R2 bucket). Without it, the upload option is hidden and applicants share a link. Videos stay private; only the review screen can play them.
+- **Emails (optional):** with `RESEND_API_KEY` and `REWARDS_FROM` set (the same as Rewards), the team gets an email for each new application or nomination, and the applicant gets a confirmation. `AMB_NOTIFY` changes where the team's emails go (default oaklandsoftwareco@gmail.com).
+- **Starting score:** out of 100, from content and marketing interests, a link to their work, campus involvement, time, class year, a video, their answers, social reach and a student government nomination. It's a sort aid; a person makes every decision.
+- Applications declined more than a year ago, and their videos, are deleted automatically each day.

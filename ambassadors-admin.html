@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="js/move.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ambassadors Admin · GradWay</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d1322">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@600&display=swap">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/advertise.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/ambassadors-admin.css">
+</head>
+<body class="ad-page admin-page">
+  <div class="glow" aria-hidden="true"></div>
+  <main class="ad-main admin-main aa-main">
+    <a class="ad-back" href="./">← GradWay</a>
+    <header>
+      <p class="eyebrow gold">GradWay team</p>
+      <h1 class="admin-title">Campus Ambassadors</h1>
+      <p class="muted">Review applications, pick each campus's ambassadors, and see where students are asking for GradWay next. The public page is <a href="ambassadors.html">ambassadors.html</a>.</p>
+    </header>
+
+    <section class="ad-step card glass">
+      <h2>Sign in</h2>
+      <label class="field"><span>Admin key <em>the "*" key in KEYS</em></span><input id="key" type="password" autocomplete="off" spellcheck="false"></label>
+      <label class="admin-check"><input type="checkbox" id="remember"> Remember the key on this device</label>
+      <div class="admin-row"><button class="btn btn-gold" id="load" type="button">Load</button><span class="muted small" id="status" role="status"></span></div>
+    </section>
+
+    <div id="panels" hidden>
+      <section class="ad-step card glass" aria-labelledby="ov-title">
+        <h2 id="ov-title">At a glance</h2>
+        <div class="rwa-stats" id="stats"></div>
+      </section>
+
+      <section class="ad-step card glass" aria-labelledby="camp-title">
+        <h2 id="camp-title">Campuses</h2>
+        <p class="muted">"Strong" means a starting score of 60 or more. A campus is ready to pick its founding team when it has as many strong applicants as spots. Copy a campus's link for flyers and group chats: it opens the page with that campus chosen.</p>
+        <label class="admin-check"><input type="checkbox" id="all-campuses"> Show campuses with no applicants</label>
+        <div class="rwa-table-wrap"><table class="rwa-table aa-table" id="campus-table"></table></div>
+        <form class="aa-campus-form" id="campus-form" hidden>
+          <h3 id="campus-form-title"></h3>
+          <div class="ad-two">
+            <label class="field"><span>Ambassador spots</span><input name="spots" type="number" min="0" max="50" inputmode="numeric"></label>
+            <label class="admin-check aa-open"><input type="checkbox" name="open"> Recruiting now <em class="muted small">(off: new applicants join the waitlist)</em></label>
+          </div>
+          <div class="ad-two">
+            <label class="field"><span>Student government contact</span><input name="sgaName" maxlength="160" placeholder="Name and role"></label>
+            <label class="field"><span>Their email</span><input name="sgaEmail" type="email" maxlength="160"></label>
+          </div>
+          <label class="field"><span>Notes</span><input name="note" maxlength="1000" placeholder="Orientation dates, contacts, anything to remember"></label>
+          <div class="admin-row"><button class="btn btn-gold" type="submit">Save</button><button class="btn btn-glass" type="button" id="campus-cancel">Cancel</button><span class="muted small" id="campus-status" role="status"></span></div>
+        </form>
+      </section>
+
+      <section class="ad-step card glass" aria-labelledby="grow-title">
+        <h2 id="grow-title">Where to grow next</h2>
+        <p class="muted">Schools not on GradWay yet, by how many students applied from each. Each applicant is a founding ambassador if you open that campus.</p>
+        <div class="rwa-table-wrap"><table class="rwa-table aa-table" id="grow-table"></table></div>
+      </section>
+
+      <section class="ad-step card glass" aria-labelledby="apps-title">
+        <h2 id="apps-title">Applications</h2>
+        <div class="aa-filters">
+          <label class="field"><span>Campus</span><select id="f-campus"></select></label>
+          <label class="field"><span>Status</span><select id="f-status"><option value="open">Still to decide</option><option value="">All</option><option value="new">New</option><option value="shortlist">Shortlist</option><option value="interview">Interview</option><option value="accepted">Accepted</option><option value="waitlist">Waitlist</option><option value="declined">Declined</option></select></label>
+          <label class="field"><span>Sort</span><select id="f-sort"><option value="best">Best match</option><option value="score">Starting score</option><option value="new">Newest</option></select></label>
+          <label class="field"><span>Search</span><input id="f-q" type="search" placeholder="Name, email, major"></label>
+        </div>
+        <div class="admin-row">
+          <label class="admin-check"><input type="checkbox" id="f-video"> Has a video</label>
+          <label class="admin-check"><input type="checkbox" id="f-nom"> Nominated</label>
+          <span class="muted small" id="count"></span>
+          <button class="btn btn-glass btn-small" type="button" id="csv">Download CSV</button>
+        </div>
+        <div class="admin-list" id="apps"></div>
+      </section>
+
+      <section class="ad-step card glass" aria-labelledby="nom-title">
+        <h2 id="nom-title">Student government nominations</h2>
+        <p class="muted">Nominated students get 8 extra points when they apply. Students who haven't applied yet can be sent the campus link.</p>
+        <div class="admin-list" id="noms"></div>
+      </section>
+    </div>
+  </main>
+  <script src="config.js"></script>
+  <script type="module" src="js/ambassadors-admin.js"></script>
+</body>
+</html>
