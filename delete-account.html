@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="js/move.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Delete your GradWay Rewards account · GradWay</title>
+  <meta name="description" content="How to delete your GradWay Rewards account and the data that goes with it.">
+  <meta name="theme-color" content="#0d1322">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="css/legal.css">
+  <style>
+    .del-form { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 8px; padding: 18px; border-radius: 14px; border: 1px solid rgba(127, 127, 127, 0.3); }
+    .del-form label { font-weight: 600; }
+    .del-form input { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(127, 127, 127, 0.5); background: transparent; color: inherit; font: inherit; }
+    .del-form button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #b3261e; color: #fff; font: 700 16px "IBM Plex Sans", sans-serif; cursor: pointer; align-self: flex-start; }
+    .del-form button.quiet { background: transparent; color: inherit; border: 1px solid rgba(127, 127, 127, 0.5); }
+    .del-form button[disabled] { opacity: 0.6; cursor: default; }
+    .del-msg { margin: 0; font-weight: 600; }
+    .del-msg.bad { color: #c0392b; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← Back to GradWay</a>
+  <p class="eyebrow">GradWay</p>
+  <h1>Delete your GradWay Rewards account</h1>
+  <p class="updated">GradWay by Oakland Software Co.</p>
+
+  <div class="summary">
+    <strong>The short version</strong>
+    <ul>
+      <li>GradWay Rewards is the only part of GradWay with an account. Everything else works without one.</li>
+      <li>Deleting your Rewards account removes your account, your points and your trip history right away.</li>
+      <li>You can delete it in the app, or on this page with your school email.</li>
+    </ul>
+  </div>
+
+  <h2>Delete it in the app</h2>
+  <p>Open GradWay, go to <b>GradWay Rewards</b>, and tap <b>Delete my Rewards account</b> at the bottom, then <b>Delete my points and trips</b>.</p>
+
+  <h2 id="form">Or delete it here</h2>
+  <p>Don't have the app, or signed out? Enter the school email you used for Rewards. We'll email you a 6-digit code to confirm it's you.</p>
+
+  <form class="del-form" id="start">
+    <label for="email">School email</label>
+    <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@school.edu" required>
+    <button type="submit">Email me a code</button>
+    <p class="del-msg" id="start-msg" role="alert" hidden></p>
+  </form>
+
+  <form class="del-form" id="confirm" hidden>
+    <p class="del-msg" id="sent-msg">If that email has a Rewards account, a code is on its way. It works for 15 minutes.</p>
+    <label for="code">6-digit code</label>
+    <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" placeholder="123456" required>
+    <button type="submit">Delete my account</button>
+    <button type="button" class="quiet" id="again">Use a different email</button>
+    <p class="del-msg" id="confirm-msg" role="alert" hidden></p>
+  </form>
+
+  <div class="summary" id="done" hidden>
+    <strong>Your Rewards account is deleted.</strong>
+    <p style="margin:8px 0 0">Your points and trips are gone. If GradWay is still open on your phone, it will ask you to sign in again the next time you open Rewards.</p>
+  </div>
+
+  <h2>What's deleted</h2>
+  <ul>
+    <li>Your Rewards account, including the scrambled (hashed) form of your school email.</li>
+    <li>Every sign-in on every device.</li>
+    <li>Your trips and your full points history.</li>
+    <li>Reward codes you haven't picked up yet are cancelled. Codes you already have keep working at the store, but they're no longer linked to you.</li>
+  </ul>
+  <p>Deletion happens right away. Our database provider keeps automatic backups for disaster recovery, so a copy can remain in those backups for up to 30 days before it's gone for good.</p>
+
+  <h2>Everything else in GradWay</h2>
+  <p>Your campus, classes, saved spots, tours and settings are stored only on your own device, not with us. To clear them, use <b>Reset all data</b> at the bottom of the GradWay dashboard, or clear your browser's data for campus.gradwayapp.com. Turning off calendar sync or leave-by notifications in GradWay deletes the copy of your class times we keep to make them work.</p>
+
+  <h2>Questions</h2>
+  <p>Write to <a href="mailto:oaklandsoftwareco@gmail.com">oaklandsoftwareco@gmail.com</a> and we'll help, including deleting an account for you if email codes aren't reaching you.</p>
+
+  <footer>© 2026 Oakland Software Co. · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></footer>
+</main>
+<script src="config.js"></script>
+<script>
+  const base = String(window.GRADWAY_CONFIG?.insightsEndpoint || "").replace(/\/$/, "");
+  const $ = id => document.getElementById(id);
+  let email = "";
+  const say = (el, text, bad = true) => { el.textContent = text; el.classList.toggle("bad", bad); el.hidden = !text; };
+  async function post(path, body) {
+    const response = await fetch(`${base}/rewards${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Something went wrong. Try again, or write to oaklandsoftwareco@gmail.com.");
+    return result;
+  }
+  $("start").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = event.target.querySelector("button");
+    email = $("email").value.trim().toLowerCase();
+    button.disabled = true; say($("start-msg"), "");
+    try {
+      const result = await post("/delete/start", { email });
+      $("start").hidden = true; $("confirm").hidden = false;
+      if (result.testCode) say($("sent-msg"), `Test mode: your code is ${result.testCode}.`, false);
+      $("code").focus();
+    } catch (error) { say($("start-msg"), error.message); }
+    button.disabled = false;
+  });
+  $("confirm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = event.target.querySelector('button[type="submit"]');
+    button.disabled = true; say($("confirm-msg"), "");
+    try {
+      await post("/delete/confirm", { email, code: $("code").value });
+      $("confirm").hidden = true; $("done").hidden = false;
+    } catch (error) { say($("confirm-msg"), error.message); }
+    button.disabled = false;
+  });
+  $("again").addEventListener("click", () => { $("confirm").hidden = true; $("start").hidden = false; $("code").value = ""; $("email").focus(); });
+</script>
+</body>
+</html>

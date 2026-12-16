@@ -886,6 +886,8 @@ async function rewards(request, env, url, cors) {
   if (path === "/join" && method === "POST") return rwJoin(request, env, cors);
   if (path === "/verify" && method === "POST") return rwVerify(request, env, cors);
   if (path.startsWith("/register/")) return rwRegister(path, request, env, cors);
+  if (path === "/delete/start" && method === "POST") return rwDeleteStart(request, env, cors);
+  if (path === "/delete/confirm" && method === "POST") return rwDeleteConfirm(request, env, cors);
   if (path.startsWith("/admin")) {
     if (!rwAdmin(request, env)) return json({ error: "Not authorized." }, 401, cors);
     return rwAdminRoute(path, request, env, url, cors);
@@ -1078,6 +1080,60 @@ async function rwDelete(env, account, cors) {
     env.DB.prepare("DELETE FROM rw_accounts WHERE id = ?1").bind(account.id)
   ]);
   return new Response(null, { status: 204, headers: cors });
+}
+
+// MARK: Rewards: delete an account from the web (delete-account.html), for students without the app at hand
+// A code goes to the school email; the same answer whether or not an account exists, so the page can't be used to
+// find out who has one.
+
+const RW_DELETE = "__delete__";
+
+async function rwDeleteStart(request, env, cors) {
+  const e = await rwBody(request);
+  const email = str(e?.email, 120)?.toLowerCase();
+  if (!email || !/^[^@\s]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) return json({ error: "Enter the school email you used for Rewards." }, 400, cors);
+  if (!(await underLimit(request, env, "rw-delete", 10))) return json({ error: "Too many tries today. Try again tomorrow." }, 429, cors);
+  const live = Boolean(env.RESEND_API_KEY && env.REWARDS_FROM), test = env.REWARDS_DEV === "1";
+  if (!live && !test) return json({ error: "Email isn't working right now. Write to oaklandsoftwareco@gmail.com and we'll delete it for you." }, 503, cors);
+  const key = await emailHash(env, email), now = Date.now();
+  const account = await env.DB.prepare("SELECT id FROM rw_accounts WHERE email_hash = ?1").bind(key).first();
+  if (!account) return json({ ok: true }, 200, cors);
+  const prior = await env.DB.prepare("SELECT sent, window FROM rw_codes WHERE email_hash = ?1").bind(key).first();
+  const inWindow = prior && now - prior.window < 3_600_000;
+  if (inWindow && prior.sent >= RW.codesPerHour) return json({ ok: true }, 200, cors);
+  const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+  await env.DB.prepare(`INSERT INTO rw_codes (email_hash, code_hash, campus, expires, tries, sent, window) VALUES (?1, ?2, ?3, ?4, 0, 1, ?5)
+    ON CONFLICT(email_hash) DO UPDATE SET code_hash = ?2, campus = ?3, expires = ?4, tries = 0, sent = ?6, window = ?7`)
+    .bind(key, await sha256(`${key}:${code}`), RW_DELETE, now + RW.codeMinutes * 60_000, now, inWindow ? prior.sent + 1 : 1, inWindow ? prior.window : now).run();
+  if (live) {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: env.REWARDS_FROM, to: [email], subject: `${code} is your code to delete your GradWay Rewards account`,
+        text: `Your code to delete your GradWay Rewards account is ${code}\n\nIt works for ${RW.codeMinutes} minutes. If you didn't ask to delete your account, ignore this email and nothing will change.\n\nGradWay · Oakland Software Co.`
+      })
+    }).catch(() => {});
+    return json({ ok: true }, 200, cors);
+  }
+  return json({ ok: true, testCode: code }, 200, cors); // test mode only
+}
+
+async function rwDeleteConfirm(request, env, cors) {
+  const e = await rwBody(request);
+  const email = str(e?.email, 120)?.toLowerCase(), code = String(e?.code || "").replace(/\D/g, "");
+  if (!email || code.length !== 6) return json({ error: "Enter the 6-digit code from the email." }, 400, cors);
+  const key = await emailHash(env, email);
+  const row = await env.DB.prepare("SELECT * FROM rw_codes WHERE email_hash = ?1").bind(key).first();
+  if (!row || row.campus !== RW_DELETE || Date.now() > row.expires || row.tries >= RW.codeTries) return json({ error: "That code has expired. Send a new one." }, 400, cors);
+  if (row.code_hash !== await sha256(`${key}:${code}`)) {
+    await env.DB.prepare("UPDATE rw_codes SET tries = tries + 1 WHERE email_hash = ?1").bind(key).run();
+    return json({ error: "That code isn't right. Check the email and try again." }, 400, cors);
+  }
+  await env.DB.prepare("DELETE FROM rw_codes WHERE email_hash = ?1").bind(key).run();
+  const account = await env.DB.prepare("SELECT * FROM rw_accounts WHERE email_hash = ?1").bind(key).first();
+  if (account) await rwDelete(env, account, cors);
+  return json({ ok: true }, 200, cors);
 }
 
 // MARK: Rewards: trips
