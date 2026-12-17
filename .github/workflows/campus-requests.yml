@@ -1,0 +1,47 @@
+# Temporary, on the campus-requests branch only: lists OpenStreetMap's named buildings and campus outline for
+# each campus in campus-requests/requests.json, and saves the results to campus-requests/results/ on this branch.
+name: Campus requests (buildings lookup)
+
+on:
+  push:
+    branches: [campus-requests]
+    paths: [campus-requests/requests.json, .github/workflows/campus-requests.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Look up each campus
+        run: |
+          mkdir -p campus-requests/results
+          node -e '
+            const list = require("./campus-requests/requests.json");
+            for (const r of list) console.log([r.label, r.at, r.miles].join("\t"));
+          ' | while IFS=$'\t' read -r label at miles; do
+            slug=$(echo "$label" | tr "[:upper:]" "[:lower:]" | sed -e "s/&/ and /g" -e "s/[^a-z0-9]\+/-/g" -e "s/^-//" -e "s/-$//")
+            echo "::group::$label"
+            if node tools/campus-buildings.mjs --at "$at" --miles "$miles" --label "$label" > "campus-requests/results/$slug.md"; then
+              mv campus-buildings.json "campus-requests/results/$slug.json"
+            else
+              echo "FAILED" >> "campus-requests/results/$slug.md"
+            fi
+            echo "::endgroup::"
+            sleep 20
+          done
+      - name: Save the results to this branch
+        if: always()
+        run: |
+          git config user.name "GradWay bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add campus-requests/results
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Campus requests: results"
+          git push -q origin HEAD:campus-requests
