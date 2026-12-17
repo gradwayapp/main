@@ -40,7 +40,7 @@
       "garages": [
         {
           "name": "North Parking Garage",
-          "search": "North Parking Garage, Mississippi State University",
+          "search": "North Parking Garage",
           "where": "Off Bailey Howell Drive, between the Howell Building and Deavenport Hall",
           "spaces": 500,
           "rates": {
@@ -53,7 +53,7 @@
         },
         {
           "name": "Old Main Academic Center Garage",
-          "search": "Old Main Academic Center, Mississippi State University",
+          "search": "Old Main Academic Center",
           "where": "Bottom two floors of Old Main, 560 Barr Avenue (George Perry Boulevard and Barr Avenue)",
           "spaces": 148,
           "rates": {

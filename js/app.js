@@ -687,7 +687,9 @@ const payLabel = pay => pay.payLabel || `Pay with ${pay.provider}`;
 const payButton = (pay, label = payLabel(pay)) =>
   `<a class="btn btn-gold" href="${h(pay.payURL)}" target="_blank" rel="noopener" data-parkmobile="${h(pay.provider)}">${icon("parking")} ${h(label)}</a>`;
 const rateGrid = rows => rows?.length ? `<dl class="parking-rates">${rows.map(([k, v]) => `<div><dt>${h(k)}</dt><dd>${h(v)}</dd></div>`).join("")}</dl>` : "";
-const mapSearch = (name, campus) => `#/map?q=${encodeURIComponent(`${name}, ${campus.name}`)}`;
+// The map already searches around the campus, so the campus name isn't added: "North Parking Garage,
+// Mississippi State University" kept the map from finding the garage itself.
+const mapSearch = name => `#/map?q=${encodeURIComponent(name)}`;
 const zoneFor = (info, name) => {
   const n = String(name || "").toLowerCase();
   return n ? info.payByPhone?.zoneList?.find(([place]) => n.includes(place.toLowerCase()) || place.toLowerCase().includes(n.replace(/\b(parking )?garage\b/, "").trim() || "\u0000")) : null;
@@ -744,7 +746,7 @@ function renderParking() {
         </tbody></table><p class="muted small">${h(g.rates.max)} for 24 hours.</p>` : ""}
         ${g.rateRows?.length ? `<table class="garage-rates"><tbody>${g.rateRows.map(([k, v]) => `<tr><th scope="row">${h(k)}</th><td>${h(v)}</td></tr>`).join("")}</tbody></table>` : ""}
         ${g.note ? `<p class="muted small">${h(g.note)}</p>` : ""}
-        <a class="btn btn-glass btn-block" href="${g.search ? `#/map?q=${encodeURIComponent(g.search)}` : mapSearch(g.name, campus)}">${icon("directions")} Directions</a>
+        <a class="btn btn-glass btn-block" href="${mapSearch(g.search || g.name)}">${icon("directions")} Directions</a>
       </article>`;
   view.innerHTML = `${header}
     <p class="muted parking-intro">${h(info.intro)}</p>
@@ -767,7 +769,7 @@ function renderParking() {
     </section>` : ""}
     ${info.places?.items?.length ? `<section class="section">
       <h2 class="section-title">${h(info.places.title)}</h2>
-      <div class="rows">${info.places.items.map((p, i, all) => `<a class="row ${all.length === 1 ? "row-only" : i === 0 ? "row-first" : i === all.length - 1 ? "row-last" : "row-middle"}" href="${mapSearch(p.name, campus)}"><span class="row-icon">${icon("parking")}</span><span class="row-text"><span class="row-title">${h(p.name)}</span>${p.note ? `<span class="row-sub">${h(p.note)}</span>` : ""}</span>${icon("directions", "row-chevron")}</a>`).join("")}</div>
+      <div class="rows">${info.places.items.map((p, i, all) => `<a class="row ${all.length === 1 ? "row-only" : i === 0 ? "row-first" : i === all.length - 1 ? "row-last" : "row-middle"}" href="${mapSearch(p.name)}"><span class="row-icon">${icon("parking")}</span><span class="row-text"><span class="row-title">${h(p.name)}</span>${p.note ? `<span class="row-sub">${h(p.note)}</span>` : ""}</span>${icon("directions", "row-chevron")}</a>`).join("")}</div>
       ${info.places.footnote ? `<p class="muted small parking-checked">${h(info.places.footnote)}</p>` : ""}
     </section>` : ""}
     ${info.garages?.length ? `<section class="section">
@@ -1436,18 +1438,22 @@ function watchPhoto(img) {
   img.dataset.watched = "1";
   const stage = img.closest(".confirm-stage");
   const slow = img.dataset.slow;
+  const timer = setTimeout(() => { if (slow && img.isConnected && img.classList.contains("photo-wait")) stage?.classList.add(slow); }, PHOTO_WAIT_MS);
   const show = () => {
     clearTimeout(timer);
     if (!img.isConnected) return;
     img.classList.remove("photo-wait");
     if (slow) stage?.classList.remove(slow);
   };
-  const fail = () => { clearTimeout(timer); if (slow) stage?.classList.add(slow); img.remove(); };
+  const fail = () => {
+    // GradWay's own copy didn't load: try the original link once before giving up.
+    if (img.dataset.fallback && !img.dataset.fellBack) { img.dataset.fellBack = "1"; img.src = img.dataset.fallback; return; }
+    clearTimeout(timer); if (slow) stage?.classList.add(slow); img.remove();
+  };
   const loaded = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => (img.naturalWidth ? show() : fail()));
-  const timer = setTimeout(() => { if (slow && img.isConnected && img.classList.contains("photo-wait")) stage?.classList.add(slow); }, PHOTO_WAIT_MS);
-  if (img.complete) { if (img.naturalWidth) loaded(); else fail(); return; }
-  img.addEventListener("load", loaded, { once: true });
-  img.addEventListener("error", fail, { once: true });
+  img.addEventListener("load", loaded);
+  img.addEventListener("error", fail);
+  if (img.complete) { if (img.naturalWidth) loaded(); else fail(); } // already loaded (or failed) from the browser's cache
 }
 new MutationObserver(() => document.querySelectorAll("img.photo-wait:not([data-watched])").forEach(watchPhoto))
   .observe(document.body, { childList: true, subtree: true });
@@ -1469,7 +1475,7 @@ function dashHeroBackground(campus) {
   const photo = campusPhoto(campus);
   return `<div class="dash-hero-bg" aria-hidden="true">
     <span class="dash-art"><span class="dash-art-glow"></span><span class="dash-art-stripes"></span><span class="dash-art-mark">${h(campus.initials || "")}</span></span>
-    ${photo ? `<img class="dash-photo photo-wait" src="${h(photo)}" alt="" decoding="async" referrerpolicy="no-referrer">` : ""}
+    ${photo ? `<img class="dash-photo photo-wait" src="${h(photo)}" alt="" decoding="async" referrerpolicy="no-referrer"${campus.photoSource ? ` data-fallback="${h(campus.photoSource)}"` : ""}>` : ""}
     <span class="dash-scrim"></span>
   </div>`;
 }
@@ -2689,7 +2695,7 @@ function renderConfirm(slugArg) {
       </header>
       <div class="confirm-stage">
         <div class="confirm-hero">
-          ${campus.photoURL ? `<img class="confirm-photo photo-wait" src="${h(campus.photoURL)}" alt="${h(campus.name)} campus" loading="eager" referrerpolicy="no-referrer" data-slow="no-photo">` : ""}
+          ${campus.photoURL ? `<img class="confirm-photo photo-wait" src="${h(campus.photoURL)}" alt="${h(campus.name)} campus" loading="eager" referrerpolicy="no-referrer" data-slow="no-photo"${campus.photoSource ? ` data-fallback="${h(campus.photoSource)}"` : ""}>` : ""}
           <div class="confirm-shade"></div>
         </div>
         <div class="confirm-badge">${badge(campus)}</div>
