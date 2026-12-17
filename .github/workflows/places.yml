@@ -22,7 +22,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 180   # 30+ campuses, each with its town list, take about 2 hours
+    timeout-minutes: 360   # about 3.5 minutes a campus with its town list: 50+ campuses take about 3 hours (GitHub allows 6)
     steps:
       - uses: actions/checkout@v4
 
@@ -31,7 +31,7 @@ jobs:
           node-version: 20
 
       - name: Build the campus files
-        timeout-minutes: 165
+        timeout-minutes: 345
         run: node tools/build-places.mjs ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
 
       - name: Save them to the site
