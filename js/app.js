@@ -487,6 +487,7 @@ function render() {
   }
 
   document.body.dataset.route = route.name;
+  syncDemoBadge();
   // On the dashboard our pull to refresh takes over from the browser's own (Android), so there's one.
   document.documentElement.classList.toggle("own-pull-refresh", route.name === "dashboard");
   // WCAG 2.4.2: the tab title names the screen, so a screen reader (and the tab bar) says where you are.
@@ -2021,7 +2022,6 @@ function footer() {
     config.showAppStore && `<a href="${h(config.appStoreURL)}" target="_blank" rel="noopener">GradWay on the App Store</a>`
   ].filter(Boolean).join("<span aria-hidden=\"true\"> · </span>");
   return `<footer class="footer">
-    ${isDemo() ? `<p class="demo-note">${icon("sparkle")} Showing demo data · <a href="#/demo">End demo</a></p>` : ""}
     <p>${legal}</p>
     <p>© ${new Date().getFullYear()} Oakland Software Co. All rights reserved. GradWay is a trademark of Oakland Software Co. · Not affiliated with any university.</p>
     <p class="footer-tribute">In honor of <a href="gladys-west.html">Dr. Gladys West</a> (1930–2026), the mathematician whose model of the Earth helped make GPS, and every route in GradWay, possible.</p>
@@ -2795,6 +2795,22 @@ function renderDemo() {
       <p class="muted small" id="demo-status" role="status" aria-live="polite"></p>
     </section>
     ${footer()}`;
+}
+
+/** While a demo runs, a small floating pill on every screen says so and links to End demo. */
+function syncDemoBadge() {
+  let badge = document.getElementById("demo-float");
+  document.body.classList.toggle("is-demo", isDemo());
+  if (!isDemo()) { badge?.remove(); return; }
+  if (!badge) {
+    badge = document.createElement("a");
+    badge.id = "demo-float";
+    badge.className = "demo-float";
+    badge.href = "#/demo";
+    badge.innerHTML = `${icon("sparkle")}<span>Demo data</span><span class="demo-float-end">End demo</span>`;
+    badge.setAttribute("aria-label", "Showing demo data. End demo");
+    document.body.append(badge);
+  }
 }
 
 /** A saved setting exactly as stored (or null), so the demo's backup can be put back as it was. */
