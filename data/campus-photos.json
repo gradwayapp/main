@@ -1,0 +1,284 @@
+{
+ "photos": {
+  "alabama-a-and-m-university": {
+   "file": "img/campus/alabama-a-and-m-university.jpg",
+   "hash": "c053c6fae8",
+   "source": "https://encyclopediaofalabama.org/wp-content/uploads/2023/04/Alabama-AM-entrance.jpg",
+   "width": 1600,
+   "height": 1065,
+   "bytes": 324554,
+   "updated": "2026-12-17"
+  },
+  "alcorn-state-university": {
+   "file": "img/campus/alcorn-state-university.jpg",
+   "hash": "0ee7b3e4d8",
+   "source": "https://www.appily.com/sites/default/files/styles/college_card/public/images/hero/college/175856_hero.jpg?itok=RhEKzGns",
+   "width": 458,
+   "height": 258,
+   "bytes": 28353,
+   "updated": "2026-12-17"
+  },
+  "auburn-university": {
+   "file": "img/campus/auburn-university.jpg",
+   "hash": "672ccee3a0",
+   "source": "https://www.auburn.edu/admissions/images/visit-slideshow/02.jpg",
+   "width": 800,
+   "height": 450,
+   "bytes": 81299,
+   "updated": "2026-12-17"
+  },
+  "florida-a-and-m-university": {
+   "file": "img/campus/florida-a-and-m-university.jpg",
+   "hash": "606f3d2091",
+   "source": "https://i0.wp.com/thecapitolist.com/wp-content/uploads/2021/09/FAMU21.jpg?fit=1285%2C662&ssl=1",
+   "width": 1285,
+   "height": 662,
+   "bytes": 201473,
+   "updated": "2026-12-17"
+  },
+  "hampton-university": {
+   "file": "img/campus/hampton-university.jpg",
+   "hash": "81ba2b3519",
+   "source": "https://home.hamptonu.edu/wp-content/uploads/2022/06/waterfront.jpg",
+   "width": 1000,
+   "height": 694,
+   "bytes": 81160,
+   "updated": "2026-12-17"
+  },
+  "howard-university": {
+   "file": "img/campus/howard-university.jpg",
+   "hash": "3411cc284f",
+   "source": "https://berkeleybeacon.com/wp-content/uploads/2020/10/Screen-Shot-2020-10-25-at-9.45.40-PM-e1603676873258.png",
+   "width": 1433,
+   "height": 803,
+   "bytes": 181802,
+   "updated": "2026-12-17"
+  },
+  "jackson-state-university": {
+   "file": "img/campus/jackson-state-university.jpg",
+   "hash": "0c13949cb6",
+   "source": "https://www.jsums.edu/wp-content/uploads/2022/08/Component-Image.jpg",
+   "width": 1224,
+   "height": 1398,
+   "bytes": 277720,
+   "updated": "2026-12-17"
+  },
+  "kennesaw-state-university": {
+   "file": "img/campus/kennesaw-state-university.jpg",
+   "hash": "676670456e",
+   "source": "https://www.kennesaw.edu/news/stories/images/2023/kennesaw-hall-1-story.jpg",
+   "width": 900,
+   "height": 600,
+   "bytes": 106030,
+   "updated": "2026-12-17"
+  },
+  "louisiana-state-university": {
+   "file": "img/campus/louisiana-state-university.jpg",
+   "hash": "e085548cdd",
+   "source": "https://s25562.pcdn.co/wp-content/uploads/2023/07/iStock-LSU-campus-aerial.jpg.optimal.jpg",
+   "width": 1600,
+   "height": 900,
+   "bytes": 216170,
+   "updated": "2026-12-17"
+  },
+  "mississippi-state-university": {
+   "file": "img/campus/mississippi-state-university.jpg",
+   "hash": "f7ae2b4e36",
+   "source": "https://www.msstate.edu/sites/www.msstate.edu/files/2022-08/YMCA_Plaza_Block_Party_20220819_M6B8473_featured_0.jpg",
+   "width": 1600,
+   "height": 1000,
+   "bytes": 203948,
+   "updated": "2026-12-17"
+  },
+  "mississippi-university-for-women": {
+   "file": "img/campus/mississippi-university-for-women.jpg",
+   "hash": "284035bfb6",
+   "source": "https://www.university-grounds.com/uploads/1/3/5/0/135081149/pylon-3.jpg",
+   "width": 800,
+   "height": 600,
+   "bytes": 74780,
+   "updated": "2026-12-17"
+  },
+  "mississippi-valley-state-university": {
+   "file": "img/campus/mississippi-valley-state-university.jpg",
+   "hash": "965aff9d10",
+   "source": "https://www.mvsu.edu/assets/rebuild/mvsu-rebuild-slide-1.jpg",
+   "width": 1280,
+   "height": 853,
+   "bytes": 117296,
+   "updated": "2026-12-17"
+  },
+  "morehouse-college": {
+   "file": "img/campus/morehouse-college.jpg",
+   "hash": "9aa216c498",
+   "source": "https://morehouse.edu/hubfs/home_determine-more-1.jpg",
+   "width": 1440,
+   "height": 960,
+   "bytes": 168367,
+   "updated": "2026-12-17"
+  },
+  "morgan-state-university": {
+   "file": "img/campus/morgan-state-university.jpg",
+   "hash": "a8fc748880",
+   "source": "https://www.morgan.edu/Images/HOME/horiz-banners/aerial-southcampus.jpg",
+   "width": 1600,
+   "height": 900,
+   "bytes": 290245,
+   "updated": "2026-12-17"
+  },
+  "southern-illinois-university-edwardsville": {
+   "file": "img/campus/southern-illinois-university-edwardsville.jpg",
+   "hash": "9c14ffb277",
+   "source": "https://images-intl.prod.aws.idp-connect.com/commimg/myhotcourses/institution/CH/myhc_370714.jpg",
+   "width": 1440,
+   "height": 1024,
+   "bytes": 174458,
+   "updated": "2026-12-17"
+  },
+  "texas-a-and-m-university": {
+   "file": "img/campus/texas-a-and-m-university.jpg",
+   "hash": "337461f94a",
+   "source": "https://www.tamu.edu/_files/images/tam-social.jpg",
+   "width": 1600,
+   "height": 900,
+   "bytes": 121427,
+   "updated": "2026-12-17"
+  },
+  "texas-tech-university": {
+   "file": "img/campus/texas-tech-university.jpg",
+   "hash": "1cd9b908c5",
+   "source": "https://www.texastech.edu/universities/ttu-campus-2022.jpg",
+   "width": 400,
+   "height": 250,
+   "bytes": 24021,
+   "updated": "2026-12-17"
+  },
+  "texas-woman-s-university": {
+   "file": "img/campus/texas-woman-s-university.jpg",
+   "hash": "cf41e73c7d",
+   "source": "https://res.cloudinary.com/simpleview/image/upload/v1606951590/clients/denton/TWU_courtesy_TWU_Photo_Michael_Modecki__802fefaa-9955-4d81-9fff-597247feb640.jpg",
+   "width": 1600,
+   "height": 900,
+   "bytes": 347076,
+   "updated": "2026-12-17"
+  },
+  "the-university-of-chicago": {
+   "file": "img/campus/the-university-of-chicago.jpg",
+   "hash": "ee166f8547",
+   "source": "https://a.storyblok.com/f/64062/1920x800/35cb4f4c4b/uchicago-banner.jpg",
+   "width": 1600,
+   "height": 667,
+   "bytes": 215416,
+   "updated": "2026-12-17"
+  },
+  "the-university-of-texas-at-austin": {
+   "file": "img/campus/the-university-of-texas-at-austin.jpg",
+   "hash": "a747342c50",
+   "source": "https://www.utexas.edu/sites/default/files/2026-07/homepage-parallax-background-image.jpg",
+   "width": 1500,
+   "height": 675,
+   "bytes": 74833,
+   "updated": "2026-12-17"
+  },
+  "tuskegee-university": {
+   "file": "img/campus/tuskegee-university.jpg",
+   "hash": "0e0efe910c",
+   "source": "https://npplan.com/wp-content/uploads/2018/10/Tuskegee-Institute-43.jpg",
+   "width": 1600,
+   "height": 1001,
+   "bytes": 256834,
+   "updated": "2026-12-17"
+  },
+  "university-of-alabama": {
+   "file": "img/campus/university-of-alabama.jpg",
+   "hash": "8b62684203",
+   "source": "https://stories.ua.edu/visitors-guide/assets/0uwtiYrJhM/2206024_zr_student_center_005-2400x1600.jpg",
+   "width": 1600,
+   "height": 1067,
+   "bytes": 368714,
+   "updated": "2026-12-17"
+  },
+  "university-of-arkansas": {
+   "file": "img/campus/university-of-arkansas.jpg",
+   "hash": "3d9775992c",
+   "source": "https://i.ytimg.com/vi/wLh-MRKBPmQ/maxresdefault.jpg",
+   "width": 1280,
+   "height": 720,
+   "bytes": 208529,
+   "updated": "2026-12-17"
+  },
+  "university-of-memphis": {
+   "file": "img/campus/university-of-memphis.jpg",
+   "hash": "b1db2265df",
+   "source": "https://www.university-grounds.com/uploads/1/3/5/0/135081149/img-20201105-130358156-hdr_orig.jpg",
+   "width": 1067,
+   "height": 800,
+   "bytes": 165274,
+   "updated": "2026-12-17"
+  },
+  "university-of-mississippi": {
+   "file": "img/campus/university-of-mississippi.jpg",
+   "hash": "227680fd52",
+   "source": "https://d.newsweek.com/en/full/1408323/university-mississippi-campus.jpg",
+   "width": 1600,
+   "height": 1067,
+   "bytes": 253358,
+   "updated": "2026-12-17"
+  },
+  "university-of-missouri": {
+   "file": "img/campus/university-of-missouri.jpg",
+   "hash": "c857986e95",
+   "source": "https://admissions.missouri.edu/wp-content/uploads/2023/03/jesse-1-1024x682.jpg",
+   "width": 1024,
+   "height": 682,
+   "bytes": 90157,
+   "updated": "2026-12-17"
+  },
+  "university-of-north-carolina-greensboro": {
+   "file": "img/campus/university-of-north-carolina-greensboro.jpg",
+   "hash": "bdfa5ecabd",
+   "source": "https://www.uncg.edu/wp-content/uploads/2021/10/ClocktowerDrone-PIC30765-Hero.jpg",
+   "width": 1540,
+   "height": 867,
+   "bytes": 322098,
+   "updated": "2026-12-17"
+  },
+  "university-of-north-texas": {
+   "file": "img/campus/university-of-north-texas.jpg",
+   "hash": "a07e343971",
+   "source": "https://enrollment.unt.edu/sites/default/files/dair-split.jpg",
+   "width": 800,
+   "height": 550,
+   "bytes": 120381,
+   "updated": "2026-12-17"
+  },
+  "university-of-south-alabama": {
+   "file": "img/campus/university-of-south-alabama.jpg",
+   "hash": "c606175efe",
+   "source": "https://usajaguars.com/images/2023/8/24/Copy_of_DJI_0309.JPG?width=1416&height=797&mode=crop&quality=80&format=jpg",
+   "width": 1416,
+   "height": 797,
+   "bytes": 168876,
+   "updated": "2026-12-17"
+  },
+  "university-of-southern-mississippi": {
+   "file": "img/campus/university-of-southern-mississippi.jpg",
+   "hash": "6e586e6784",
+   "source": "https://www.usm.edu/news/2024/_images/usm-banner.jpeg",
+   "width": 850,
+   "height": 565,
+   "bytes": 65841,
+   "updated": "2026-12-17"
+  },
+  "washington-university-in-st-louis": {
+   "file": "img/campus/washington-university-in-st-louis.jpg",
+   "hash": "11b7edffc5",
+   "source": "https://www.ivyscholars.com/wp-content/uploads/2022/04/danforth-aerial-768x473.jpeg",
+   "width": 768,
+   "height": 473,
+   "bytes": 96972,
+   "updated": "2026-12-17"
+  }
+ },
+ "about": "GradWay's own copies of the campus photos (tools/campus-photos.mjs, weekly). The app uses a copy when its campus is listed here."
+}
