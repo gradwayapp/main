@@ -964,6 +964,14 @@ img.photo-wait { opacity: 0; }
 /* Campus picker: grouped by state */
 .state-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 6px; }
 .state-jump.is-filtered { display: none; }
+.state-jump [hidden] { display: none; }
+/* HBCU filter on Change campus: a toggle, unlike the state chips, which jump. */
+.campus-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 2px; }
+.filter-chip { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: inherit; }
+.filter-chip .icon { width: 15px; height: 15px; }
+.filter-chip .count { font-size: 12px; opacity: 0.75; font-weight: 700; }
+.filter-chip.is-on { background: rgba(228, 180, 99, 0.18); border-color: var(--gold); color: var(--gold); }
+html[data-theme="light"] .filter-chip.is-on { color: #8a5a12; }
 .state-chip {
   padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 700; letter-spacing: .04em;
   color: var(--paper); text-decoration: none; background: var(--glass); border: 1px solid var(--line);

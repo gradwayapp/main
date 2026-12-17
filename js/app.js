@@ -2586,6 +2586,9 @@ function renderCampuses() {
       <input id="campus-filter" type="search" autocomplete="off" placeholder="Search ${state.campuses.length || ""} campuses" aria-label="Search campuses">
     </form>
     ${state.isSample ? `<p class="notice">Preview data: the live campus list couldn't be reached, so two sample campuses are showing.</p>` : ""}
+    ${state.campuses.some(c => c.hbcu) ? `<div class="campus-filters">
+      <button type="button" class="state-chip filter-chip${state.hbcuOnly ? " is-on" : ""}" id="hbcu-filter" aria-pressed="${Boolean(state.hbcuOnly)}">${state.hbcuOnly ? icon("checkmark") : ""}HBCUs <span class="count">${state.campuses.filter(c => c.hbcu).length}</span></button>
+    </div>` : ""}
     <nav class="state-jump" id="state-jump" aria-label="Jump to a state" hidden></nav>
     <div class="campus-list" id="campus-list">
       ${state.campuses.length ? campusRows(state.campuses) : `<div class="empty"><p>Campuses couldn't load. Check your connection and try again.</p><button class="btn btn-gold" data-action="reload">Try again</button></div>`}
@@ -2600,19 +2603,36 @@ function renderCampuses() {
     const term = filter.value.trim().toLowerCase();
     let shown = 0;
     document.querySelectorAll(".campus-row").forEach(row => {
-      const match = !term || row.dataset.search.includes(term);
+      const match = (!term || row.dataset.search.includes(term)) && (!state.hbcuOnly || row.dataset.hbcu === "1");
       row.hidden = !match;
       if (match) shown++;
     });
     // Hide a state's heading when none of its campuses match.
     document.querySelectorAll(".campus-group").forEach(group => {
-      group.hidden = !group.querySelector(".campus-row:not([hidden])");
+      const count = group.querySelectorAll(".campus-row:not([hidden])").length;
+      group.hidden = !count;
+      const badge = group.querySelector(".campus-state .count");
+      if (badge) badge.textContent = count;
     });
     const jump = $("#state-jump");
-    if (jump) jump.classList.toggle("is-filtered", Boolean(term));
+    if (jump) {
+      jump.classList.toggle("is-filtered", Boolean(term));
+      // With HBCUs on, only states that have one keep their chip.
+      jump.querySelectorAll("[data-state-jump]").forEach(chip => { chip.hidden = Boolean(document.getElementById(`state-${chip.dataset.stateJump}`)?.hidden); });
+    }
     $("#campus-none").hidden = shown > 0;
   };
   filter.addEventListener("input", applyFilter);
+  $("#hbcu-filter")?.addEventListener("click", event => {
+    state.hbcuOnly = !state.hbcuOnly;
+    const chip = event.currentTarget;
+    chip.classList.toggle("is-on", state.hbcuOnly);
+    chip.setAttribute("aria-pressed", String(state.hbcuOnly));
+    chip.innerHTML = `${state.hbcuOnly ? icon("checkmark") : ""}HBCUs <span class="count">${state.campuses.filter(c => c.hbcu).length}</span>`;
+    applyFilter();
+    trackEvent("campus-filter", state.hbcuOnly ? "hbcu-on" : "hbcu-off");
+  });
+  if (state.hbcuOnly) applyFilter();
   // Group by state once the state outlines load (from cache after the first visit).
   if (state.campuses.length) groupCampusesByState().then(() => { if (routeName() === "campuses") applyFilter(); });
 }
@@ -2621,7 +2641,7 @@ function campusRow(c) {
   const current = state.campus;
   const where = (c.state ? ` ${c.state.name.toLowerCase()} ${c.state.abbr.toLowerCase()}` : "") + (c.city ? ` ${c.city.toLowerCase()}` : "") + (c.hbcu ? " hbcu" : "");
   return `
-    <button class="campus-row ${current?.name === c.name ? "is-current" : ""}" data-campus="${h(c.name)}" data-search="${h(c.name.toLowerCase() + where)}">
+    <button class="campus-row ${current?.name === c.name ? "is-current" : ""}" data-campus="${h(c.name)}" data-search="${h(c.name.toLowerCase() + where)}" data-hbcu="${c.hbcu ? 1 : 0}">
       ${badge(c, "small")}<span class="campus-row-text"><span class="campus-row-name">${h(c.name)}</span>${c.city || c.hbcu ? `<span class="campus-row-meta">${c.hbcu ? `<span class="hbcu-badge" title="Historically Black college or university">HBCU</span>` : ""}${c.city ? `<span class="campus-row-city">${h(c.city)}</span>` : ""}</span>` : ""}</span>${current?.name === c.name ? `<span class="tag">Current</span>` : icon("chevronRight", "row-chevron")}
     </button>`;
 }
