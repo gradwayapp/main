@@ -2755,3 +2755,11 @@ html[data-theme="light"] .footer-tribute a { color: var(--gold-deep); }
 .drop-zone-gold { border-color: var(--gold); }
 .drop-zone.is-busy { cursor: progress; }
 .drop-zone.is-busy .spinner { width: 26px; height: 26px; flex: none; }
+
+/* Demo data (#/demo) */
+.demo-card { display: flex; flex-direction: column; gap: 12px; }
+.demo-card .card-title { display: flex; align-items: center; gap: 8px; }
+.demo-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--muted); }
+.demo-note { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(228, 180, 99, 0.14); color: var(--gold); font-weight: 600; }
+.demo-note .icon { width: 16px; height: 16px; }
+.demo-note a { color: inherit; }

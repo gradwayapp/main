@@ -22,8 +22,10 @@ export function cellOf(point) {
   return `${Math.round(point.lat / 0.00135)}:${Math.round(point.lng / 0.0016)}`;
 }
 
+const demoRunning = () => { try { return Boolean(localStorage.getItem("gradway.demo")); } catch { return false; } };
+
 export function record(type, fields = {}) {
-  if (!endpoint) return;
+  if (!endpoint || demoRunning()) return; // demo data (#/demo) is never counted
   const { campus, role } = context();
   if (!campus) return;
   const now = new Date();
@@ -41,7 +43,7 @@ export function record(type, fields = {}) {
 /** Once a day per campus: counts people without following anyone from day to day. */
 export function recordVisit() {
   const { campus } = context();
-  if (!endpoint || !campus) return;
+  if (!endpoint || !campus || demoRunning()) return;
   const now = new Date();
   const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const key = `gradway.seen.${campus}`;

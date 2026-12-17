@@ -30,8 +30,9 @@ function flush() {
   pending.forEach(args => { try { window.goatcounter.count(args); } catch { /* never break the page */ } });
 }
 
+const demoRunning = () => { try { return Boolean(localStorage.getItem("gradway.demo")); } catch { return false; } };
 function send(args) {
-  if (!endpoint) return;
+  if (!endpoint || demoRunning()) return; // demo data (#/demo) is never counted
   queue.push(args);
   flush();
 }

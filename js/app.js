@@ -32,6 +32,7 @@ import { initTips, queueTips, dismissTip } from "./tips.js";
 import { newTourId, bestOrder, encodeTour, decodeTour, googleMapsLinks, PATH_FACTOR, walkMinutesFor, ROAD_FACTOR, driveMinutesFor, tourMode } from "./tours.js";
 import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, roomLine } from "./building-codes.js";
 import { icon } from "./icons.js";
+import { isDemo, demoInfo, loadDemo, endDemo } from "./demo.js";
 import { greetingHTML, checkName, daySummary, weatherTip, spotFrom, spotId, weeklyRecap, recapHTML } from "./personal.js";
 import { rectOf, animateConfirmIn, animateConfirmOut, washFrom } from "./confirm-motion.js";
 import { forgetFeed, loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds, eventsStripHTML, gameDayHTML, tickCountdowns } from "./feed.js";
@@ -488,6 +489,7 @@ function render() {
   // beside the map on a wide screen, and one tap back on a phone.
   const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, feed: renderFeed, tour: () => renderTour(route.name === "tour" ? route.arg : parseRoute(state.leftHash || "").arg), parking: renderParking,
     visit: () => renderVisitRoute(route.params), day: () => dayPage(futureCtx()),
+    demo: renderDemo,
     move: () => renderMove({ view, footer, track: trackEvent, endpoint: config.insightsEndpoint, code: route.arg, isCurrent: () => state.renderedLeft === "move" }),
     rewards: () => renderRewards({ view, campus: state.campus, footer, track: trackEvent, isCurrent: () => state.renderedLeft === "rewards" && state.campus?.name === store.campusName }) };
   trackPage(route.name === "confirm" ? state.campuses.find(c => c.slug === route.arg) : state.campus,
@@ -1452,7 +1454,9 @@ function yourSpotsSection(campus) {
 }
 
 function recapCard() {
-  const recap = weeklyRecap(store.walkLog);
+  // In a demo the recap shows any day (normally Sunday and Monday only), counting this week so far.
+  const sunday = () => { const d = new Date(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7)); return d; };
+  const recap = weeklyRecap(store.walkLog, isDemo() && ![0, 1].includes(new Date().getDay()) ? sunday() : new Date());
   if (!recap || store.recapHidden.includes(recap.key)) return "";
   return recapHTML(recap, { closeIcon: icon("close") });
 }
@@ -1760,7 +1764,7 @@ async function startCalendarFeed(button) {
 let feedTimer = null;
 /** Sends the latest classes to the feed, a moment after they change. */
 /** The calendar feed and notifications follow the campus the classes belong to, so looking at another campus leaves them alone. */
-const atClassesCampus = () => Boolean(state.campus) && (!store.classesHome || store.classesHome === state.campus.name);
+const atClassesCampus = () => Boolean(state.campus) && !isDemo() && (!store.classesHome || store.classesHome === state.campus.name);
 
 function queueFeedUpdate() {
   if (!store.calendarFeed || !feedBase() || !state.campus || !atClassesCampus()) return;
@@ -2003,6 +2007,7 @@ function footer() {
     config.showAppStore && `<a href="${h(config.appStoreURL)}" target="_blank" rel="noopener">GradWay on the App Store</a>`
   ].filter(Boolean).join("<span aria-hidden=\"true\"> · </span>");
   return `<footer class="footer">
+    ${isDemo() ? `<p class="demo-note">${icon("sparkle")} Showing demo data · <a href="#/demo">End demo</a></p>` : ""}
     <p>${legal}</p>
     <p>© ${new Date().getFullYear()} Oakland Software Co. All rights reserved. GradWay is a trademark of Oakland Software Co. · Not affiliated with any university.</p>
     <p class="footer-tribute">In honor of <a href="gladys-west.html">Dr. Gladys West</a> (1930–2026), the mathematician whose model of the Earth helped make GPS, and every route in GradWay, possible.</p>
@@ -2744,6 +2749,57 @@ function welcomeArt() {
     <g class="art-label"><rect x="234" y="24" width="118" height="26" rx="13"/><text x="293" y="42">Lee Hall · 9:00</text></g>
     </g>
   </svg>`;
+}
+
+// MARK: - Demo data (#/demo, for QA and showing GradWay to others)
+
+function renderDemo() {
+  const campus = state.campus, info = demoInfo();
+  view.innerHTML = `
+    <header class="page-header">
+      <a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a>
+      <div><p class="eyebrow accent">${h(campus.name)}</p><h1 class="page-title">Demo data</h1></div>
+    </header>
+    <section class="card glass demo-card">
+      ${info ? `<p class="card-title">${icon("sparkle")} The demo is on</p>
+        <p class="muted">GradWay is showing sample data for ${h(info.campus)}. Your own classes, spots and settings are saved and come back exactly as they were when you end the demo.</p>
+        <div class="empty-actions">
+          <button class="btn btn-gold" data-action="demo-end">${icon("checkmark")} End demo and restore my data</button>
+          <button class="btn btn-glass" data-action="demo-load">${icon("sparkle")} Load fresh demo data${info.campus !== campus.name ? ` for ${h(campus.name)}` : ""}</button>
+        </div>`
+      : `<p class="card-title">Show GradWay with sample data</p>
+        <p class="muted">Fills GradWay with realistic data at ${h(campus.name)}, so every feature has something to show:</p>
+        <ul class="demo-list">
+          <li>A week of classes in real campus buildings, with one coming up later today</li>
+          <li>Five saved spots: the library, coffee, food and a building</li>
+          <li>Two weeks of walks, for the weekly recap</li>
+          <li>A custom tour of the class buildings</li>
+        </ul>
+        <p class="muted">Your own data is backed up first and comes back exactly when you end the demo.</p>
+        <button class="btn btn-gold btn-block" data-action="demo-load">${icon("sparkle")} Load demo data</button>`}
+      <p class="muted small">While the demo is on, GradWay sends no usage stats, and your calendar feed and leave-by notifications aren't changed.</p>
+      <p class="muted small" id="demo-status" role="status" aria-live="polite"></p>
+    </section>
+    ${footer()}`;
+}
+
+async function runDemoAction(action, button) {
+  const status = $("#demo-status");
+  button.disabled = true;
+  try {
+    if (action === "demo-load") {
+      if (status) status.textContent = "Loading demo data…";
+      const done = await loadDemo({ campus: state.campus, store, config, curated: state.curated?.[state.campus.name] });
+      if (status) status.textContent = `Loaded ${done.classes} classes, ${done.spots} spots, ${done.walks} walks and a tour.`;
+    } else {
+      endDemo();
+    }
+    location.hash = "#/";
+    location.reload();
+  } catch (error) {
+    button.disabled = false;
+    if (status) status.textContent = error.message || "Couldn't load the demo.";
+  }
 }
 
 // MARK: - Schedule
@@ -5354,6 +5410,7 @@ function onClick(event) {
       trackEvent("map-pin-directions", state.campus.name);
       break;
     }
+    case "demo-load": case "demo-end": runDemoAction(target.dataset.action, target); break;
     case "pin-dismiss": state.map?.dropPin(null); state.pressedSpot = null; sheet.hidden = true; break;
     case "calendar-feed": startCalendarFeed(target); break;
     case "reset-data": $("#reset-dialog").showModal(); break;

@@ -13,7 +13,7 @@ import { store } from "./store.js";
 
 const PREFIX = "gradway.";
 // Stays on this device: caches, device-only switches and subscriptions, admin pages' keys.
-const SKIP = /^gradway\.(cache\.|routes|sunAt|seen|movedFrom|installDismissed|calendarFeed|pushReminders|notified|test-)|Editor|Admin|sponsorDraft|register|insight/i;
+const SKIP = /^gradway\.(cache\.|routes|sunAt|seen|movedFrom|installDismissed|calendarFeed|pushReminders|notified|test-|demo)|Editor|Admin|sponsorDraft|register|insight/i;
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // Crockford: no I, L, O, U to misread
 const CODE_LENGTH = 12;
 const TTL_MS = 10 * 60 * 1000;
