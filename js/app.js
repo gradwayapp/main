@@ -463,6 +463,20 @@ function render() {
     return;
   }
 
+  // Demo link: #/demo works before a campus is picked (Mississippi State), and #/demo?campus=<slug> picks one.
+  // The campus in use before is remembered, so ending the demo goes back to it (or to no campus).
+  if (route.name === "demo" && (!state.campus || route.params.get("campus"))) {
+    const wanted = route.params.get("campus");
+    const campus = state.campuses.find(c => c.slug === wanted || c.name === wanted)
+      || (!state.campus && (state.campuses.find(c => c.name === "Mississippi State University") || state.campuses[0]));
+    if (campus && state.campus?.name !== campus.name) {
+      if (!isDemo() && !state.demoPrior) state.demoPrior = { campus: rawSetting("campus"), modes: rawSetting("modes") };
+      applyCampus(campus);
+      if (!store.modeFor(campus.name)) store.setMode(campus.name, "student");
+    }
+    history.replaceState(null, "", "#/demo");
+  }
+
   if (!state.campus && !["campuses", "welcome", "confirm", "move"].includes(route.name)) {
     history.replaceState(null, "", "#/welcome");
     return render();
@@ -2783,13 +2797,17 @@ function renderDemo() {
     ${footer()}`;
 }
 
+/** A saved setting exactly as stored (or null), so the demo's backup can be put back as it was. */
+function rawSetting(key) { try { return localStorage.getItem(`gradway.${key}`); } catch { return null; } }
+
 async function runDemoAction(action, button) {
   const status = $("#demo-status");
   button.disabled = true;
   try {
     if (action === "demo-load") {
       if (status) status.textContent = "Loading demo data…";
-      const done = await loadDemo({ campus: state.campus, store, config, curated: state.curated?.[state.campus.name] });
+      const done = await loadDemo({ campus: state.campus, store, config, curated: state.curated?.[state.campus.name], prior: state.demoPrior });
+      state.demoPrior = null;
       if (status) status.textContent = `Loaded ${done.classes} classes, ${done.spots} spots, ${done.walks} walks and a tour.`;
     } else {
       endDemo();

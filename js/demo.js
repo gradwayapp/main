@@ -58,7 +58,7 @@ async function placesFor(campus, config, curated) {
 }
 
 /** Loads the demo. Returns a short summary, or throws with a plain-words reason. */
-export async function loadDemo({ campus, store, config, curated }) {
+export async function loadDemo({ campus, store, config, curated, prior }) {
   if (!campus) throw new Error("Choose a campus first.");
   const places = await placesFor(campus, config, curated);
   if (places.buildings.length < 3) throw new Error(`GradWay doesn't have enough buildings with map locations at ${campus.name} for a demo yet. Try another campus.`);
@@ -69,6 +69,10 @@ export async function loadDemo({ campus, store, config, curated }) {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (key?.startsWith(PREFIX) && !KEEP.test(key)) backup[key] = localStorage.getItem(key);
+    }
+    // A demo link picked the campus (#/demo with none chosen, or ?campus=): the backup keeps the one from before.
+    if (prior) for (const key of ["campus", "modes"]) {
+      if (prior[key] == null) delete backup[PREFIX + key]; else backup[PREFIX + key] = prior[key];
     }
     localStorage.setItem(BACKUP, JSON.stringify(backup));
   }
@@ -119,6 +123,7 @@ export async function loadDemo({ campus, store, config, curated }) {
   store.tours = [{ id: "demo-tour", name: "My first-day route", campus: campus.name, mode: "walk", stops, visited: [stops[0].name], created: Date.now() - 5 * 86_400_000, updated: Date.now() - 86_400_000 }];
 
   if (!store.firstName) store.firstName = "Jordan";
+  store.tourSeen = true; // no welcome tour over the demo
   store.setMode(campus.name, "student");
   store.recapHidden = [];
   return { classes: classes.length, spots: spots.length, walks: walks.length, tour: stops.length };
