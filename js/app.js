@@ -1758,8 +1758,11 @@ async function startCalendarFeed(button) {
 
 let feedTimer = null;
 /** Sends the latest classes to the feed, a moment after they change. */
+/** The calendar feed and notifications follow the campus the classes belong to, so looking at another campus leaves them alone. */
+const atClassesCampus = () => Boolean(state.campus) && (!store.classesHome || store.classesHome === state.campus.name);
+
 function queueFeedUpdate() {
-  if (!store.calendarFeed || !feedBase() || !state.campus) return;
+  if (!store.calendarFeed || !feedBase() || !state.campus || !atClassesCampus()) return;
   clearTimeout(feedTimer);
   feedTimer = setTimeout(updateCalendarFeed, 1500);
 }
@@ -1870,14 +1873,14 @@ async function stopPush() {
 
 let pushTimer = null;
 function queuePushUpdate() {
-  if (!store.pushReminders) return;
+  if (!store.pushReminders || !atClassesCampus()) return;
   clearTimeout(pushTimer);
   pushTimer = setTimeout(() => { if (!store.classes.length || !store.reminders.notify) stopPush(); else startPush(); }, 1600);
 }
 
 /** On opening: students who allowed notifications get the server's too; visitors and turned-off reminders stop them. */
 async function checkPush() {
-  if (!state.campus || !canPush()) return;
+  if (!state.campus || !canPush() || !atClassesCampus()) return;
   const wanted = store.reminders.notify && Notification.permission === "granted" && !isVisitor() && store.classes.length > 0;
   const saved = store.pushReminders;
   if (!wanted) { if (saved) stopPush(); return; }
@@ -2786,7 +2789,8 @@ function renderSchedule() {
           </div>`).join("")}</div>
       </section>`).join("") : `
       <div class="empty card glass">
-        <p class="card-title">Add your first class</p>
+        <p class="card-title">Add your first class${store.classesElsewhere().length ? ` at ${h(state.campus.name)}` : ""}</p>
+        ${store.classesElsewhere().map(o => `<p class="muted classes-elsewhere">Your ${o.count} ${o.count === 1 ? "class" : "classes"} at <b>${h(o.campus)}</b> ${o.count === 1 ? "is" : "are"} saved there. <a href="#/campuses">Change campus</a> to see ${o.count === 1 ? "it" : "them"} again.</p>`).join("")}
         <p class="muted">Your next class shows on the dashboard. Tap it to see the building on the map. Fastest way: snap a screenshot of your schedule and GradWay reads it for you.</p>
         <div class="empty-actions">
           <a class="btn btn-gold" href="#/import">${icon("camera")} Snap or import my schedule</a>

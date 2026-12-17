@@ -21,6 +21,26 @@ function write(key, value) {
 /** Lets the app react to changes (the calendar feed updates itself when classes change). */
 const changed = what => { try { dispatchEvent(new CustomEvent("gradway:change", { detail: what })); } catch { /* no window */ } };
 
+/** Every saved class. Classes saved before they belonged to a campus go to the campus where their
+ *  buildings were found on the map (or the campus in use), once. */
+function allClasses() {
+  const list = read("classes", []);
+  if (!Array.isArray(list)) return [];
+  if (list.every(c => c.campus)) return list;
+  const spots = read("spots", {}), loose = list.filter(c => !c.campus);
+  const buildings = loose.map(c => c.building).filter(Boolean);
+  let campus = read("campus", null), best = 0;
+  for (const [name, found] of Object.entries(spots)) {
+    const n = buildings.filter(b => found && found[b]).length;
+    if (n > best || (n === best && n && name === read("campus", null))) { best = n; campus = name; }
+  }
+  if (!campus) return list; // no campus chosen yet: tagged when one is
+  const tagged = list.map(c => (c.campus ? c : { ...c, campus }));
+  write("classes", tagged);
+  if (!read("classesHome", null)) write("classesHome", campus);
+  return tagged;
+}
+
 export const store = {
   get campusName() { return read("campus", null); },
 
@@ -50,9 +70,25 @@ export const store = {
   modeFor(campusName) { return read("modes", {})[campusName]; },
   setMode(campusName, mode) { const modes = read("modes", {}); modes[campusName] = mode; write("modes", modes); },
 
-  /** [{ id, name, building, days: [1..5], time: "HH:MM" }] */
-  get classes() { return read("classes", []); },
-  set classes(list) { write("classes", list); changed("classes"); },
+  /** [{ id, name, building, days: [1..5], time: "HH:MM", campus }]: the classes at the campus in use.
+   *  Each class belongs to the campus it was added at, so changing campus doesn't carry classes
+   *  (or their buildings) to another campus; changing back shows them again. */
+  get classes() { const here = this.campusName; return allClasses().filter(c => c.campus === here); },
+  set classes(list) {
+    const here = this.campusName;
+    write("classes", [...allClasses().filter(c => c.campus !== here), ...(list || []).map(c => ({ ...c, campus: here }))]);
+    write("classesHome", here);
+    changed("classes");
+  },
+  classesAt(campusName) { return allClasses().filter(c => c.campus === campusName); },
+  /** Classes saved at other campuses: [{ campus, count }]. */
+  classesElsewhere() {
+    const here = this.campusName, counts = new Map();
+    for (const c of allClasses()) if (c.campus !== here) counts.set(c.campus, (counts.get(c.campus) || 0) + 1);
+    return [...counts].map(([campus, count]) => ({ campus, count }));
+  },
+  /** The campus whose classes the calendar feed and leave-by notifications follow: where classes were last changed. */
+  get classesHome() { return read("classesHome", null) || allClasses()[0]?.campus || null; },
 
   /** Custom tours, all campuses: [{ id, name, campus, stops: [{ name, lat, lng }], visited, created, updated }]. */
   get tours() { return read("tours", []); },
