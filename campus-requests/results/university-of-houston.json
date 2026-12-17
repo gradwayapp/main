@@ -1,0 +1,1528 @@
+{
+  "label": "University of Houston",
+  "at": {
+    "lat": 29.7199,
+    "lng": -95.3422
+  },
+  "meters": 1609,
+  "outlines": [
+    {
+      "name": "University of Houston",
+      "middle": "29.7207, -95.3435",
+      "miles": "1.02 × 0.99",
+      "sqmi": 1.01
+    },
+    {
+      "name": "Texas Southern University",
+      "middle": "29.7210, -95.3600",
+      "miles": "0.86 × 0.63",
+      "sqmi": 0.55
+    }
+  ],
+  "buildings": [
+    {
+      "name": "Cougar Byte",
+      "lat": 29.720632,
+      "lng": -95.341719,
+      "type": "yes",
+      "operator": "JourneyEd",
+      "meters": 94
+    },
+    {
+      "name": "Cullen Performance Hall",
+      "lat": 29.720204,
+      "lng": -95.34317,
+      "type": "yes",
+      "operator": "",
+      "meters": 100
+    },
+    {
+      "name": "M.D. Anderson Library",
+      "lat": 29.720968,
+      "lng": -95.342,
+      "type": "yes",
+      "operator": "",
+      "meters": 120
+    },
+    {
+      "name": "Conrad N. Hilton College of Global Hospitality Leadership",
+      "lat": 29.719029,
+      "lng": -95.341315,
+      "type": "yes",
+      "operator": "",
+      "meters": 129
+    },
+    {
+      "name": "Student Center South",
+      "lat": 29.720258,
+      "lng": -95.340833,
+      "type": "yes",
+      "operator": "",
+      "meters": 138
+    },
+    {
+      "name": "University Center",
+      "lat": 29.719696,
+      "lng": -95.340773,
+      "type": "yes",
+      "operator": "",
+      "meters": 140
+    },
+    {
+      "name": "Conrad N. Hilton College of Hotel and Resaurant Management 2",
+      "lat": 29.71876,
+      "lng": -95.341426,
+      "type": "yes",
+      "operator": "",
+      "meters": 147
+    },
+    {
+      "name": "Ezekiel W. Cullen",
+      "lat": 29.720371,
+      "lng": -95.343631,
+      "type": "yes",
+      "operator": "",
+      "meters": 148
+    },
+    {
+      "name": "Student Center North",
+      "lat": 29.720822,
+      "lng": -95.340687,
+      "type": "yes",
+      "operator": "",
+      "meters": 178
+    },
+    {
+      "name": "Student Service Center 1",
+      "lat": 29.719013,
+      "lng": -95.344197,
+      "type": "yes",
+      "operator": "",
+      "meters": 217
+    },
+    {
+      "name": "Philip Guthrie Hoffman Hall",
+      "lat": 29.721599,
+      "lng": -95.34366,
+      "type": "yes",
+      "operator": "",
+      "meters": 236
+    },
+    {
+      "name": "Central Power Plant",
+      "lat": 29.721968,
+      "lng": -95.341616,
+      "type": "yes",
+      "operator": "",
+      "meters": 237
+    },
+    {
+      "name": "Cougar Village 1",
+      "lat": 29.717839,
+      "lng": -95.343065,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 244
+    },
+    {
+      "name": "Classroom and Business Building",
+      "lat": 29.721577,
+      "lng": -95.340519,
+      "type": "yes",
+      "operator": "",
+      "meters": 247
+    },
+    {
+      "name": "Human Resource Center",
+      "lat": 29.718705,
+      "lng": -95.344398,
+      "type": "yes",
+      "operator": "",
+      "meters": 250
+    },
+    {
+      "name": "Welcome Center Parking Garage",
+      "lat": 29.718243,
+      "lng": -95.340276,
+      "type": "yes",
+      "operator": "",
+      "meters": 262
+    },
+    {
+      "name": "Cougar Village 2",
+      "lat": 29.717929,
+      "lng": -95.343774,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 267
+    },
+    {
+      "name": "Roy G. Cullen",
+      "lat": 29.720036,
+      "lng": -95.344973,
+      "type": "yes",
+      "operator": "",
+      "meters": 268
+    },
+    {
+      "name": "Equal Opportunity Services",
+      "lat": 29.718573,
+      "lng": -95.34454,
+      "type": "yes",
+      "operator": "",
+      "meters": 270
+    },
+    {
+      "name": "Welcome Center",
+      "lat": 29.718412,
+      "lng": -95.339931,
+      "type": "yes",
+      "operator": "",
+      "meters": 275
+    },
+    {
+      "name": "UH Entrance 4 @ Moody Towers",
+      "lat": 29.717545,
+      "lng": -95.341179,
+      "type": "yes",
+      "operator": "",
+      "meters": 280
+    },
+    {
+      "name": "Science Building",
+      "lat": 29.721408,
+      "lng": -95.344565,
+      "type": "yes",
+      "operator": "",
+      "meters": 283
+    },
+    {
+      "name": "Moody Towers Residence Halls",
+      "lat": 29.717281,
+      "lng": -95.341899,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 293
+    },
+    {
+      "name": "LeRoy & Lucile Melcher Hall",
+      "lat": 29.721002,
+      "lng": -95.339435,
+      "type": "yes",
+      "operator": "",
+      "meters": 294
+    },
+    {
+      "name": "Justin Dart, Jr. Student Accessibility Center",
+      "lat": 29.71825,
+      "lng": -95.344608,
+      "type": "yes",
+      "operator": "",
+      "meters": 296
+    },
+    {
+      "name": "Michael J. Cemo Hall",
+      "lat": 29.721866,
+      "lng": -95.340121,
+      "type": "yes",
+      "operator": "",
+      "meters": 297
+    },
+    {
+      "name": "A.D. Bruce Religion Center",
+      "lat": 29.719256,
+      "lng": -95.345251,
+      "type": "yes",
+      "operator": "",
+      "meters": 303
+    },
+    {
+      "name": "Agnes Arnold Hall",
+      "lat": 29.722161,
+      "lng": -95.344192,
+      "type": "yes",
+      "operator": "",
+      "meters": 317
+    },
+    {
+      "name": "Agnes Arnold Auditorium",
+      "lat": 29.722487,
+      "lng": -95.343913,
+      "type": "yes",
+      "operator": "",
+      "meters": 332
+    },
+    {
+      "name": "Engineering Lecture Hall",
+      "lat": 29.722723,
+      "lng": -95.340928,
+      "type": "yes",
+      "operator": "",
+      "meters": 337
+    },
+    {
+      "name": "Cullen College of Engineering 1",
+      "lat": 29.722865,
+      "lng": -95.341395,
+      "type": "university",
+      "operator": "",
+      "meters": 339
+    },
+    {
+      "name": "Durga D. and Sushila Agrawal Engineering Research Building",
+      "lat": 29.722406,
+      "lng": -95.340111,
+      "type": "yes",
+      "operator": "",
+      "meters": 344
+    },
+    {
+      "name": "Welcome Center Student Garage",
+      "lat": 29.717084,
+      "lng": -95.340618,
+      "type": "yes",
+      "operator": "",
+      "meters": 348
+    },
+    {
+      "name": "Graduate College of Social Work",
+      "lat": 29.722873,
+      "lng": -95.343779,
+      "type": "yes",
+      "operator": "",
+      "meters": 364
+    },
+    {
+      "name": "Catholic Newman Center",
+      "lat": 29.719173,
+      "lng": -95.338467,
+      "type": "yes",
+      "operator": "",
+      "meters": 369
+    },
+    {
+      "name": "Bapitist Student Ministry",
+      "lat": 29.719566,
+      "lng": -95.338338,
+      "type": "yes",
+      "operator": "",
+      "meters": 375
+    },
+    {
+      "name": "College of Technology Building",
+      "lat": 29.723313,
+      "lng": -95.342612,
+      "type": "university",
+      "operator": "",
+      "meters": 382
+    },
+    {
+      "name": "The Quad",
+      "lat": 29.718376,
+      "lng": -95.345819,
+      "type": "yes",
+      "operator": "",
+      "meters": 388
+    },
+    {
+      "name": "Fred J. Heyne",
+      "lat": 29.72044,
+      "lng": -95.346411,
+      "type": "yes",
+      "operator": "",
+      "meters": 411
+    },
+    {
+      "name": "Lamar Fleming Jr.",
+      "lat": 29.721791,
+      "lng": -95.345867,
+      "type": "yes",
+      "operator": "",
+      "meters": 412
+    },
+    {
+      "name": "Cullen College of Engineering 2",
+      "lat": 29.723513,
+      "lng": -95.341175,
+      "type": "university",
+      "operator": "",
+      "meters": 414
+    },
+    {
+      "name": "University Lofts Apartments",
+      "lat": 29.72213,
+      "lng": -95.338595,
+      "type": "apartments",
+      "operator": "University of Houston",
+      "meters": 427
+    },
+    {
+      "name": "Charles F. McElhinney Hall",
+      "lat": 29.721222,
+      "lng": -95.346444,
+      "type": "yes",
+      "operator": "",
+      "meters": 435
+    },
+    {
+      "name": "Science and Research 1",
+      "lat": 29.722968,
+      "lng": -95.345241,
+      "type": "university",
+      "operator": "",
+      "meters": 450
+    },
+    {
+      "name": "Campus Recreation & Wellness Center",
+      "lat": 29.717689,
+      "lng": -95.338132,
+      "type": "yes",
+      "operator": "",
+      "meters": 463
+    },
+    {
+      "name": "Retail Auxiliary and Dining Center (RAD Center)",
+      "lat": 29.723809,
+      "lng": -95.344247,
+      "type": "university",
+      "operator": "",
+      "meters": 477
+    },
+    {
+      "name": "Science Teaching Laboratory Building",
+      "lat": 29.721715,
+      "lng": -95.346731,
+      "type": "yes",
+      "operator": "",
+      "meters": 482
+    },
+    {
+      "name": "Science & Engineering Research Center",
+      "lat": 29.722753,
+      "lng": -95.346042,
+      "type": "university",
+      "operator": "",
+      "meters": 488
+    },
+    {
+      "name": "Health 1",
+      "lat": 29.716726,
+      "lng": -95.338663,
+      "type": "university",
+      "operator": "",
+      "meters": 491
+    },
+    {
+      "name": "Cougar Woods Dining Commons",
+      "lat": 29.718779,
+      "lng": -95.347125,
+      "type": "yes",
+      "operator": "",
+      "meters": 492
+    },
+    {
+      "name": "Jack J. Valenti School of Communication",
+      "lat": 29.724233,
+      "lng": -95.343452,
+      "type": "yes",
+      "operator": "",
+      "meters": 497
+    },
+    {
+      "name": "J Davis Armistead",
+      "lat": 29.716328,
+      "lng": -95.339067,
+      "type": "university",
+      "operator": "",
+      "meters": 499
+    },
+    {
+      "name": "East Parking Garage",
+      "lat": 29.720639,
+      "lng": -95.33704,
+      "type": "yes",
+      "operator": "",
+      "meters": 505
+    },
+    {
+      "name": "Science and Research 2",
+      "lat": 29.723893,
+      "lng": -95.344766,
+      "type": "university",
+      "operator": "",
+      "meters": 508
+    },
+    {
+      "name": "Gerald D. Hines College of Architecture",
+      "lat": 29.724467,
+      "lng": -95.341506,
+      "type": "university",
+      "operator": "",
+      "meters": 512
+    },
+    {
+      "name": "Science & Engineering Classroom Building",
+      "lat": 29.723397,
+      "lng": -95.345667,
+      "type": "university",
+      "operator": "",
+      "meters": 513
+    },
+    {
+      "name": "John M. O’Quinn Law Building",
+      "lat": 29.723074,
+      "lng": -95.338175,
+      "type": "yes",
+      "operator": "",
+      "meters": 525
+    },
+    {
+      "name": "Cynthia Woods Mitchell Center for the Arts",
+      "lat": 29.724371,
+      "lng": -95.344068,
+      "type": "yes",
+      "operator": "",
+      "meters": 529
+    },
+    {
+      "name": "Fine Arts Building",
+      "lat": 29.724789,
+      "lng": -95.34265,
+      "type": "yes",
+      "operator": "",
+      "meters": 545
+    },
+    {
+      "name": "University Gateway Garage",
+      "lat": 29.719183,
+      "lng": -95.336605,
+      "type": "garage",
+      "operator": "",
+      "meters": 546
+    },
+    {
+      "name": "Blaffer Art Museum",
+      "lat": 29.724925,
+      "lng": -95.342384,
+      "type": "yes",
+      "operator": "",
+      "meters": 559
+    },
+    {
+      "name": "Max Krost Hall",
+      "lat": 29.723929,
+      "lng": -95.338715,
+      "type": "yes",
+      "operator": "",
+      "meters": 560
+    },
+    {
+      "name": "Burdette Keeland Jr. Design & Exploration Center",
+      "lat": 29.724745,
+      "lng": -95.340551,
+      "type": "yes",
+      "operator": "",
+      "meters": 562
+    },
+    {
+      "name": "Health 2",
+      "lat": 29.71613,
+      "lng": -95.338056,
+      "type": "university",
+      "operator": "",
+      "meters": 580
+    },
+    {
+      "name": "CRWC Annex",
+      "lat": 29.717445,
+      "lng": -95.336839,
+      "type": "yes",
+      "operator": "",
+      "meters": 585
+    },
+    {
+      "name": "University of Houston Science Center",
+      "lat": 29.724575,
+      "lng": -95.345033,
+      "type": "university",
+      "operator": "",
+      "meters": 587
+    },
+    {
+      "name": "Bert F. Winston Band Complex",
+      "lat": 29.721766,
+      "lng": -95.347951,
+      "type": "yes",
+      "operator": "",
+      "meters": 593
+    },
+    {
+      "name": "The Church of Jesus Christ of Latter-day Saints",
+      "lat": 29.714537,
+      "lng": -95.341945,
+      "type": "yes",
+      "operator": "",
+      "meters": 597
+    },
+    {
+      "name": "Isabel C. Cameron",
+      "lat": 29.717887,
+      "lng": -95.347949,
+      "type": "yes",
+      "operator": "",
+      "meters": 599
+    },
+    {
+      "name": "Hobby School Of Public Affairds",
+      "lat": 29.724449,
+      "lng": -95.338611,
+      "type": "yes",
+      "operator": "",
+      "meters": 613
+    },
+    {
+      "name": "Bates Law",
+      "lat": 29.724145,
+      "lng": -95.337987,
+      "type": "yes",
+      "operator": "",
+      "meters": 623
+    },
+    {
+      "name": "Moores Opera House",
+      "lat": 29.725117,
+      "lng": -95.344581,
+      "type": "yes",
+      "operator": "",
+      "meters": 624
+    },
+    {
+      "name": "Guy V. Lewis Development Facility",
+      "lat": 29.724131,
+      "lng": -95.346749,
+      "type": "yes",
+      "operator": "",
+      "meters": 644
+    },
+    {
+      "name": "Elgin Street Garage",
+      "lat": 29.725295,
+      "lng": -95.339748,
+      "type": "parking",
+      "operator": "",
+      "meters": 645
+    },
+    {
+      "name": "Moores School of Music",
+      "lat": 29.725429,
+      "lng": -95.344426,
+      "type": "yes",
+      "operator": "",
+      "meters": 651
+    },
+    {
+      "name": "Cougar Place",
+      "lat": 29.719555,
+      "lng": -95.348962,
+      "type": "residential",
+      "operator": "",
+      "meters": 654
+    },
+    {
+      "name": "South Park Annex",
+      "lat": 29.71422,
+      "lng": -95.340038,
+      "type": "yes",
+      "operator": "",
+      "meters": 665
+    },
+    {
+      "name": "Stadium Parking Garage",
+      "lat": 29.723398,
+      "lng": -95.348102,
+      "type": "yes",
+      "operator": "",
+      "meters": 690
+    },
+    {
+      "name": "Fertitta Center",
+      "lat": 29.724689,
+      "lng": -95.346978,
+      "type": "yes",
+      "operator": "",
+      "meters": 705
+    },
+    {
+      "name": "Visitor Information Booth 2",
+      "lat": 29.725974,
+      "lng": -95.345374,
+      "type": "yes",
+      "operator": "",
+      "meters": 742
+    },
+    {
+      "name": "Susanna Garrison Hall",
+      "lat": 29.725179,
+      "lng": -95.347766,
+      "type": "yes",
+      "operator": "",
+      "meters": 796
+    },
+    {
+      "name": "Cullen Boulevard @ Elgin Street",
+      "lat": 29.726922,
+      "lng": -95.344027,
+      "type": "yes",
+      "operator": "",
+      "meters": 800
+    },
+    {
+      "name": "LeRoy & Lucile Melcher Center for Public Broadcasting",
+      "lat": 29.726606,
+      "lng": -95.33908,
+      "type": "yes",
+      "operator": "",
+      "meters": 804
+    },
+    {
+      "name": "Alumni Center",
+      "lat": 29.725785,
+      "lng": -95.347036,
+      "type": "yes",
+      "operator": "",
+      "meters": 804
+    },
+    {
+      "name": "Athletic Center",
+      "lat": 29.725972,
+      "lng": -95.346715,
+      "type": "yes",
+      "operator": "",
+      "meters": 804
+    },
+    {
+      "name": "Texas Learning & Computational Center Annex",
+      "lat": 29.714861,
+      "lng": -95.348377,
+      "type": "yes",
+      "operator": "",
+      "meters": 818
+    },
+    {
+      "name": "KUHT Fiber Optics Building",
+      "lat": 29.714412,
+      "lng": -95.348349,
+      "type": "yes",
+      "operator": "",
+      "meters": 851
+    },
+    {
+      "name": "Melcher Life Sciences",
+      "lat": 29.725372,
+      "lng": -95.34838,
+      "type": "yes",
+      "operator": "",
+      "meters": 852
+    },
+    {
+      "name": "Dynamometer Test Laboratory",
+      "lat": 29.714659,
+      "lng": -95.348703,
+      "type": "yes",
+      "operator": "",
+      "meters": 857
+    },
+    {
+      "name": "Memorial Hermann Football Operations Center",
+      "lat": 29.722657,
+      "lng": -95.350567,
+      "type": "yes",
+      "operator": "",
+      "meters": 864
+    },
+    {
+      "name": "Department of Public Safety",
+      "lat": 29.719919,
+      "lng": -95.351183,
+      "type": "roof",
+      "operator": "",
+      "meters": 867
+    },
+    {
+      "name": "Football Indoor Practice Facility",
+      "lat": 29.723831,
+      "lng": -95.350001,
+      "type": "yes",
+      "operator": "",
+      "meters": 871
+    },
+    {
+      "name": "Baseball Clubhouse",
+      "lat": 29.727355,
+      "lng": -95.345849,
+      "type": "yes",
+      "operator": "",
+      "meters": 901
+    },
+    {
+      "name": "Ground Storage Building",
+      "lat": 29.713584,
+      "lng": -95.348244,
+      "type": "yes",
+      "operator": "",
+      "meters": 913
+    },
+    {
+      "name": "Athletics Maintenance Building",
+      "lat": 29.727527,
+      "lng": -95.345761,
+      "type": "yes",
+      "operator": "",
+      "meters": 915
+    },
+    {
+      "name": "General Services Building",
+      "lat": 29.728003,
+      "lng": -95.340501,
+      "type": "yes",
+      "operator": "",
+      "meters": 916
+    },
+    {
+      "name": "Fire and Life Safety - Storage",
+      "lat": 29.71342,
+      "lng": -95.348108,
+      "type": "yes",
+      "operator": "",
+      "meters": 919
+    },
+    {
+      "name": "Environmental & Physical Safety Storage Building 1",
+      "lat": 29.727805,
+      "lng": -95.339371,
+      "type": "yes",
+      "operator": "",
+      "meters": 920
+    },
+    {
+      "name": "Metals Inc",
+      "lat": 29.723692,
+      "lng": -95.333614,
+      "type": "yes",
+      "operator": "",
+      "meters": 930
+    },
+    {
+      "name": "Athletics Batting Cage",
+      "lat": 29.727599,
+      "lng": -95.346144,
+      "type": "yes",
+      "operator": "",
+      "meters": 937
+    },
+    {
+      "name": "McDonald's",
+      "lat": 29.727997,
+      "lng": -95.345094,
+      "type": "yes",
+      "operator": "",
+      "meters": 943
+    },
+    {
+      "name": "General Services Storage",
+      "lat": 29.728117,
+      "lng": -95.339411,
+      "type": "yes",
+      "operator": "",
+      "meters": 953
+    },
+    {
+      "name": "Judy Cook Building",
+      "lat": 29.728202,
+      "lng": -95.344801,
+      "type": "yes",
+      "operator": "",
+      "meters": 957
+    },
+    {
+      "name": "Environmental & Physical Safety Storage Building 2",
+      "lat": 29.728085,
+      "lng": -95.339084,
+      "type": "yes",
+      "operator": "",
+      "meters": 959
+    },
+    {
+      "name": "Cullen Oaks Apartments",
+      "lat": 29.71468,
+      "lng": -95.350137,
+      "type": "apartments",
+      "operator": "",
+      "meters": 961
+    },
+    {
+      "name": "Fixtures International",
+      "lat": 29.722654,
+      "lng": -95.332752,
+      "type": "yes",
+      "operator": "",
+      "meters": 962
+    },
+    {
+      "name": "Bobbie Q's Rib Shack",
+      "lat": 29.723514,
+      "lng": -95.351285,
+      "type": "yes",
+      "operator": "",
+      "meters": 965
+    },
+    {
+      "name": "Planned Parenthood",
+      "lat": 29.725697,
+      "lng": -95.334726,
+      "type": "yes",
+      "operator": "",
+      "meters": 968
+    },
+    {
+      "name": "Wheeler Avenue Baptist Church",
+      "lat": 29.718265,
+      "lng": -95.352078,
+      "type": "yes",
+      "operator": "",
+      "meters": 971
+    },
+    {
+      "name": "Smith Neighborhood Library",
+      "lat": 29.72272,
+      "lng": -95.351726,
+      "type": "civic",
+      "operator": "Houston Public Library",
+      "meters": 972
+    },
+    {
+      "name": "Lions Den Kitchen",
+      "lat": 29.724311,
+      "lng": -95.350986,
+      "type": "yes",
+      "operator": "",
+      "meters": 980
+    },
+    {
+      "name": "Wendy's",
+      "lat": 29.722191,
+      "lng": -95.352052,
+      "type": "yes",
+      "operator": "",
+      "meters": 985
+    },
+    {
+      "name": "Shipley Do-Nuts",
+      "lat": 29.72184,
+      "lng": -95.35216,
+      "type": "yes",
+      "operator": "",
+      "meters": 986
+    },
+    {
+      "name": "Navy Seafood",
+      "lat": 29.724609,
+      "lng": -95.350871,
+      "type": "yes",
+      "operator": "",
+      "meters": 988
+    },
+    {
+      "name": "Burger King",
+      "lat": 29.721564,
+      "lng": -95.352335,
+      "type": "yes",
+      "operator": "",
+      "meters": 996
+    },
+    {
+      "name": "UH Technology Bridge Storage",
+      "lat": 29.717658,
+      "lng": -95.332092,
+      "type": "yes",
+      "operator": "",
+      "meters": 1007
+    },
+    {
+      "name": "C E Shepherd Co LP",
+      "lat": 29.723322,
+      "lng": -95.332456,
+      "type": "yes",
+      "operator": "",
+      "meters": 1015
+    },
+    {
+      "name": "ERP Storage",
+      "lat": 29.718388,
+      "lng": -95.331745,
+      "type": "yes",
+      "operator": "",
+      "meters": 1023
+    },
+    {
+      "name": "Softball Batting",
+      "lat": 29.727463,
+      "lng": -95.348537,
+      "type": "yes",
+      "operator": "",
+      "meters": 1040
+    },
+    {
+      "name": "UH Technology Bridge Annex",
+      "lat": 29.71885,
+      "lng": -95.331483,
+      "type": "yes",
+      "operator": "",
+      "meters": 1041
+    },
+    {
+      "name": "Taco Bell",
+      "lat": 29.726099,
+      "lng": -95.350372,
+      "type": "yes",
+      "operator": "",
+      "meters": 1048
+    },
+    {
+      "name": "Sun Belt Food Co",
+      "lat": 29.723299,
+      "lng": -95.331616,
+      "type": "yes",
+      "operator": "",
+      "meters": 1090
+    },
+    {
+      "name": "Roberts Carpet & Fine Floors",
+      "lat": 29.724087,
+      "lng": -95.3319,
+      "type": "yes",
+      "operator": "",
+      "meters": 1098
+    },
+    {
+      "name": "Medicine Central Plant",
+      "lat": 29.712113,
+      "lng": -95.334925,
+      "type": "yes",
+      "operator": "",
+      "meters": 1115
+    },
+    {
+      "name": "Fertita College of Medicine Building",
+      "lat": 29.711395,
+      "lng": -95.335843,
+      "type": "university",
+      "operator": "",
+      "meters": 1127
+    },
+    {
+      "name": "Cougar Sub Station 400",
+      "lat": 29.717499,
+      "lng": -95.33085,
+      "type": "yes",
+      "operator": "",
+      "meters": 1128
+    },
+    {
+      "name": "Quik Key and Locks",
+      "lat": 29.717771,
+      "lng": -95.353746,
+      "type": "yes",
+      "operator": "",
+      "meters": 1140
+    },
+    {
+      "name": "Collision Lab",
+      "lat": 29.728833,
+      "lng": -95.336358,
+      "type": "yes",
+      "operator": "",
+      "meters": 1142
+    },
+    {
+      "name": "MacGregor Park Fitness Center",
+      "lat": 29.70977,
+      "lng": -95.339942,
+      "type": "civic",
+      "operator": "Houston Parks and Recreation Department",
+      "meters": 1147
+    },
+    {
+      "name": "Chevron",
+      "lat": 29.72753,
+      "lng": -95.350283,
+      "type": "yes",
+      "operator": "",
+      "meters": 1153
+    },
+    {
+      "name": "Ferguson",
+      "lat": 29.722928,
+      "lng": -95.330619,
+      "type": "yes",
+      "operator": "",
+      "meters": 1168
+    },
+    {
+      "name": "Frenchy's Chicken",
+      "lat": 29.717159,
+      "lng": -95.353903,
+      "type": "yes",
+      "operator": "",
+      "meters": 1171
+    },
+    {
+      "name": "Riverside United Methodist Church",
+      "lat": 29.711858,
+      "lng": -95.350267,
+      "type": "yes",
+      "operator": "",
+      "meters": 1186
+    },
+    {
+      "name": "Hodges Southwest Inc",
+      "lat": 29.730431,
+      "lng": -95.344562,
+      "type": "yes",
+      "operator": "",
+      "meters": 1193
+    },
+    {
+      "name": "ABM Janitorial Services",
+      "lat": 29.722036,
+      "lng": -95.330079,
+      "type": "yes",
+      "operator": "",
+      "meters": 1194
+    },
+    {
+      "name": "Exxon",
+      "lat": 29.7166,
+      "lng": -95.354082,
+      "type": "roof",
+      "operator": "",
+      "meters": 1205
+    },
+    {
+      "name": "UH Technology Bridge 14",
+      "lat": 29.717179,
+      "lng": -95.330111,
+      "type": "yes",
+      "operator": "",
+      "meters": 1206
+    },
+    {
+      "name": "Delta Tire Service",
+      "lat": 29.728247,
+      "lng": -95.33412,
+      "type": "yes",
+      "operator": "",
+      "meters": 1213
+    },
+    {
+      "name": "3-Amigos Bonding",
+      "lat": 29.728434,
+      "lng": -95.334307,
+      "type": "yes",
+      "operator": "",
+      "meters": 1217
+    },
+    {
+      "name": "Cream Burger",
+      "lat": 29.728235,
+      "lng": -95.350484,
+      "type": "yes",
+      "operator": "",
+      "meters": 1224
+    },
+    {
+      "name": "At Systems Garda",
+      "lat": 29.722369,
+      "lng": -95.329788,
+      "type": "yes",
+      "operator": "",
+      "meters": 1230
+    },
+    {
+      "name": "BMB Food Store",
+      "lat": 29.720681,
+      "lng": -95.35496,
+      "type": "yes",
+      "operator": "",
+      "meters": 1235
+    },
+    {
+      "name": "Sunrise Inn",
+      "lat": 29.720886,
+      "lng": -95.354947,
+      "type": "yes",
+      "operator": "",
+      "meters": 1236
+    },
+    {
+      "name": "Eggelhof Inc",
+      "lat": 29.724771,
+      "lng": -95.330698,
+      "type": "yes",
+      "operator": "",
+      "meters": 1236
+    },
+    {
+      "name": "Warehouse & Receiving Building",
+      "lat": 29.717438,
+      "lng": -95.354694,
+      "type": "yes",
+      "operator": "",
+      "meters": 1237
+    },
+    {
+      "name": "Holman Street Baptist Church",
+      "lat": 29.726027,
+      "lng": -95.353027,
+      "type": "yes",
+      "operator": "",
+      "meters": 1248
+    },
+    {
+      "name": "Electronic Signs",
+      "lat": 29.724597,
+      "lng": -95.330295,
+      "type": "yes",
+      "operator": "",
+      "meters": 1263
+    },
+    {
+      "name": "Boynton United Methodist Church",
+      "lat": 29.730296,
+      "lng": -95.347527,
+      "type": "yes",
+      "operator": "",
+      "meters": 1265
+    },
+    {
+      "name": "TSU Catholic Newman Center",
+      "lat": 29.720748,
+      "lng": -95.355319,
+      "type": "yes",
+      "operator": "",
+      "meters": 1270
+    },
+    {
+      "name": "UH Technology Bridge 8",
+      "lat": 29.719283,
+      "lng": -95.328999,
+      "type": "yes",
+      "operator": "",
+      "meters": 1277
+    },
+    {
+      "name": "UH Technology Bridge 13",
+      "lat": 29.716797,
+      "lng": -95.329333,
+      "type": "yes",
+      "operator": "",
+      "meters": 1290
+    },
+    {
+      "name": "ERP 10",
+      "lat": 29.718523,
+      "lng": -95.32871,
+      "type": "yes",
+      "operator": "",
+      "meters": 1312
+    },
+    {
+      "name": "Nitro-Phos Fertilizers",
+      "lat": 29.731334,
+      "lng": -95.345837,
+      "type": "yes",
+      "operator": "",
+      "meters": 1319
+    },
+    {
+      "name": "Watkins Products Distribution",
+      "lat": 29.72496,
+      "lng": -95.329851,
+      "type": "yes",
+      "operator": "",
+      "meters": 1319
+    },
+    {
+      "name": "Houston Food Mart",
+      "lat": 29.729679,
+      "lng": -95.350052,
+      "type": "yes",
+      "operator": "",
+      "meters": 1326
+    },
+    {
+      "name": "University Presbyterian Church",
+      "lat": 29.717817,
+      "lng": -95.355929,
+      "type": "yes",
+      "operator": "",
+      "meters": 1346
+    },
+    {
+      "name": "Twee's Corner Food Store",
+      "lat": 29.726105,
+      "lng": -95.354278,
+      "type": "yes",
+      "operator": "",
+      "meters": 1355
+    },
+    {
+      "name": "Conoco Phillips Petroleum Engineering",
+      "lat": 29.718865,
+      "lng": -95.328161,
+      "type": "yes",
+      "operator": "",
+      "meters": 1361
+    },
+    {
+      "name": "UH Technology Bridge 6",
+      "lat": 29.719627,
+      "lng": -95.328114,
+      "type": "yes",
+      "operator": "",
+      "meters": 1361
+    },
+    {
+      "name": "UH Technology Bridge 11",
+      "lat": 29.718418,
+      "lng": -95.328179,
+      "type": "yes",
+      "operator": "",
+      "meters": 1364
+    },
+    {
+      "name": "Cleburne Garage at Sampson",
+      "lat": 29.723301,
+      "lng": -95.355802,
+      "type": "yes",
+      "operator": "",
+      "meters": 1367
+    },
+    {
+      "name": "UH Technology Bridge 5",
+      "lat": 29.719925,
+      "lng": -95.327986,
+      "type": "yes",
+      "operator": "",
+      "meters": 1373
+    },
+    {
+      "name": "Jesse H. Jones Business Building",
+      "lat": 29.72208,
+      "lng": -95.356315,
+      "type": "yes",
+      "operator": "",
+      "meters": 1384
+    },
+    {
+      "name": "Christian Home Missionary Baptist Church",
+      "lat": 29.729623,
+      "lng": -95.351269,
+      "type": "yes",
+      "operator": "",
+      "meters": 1391
+    },
+    {
+      "name": "Catholic Charismatic Center",
+      "lat": 29.732271,
+      "lng": -95.339715,
+      "type": "yes",
+      "operator": "",
+      "meters": 1396
+    },
+    {
+      "name": "UH Technology Bridge 7",
+      "lat": 29.719265,
+      "lng": -95.327723,
+      "type": "yes",
+      "operator": "",
+      "meters": 1400
+    },
+    {
+      "name": "Thurgood Marshall Law School Building",
+      "lat": 29.721156,
+      "lng": -95.356671,
+      "type": "yes",
+      "operator": "",
+      "meters": 1404
+    },
+    {
+      "name": "Saint Luke the Evangelist Episcopal Church",
+      "lat": 29.720159,
+      "lng": -95.356736,
+      "type": "yes",
+      "operator": "",
+      "meters": 1404
+    },
+    {
+      "name": "Anti-Store",
+      "lat": 29.72406,
+      "lng": -95.328463,
+      "type": "yes",
+      "operator": "",
+      "meters": 1405
+    },
+    {
+      "name": "Loyal Missionary Baptist Church",
+      "lat": 29.711052,
+      "lng": -95.352714,
+      "type": "yes",
+      "operator": "",
+      "meters": 1414
+    },
+    {
+      "name": "UH Technology Bridge 1",
+      "lat": 29.72049,
+      "lng": -95.327502,
+      "type": "yes",
+      "operator": "",
+      "meters": 1421
+    },
+    {
+      "name": "New Guide Missionary Baptist Church",
+      "lat": 29.731789,
+      "lng": -95.347879,
+      "type": "yes",
+      "operator": "",
+      "meters": 1431
+    },
+    {
+      "name": "Pine Grove Baptist Church",
+      "lat": 29.730525,
+      "lng": -95.350608,
+      "type": "yes",
+      "operator": "",
+      "meters": 1434
+    },
+    {
+      "name": "Conference & Research Building",
+      "lat": 29.719533,
+      "lng": -95.327128,
+      "type": "yes",
+      "operator": "",
+      "meters": 1456
+    },
+    {
+      "name": "Public Affairs Building",
+      "lat": 29.721885,
+      "lng": -95.357156,
+      "type": "yes",
+      "operator": "",
+      "meters": 1461
+    },
+    {
+      "name": "Express Mart",
+      "lat": 29.731563,
+      "lng": -95.349346,
+      "type": "yes",
+      "operator": "",
+      "meters": 1469
+    },
+    {
+      "name": "UH Technology Bridge 2",
+      "lat": 29.719856,
+      "lng": -95.32689,
+      "type": "yes",
+      "operator": "",
+      "meters": 1478
+    },
+    {
+      "name": "Christian Hope Baptist Church",
+      "lat": 29.730447,
+      "lng": -95.35202,
+      "type": "yes",
+      "operator": "",
+      "meters": 1508
+    },
+    {
+      "name": "The Car Wash",
+      "lat": 29.706278,
+      "lng": -95.344332,
+      "type": "yes",
+      "operator": "",
+      "meters": 1529
+    },
+    {
+      "name": "Change Happens CDC",
+      "lat": 29.729574,
+      "lng": -95.353464,
+      "type": "yes",
+      "operator": "",
+      "meters": 1530
+    },
+    {
+      "name": "UH Technology Bridge 3",
+      "lat": 29.7197,
+      "lng": -95.32632,
+      "type": "yes",
+      "operator": "",
+      "meters": 1534
+    },
+    {
+      "name": "Lanier Hall East",
+      "lat": 29.720392,
+      "lng": -95.358575,
+      "type": "yes",
+      "operator": "",
+      "meters": 1582
+    },
+    {
+      "name": "C.S. Lane Home Economics Building",
+      "lat": 29.72214,
+      "lng": -95.358373,
+      "type": "yes",
+      "operator": "",
+      "meters": 1582
+    },
+    {
+      "name": "Samuel Milton Nabrit Science Center",
+      "lat": 29.721261,
+      "lng": -95.358732,
+      "type": "yes",
+      "operator": "",
+      "meters": 1604
+    },
+    {
+      "name": "Mount Olive Baptist Church",
+      "lat": 29.733795,
+      "lng": -95.346755,
+      "type": "yes",
+      "operator": "",
+      "meters": 1606
+    },
+    {
+      "name": "University Health Center",
+      "lat": 29.719395,
+      "lng": -95.358947,
+      "type": "yes",
+      "operator": "",
+      "meters": 1618
+    },
+    {
+      "name": "New Providence Missionary Baptist Church",
+      "lat": 29.728138,
+      "lng": -95.35602,
+      "type": "yes",
+      "operator": "",
+      "meters": 1619
+    },
+    {
+      "name": "Hose Master",
+      "lat": 29.72384,
+      "lng": -95.325132,
+      "type": "yes",
+      "operator": "",
+      "meters": 1705
+    }
+  ]
+}

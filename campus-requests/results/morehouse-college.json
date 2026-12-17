@@ -1,0 +1,1034 @@
+{
+  "label": "Morehouse College",
+  "at": {
+    "lat": 33.7469,
+    "lng": -84.4148
+  },
+  "meters": 805,
+  "outlines": [
+    {
+      "name": "Morehouse College",
+      "middle": "33.7475, -84.4153",
+      "miles": "0.26 × 0.64",
+      "sqmi": 0.16
+    },
+    {
+      "name": "Clark Atlanta University",
+      "middle": "33.7506, -84.4124",
+      "miles": "0.26 × 0.56",
+      "sqmi": 0.15
+    },
+    {
+      "name": "Spelman College",
+      "middle": "33.7451, -84.4113",
+      "miles": "0.32 × 0.28",
+      "sqmi": 0.09
+    },
+    {
+      "name": "Morehouse School of Medicine",
+      "middle": "33.7430, -84.4130",
+      "miles": "0.36 × 0.19",
+      "sqmi": 0.07
+    },
+    {
+      "name": "Interdenominational Theological Center",
+      "middle": "33.7534, -84.4092",
+      "miles": "0.15 × 0.18",
+      "sqmi": 0.03
+    }
+  ],
+  "buildings": [
+    {
+      "name": "Benjamin C. Brawley Hall",
+      "lat": 33.746886,
+      "lng": -84.415208,
+      "type": "university",
+      "operator": "",
+      "meters": 38
+    },
+    {
+      "name": "Claude B. Dansby Hall",
+      "lat": 33.747288,
+      "lng": -84.415214,
+      "type": "university",
+      "operator": "",
+      "meters": 58
+    },
+    {
+      "name": "Benjamin E. Mays Hall",
+      "lat": 33.747672,
+      "lng": -84.41519,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 93
+    },
+    {
+      "name": "Thomas Cole Research Center",
+      "lat": 33.747667,
+      "lng": -84.414187,
+      "type": "university",
+      "operator": "",
+      "meters": 102
+    },
+    {
+      "name": "Martin Luther King Jr. International Chapel",
+      "lat": 33.746012,
+      "lng": -84.415242,
+      "type": "chapel",
+      "operator": "",
+      "meters": 107
+    },
+    {
+      "name": "Hugh M. Gloster Hall",
+      "lat": 33.745897,
+      "lng": -84.414856,
+      "type": "university",
+      "operator": "",
+      "meters": 112
+    },
+    {
+      "name": "John H. Wheeler Hall",
+      "lat": 33.746962,
+      "lng": -84.416061,
+      "type": "university",
+      "operator": "",
+      "meters": 117
+    },
+    {
+      "name": "Walter P. Chivers/Alvin H. Lane Hall",
+      "lat": 33.7479,
+      "lng": -84.415265,
+      "type": "university",
+      "operator": "",
+      "meters": 119
+    },
+    {
+      "name": "Trevor Arnett Hall",
+      "lat": 33.74729,
+      "lng": -84.413431,
+      "type": "university",
+      "operator": "",
+      "meters": 134
+    },
+    {
+      "name": "William Jefferson White Hall",
+      "lat": 33.747525,
+      "lng": -84.41607,
+      "type": "university",
+      "operator": "",
+      "meters": 136
+    },
+    {
+      "name": "Morehouse Parking Deck",
+      "lat": 33.745953,
+      "lng": -84.413823,
+      "type": "parking",
+      "operator": "",
+      "meters": 139
+    },
+    {
+      "name": "Rockefeller Fine Arts Building",
+      "lat": 33.746496,
+      "lng": -84.41317,
+      "type": "college",
+      "operator": "",
+      "meters": 157
+    },
+    {
+      "name": "Charles D. Hubert Hall",
+      "lat": 33.747832,
+      "lng": -84.416068,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 157
+    },
+    {
+      "name": "Campus Police Headquarters / Robert Hall Annex",
+      "lat": 33.748187,
+      "lng": -84.415529,
+      "type": "yes",
+      "operator": "",
+      "meters": 158
+    },
+    {
+      "name": "Sale Annex",
+      "lat": 33.748289,
+      "lng": -84.415212,
+      "type": "university",
+      "operator": "",
+      "meters": 159
+    },
+    {
+      "name": "George Sale Hall",
+      "lat": 33.74834,
+      "lng": -84.414883,
+      "type": "university",
+      "operator": "",
+      "meters": 160
+    },
+    {
+      "name": "Hopps Technology Center",
+      "lat": 33.74834,
+      "lng": -84.414107,
+      "type": "university",
+      "operator": "",
+      "meters": 172
+    },
+    {
+      "name": "Clement Hall",
+      "lat": 33.747755,
+      "lng": -84.413063,
+      "type": "university",
+      "operator": "",
+      "meters": 187
+    },
+    {
+      "name": "Douglass Learning Resource Center",
+      "lat": 33.74774,
+      "lng": -84.416565,
+      "type": "university",
+      "operator": "",
+      "meters": 188
+    },
+    {
+      "name": "Shirley A. Massey Executive Conference Center",
+      "lat": 33.745128,
+      "lng": -84.415104,
+      "type": "university",
+      "operator": "",
+      "meters": 199
+    },
+    {
+      "name": "Thomas A. Kilgore Jr. Campus Center",
+      "lat": 33.74834,
+      "lng": -84.416344,
+      "type": "university",
+      "operator": "",
+      "meters": 215
+    },
+    {
+      "name": "Wright Hall",
+      "lat": 33.748228,
+      "lng": -84.413057,
+      "type": "university",
+      "operator": "",
+      "meters": 219
+    },
+    {
+      "name": "W.E.B. Dubois Hall",
+      "lat": 33.74753,
+      "lng": -84.417061,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 220
+    },
+    {
+      "name": "Samuel T. Graves Hall",
+      "lat": 33.748758,
+      "lng": -84.415792,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 226
+    },
+    {
+      "name": "Lowery Security Booth",
+      "lat": 33.746619,
+      "lng": -84.417263,
+      "type": "university",
+      "operator": "",
+      "meters": 230
+    },
+    {
+      "name": "Spelman College Museum of Fine Art",
+      "lat": 33.746267,
+      "lng": -84.412413,
+      "type": "yes",
+      "operator": "",
+      "meters": 232
+    },
+    {
+      "name": "Living Learning Center",
+      "lat": 33.747836,
+      "lng": -84.41706,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 233
+    },
+    {
+      "name": "Morehouse Physical Plant",
+      "lat": 33.746293,
+      "lng": -84.41723,
+      "type": "university",
+      "operator": "",
+      "meters": 235
+    },
+    {
+      "name": "Walter E. Massey Leadership Center",
+      "lat": 33.744773,
+      "lng": -84.414907,
+      "type": "university",
+      "operator": "",
+      "meters": 237
+    },
+    {
+      "name": "Nabrit-Mapp-McBay Hall",
+      "lat": 33.749024,
+      "lng": -84.41521,
+      "type": "university",
+      "operator": "",
+      "meters": 239
+    },
+    {
+      "name": "Ware Academic Center",
+      "lat": 33.747613,
+      "lng": -84.412331,
+      "type": "university",
+      "operator": "",
+      "meters": 242
+    },
+    {
+      "name": "Physical Plant",
+      "lat": 33.749047,
+      "lng": -84.415609,
+      "type": "yes",
+      "operator": "",
+      "meters": 250
+    },
+    {
+      "name": "Danforth Chapel",
+      "lat": 33.749072,
+      "lng": -84.413973,
+      "type": "yes",
+      "operator": "",
+      "meters": 253
+    },
+    {
+      "name": "Brailsford R. Brazeal Hall",
+      "lat": 33.748885,
+      "lng": -84.416218,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 257
+    },
+    {
+      "name": "Camille Olivia Hanks Cosby, Ed. D. Academic Center",
+      "lat": 33.746073,
+      "lng": -84.412196,
+      "type": "college",
+      "operator": "",
+      "meters": 258
+    },
+    {
+      "name": "Harkness Hall",
+      "lat": 33.748757,
+      "lng": -84.413088,
+      "type": "university",
+      "operator": "",
+      "meters": 260
+    },
+    {
+      "name": "Triplex",
+      "lat": 33.749071,
+      "lng": -84.41584,
+      "type": "yes",
+      "operator": "",
+      "meters": 260
+    },
+    {
+      "name": "Haven-Warren Hall",
+      "lat": 33.74832,
+      "lng": -84.412481,
+      "type": "university",
+      "operator": "",
+      "meters": 266
+    },
+    {
+      "name": "Samuel H. Archer Hall",
+      "lat": 33.748731,
+      "lng": -84.416648,
+      "type": "university",
+      "operator": "",
+      "meters": 266
+    },
+    {
+      "name": "West Campus Parking Deck",
+      "lat": 33.745027,
+      "lng": -84.412991,
+      "type": "college",
+      "operator": "",
+      "meters": 267
+    },
+    {
+      "name": "Spelman College Center for Innovation and the Arts",
+      "lat": 33.744717,
+      "lng": -84.413607,
+      "type": "yes",
+      "operator": "",
+      "meters": 267
+    },
+    {
+      "name": "Facilities Management and Services",
+      "lat": 33.746562,
+      "lng": -84.411827,
+      "type": "college",
+      "operator": "",
+      "meters": 277
+    },
+    {
+      "name": "Franklin L. Forbes Arena",
+      "lat": 33.74853,
+      "lng": -84.417083,
+      "type": "stadium",
+      "operator": "",
+      "meters": 278
+    },
+    {
+      "name": "Dorothy Shepherd Manley Hal",
+      "lat": 33.745408,
+      "lng": -84.412366,
+      "type": "college",
+      "operator": "",
+      "meters": 280
+    },
+    {
+      "name": "Sally Sage McAlpin Hal",
+      "lat": 33.745069,
+      "lng": -84.412588,
+      "type": "college",
+      "operator": "",
+      "meters": 289
+    },
+    {
+      "name": "Merner Hall",
+      "lat": 33.74789,
+      "lng": -84.411825,
+      "type": "university",
+      "operator": "",
+      "meters": 296
+    },
+    {
+      "name": "Holmes Hall",
+      "lat": 33.747434,
+      "lng": -84.411549,
+      "type": "university",
+      "operator": "",
+      "meters": 306
+    },
+    {
+      "name": "BP",
+      "lat": 33.745686,
+      "lng": -84.417776,
+      "type": "yes",
+      "operator": "",
+      "meters": 307
+    },
+    {
+      "name": "Davidson Hall",
+      "lat": 33.749715,
+      "lng": -84.414891,
+      "type": "university",
+      "operator": "",
+      "meters": 313
+    },
+    {
+      "name": "TRIO Building",
+      "lat": 33.749408,
+      "lng": -84.416372,
+      "type": "yes",
+      "operator": "",
+      "meters": 315
+    },
+    {
+      "name": "Wiley A. Perdue Hall",
+      "lat": 33.749642,
+      "lng": -84.415706,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 316
+    },
+    {
+      "name": "Spelman Bookstore",
+      "lat": 33.745424,
+      "lng": -84.411873,
+      "type": "yes",
+      "operator": "",
+      "meters": 317
+    },
+    {
+      "name": "Albert H. Watts Alumni House",
+      "lat": 33.749572,
+      "lng": -84.413475,
+      "type": "university",
+      "operator": "",
+      "meters": 321
+    },
+    {
+      "name": "McPheeters-Dennis Hall",
+      "lat": 33.749023,
+      "lng": -84.412327,
+      "type": "university",
+      "operator": "",
+      "meters": 329
+    },
+    {
+      "name": "Howard-Harreld Hall",
+      "lat": 33.744883,
+      "lng": -84.412133,
+      "type": "college",
+      "operator": "",
+      "meters": 333
+    },
+    {
+      "name": "Circle K",
+      "lat": 33.745683,
+      "lng": -84.418102,
+      "type": "yes",
+      "operator": "",
+      "meters": 334
+    },
+    {
+      "name": "Milligan Building",
+      "lat": 33.744257,
+      "lng": -84.413043,
+      "type": "college",
+      "operator": "",
+      "meters": 336
+    },
+    {
+      "name": "Kresge Hall",
+      "lat": 33.747856,
+      "lng": -84.411288,
+      "type": "university",
+      "operator": "",
+      "meters": 342
+    },
+    {
+      "name": "Pfeiffer Hall",
+      "lat": 33.74879,
+      "lng": -84.411812,
+      "type": "university",
+      "operator": "",
+      "meters": 347
+    },
+    {
+      "name": "Mount Moriah Baptist Church",
+      "lat": 33.749381,
+      "lng": -84.417162,
+      "type": "yes",
+      "operator": "",
+      "meters": 352
+    },
+    {
+      "name": "Thayer Hall",
+      "lat": 33.748338,
+      "lng": -84.411388,
+      "type": "university",
+      "operator": "",
+      "meters": 354
+    },
+    {
+      "name": "Manley College Center",
+      "lat": 33.745203,
+      "lng": -84.411485,
+      "type": "college",
+      "operator": "",
+      "meters": 360
+    },
+    {
+      "name": "Packard Hall",
+      "lat": 33.74589,
+      "lng": -84.411066,
+      "type": "college",
+      "operator": "",
+      "meters": 363
+    },
+    {
+      "name": "Giles Hall",
+      "lat": 33.746633,
+      "lng": -84.410827,
+      "type": "college",
+      "operator": "",
+      "meters": 368
+    },
+    {
+      "name": "Campus Police Mini Precinct",
+      "lat": 33.750006,
+      "lng": -84.416427,
+      "type": "yes",
+      "operator": "",
+      "meters": 377
+    },
+    {
+      "name": "The Beverly Daniel Tatum Suites",
+      "lat": 33.744064,
+      "lng": -84.412557,
+      "type": "college",
+      "operator": "",
+      "meters": 377
+    },
+    {
+      "name": "Ray Charles Proformance Arts Center",
+      "lat": 33.743955,
+      "lng": -84.41687,
+      "type": "university",
+      "operator": "",
+      "meters": 379
+    },
+    {
+      "name": "Tanner-Turner Building",
+      "lat": 33.748771,
+      "lng": -84.41136,
+      "type": "university",
+      "operator": "",
+      "meters": 380
+    },
+    {
+      "name": "Henderson Student Center",
+      "lat": 33.749778,
+      "lng": -84.412408,
+      "type": "university",
+      "operator": "",
+      "meters": 389
+    },
+    {
+      "name": "Title III Center",
+      "lat": 33.750122,
+      "lng": -84.413015,
+      "type": "university",
+      "operator": "",
+      "meters": 394
+    },
+    {
+      "name": "Undergraduate Academic Services",
+      "lat": 33.750183,
+      "lng": -84.413194,
+      "type": "university",
+      "operator": "",
+      "meters": 394
+    },
+    {
+      "name": "Gloster Building",
+      "lat": 33.743501,
+      "lng": -84.413365,
+      "type": "university",
+      "operator": "",
+      "meters": 401
+    },
+    {
+      "name": "Career Center",
+      "lat": 33.750236,
+      "lng": -84.413,
+      "type": "university",
+      "operator": "",
+      "meters": 407
+    },
+    {
+      "name": "MacVicar Health Services",
+      "lat": 33.744695,
+      "lng": -84.411206,
+      "type": "college",
+      "operator": "",
+      "meters": 413
+    },
+    {
+      "name": "Rockefeller Hall",
+      "lat": 33.745309,
+      "lng": -84.410689,
+      "type": "college",
+      "operator": "",
+      "meters": 419
+    },
+    {
+      "name": "NROTC Building",
+      "lat": 33.750625,
+      "lng": -84.415528,
+      "type": "university",
+      "operator": "",
+      "meters": 420
+    },
+    {
+      "name": "Abby Aldrich Rockefeller Hall",
+      "lat": 33.746645,
+      "lng": -84.410222,
+      "type": "college",
+      "operator": "",
+      "meters": 424
+    },
+    {
+      "name": "MSM Gatehouse",
+      "lat": 33.743187,
+      "lng": -84.413691,
+      "type": "yes",
+      "operator": "",
+      "meters": 425
+    },
+    {
+      "name": "Warren Memorial United Methodist Church",
+      "lat": 33.749718,
+      "lng": -84.417916,
+      "type": "yes",
+      "operator": "",
+      "meters": 426
+    },
+    {
+      "name": "Morehouse-James Hall",
+      "lat": 33.74625,
+      "lng": -84.41012,
+      "type": "college",
+      "operator": "",
+      "meters": 439
+    },
+    {
+      "name": "Donald and Isabel Stewart Living & Learning Center I",
+      "lat": 33.743971,
+      "lng": -84.411603,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 440
+    },
+    {
+      "name": "Bessie Strong Hall",
+      "lat": 33.744423,
+      "lng": -84.410767,
+      "type": "college",
+      "operator": "",
+      "meters": 464
+    },
+    {
+      "name": "Reynolds Cottage",
+      "lat": 33.744884,
+      "lng": -84.41029,
+      "type": "college",
+      "operator": "",
+      "meters": 473
+    },
+    {
+      "name": "Laura Spelman Hall",
+      "lat": 33.745696,
+      "lng": -84.409724,
+      "type": "college",
+      "operator": "",
+      "meters": 488
+    },
+    {
+      "name": "Entra West End",
+      "lat": 33.742404,
+      "lng": -84.414723,
+      "type": "apartments",
+      "operator": "",
+      "meters": 500
+    },
+    {
+      "name": "Otis Moss Jr. Suites",
+      "lat": 33.751502,
+      "lng": -84.415005,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 512
+    },
+    {
+      "name": "Sisters Chapel",
+      "lat": 33.74455,
+      "lng": -84.410023,
+      "type": "chapel",
+      "operator": "",
+      "meters": 513
+    },
+    {
+      "name": "Johnetta B. Cole Living & Learning Center II",
+      "lat": 33.743595,
+      "lng": -84.410893,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 515
+    },
+    {
+      "name": "Medical Education Building",
+      "lat": 33.742662,
+      "lng": -84.41252,
+      "type": "university",
+      "operator": "",
+      "meters": 516
+    },
+    {
+      "name": "East Parking Deck",
+      "lat": 33.742428,
+      "lng": -84.41326,
+      "type": "parking",
+      "operator": "",
+      "meters": 517
+    },
+    {
+      "name": "Clark Atlanta University Music and Art",
+      "lat": 33.742319,
+      "lng": -84.413777,
+      "type": "church",
+      "operator": "",
+      "meters": 518
+    },
+    {
+      "name": "LLC II Auditorium",
+      "lat": 33.743659,
+      "lng": -84.410741,
+      "type": "college",
+      "operator": "",
+      "meters": 520
+    },
+    {
+      "name": "Robert W. Woodruff Library, Atlanta University Center",
+      "lat": 33.751534,
+      "lng": -84.41356,
+      "type": "yes",
+      "operator": "Clark Atlanta University",
+      "meters": 528
+    },
+    {
+      "name": "Academic Computing Center",
+      "lat": 33.745311,
+      "lng": -84.409344,
+      "type": "college",
+      "operator": "",
+      "meters": 535
+    },
+    {
+      "name": "Sullivan National Center",
+      "lat": 33.742799,
+      "lng": -84.411661,
+      "type": "university",
+      "operator": "",
+      "meters": 541
+    },
+    {
+      "name": "Alexander at the District",
+      "lat": 33.749692,
+      "lng": -84.409909,
+      "type": "apartments",
+      "operator": "",
+      "meters": 548
+    },
+    {
+      "name": "CAU Suites",
+      "lat": 33.751376,
+      "lng": -84.412171,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 554
+    },
+    {
+      "name": "The Atrium at College Town",
+      "lat": 33.742749,
+      "lng": -84.418154,
+      "type": "apartments",
+      "operator": "",
+      "meters": 556
+    },
+    {
+      "name": "Tapley Hall",
+      "lat": 33.744994,
+      "lng": -84.409163,
+      "type": "college",
+      "operator": "",
+      "meters": 563
+    },
+    {
+      "name": "Wellness Center at Read Hall",
+      "lat": 33.743991,
+      "lng": -84.409776,
+      "type": "college",
+      "operator": "",
+      "meters": 566
+    },
+    {
+      "name": "The Gardens at Collegetown",
+      "lat": 33.74222,
+      "lng": -84.417228,
+      "type": "apartments",
+      "operator": "",
+      "meters": 567
+    },
+    {
+      "name": "Albro-Falconer-Manley Science Center",
+      "lat": 33.744611,
+      "lng": -84.408979,
+      "type": "college",
+      "operator": "",
+      "meters": 595
+    },
+    {
+      "name": "Facilities Building",
+      "lat": 33.742067,
+      "lng": -84.411863,
+      "type": "university",
+      "operator": "",
+      "meters": 602
+    },
+    {
+      "name": "Catholic Student Center",
+      "lat": 33.75251,
+      "lng": -84.414029,
+      "type": "yes",
+      "operator": "",
+      "meters": 628
+    },
+    {
+      "name": "Harris Building",
+      "lat": 33.742252,
+      "lng": -84.410824,
+      "type": "university",
+      "operator": "",
+      "meters": 634
+    },
+    {
+      "name": "Shoe Show",
+      "lat": 33.741012,
+      "lng": -84.414975,
+      "type": "yes",
+      "operator": "",
+      "meters": 655
+    },
+    {
+      "name": "Beckwith-Knowles Hall",
+      "lat": 33.751685,
+      "lng": -84.410629,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 657
+    },
+    {
+      "name": "Brawley Hall",
+      "lat": 33.752756,
+      "lng": -84.413262,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 667
+    },
+    {
+      "name": "Popeyes",
+      "lat": 33.740892,
+      "lng": -84.414479,
+      "type": "yes",
+      "operator": "",
+      "meters": 669
+    },
+    {
+      "name": "John Hope Homes Community Center",
+      "lat": 33.747536,
+      "lng": -84.407107,
+      "type": "yes",
+      "operator": "",
+      "meters": 715
+    },
+    {
+      "name": "Texaco",
+      "lat": 33.740416,
+      "lng": -84.414367,
+      "type": "yes",
+      "operator": "",
+      "meters": 722
+    },
+    {
+      "name": "Church's Chicken",
+      "lat": 33.740412,
+      "lng": -84.413697,
+      "type": "yes",
+      "operator": "",
+      "meters": 729
+    },
+    {
+      "name": "Bumstead-Ware Hall",
+      "lat": 33.753184,
+      "lng": -84.412402,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 733
+    },
+    {
+      "name": "Taco Bell",
+      "lat": 33.740035,
+      "lng": -84.414415,
+      "type": "yes",
+      "operator": "",
+      "meters": 764
+    },
+    {
+      "name": "Flipper Temple African Methodist Episcopal Church",
+      "lat": 33.748902,
+      "lng": -84.406735,
+      "type": "yes",
+      "operator": "",
+      "meters": 778
+    },
+    {
+      "name": "First Citizens Bank",
+      "lat": 33.739946,
+      "lng": -84.4136,
+      "type": "yes",
+      "operator": "",
+      "meters": 781
+    },
+    {
+      "name": "Empire Reality",
+      "lat": 33.740356,
+      "lng": -84.418232,
+      "type": "yes",
+      "operator": "",
+      "meters": 794
+    },
+    {
+      "name": "Heritage Commons",
+      "lat": 33.753913,
+      "lng": -84.413211,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 794
+    },
+    {
+      "name": "ITC Administration",
+      "lat": 33.752317,
+      "lng": -84.40918,
+      "type": "college",
+      "operator": "",
+      "meters": 796
+    },
+    {
+      "name": "KFC",
+      "lat": 33.753779,
+      "lng": -84.417816,
+      "type": "yes",
+      "operator": "",
+      "meters": 814
+    },
+    {
+      "name": "Exxon",
+      "lat": 33.741842,
+      "lng": -84.408434,
+      "type": "roof",
+      "operator": "",
+      "meters": 814
+    },
+    {
+      "name": "CAU Paschal Center",
+      "lat": 33.754249,
+      "lng": -84.414692,
+      "type": "university",
+      "operator": "",
+      "meters": 817
+    },
+    {
+      "name": "The Multi-Use Radical People's Hall",
+      "lat": 33.73972,
+      "lng": -84.412916,
+      "type": "industrial",
+      "operator": "",
+      "meters": 817
+    },
+    {
+      "name": "Classroom Building",
+      "lat": 33.752626,
+      "lng": -84.409143,
+      "type": "college",
+      "operator": "",
+      "meters": 824
+    }
+  ]
+}

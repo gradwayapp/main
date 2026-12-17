@@ -1,0 +1,466 @@
+{
+  "label": "Morgan State University",
+  "at": {
+    "lat": 39.3437,
+    "lng": -76.5839
+  },
+  "meters": 1127,
+  "outlines": [
+    {
+      "name": "Morgan State University",
+      "middle": "39.3449, -76.5831",
+      "miles": "0.68 × 1.14",
+      "sqmi": 0.78
+    }
+  ],
+  "buildings": [
+    {
+      "name": "Edward P. Hurt Gymnasium",
+      "lat": 39.344254,
+      "lng": -76.584294,
+      "type": "yes",
+      "operator": "",
+      "meters": 70
+    },
+    {
+      "name": "Student Center",
+      "lat": 39.343286,
+      "lng": -76.584623,
+      "type": "university",
+      "operator": "",
+      "meters": 77
+    },
+    {
+      "name": "Morgan Commons Garage",
+      "lat": 39.342864,
+      "lng": -76.583318,
+      "type": "university",
+      "operator": "Morgan State University",
+      "meters": 106
+    },
+    {
+      "name": "Harriet A. Woolford University Health Center",
+      "lat": 39.344899,
+      "lng": -76.583524,
+      "type": "yes",
+      "operator": "",
+      "meters": 137
+    },
+    {
+      "name": "Earl S. Richardson Library",
+      "lat": 39.344068,
+      "lng": -76.585547,
+      "type": "university",
+      "operator": "",
+      "meters": 147
+    },
+    {
+      "name": "Cummings Hall",
+      "lat": 39.345124,
+      "lng": -76.58426,
+      "type": "yes",
+      "operator": "",
+      "meters": 161
+    },
+    {
+      "name": "Hill Field House",
+      "lat": 39.342356,
+      "lng": -76.585061,
+      "type": "university",
+      "operator": "",
+      "meters": 180
+    },
+    {
+      "name": "Baldwin Hall",
+      "lat": 39.345354,
+      "lng": -76.583579,
+      "type": "university",
+      "operator": "",
+      "meters": 186
+    },
+    {
+      "name": "Calvin & Tina Tyler Hall",
+      "lat": 39.345108,
+      "lng": -76.585197,
+      "type": "university",
+      "operator": "",
+      "meters": 192
+    },
+    {
+      "name": "University Chapel",
+      "lat": 39.342925,
+      "lng": -76.586119,
+      "type": "yes",
+      "operator": "",
+      "meters": 209
+    },
+    {
+      "name": "McKeldin Center",
+      "lat": 39.346212,
+      "lng": -76.583865,
+      "type": "university",
+      "operator": "",
+      "meters": 279
+    },
+    {
+      "name": "Thurgood Marshall Hall",
+      "lat": 39.341178,
+      "lng": -76.58354,
+      "type": "yes",
+      "operator": "",
+      "meters": 282
+    },
+    {
+      "name": "George W. F. McMechen Building",
+      "lat": 39.346308,
+      "lng": -76.583304,
+      "type": "university",
+      "operator": "",
+      "meters": 294
+    },
+    {
+      "name": "Richard N. Dixon Science Research Center",
+      "lat": 39.345998,
+      "lng": -76.582017,
+      "type": "university",
+      "operator": "",
+      "meters": 302
+    },
+    {
+      "name": "Truth Hall",
+      "lat": 39.346376,
+      "lng": -76.584855,
+      "type": "university",
+      "operator": "",
+      "meters": 309
+    },
+    {
+      "name": "Carter-Grant-Wilson Administration Building",
+      "lat": 39.346348,
+      "lng": -76.585394,
+      "type": "university",
+      "operator": "",
+      "meters": 321
+    },
+    {
+      "name": "Rawlings Residence Complex",
+      "lat": 39.341273,
+      "lng": -76.585912,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 321
+    },
+    {
+      "name": "Baltimore Police Department Northeast District",
+      "lat": 39.340821,
+      "lng": -76.582756,
+      "type": "police_station",
+      "operator": "Baltimore Police Department",
+      "meters": 335
+    },
+    {
+      "name": "Rawlings Dining Facility",
+      "lat": 39.341385,
+      "lng": -76.586457,
+      "type": "university",
+      "operator": "",
+      "meters": 339
+    },
+    {
+      "name": "Spencer Hall",
+      "lat": 39.346523,
+      "lng": -76.582356,
+      "type": "university",
+      "operator": "",
+      "meters": 341
+    },
+    {
+      "name": "Carnegie Hall",
+      "lat": 39.34676,
+      "lng": -76.582769,
+      "type": "university",
+      "operator": "",
+      "meters": 354
+    },
+    {
+      "name": "Bloun Towers",
+      "lat": 39.340749,
+      "lng": -76.585479,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 355
+    },
+    {
+      "name": "The Jenkins Building (Quad)",
+      "lat": 39.346921,
+      "lng": -76.58515,
+      "type": "university",
+      "operator": "",
+      "meters": 374
+    },
+    {
+      "name": "Key Hall",
+      "lat": 39.346762,
+      "lng": -76.582057,
+      "type": "university",
+      "operator": "",
+      "meters": 376
+    },
+    {
+      "name": "Calloway Hall",
+      "lat": 39.346917,
+      "lng": -76.582402,
+      "type": "university",
+      "operator": "",
+      "meters": 380
+    },
+    {
+      "name": "Holmes Hall",
+      "lat": 39.34722,
+      "lng": -76.584053,
+      "type": "university",
+      "operator": "",
+      "meters": 392
+    },
+    {
+      "name": "Banneker Hall",
+      "lat": 39.347223,
+      "lng": -76.583258,
+      "type": "university",
+      "operator": "",
+      "meters": 396
+    },
+    {
+      "name": "Tubman House",
+      "lat": 39.347226,
+      "lng": -76.584816,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 400
+    },
+    {
+      "name": "Harper House",
+      "lat": 39.347441,
+      "lng": -76.584805,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 423
+    },
+    {
+      "name": "Murphy Fine Arts Center",
+      "lat": 39.339724,
+      "lng": -76.583262,
+      "type": "yes",
+      "operator": "",
+      "meters": 446
+    },
+    {
+      "name": "Morgan Business Center (Home of Earl Graves School of Business and Management)",
+      "lat": 39.341109,
+      "lng": -76.588063,
+      "type": "university",
+      "operator": "",
+      "meters": 460
+    },
+    {
+      "name": "President's Residence",
+      "lat": 39.345679,
+      "lng": -76.579158,
+      "type": "house",
+      "operator": "",
+      "meters": 463
+    },
+    {
+      "name": "Jenkins Hall",
+      "lat": 39.341381,
+      "lng": -76.588648,
+      "type": "college",
+      "operator": "",
+      "meters": 483
+    },
+    {
+      "name": "Montebello Complex",
+      "lat": 39.339286,
+      "lng": -76.581536,
+      "type": "yes",
+      "operator": "",
+      "meters": 531
+    },
+    {
+      "name": "Communications Center",
+      "lat": 39.348965,
+      "lng": -76.582762,
+      "type": "yes",
+      "operator": "",
+      "meters": 594
+    },
+    {
+      "name": "Workforce & Technology Center",
+      "lat": 39.338945,
+      "lng": -76.579736,
+      "type": "yes",
+      "operator": "",
+      "meters": 639
+    },
+    {
+      "name": "Surge Tank",
+      "lat": 39.338017,
+      "lng": -76.586225,
+      "type": "silo",
+      "operator": "",
+      "meters": 663
+    },
+    {
+      "name": "Northwood-Appold United Methodist Church",
+      "lat": 39.346451,
+      "lng": -76.591483,
+      "type": "yes",
+      "operator": "",
+      "meters": 720
+    },
+    {
+      "name": "William Donald Schaefer Engineering Building",
+      "lat": 39.3502,
+      "lng": -76.58105,
+      "type": "university",
+      "operator": "",
+      "meters": 763
+    },
+    {
+      "name": "Northwood Branch Enoch Pratt Free Library",
+      "lat": 39.345515,
+      "lng": -76.59257,
+      "type": "yes",
+      "operator": "Enoch Pratt Free Library",
+      "meters": 772
+    },
+    {
+      "name": "Pump",
+      "lat": 39.337001,
+      "lng": -76.586497,
+      "type": "yes",
+      "operator": "",
+      "meters": 778
+    },
+    {
+      "name": "All Saints Lutheran Church",
+      "lat": 39.341621,
+      "lng": -76.592637,
+      "type": "yes",
+      "operator": "",
+      "meters": 786
+    },
+    {
+      "name": "Family Dollar",
+      "lat": 39.345725,
+      "lng": -76.593086,
+      "type": "yes",
+      "operator": "",
+      "meters": 821
+    },
+    {
+      "name": "McDonald's",
+      "lat": 39.340994,
+      "lng": -76.592813,
+      "type": "yes",
+      "operator": "",
+      "meters": 823
+    },
+    {
+      "name": "Clarence M. Mitchell, Jr. Engineering Building",
+      "lat": 39.35069,
+      "lng": -76.580633,
+      "type": "university",
+      "operator": "",
+      "meters": 826
+    },
+    {
+      "name": "BP",
+      "lat": 39.340483,
+      "lng": -76.592579,
+      "type": "roof",
+      "operator": "",
+      "meters": 828
+    },
+    {
+      "name": "True Apostolic Gospel Church",
+      "lat": 39.344491,
+      "lng": -76.574123,
+      "type": "yes",
+      "operator": "",
+      "meters": 845
+    },
+    {
+      "name": "Center for the Built Environment and Infrastructure Studies",
+      "lat": 39.351469,
+      "lng": -76.57965,
+      "type": "university",
+      "operator": "",
+      "meters": 938
+    },
+    {
+      "name": "Northwood Elementary School",
+      "lat": 39.351966,
+      "lng": -76.588101,
+      "type": "school",
+      "operator": "",
+      "meters": 988
+    },
+    {
+      "name": "North Campus Garage",
+      "lat": 39.352106,
+      "lng": -76.578628,
+      "type": "parking",
+      "operator": "",
+      "meters": 1039
+    },
+    {
+      "name": "Theiss Marine",
+      "lat": 39.338077,
+      "lng": -76.57375,
+      "type": "yes",
+      "operator": "",
+      "meters": 1074
+    },
+    {
+      "name": "Northwood Recreation Center",
+      "lat": 39.352734,
+      "lng": -76.588357,
+      "type": "school",
+      "operator": "Baltimore City Department of Recreation and Parks",
+      "meters": 1075
+    },
+    {
+      "name": "Shepherd Community Baptist Church",
+      "lat": 39.337478,
+      "lng": -76.574161,
+      "type": "yes",
+      "operator": "",
+      "meters": 1086
+    },
+    {
+      "name": "Engine Company 42, Medic 6",
+      "lat": 39.341559,
+      "lng": -76.571475,
+      "type": "yes",
+      "operator": "Baltimore City Fire Department",
+      "meters": 1095
+    },
+    {
+      "name": "Ray of Hope Baptist Church",
+      "lat": 39.337109,
+      "lng": -76.574265,
+      "type": "yes",
+      "operator": "",
+      "meters": 1106
+    },
+    {
+      "name": "Lauraville House",
+      "lat": 39.34176,
+      "lng": -76.571057,
+      "type": "yes",
+      "operator": "",
+      "meters": 1125
+    }
+  ]
+}

@@ -1,0 +1,848 @@
+{
+  "label": "San Francisco State University",
+  "at": {
+    "lat": 37.7241,
+    "lng": -122.4799
+  },
+  "meters": 966,
+  "outlines": [
+    {
+      "name": "San Francisco State University",
+      "middle": "37.7245, -122.4801",
+      "miles": "0.53 × 0.67",
+      "sqmi": 0.36
+    },
+    {
+      "name": "Greenhouse",
+      "middle": "37.7240, -122.4838",
+      "miles": "0.00 × 0.00",
+      "sqmi": 0
+    }
+  ],
+  "buildings": [
+    {
+      "name": "Athletic Training Building",
+      "lat": 37.724177,
+      "lng": -122.479797,
+      "type": "university",
+      "operator": "",
+      "meters": 12
+    },
+    {
+      "name": "Field House No. 1 (Cox Stadium)",
+      "lat": 37.724273,
+      "lng": -122.479637,
+      "type": "university",
+      "operator": "",
+      "meters": 30
+    },
+    {
+      "name": "Central Plant",
+      "lat": 37.724176,
+      "lng": -122.480344,
+      "type": "university",
+      "operator": "",
+      "meters": 40
+    },
+    {
+      "name": "Waste Management (Recycling/Resource Center)",
+      "lat": 37.724601,
+      "lng": -122.480047,
+      "type": "university",
+      "operator": "",
+      "meters": 57
+    },
+    {
+      "name": "Cox Stadium Restroom",
+      "lat": 37.724286,
+      "lng": -122.47919,
+      "type": "toilets",
+      "operator": "",
+      "meters": 66
+    },
+    {
+      "name": "Ethnic Studies & Psychology",
+      "lat": 37.723642,
+      "lng": -122.47931,
+      "type": "university",
+      "operator": "",
+      "meters": 73
+    },
+    {
+      "name": "Warehouse No. 1",
+      "lat": 37.72471,
+      "lng": -122.479556,
+      "type": "university",
+      "operator": "",
+      "meters": 74
+    },
+    {
+      "name": "Student Health Services",
+      "lat": 37.723302,
+      "lng": -122.47981,
+      "type": "university",
+      "operator": "",
+      "meters": 89
+    },
+    {
+      "name": "Parking Garage",
+      "lat": 37.724655,
+      "lng": -122.480898,
+      "type": "yes",
+      "operator": "",
+      "meters": 107
+    },
+    {
+      "name": "Student Services",
+      "lat": 37.72339,
+      "lng": -122.480804,
+      "type": "university",
+      "operator": "",
+      "meters": 112
+    },
+    {
+      "name": "Burk Hall",
+      "lat": 37.722896,
+      "lng": -122.479607,
+      "type": "university",
+      "operator": "",
+      "meters": 136
+    },
+    {
+      "name": "Cox Stadium Press Box",
+      "lat": 37.724116,
+      "lng": -122.478346,
+      "type": "university",
+      "operator": "",
+      "meters": 137
+    },
+    {
+      "name": "Cafe Rosso",
+      "lat": 37.722848,
+      "lng": -122.480276,
+      "type": "university",
+      "operator": "",
+      "meters": 143
+    },
+    {
+      "name": "Centennial Square - Building C",
+      "lat": 37.723069,
+      "lng": -122.480883,
+      "type": "university",
+      "operator": "",
+      "meters": 144
+    },
+    {
+      "name": "Lot 20 Parking Structure",
+      "lat": 37.725269,
+      "lng": -122.481004,
+      "type": "staircase",
+      "operator": "",
+      "meters": 162
+    },
+    {
+      "name": "Gymnasium",
+      "lat": 37.723531,
+      "lng": -122.478118,
+      "type": "university",
+      "operator": "",
+      "meters": 169
+    },
+    {
+      "name": "UPN F",
+      "lat": 37.725638,
+      "lng": -122.479612,
+      "type": "residential",
+      "operator": "",
+      "meters": 173
+    },
+    {
+      "name": "Towers at Centennial Square",
+      "lat": 37.723738,
+      "lng": -122.481945,
+      "type": "residential",
+      "operator": "",
+      "meters": 184
+    },
+    {
+      "name": "Village at Centennial Square",
+      "lat": 37.723263,
+      "lng": -122.481775,
+      "type": "university",
+      "operator": "",
+      "meters": 189
+    },
+    {
+      "name": "Corporation C",
+      "lat": 37.725696,
+      "lng": -122.480705,
+      "type": "university",
+      "operator": "",
+      "meters": 191
+    },
+    {
+      "name": "Cox Stadium",
+      "lat": 37.724087,
+      "lng": -122.477576,
+      "type": "university",
+      "operator": "",
+      "meters": 204
+    },
+    {
+      "name": "Fine Arts",
+      "lat": 37.722242,
+      "lng": -122.479792,
+      "type": "university",
+      "operator": "",
+      "meters": 207
+    },
+    {
+      "name": "Humanities",
+      "lat": 37.722419,
+      "lng": -122.481091,
+      "type": "university",
+      "operator": "",
+      "meters": 214
+    },
+    {
+      "name": "Centennial Square - Building B",
+      "lat": 37.72327,
+      "lng": -122.482164,
+      "type": "university",
+      "operator": "",
+      "meters": 220
+    },
+    {
+      "name": "UPN E",
+      "lat": 37.725753,
+      "lng": -122.478534,
+      "type": "residential",
+      "operator": "",
+      "meters": 220
+    },
+    {
+      "name": "Cesar Chavez Student Center",
+      "lat": 37.722345,
+      "lng": -122.478625,
+      "type": "university",
+      "operator": "",
+      "meters": 225
+    },
+    {
+      "name": "Centennial Square - Building A",
+      "lat": 37.723248,
+      "lng": -122.482234,
+      "type": "university",
+      "operator": "",
+      "meters": 226
+    },
+    {
+      "name": "Towers Conference Center",
+      "lat": 37.723975,
+      "lng": -122.482521,
+      "type": "yes",
+      "operator": "",
+      "meters": 231
+    },
+    {
+      "name": "Towers Junior Suites",
+      "lat": 37.723843,
+      "lng": -122.482566,
+      "type": "residential",
+      "operator": "",
+      "meters": 236
+    },
+    {
+      "name": "UPN G",
+      "lat": 37.726323,
+      "lng": -122.480226,
+      "type": "residential",
+      "operator": "",
+      "meters": 249
+    },
+    {
+      "name": "Facilities & Capital Planning",
+      "lat": 37.725947,
+      "lng": -122.48153,
+      "type": "college",
+      "operator": "",
+      "meters": 250
+    },
+    {
+      "name": "West Grove Commons",
+      "lat": 37.722587,
+      "lng": -122.482151,
+      "type": "yes",
+      "operator": "",
+      "meters": 260
+    },
+    {
+      "name": "Thornton Hall",
+      "lat": 37.723954,
+      "lng": -122.476919,
+      "type": "university",
+      "operator": "",
+      "meters": 263
+    },
+    {
+      "name": "Corporation Yard - C",
+      "lat": 37.726278,
+      "lng": -122.481083,
+      "type": "university",
+      "operator": "",
+      "meters": 264
+    },
+    {
+      "name": "UPN D",
+      "lat": 37.725743,
+      "lng": -122.477649,
+      "type": "residential",
+      "operator": "",
+      "meters": 269
+    },
+    {
+      "name": "Monarca Dining Hall",
+      "lat": 37.723807,
+      "lng": -122.482994,
+      "type": "yes",
+      "operator": "",
+      "meters": 274
+    },
+    {
+      "name": "Maloney Field",
+      "lat": 37.725581,
+      "lng": -122.482413,
+      "type": "university",
+      "operator": "",
+      "meters": 276
+    },
+    {
+      "name": "UPN N",
+      "lat": 37.726552,
+      "lng": -122.479314,
+      "type": "residential",
+      "operator": "",
+      "meters": 278
+    },
+    {
+      "name": "Campus Police",
+      "lat": 37.726093,
+      "lng": -122.481841,
+      "type": "college",
+      "operator": "",
+      "meters": 280
+    },
+    {
+      "name": "Creative Arts",
+      "lat": 37.721518,
+      "lng": -122.479739,
+      "type": "university",
+      "operator": "",
+      "meters": 287
+    },
+    {
+      "name": "Seven Hills Conference Center",
+      "lat": 37.724029,
+      "lng": -122.483332,
+      "type": "yes",
+      "operator": "",
+      "meters": 302
+    },
+    {
+      "name": "T-P",
+      "lat": 37.723977,
+      "lng": -122.476469,
+      "type": "university",
+      "operator": "",
+      "meters": 302
+    },
+    {
+      "name": "T-O",
+      "lat": 37.724137,
+      "lng": -122.47646,
+      "type": "university",
+      "operator": "",
+      "meters": 303
+    },
+    {
+      "name": "T-N",
+      "lat": 37.724262,
+      "lng": -122.476451,
+      "type": "university",
+      "operator": "",
+      "meters": 304
+    },
+    {
+      "name": "Field House No. 2 (Maloney Field)",
+      "lat": 37.72552,
+      "lng": -122.482891,
+      "type": "university",
+      "operator": "",
+      "meters": 307
+    },
+    {
+      "name": "UPN C",
+      "lat": 37.725556,
+      "lng": -122.476902,
+      "type": "residential",
+      "operator": "",
+      "meters": 309
+    },
+    {
+      "name": "Yerba Buena Dining Hall",
+      "lat": 37.722478,
+      "lng": -122.482764,
+      "type": "yes",
+      "operator": "",
+      "meters": 310
+    },
+    {
+      "name": "Marcus Hall",
+      "lat": 37.721424,
+      "lng": -122.481009,
+      "type": "yes",
+      "operator": "",
+      "meters": 313
+    },
+    {
+      "name": "Science",
+      "lat": 37.722997,
+      "lng": -122.476612,
+      "type": "university",
+      "operator": "",
+      "meters": 314
+    },
+    {
+      "name": "Gator Student Health Center",
+      "lat": 37.722723,
+      "lng": -122.483015,
+      "type": "yes",
+      "operator": "",
+      "meters": 314
+    },
+    {
+      "name": "Gazebo",
+      "lat": 37.724016,
+      "lng": -122.48349,
+      "type": "gazebo",
+      "operator": "",
+      "meters": 316
+    },
+    {
+      "name": "Maloney Field Restroom",
+      "lat": 37.725033,
+      "lng": -122.483396,
+      "type": "university",
+      "operator": "",
+      "meters": 325
+    },
+    {
+      "name": "T-Q",
+      "lat": 37.723967,
+      "lng": -122.476191,
+      "type": "university",
+      "operator": "",
+      "meters": 327
+    },
+    {
+      "name": "T-R",
+      "lat": 37.724127,
+      "lng": -122.476182,
+      "type": "university",
+      "operator": "",
+      "meters": 327
+    },
+    {
+      "name": "T-S",
+      "lat": 37.724254,
+      "lng": -122.476175,
+      "type": "university",
+      "operator": "",
+      "meters": 328
+    },
+    {
+      "name": "Hensill Hall",
+      "lat": 37.723724,
+      "lng": -122.476184,
+      "type": "university",
+      "operator": "",
+      "meters": 329
+    },
+    {
+      "name": "Mary Ward Hall",
+      "lat": 37.723574,
+      "lng": -122.483584,
+      "type": "residential",
+      "operator": "",
+      "meters": 329
+    },
+    {
+      "name": "Temporary Annex 1",
+      "lat": 37.726525,
+      "lng": -122.48214,
+      "type": "university",
+      "operator": "",
+      "meters": 334
+    },
+    {
+      "name": "Corporation Yard - B",
+      "lat": 37.726854,
+      "lng": -122.481489,
+      "type": "university",
+      "operator": "",
+      "meters": 337
+    },
+    {
+      "name": "A.S. Early Childhood Edu. Center",
+      "lat": 37.72428,
+      "lng": -122.483733,
+      "type": "kindergarten",
+      "operator": "",
+      "meters": 338
+    },
+    {
+      "name": "J. Paul Leonard Library",
+      "lat": 37.721385,
+      "lng": -122.478132,
+      "type": "yes",
+      "operator": "",
+      "meters": 340
+    },
+    {
+      "name": "Greenhouse No. 2",
+      "lat": 37.724406,
+      "lng": -122.47604,
+      "type": "university",
+      "operator": "",
+      "meters": 341
+    },
+    {
+      "name": "UPN B",
+      "lat": 37.725111,
+      "lng": -122.476236,
+      "type": "residential",
+      "operator": "",
+      "meters": 341
+    },
+    {
+      "name": "UPN M",
+      "lat": 37.727182,
+      "lng": -122.479824,
+      "type": "residential",
+      "operator": "",
+      "meters": 343
+    },
+    {
+      "name": "Greenhouse",
+      "lat": 37.724007,
+      "lng": -122.483808,
+      "type": "yes",
+      "operator": "",
+      "meters": 344
+    },
+    {
+      "name": "UPN H",
+      "lat": 37.727129,
+      "lng": -122.48074,
+      "type": "residential",
+      "operator": "",
+      "meters": 345
+    },
+    {
+      "name": "Business",
+      "lat": 37.722058,
+      "lng": -122.476729,
+      "type": "university",
+      "operator": "",
+      "meters": 360
+    },
+    {
+      "name": "Temporary Annex 2",
+      "lat": 37.726604,
+      "lng": -122.482587,
+      "type": "university",
+      "operator": "",
+      "meters": 365
+    },
+    {
+      "name": "UPN L",
+      "lat": 37.727511,
+      "lng": -122.479344,
+      "type": "residential",
+      "operator": "",
+      "meters": 382
+    },
+    {
+      "name": "Science and Engineering Innovation Center",
+      "lat": 37.722883,
+      "lng": -122.475833,
+      "type": "yes",
+      "operator": "",
+      "meters": 382
+    },
+    {
+      "name": "Mary Park Hall",
+      "lat": 37.7243,
+      "lng": -122.484368,
+      "type": "residential",
+      "operator": "",
+      "meters": 394
+    },
+    {
+      "name": "UPS E",
+      "lat": 37.721004,
+      "lng": -122.48212,
+      "type": "residential",
+      "operator": "",
+      "meters": 396
+    },
+    {
+      "name": "UPN A",
+      "lat": 37.725163,
+      "lng": -122.47551,
+      "type": "residential",
+      "operator": "",
+      "meters": 404
+    },
+    {
+      "name": "Mashouf Wellness Center",
+      "lat": 37.722905,
+      "lng": -122.484257,
+      "type": "university",
+      "operator": "",
+      "meters": 406
+    },
+    {
+      "name": "Children's Campus",
+      "lat": 37.726731,
+      "lng": -122.483135,
+      "type": "kindergarten",
+      "operator": "",
+      "meters": 408
+    },
+    {
+      "name": "HSS",
+      "lat": 37.721928,
+      "lng": -122.476098,
+      "type": "university",
+      "operator": "",
+      "meters": 412
+    },
+    {
+      "name": "University Park North",
+      "lat": 37.72554,
+      "lng": -122.475533,
+      "type": "school",
+      "operator": "",
+      "meters": 416
+    },
+    {
+      "name": "UPS C",
+      "lat": 37.720312,
+      "lng": -122.479919,
+      "type": "residential",
+      "operator": "",
+      "meters": 421
+    },
+    {
+      "name": "Administration",
+      "lat": 37.721183,
+      "lng": -122.476835,
+      "type": "university",
+      "operator": "",
+      "meters": 422
+    },
+    {
+      "name": "UPN I",
+      "lat": 37.727886,
+      "lng": -122.48013,
+      "type": "residential",
+      "operator": "",
+      "meters": 422
+    },
+    {
+      "name": "San Francisco Fire Station 19",
+      "lat": 37.727822,
+      "lng": -122.478914,
+      "type": "yes",
+      "operator": "San Francisco Fire Department",
+      "meters": 423
+    },
+    {
+      "name": "UPS B",
+      "lat": 37.720485,
+      "lng": -122.478035,
+      "type": "residential",
+      "operator": "",
+      "meters": 434
+    },
+    {
+      "name": "UPN J",
+      "lat": 37.728241,
+      "lng": -122.479389,
+      "type": "residential",
+      "operator": "",
+      "meters": 463
+    },
+    {
+      "name": "SFSU Station Cafe",
+      "lat": 37.72158,
+      "lng": -122.475629,
+      "type": "university",
+      "operator": "",
+      "meters": 469
+    },
+    {
+      "name": "UPS F",
+      "lat": 37.72147,
+      "lng": -122.484124,
+      "type": "residential",
+      "operator": "",
+      "meters": 473
+    },
+    {
+      "name": "Stonestown Galleria Mall",
+      "lat": 37.727989,
+      "lng": -122.477183,
+      "type": "retail",
+      "operator": "",
+      "meters": 494
+    },
+    {
+      "name": "Manzanita Square",
+      "lat": 37.720418,
+      "lng": -122.476582,
+      "type": "yes",
+      "operator": "",
+      "meters": 503
+    },
+    {
+      "name": "Leasing Office",
+      "lat": 37.720509,
+      "lng": -122.47581,
+      "type": "yes",
+      "operator": "",
+      "meters": 537
+    },
+    {
+      "name": "UPN K",
+      "lat": 37.728999,
+      "lng": -122.479344,
+      "type": "residential",
+      "operator": "",
+      "meters": 547
+    },
+    {
+      "name": "Merced Branch Library",
+      "lat": 37.726625,
+      "lng": -122.474489,
+      "type": "yes",
+      "operator": "San Francisco Public Library",
+      "meters": 553
+    },
+    {
+      "name": "46",
+      "lat": 37.718692,
+      "lng": -122.480882,
+      "type": "yes",
+      "operator": "",
+      "meters": 608
+    },
+    {
+      "name": "Temple Baptist Church",
+      "lat": 37.728342,
+      "lng": -122.475296,
+      "type": "church",
+      "operator": "",
+      "meters": 622
+    },
+    {
+      "name": "47",
+      "lat": 37.71873,
+      "lng": -122.481987,
+      "type": "yes",
+      "operator": "",
+      "meters": 625
+    },
+    {
+      "name": "Montessori Children’s Center",
+      "lat": 37.718298,
+      "lng": -122.479249,
+      "type": "yes",
+      "operator": "",
+      "meters": 648
+    },
+    {
+      "name": "26",
+      "lat": 37.717855,
+      "lng": -122.480946,
+      "type": "yes",
+      "operator": "",
+      "meters": 701
+    },
+    {
+      "name": "Science Building",
+      "lat": 37.730182,
+      "lng": -122.482452,
+      "type": "school",
+      "operator": "San Francisco Unified School District",
+      "meters": 713
+    },
+    {
+      "name": "27",
+      "lat": 37.717887,
+      "lng": -122.482032,
+      "type": "yes",
+      "operator": "",
+      "meters": 716
+    },
+    {
+      "name": "Lowell High School",
+      "lat": 37.730314,
+      "lng": -122.482861,
+      "type": "school",
+      "operator": "San Francisco Unified School District",
+      "meters": 738
+    },
+    {
+      "name": "St. Stephens Roman Catholic Church",
+      "lat": 37.730914,
+      "lng": -122.479163,
+      "type": "yes",
+      "operator": "",
+      "meters": 761
+    },
+    {
+      "name": "Stonestown Medical Building",
+      "lat": 37.730443,
+      "lng": -122.476396,
+      "type": "yes",
+      "operator": "",
+      "meters": 770
+    },
+    {
+      "name": "World Language Building",
+      "lat": 37.729763,
+      "lng": -122.485025,
+      "type": "school",
+      "operator": "",
+      "meters": 774
+    },
+    {
+      "name": "Park Plaza Fine Foods",
+      "lat": 37.717293,
+      "lng": -122.473566,
+      "type": "yes",
+      "operator": "",
+      "meters": 940
+    },
+    {
+      "name": "14",
+      "lat": 37.716547,
+      "lng": -122.4738,
+      "type": "apartments",
+      "operator": "",
+      "meters": 997
+    }
+  ]
+}

@@ -1,0 +1,3976 @@
+{
+  "label": "Texas A&M University",
+  "at": {
+    "lat": 30.6187,
+    "lng": -96.3365
+  },
+  "meters": 2575,
+  "outlines": [
+    {
+      "name": "Texas A&M University",
+      "middle": "30.5960, -96.3535",
+      "miles": "3.54 × 5.16",
+      "sqmi": 18.25
+    },
+    {
+      "name": "(no name)",
+      "middle": "30.6180, -96.3218",
+      "miles": "0.06 × 0.06",
+      "sqmi": 0
+    },
+    {
+      "name": "(no name)",
+      "middle": "30.6124, -96.3574",
+      "miles": "0.06 × 0.06",
+      "sqmi": 0
+    },
+    {
+      "name": "(no name)",
+      "middle": "30.6119, -96.3580",
+      "miles": "0.06 × 0.06",
+      "sqmi": 0
+    },
+    {
+      "name": "(no name)",
+      "middle": "30.6116, -96.3570",
+      "miles": "0.07 × 0.06",
+      "sqmi": 0
+    },
+    {
+      "name": "Band Hall",
+      "middle": "30.6124, -96.3345",
+      "miles": "0.03 × 0.03",
+      "sqmi": 0
+    }
+  ],
+  "buildings": [
+    {
+      "name": "Jack K. Williams Administration Building",
+      "lat": 30.6187,
+      "lng": -96.33649,
+      "type": "yes",
+      "operator": "",
+      "meters": 1
+    },
+    {
+      "name": "Eller Oceanography and Meteorology Building",
+      "lat": 30.617727,
+      "lng": -96.336704,
+      "type": "university",
+      "operator": "",
+      "meters": 110
+    },
+    {
+      "name": "Langford Architecture Center Building A",
+      "lat": 30.618807,
+      "lng": -96.337641,
+      "type": "university",
+      "operator": "",
+      "meters": 110
+    },
+    {
+      "name": "Langford Architecture Center Building C",
+      "lat": 30.619357,
+      "lng": -96.338005,
+      "type": "university",
+      "operator": "",
+      "meters": 161
+    },
+    {
+      "name": "Animal Industries Building",
+      "lat": 30.617251,
+      "lng": -96.337235,
+      "type": "university",
+      "operator": "",
+      "meters": 176
+    },
+    {
+      "name": "Teague Building",
+      "lat": 30.617128,
+      "lng": -96.33622,
+      "type": "university",
+      "operator": "Texas A&M University",
+      "meters": 177
+    },
+    {
+      "name": "Scoates Hall",
+      "lat": 30.618497,
+      "lng": -96.33834,
+      "type": "university",
+      "operator": "",
+      "meters": 178
+    },
+    {
+      "name": "Liberal Arts and Arts & Humanities Building",
+      "lat": 30.617705,
+      "lng": -96.337956,
+      "type": "university",
+      "operator": "",
+      "meters": 178
+    },
+    {
+      "name": "Langford Architecture Center Building B",
+      "lat": 30.619232,
+      "lng": -96.338307,
+      "type": "university",
+      "operator": "",
+      "meters": 183
+    },
+    {
+      "name": "Computing Services Annex",
+      "lat": 30.616932,
+      "lng": -96.336402,
+      "type": "university",
+      "operator": "",
+      "meters": 197
+    },
+    {
+      "name": "Computer Science Center",
+      "lat": 30.616723,
+      "lng": -96.336794,
+      "type": "university",
+      "operator": "",
+      "meters": 222
+    },
+    {
+      "name": "Harvey R. Bright Building",
+      "lat": 30.619009,
+      "lng": -96.338843,
+      "type": "university",
+      "operator": "",
+      "meters": 227
+    },
+    {
+      "name": "Glasscock Building",
+      "lat": 30.61732,
+      "lng": -96.338503,
+      "type": "university",
+      "operator": "",
+      "meters": 246
+    },
+    {
+      "name": "Pavillion",
+      "lat": 30.616823,
+      "lng": -96.338027,
+      "type": "university",
+      "operator": "",
+      "meters": 255
+    },
+    {
+      "name": "Anthropology Building",
+      "lat": 30.617747,
+      "lng": -96.339021,
+      "type": "university",
+      "operator": "",
+      "meters": 263
+    },
+    {
+      "name": "H.J. (Bill) and Reta Haynes Engineering Building",
+      "lat": 30.619819,
+      "lng": -96.338943,
+      "type": "university",
+      "operator": "",
+      "meters": 265
+    },
+    {
+      "name": "Central Campus Garage",
+      "lat": 30.616472,
+      "lng": -96.337726,
+      "type": "parking",
+      "operator": "Texas A&M University Transportation Services",
+      "meters": 274
+    },
+    {
+      "name": "The Hub - Bicycle Maintenance Shack",
+      "lat": 30.616182,
+      "lng": -96.336298,
+      "type": "university",
+      "operator": "",
+      "meters": 281
+    },
+    {
+      "name": "Chemistry",
+      "lat": 30.618215,
+      "lng": -96.339444,
+      "type": "university",
+      "operator": "",
+      "meters": 287
+    },
+    {
+      "name": "Joe C. Richardson Petroleum Engineering Building",
+      "lat": 30.619481,
+      "lng": -96.339375,
+      "type": "university",
+      "operator": "",
+      "meters": 288
+    },
+    {
+      "name": "Vending Machine Booth",
+      "lat": 30.616551,
+      "lng": -96.338236,
+      "type": "yes",
+      "operator": "",
+      "meters": 291
+    },
+    {
+      "name": "HEEP Laboratory Building",
+      "lat": 30.616206,
+      "lng": -96.337507,
+      "type": "university",
+      "operator": "",
+      "meters": 294
+    },
+    {
+      "name": "The Golf Club at Texas A & M",
+      "lat": 30.616814,
+      "lng": -96.334029,
+      "type": "yes",
+      "operator": "",
+      "meters": 316
+    },
+    {
+      "name": "Sterling C. Evans Library Annex",
+      "lat": 30.616311,
+      "lng": -96.338365,
+      "type": "university",
+      "operator": "Texas A&M University Libraries",
+      "meters": 320
+    },
+    {
+      "name": "CVE Lab Building",
+      "lat": 30.619993,
+      "lng": -96.339496,
+      "type": "university",
+      "operator": "",
+      "meters": 321
+    },
+    {
+      "name": "Krueger Residence Hall",
+      "lat": 30.615929,
+      "lng": -96.335541,
+      "type": "dormitory",
+      "operator": "Texas A&M University",
+      "meters": 321
+    },
+    {
+      "name": "Engineering Activities Building A",
+      "lat": 30.615832,
+      "lng": -96.337006,
+      "type": "university",
+      "operator": "",
+      "meters": 323
+    },
+    {
+      "name": "Wisenbaker Engineering Building",
+      "lat": 30.620798,
+      "lng": -96.338884,
+      "type": "university",
+      "operator": "",
+      "meters": 326
+    },
+    {
+      "name": "Doherty Building",
+      "lat": 30.619245,
+      "lng": -96.339939,
+      "type": "university",
+      "operator": "",
+      "meters": 335
+    },
+    {
+      "name": "Sterling C. Evans Library",
+      "lat": 30.616807,
+      "lng": -96.339262,
+      "type": "university",
+      "operator": "Texas A&M University Libraries",
+      "meters": 338
+    },
+    {
+      "name": "Student Computing Center",
+      "lat": 30.61593,
+      "lng": -96.338008,
+      "type": "university",
+      "operator": "",
+      "meters": 340
+    },
+    {
+      "name": "Francis Hall",
+      "lat": 30.617287,
+      "lng": -96.339791,
+      "type": "university",
+      "operator": "",
+      "meters": 352
+    },
+    {
+      "name": "Engineering Activities Building B",
+      "lat": 30.615543,
+      "lng": -96.337442,
+      "type": "university",
+      "operator": "",
+      "meters": 362
+    },
+    {
+      "name": "Peterson Building",
+      "lat": 30.615969,
+      "lng": -96.338594,
+      "type": "university",
+      "operator": "",
+      "meters": 364
+    },
+    {
+      "name": "Dwight Look Engineering Building",
+      "lat": 30.6202,
+      "lng": -96.339894,
+      "type": "university",
+      "operator": "",
+      "meters": 365
+    },
+    {
+      "name": "Commons",
+      "lat": 30.61538,
+      "lng": -96.336012,
+      "type": "university",
+      "operator": "",
+      "meters": 372
+    },
+    {
+      "name": "Mosher Residence Hall",
+      "lat": 30.615444,
+      "lng": -96.33519,
+      "type": "dormitory",
+      "operator": "Texas A&M University",
+      "meters": 383
+    },
+    {
+      "name": "Mechanical Engineering Office Building",
+      "lat": 30.619653,
+      "lng": -96.340377,
+      "type": "university",
+      "operator": "",
+      "meters": 386
+    },
+    {
+      "name": "Halbouty Geosciences Building",
+      "lat": 30.618866,
+      "lng": -96.340597,
+      "type": "university",
+      "operator": "",
+      "meters": 392
+    },
+    {
+      "name": "Engineering Activities Building C",
+      "lat": 30.615255,
+      "lng": -96.337865,
+      "type": "university",
+      "operator": "",
+      "meters": 405
+    },
+    {
+      "name": "Dunn Residence Hall",
+      "lat": 30.615071,
+      "lng": -96.336834,
+      "type": "dormitory",
+      "operator": "Texas A&M University",
+      "meters": 405
+    },
+    {
+      "name": "Biological Sciences Building East",
+      "lat": 30.615814,
+      "lng": -96.339364,
+      "type": "university",
+      "operator": "",
+      "meters": 422
+    },
+    {
+      "name": "Cushing Memorial Library",
+      "lat": 30.61633,
+      "lng": -96.339953,
+      "type": "university",
+      "operator": "Texas A&M University Libraries",
+      "meters": 423
+    },
+    {
+      "name": "Harrington Education Center Classroom Building",
+      "lat": 30.61687,
+      "lng": -96.340434,
+      "type": "university",
+      "operator": "",
+      "meters": 428
+    },
+    {
+      "name": "Reed-McDonald Building",
+      "lat": 30.618299,
+      "lng": -96.340992,
+      "type": "university",
+      "operator": "",
+      "meters": 432
+    },
+    {
+      "name": "Southside Rec Center",
+      "lat": 30.615713,
+      "lng": -96.333438,
+      "type": "yes",
+      "operator": "Texas A&M University",
+      "meters": 443
+    },
+    {
+      "name": "James J. Cain '51 Building",
+      "lat": 30.619794,
+      "lng": -96.341016,
+      "type": "university",
+      "operator": "",
+      "meters": 449
+    },
+    {
+      "name": "Aston Residence Hall",
+      "lat": 30.614666,
+      "lng": -96.336326,
+      "type": "dormitory",
+      "operator": "Texas A&M University",
+      "meters": 449
+    },
+    {
+      "name": "Heldenfels Hall",
+      "lat": 30.615125,
+      "lng": -96.338753,
+      "type": "university",
+      "operator": "Texas A&M University",
+      "meters": 452
+    },
+    {
+      "name": "Wells Residence Hall",
+      "lat": 30.614842,
+      "lng": -96.334904,
+      "type": "residential",
+      "operator": "Texas A&M University",
+      "meters": 455
+    },
+    {
+      "name": "Biological Sciences Building West",
+      "lat": 30.615623,
+      "lng": -96.339705,
+      "type": "university",
+      "operator": "",
+      "meters": 459
+    },
+    {
+      "name": "Rudder Residence Hall",
+      "lat": 30.614999,
+      "lng": -96.33419,
+      "type": "residential",
+      "operator": "Texas A&M University",
+      "meters": 467
+    },
+    {
+      "name": "Engineering Innovation Center",
+      "lat": 30.618574,
+      "lng": -96.34147,
+      "type": "university",
+      "operator": "",
+      "meters": 476
+    },
+    {
+      "name": "Zachry Engineering Education Complex",
+      "lat": 30.621388,
+      "lng": -96.340445,
+      "type": "university",
+      "operator": "",
+      "meters": 482
+    },
+    {
+      "name": "Harrington Education Center",
+      "lat": 30.616554,
+      "lng": -96.340918,
+      "type": "university",
+      "operator": "",
+      "meters": 485
+    },
+    {
+      "name": "Thompson Hall",
+      "lat": 30.617233,
+      "lng": -96.341284,
+      "type": "university",
+      "operator": "",
+      "meters": 486
+    },
+    {
+      "name": "Butler Hall",
+      "lat": 30.614841,
+      "lng": -96.338975,
+      "type": "university",
+      "operator": "",
+      "meters": 490
+    },
+    {
+      "name": "Spence Hall - Dorm 1",
+      "lat": 30.614293,
+      "lng": -96.337047,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 493
+    },
+    {
+      "name": "Appelt Residence Hall",
+      "lat": 30.614303,
+      "lng": -96.335401,
+      "type": "residential",
+      "operator": "Texas A&M University",
+      "meters": 500
+    },
+    {
+      "name": "Cyclotron Building",
+      "lat": 30.620324,
+      "lng": -96.341371,
+      "type": "university",
+      "operator": "",
+      "meters": 500
+    },
+    {
+      "name": "Polo Road Building",
+      "lat": 30.623033,
+      "lng": -96.338287,
+      "type": "university",
+      "operator": "",
+      "meters": 511
+    },
+    {
+      "name": "Eppright Residence Hall",
+      "lat": 30.614418,
+      "lng": -96.334531,
+      "type": "residential",
+      "operator": "Texas A&M University",
+      "meters": 512
+    },
+    {
+      "name": "Emerging Technologies Building",
+      "lat": 30.622701,
+      "lng": -96.339229,
+      "type": "university",
+      "operator": "",
+      "meters": 516
+    },
+    {
+      "name": "Underwood Residence Hall",
+      "lat": 30.614096,
+      "lng": -96.335708,
+      "type": "residential",
+      "operator": "Texas A&M University",
+      "meters": 518
+    },
+    {
+      "name": "Briggs Hall - Dorm 3",
+      "lat": 30.61402,
+      "lng": -96.336525,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 520
+    },
+    {
+      "name": "Ash II Leadership Learning Center",
+      "lat": 30.614014,
+      "lng": -96.336767,
+      "type": "university",
+      "operator": "",
+      "meters": 522
+    },
+    {
+      "name": "Academic Building",
+      "lat": 30.61576,
+      "lng": -96.340788,
+      "type": "university",
+      "operator": "",
+      "meters": 525
+    },
+    {
+      "name": "Gainer Hall - Dorm 5",
+      "lat": 30.613873,
+      "lng": -96.335984,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 539
+    },
+    {
+      "name": "Kiest Hall - Dorm 2",
+      "lat": 30.6139,
+      "lng": -96.337613,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 544
+    },
+    {
+      "name": "Fermier Hall",
+      "lat": 30.616841,
+      "lng": -96.34176,
+      "type": "university",
+      "operator": "",
+      "meters": 544
+    },
+    {
+      "name": "Psychology Building",
+      "lat": 30.614666,
+      "lng": -96.339755,
+      "type": "university",
+      "operator": "",
+      "meters": 546
+    },
+    {
+      "name": "Central Utility Plant",
+      "lat": 30.618158,
+      "lng": -96.342173,
+      "type": "service",
+      "operator": "",
+      "meters": 546
+    },
+    {
+      "name": "Blocker Building",
+      "lat": 30.619519,
+      "lng": -96.342158,
+      "type": "university",
+      "operator": "Texas A&M University",
+      "meters": 549
+    },
+    {
+      "name": "Polo Road Garage",
+      "lat": 30.623517,
+      "lng": -96.338049,
+      "type": "parking",
+      "operator": "Texas A&M University Transportation Services",
+      "meters": 556
+    },
+    {
+      "name": "Jack E. Brown Chemical Engineering Building",
+      "lat": 30.620826,
+      "lng": -96.341796,
+      "type": "university",
+      "operator": "",
+      "meters": 559
+    },
+    {
+      "name": "Military Sciences Building",
+      "lat": 30.614221,
+      "lng": -96.339347,
+      "type": "university",
+      "operator": "",
+      "meters": 568
+    },
+    {
+      "name": "Bolton Hall",
+      "lat": 30.61617,
+      "lng": -96.341658,
+      "type": "university",
+      "operator": "",
+      "meters": 568
+    },
+    {
+      "name": "Nagle Hall",
+      "lat": 30.614929,
+      "lng": -96.340534,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 570
+    },
+    {
+      "name": "Plank Leadership Learning Center",
+      "lat": 30.613616,
+      "lng": -96.337364,
+      "type": "university",
+      "operator": "",
+      "meters": 571
+    },
+    {
+      "name": "Ash I Leadership Learning Center",
+      "lat": 30.613533,
+      "lng": -96.335588,
+      "type": "university",
+      "operator": "",
+      "meters": 581
+    },
+    {
+      "name": "Fountain Hall - Dorm 4",
+      "lat": 30.613416,
+      "lng": -96.337411,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 594
+    },
+    {
+      "name": "Mitchell Physics Building",
+      "lat": 30.620285,
+      "lng": -96.342439,
+      "type": "university",
+      "operator": "Texas A&M University",
+      "meters": 595
+    },
+    {
+      "name": "Heaton Hall",
+      "lat": 30.616706,
+      "lng": -96.342281,
+      "type": "university",
+      "operator": "",
+      "meters": 596
+    },
+    {
+      "name": "Supplemental Utility Plant 3",
+      "lat": 30.613767,
+      "lng": -96.33903,
+      "type": "university",
+      "operator": "",
+      "meters": 600
+    },
+    {
+      "name": "Leonard Hall - Dorm 7",
+      "lat": 30.6133,
+      "lng": -96.335967,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 603
+    },
+    {
+      "name": "Golf Cart Storage Building",
+      "lat": 30.615185,
+      "lng": -96.33168,
+      "type": "yes",
+      "operator": "",
+      "meters": 605
+    },
+    {
+      "name": "Chipotle",
+      "lat": 30.622345,
+      "lng": -96.34134,
+      "type": "yes",
+      "operator": "",
+      "meters": 616
+    },
+    {
+      "name": "Hart Residence Hall",
+      "lat": 30.614333,
+      "lng": -96.340519,
+      "type": "dormitory",
+      "operator": "Texas A&M University",
+      "meters": 619
+    },
+    {
+      "name": "Southside Parking Garage",
+      "lat": 30.613685,
+      "lng": -96.33362,
+      "type": "parking",
+      "operator": "",
+      "meters": 622
+    },
+    {
+      "name": "Legett Residence Hall",
+      "lat": 30.616178,
+      "lng": -96.342317,
+      "type": "dormitory",
+      "operator": "Texas A&M University",
+      "meters": 623
+    },
+    {
+      "name": "Mitchell Institute",
+      "lat": 30.620033,
+      "lng": -96.342914,
+      "type": "university",
+      "operator": "",
+      "meters": 631
+    },
+    {
+      "name": "Utilities & Energy Services Central Office",
+      "lat": 30.618455,
+      "lng": -96.343179,
+      "type": "university",
+      "operator": "",
+      "meters": 640
+    },
+    {
+      "name": "McDonald's",
+      "lat": 30.622116,
+      "lng": -96.341938,
+      "type": "yes",
+      "operator": "",
+      "meters": 644
+    },
+    {
+      "name": "Milner Hall",
+      "lat": 30.616881,
+      "lng": -96.342913,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 646
+    },
+    {
+      "name": "Taco Bell",
+      "lat": 30.621782,
+      "lng": -96.342238,
+      "type": "yes",
+      "operator": "",
+      "meters": 647
+    },
+    {
+      "name": "Mai Shan Yun",
+      "lat": 30.622689,
+      "lng": -96.341433,
+      "type": "yes",
+      "operator": "",
+      "meters": 648
+    },
+    {
+      "name": "Lacy Hall - Dorm 6",
+      "lat": 30.612908,
+      "lng": -96.3374,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 650
+    },
+    {
+      "name": "Whitely Hall - Dorm 9",
+      "lat": 30.612868,
+      "lng": -96.335751,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 652
+    },
+    {
+      "name": "Harrell Hall- Dorm 8",
+      "lat": 30.612761,
+      "lng": -96.336754,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 661
+    },
+    {
+      "name": "Golf Course Maintenance Building",
+      "lat": 30.614862,
+      "lng": -96.331125,
+      "type": "yes",
+      "operator": "",
+      "meters": 668
+    },
+    {
+      "name": "Northside Garage",
+      "lat": 30.619153,
+      "lng": -96.343468,
+      "type": "yes",
+      "operator": "Texas A&M University",
+      "meters": 669
+    },
+    {
+      "name": "Schlotzsky's",
+      "lat": 30.622698,
+      "lng": -96.341804,
+      "type": "yes",
+      "operator": "",
+      "meters": 675
+    },
+    {
+      "name": "Coke Building",
+      "lat": 30.614619,
+      "lng": -96.341748,
+      "type": "university",
+      "operator": "",
+      "meters": 677
+    },
+    {
+      "name": "YMCA Building",
+      "lat": 30.61517,
+      "lng": -96.342297,
+      "type": "university",
+      "operator": "",
+      "meters": 680
+    },
+    {
+      "name": "Harrington Hall - Dorm 11",
+      "lat": 30.612724,
+      "lng": -96.334948,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 681
+    },
+    {
+      "name": "The Rise",
+      "lat": 30.621395,
+      "lng": -96.342898,
+      "type": "apartments",
+      "operator": "",
+      "meters": 682
+    },
+    {
+      "name": "Rudder Theatre Complex",
+      "lat": 30.613313,
+      "lng": -96.339943,
+      "type": "university",
+      "operator": "",
+      "meters": 684
+    },
+    {
+      "name": "Student Services Building",
+      "lat": 30.614157,
+      "lng": -96.341358,
+      "type": "university",
+      "operator": "",
+      "meters": 686
+    },
+    {
+      "name": "A. P. Beutel Health Center",
+      "lat": 30.615619,
+      "lng": -96.342729,
+      "type": "university",
+      "operator": "",
+      "meters": 688
+    },
+    {
+      "name": "Buzbee Leadership Learning Center",
+      "lat": 30.612519,
+      "lng": -96.337083,
+      "type": "university",
+      "operator": "",
+      "meters": 690
+    },
+    {
+      "name": "White Hall - Dorm 10",
+      "lat": 30.612492,
+      "lng": -96.336307,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 691
+    },
+    {
+      "name": "Carport",
+      "lat": 30.620531,
+      "lng": -96.34349,
+      "type": "retail",
+      "operator": "",
+      "meters": 699
+    },
+    {
+      "name": "Ion",
+      "lat": 30.621072,
+      "lng": -96.343346,
+      "type": "apartments",
+      "operator": "",
+      "meters": 706
+    },
+    {
+      "name": "Nam Cafe",
+      "lat": 30.620659,
+      "lng": -96.34364,
+      "type": "retail",
+      "operator": "",
+      "meters": 717
+    },
+    {
+      "name": "Sbisa Dining Hall",
+      "lat": 30.617149,
+      "lng": -96.343798,
+      "type": "university",
+      "operator": "",
+      "meters": 719
+    },
+    {
+      "name": "BonAppeTea",
+      "lat": 30.620754,
+      "lng": -96.343732,
+      "type": "retail",
+      "operator": "",
+      "meters": 729
+    },
+    {
+      "name": "Subway",
+      "lat": 30.61995,
+      "lng": -96.344088,
+      "type": "yes",
+      "operator": "",
+      "meters": 739
+    },
+    {
+      "name": "Hobby Residence Hall",
+      "lat": 30.617736,
+      "lng": -96.344162,
+      "type": "dormitory",
+      "operator": "Texas A&M University",
+      "meters": 741
+    },
+    {
+      "name": "Sanders Corps of Cadets Center",
+      "lat": 30.612088,
+      "lng": -96.337515,
+      "type": "university",
+      "operator": "",
+      "meters": 742
+    },
+    {
+      "name": "Rudder Tower",
+      "lat": 30.612861,
+      "lng": -96.340345,
+      "type": "university",
+      "operator": "",
+      "meters": 746
+    },
+    {
+      "name": "Duncan Dining Hall",
+      "lat": 30.612057,
+      "lng": -96.33533,
+      "type": "university",
+      "operator": "",
+      "meters": 747
+    },
+    {
+      "name": "Golf Course Halfway House",
+      "lat": 30.61824,
+      "lng": -96.328651,
+      "type": "yes",
+      "operator": "",
+      "meters": 753
+    },
+    {
+      "name": "Neeley Residence Hall",
+      "lat": 30.617968,
+      "lng": -96.344429,
+      "type": "dormitory",
+      "operator": "Texas A&M University",
+      "meters": 763
+    },
+    {
+      "name": "Lechner Hall",
+      "lat": 30.61617,
+      "lng": -96.343912,
+      "type": "university",
+      "operator": "",
+      "meters": 763
+    },
+    {
+      "name": "FedEx",
+      "lat": 30.619671,
+      "lng": -96.344444,
+      "type": "yes",
+      "operator": "",
+      "meters": 768
+    },
+    {
+      "name": "Utay Hall - Dorm 12",
+      "lat": 30.611773,
+      "lng": -96.336354,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 770
+    },
+    {
+      "name": "University Center Garage",
+      "lat": 30.612042,
+      "lng": -96.338702,
+      "type": "parking",
+      "operator": "Texas A&M University",
+      "meters": 770
+    },
+    {
+      "name": "Hotard Hall",
+      "lat": 30.618216,
+      "lng": -96.344538,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 771
+    },
+    {
+      "name": "Koldus Building",
+      "lat": 30.61215,
+      "lng": -96.339229,
+      "type": "university",
+      "operator": "",
+      "meters": 774
+    },
+    {
+      "name": "All Faiths Chapel",
+      "lat": 30.615372,
+      "lng": -96.343654,
+      "type": "chapel",
+      "operator": "",
+      "meters": 778
+    },
+    {
+      "name": "Insomnia Cookies",
+      "lat": 30.619436,
+      "lng": -96.344615,
+      "type": "retail",
+      "operator": "",
+      "meters": 781
+    },
+    {
+      "name": "Century Square Two",
+      "lat": 30.625223,
+      "lng": -96.339543,
+      "type": "commercial",
+      "operator": "",
+      "meters": 782
+    },
+    {
+      "name": "Aggieland Credit Union",
+      "lat": 30.619316,
+      "lng": -96.344767,
+      "type": "yes",
+      "operator": "",
+      "meters": 794
+    },
+    {
+      "name": "The Stack",
+      "lat": 30.62236,
+      "lng": -96.343797,
+      "type": "apartments",
+      "operator": "",
+      "meters": 808
+    },
+    {
+      "name": "John H. Lindsey Building",
+      "lat": 30.611838,
+      "lng": -96.333657,
+      "type": "university",
+      "operator": "",
+      "meters": 810
+    },
+    {
+      "name": "Saint Mary Catholic Church",
+      "lat": 30.62152,
+      "lng": -96.344353,
+      "type": "church",
+      "operator": "Diocese of Austin",
+      "meters": 814
+    },
+    {
+      "name": "McFadden Residence Hall",
+      "lat": 30.615645,
+      "lng": -96.344301,
+      "type": "residential",
+      "operator": "Texas A&M University",
+      "meters": 820
+    },
+    {
+      "name": "Juanita's Tex Mex Cantina",
+      "lat": 30.62576,
+      "lng": -96.339112,
+      "type": "yes",
+      "operator": "",
+      "meters": 824
+    },
+    {
+      "name": "Haas Residence Hall",
+      "lat": 30.615921,
+      "lng": -96.344575,
+      "type": "residential",
+      "operator": "Texas A&M University",
+      "meters": 832
+    },
+    {
+      "name": "Interdisciplinary Life Sciences Building",
+      "lat": 30.614325,
+      "lng": -96.343611,
+      "type": "university",
+      "operator": "",
+      "meters": 836
+    },
+    {
+      "name": "The George",
+      "lat": 30.625864,
+      "lng": -96.339253,
+      "type": "hotel",
+      "operator": "",
+      "meters": 839
+    },
+    {
+      "name": "Century Square One",
+      "lat": 30.626152,
+      "lng": -96.338499,
+      "type": "commercial",
+      "operator": "",
+      "meters": 850
+    },
+    {
+      "name": "A&M United Methodist Church",
+      "lat": 30.619396,
+      "lng": -96.345412,
+      "type": "church",
+      "operator": "",
+      "meters": 856
+    },
+    {
+      "name": "Memorial Student Center",
+      "lat": 30.612284,
+      "lng": -96.341478,
+      "type": "university",
+      "operator": "",
+      "meters": 858
+    },
+    {
+      "name": "Walton Residence Hall",
+      "lat": 30.616926,
+      "lng": -96.345289,
+      "type": "dormitory",
+      "operator": "Texas A&M University",
+      "meters": 864
+    },
+    {
+      "name": "St. Mary's Catholic Center",
+      "lat": 30.621072,
+      "lng": -96.34512,
+      "type": "yes",
+      "operator": "Diocese of Austin",
+      "meters": 866
+    },
+    {
+      "name": "T-Mobile",
+      "lat": 30.624813,
+      "lng": -96.330776,
+      "type": "retail",
+      "operator": "",
+      "meters": 873
+    },
+    {
+      "name": "Henderson Hall",
+      "lat": 30.614787,
+      "lng": -96.344463,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 877
+    },
+    {
+      "name": "Schuhmacher Residence Hall",
+      "lat": 30.617154,
+      "lng": -96.345498,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 878
+    },
+    {
+      "name": "Integrity Urgent Care",
+      "lat": 30.626666,
+      "lng": -96.336967,
+      "type": "yes",
+      "operator": "",
+      "meters": 887
+    },
+    {
+      "name": "Civilian Lounge-A1",
+      "lat": 30.615224,
+      "lng": -96.344896,
+      "type": "yes",
+      "operator": "",
+      "meters": 892
+    },
+    {
+      "name": "Lupe Tortilla",
+      "lat": 30.625274,
+      "lng": -96.33092,
+      "type": "yes",
+      "operator": "",
+      "meters": 905
+    },
+    {
+      "name": "Hughes Residence Hall",
+      "lat": 30.615506,
+      "lng": -96.345209,
+      "type": "residential",
+      "operator": "Texas A&M University",
+      "meters": 906
+    },
+    {
+      "name": "Layne's Chicken Fingers",
+      "lat": 30.623203,
+      "lng": -96.328563,
+      "type": "yes",
+      "operator": "",
+      "meters": 910
+    },
+    {
+      "name": "Civilian Lounge-A2",
+      "lat": 30.615861,
+      "lng": -96.345434,
+      "type": "yes",
+      "operator": "",
+      "meters": 911
+    },
+    {
+      "name": "A&M United Methodist Christian Life Center",
+      "lat": 30.619178,
+      "lng": -96.34603,
+      "type": "yes",
+      "operator": "",
+      "meters": 914
+    },
+    {
+      "name": "Torchy's Taco",
+      "lat": 30.622958,
+      "lng": -96.328304,
+      "type": "yes",
+      "operator": "",
+      "meters": 916
+    },
+    {
+      "name": "100 Park",
+      "lat": 30.626834,
+      "lng": -96.338212,
+      "type": "apartments",
+      "operator": "",
+      "meters": 919
+    },
+    {
+      "name": "Moore Family Creamery",
+      "lat": 30.610409,
+      "lng": -96.336787,
+      "type": "retail",
+      "operator": "",
+      "meters": 922
+    },
+    {
+      "name": "The Gardens H",
+      "lat": 30.625637,
+      "lng": -96.341894,
+      "type": "university",
+      "operator": "",
+      "meters": 928
+    },
+    {
+      "name": "Northpoint Crossing Parking Garage #3",
+      "lat": 30.62713,
+      "lng": -96.336695,
+      "type": "parking",
+      "operator": "",
+      "meters": 938
+    },
+    {
+      "name": "University Flowers",
+      "lat": 30.62242,
+      "lng": -96.32769,
+      "type": "retail",
+      "operator": "",
+      "meters": 939
+    },
+    {
+      "name": "University Apartments Community Maintenance Bldg",
+      "lat": 30.626107,
+      "lng": -96.341239,
+      "type": "university",
+      "operator": "",
+      "meters": 940
+    },
+    {
+      "name": "Raising Cane's",
+      "lat": 30.622718,
+      "lng": -96.32781,
+      "type": "yes",
+      "operator": "",
+      "meters": 944
+    },
+    {
+      "name": "On The Border",
+      "lat": 30.626383,
+      "lng": -96.332191,
+      "type": "yes",
+      "operator": "",
+      "meters": 949
+    },
+    {
+      "name": "Moses Residence Hall",
+      "lat": 30.615597,
+      "lng": -96.345735,
+      "type": "dormitory",
+      "operator": "Texas A&M University",
+      "meters": 949
+    },
+    {
+      "name": "Fowler Residence Hall",
+      "lat": 30.614927,
+      "lng": -96.3454,
+      "type": "dormitory",
+      "operator": "Texas A&M University",
+      "meters": 949
+    },
+    {
+      "name": "College View High School",
+      "lat": 30.612329,
+      "lng": -96.329841,
+      "type": "school",
+      "operator": "",
+      "meters": 953
+    },
+    {
+      "name": "Baptist Student Center",
+      "lat": 30.618866,
+      "lng": -96.346463,
+      "type": "yes",
+      "operator": "",
+      "meters": 954
+    },
+    {
+      "name": "Keathley Residence Hall",
+      "lat": 30.615187,
+      "lng": -96.345638,
+      "type": "dormitory",
+      "operator": "Texas A&M University",
+      "meters": 958
+    },
+    {
+      "name": "The Gardens Community Center",
+      "lat": 30.626699,
+      "lng": -96.340241,
+      "type": "yes",
+      "operator": "",
+      "meters": 959
+    },
+    {
+      "name": "The Dry Bean",
+      "lat": 30.617857,
+      "lng": -96.346485,
+      "type": "yes",
+      "operator": "",
+      "meters": 960
+    },
+    {
+      "name": "Hullabaloo Residence Hall",
+      "lat": 30.616486,
+      "lng": -96.346326,
+      "type": "dormitory",
+      "operator": "Texas A&M University",
+      "meters": 972
+    },
+    {
+      "name": "Clements Residence Hall",
+      "lat": 30.61444,
+      "lng": -96.3455,
+      "type": "dormitory",
+      "operator": "Texas A&M University",
+      "meters": 983
+    },
+    {
+      "name": "Chili's",
+      "lat": 30.621999,
+      "lng": -96.326893,
+      "type": "yes",
+      "operator": "",
+      "meters": 990
+    },
+    {
+      "name": "John D. White 70 - Robert L. Walker 58 Music Activity Center",
+      "lat": 30.610009,
+      "lng": -96.334219,
+      "type": "university",
+      "operator": "",
+      "meters": 991
+    },
+    {
+      "name": "Cedar Lane",
+      "lat": 30.619259,
+      "lng": -96.346846,
+      "type": "yes",
+      "operator": "",
+      "meters": 992
+    },
+    {
+      "name": "The Gardens G",
+      "lat": 30.626106,
+      "lng": -96.342454,
+      "type": "university",
+      "operator": "",
+      "meters": 1001
+    },
+    {
+      "name": "Denny's",
+      "lat": 30.62735,
+      "lng": -96.333554,
+      "type": "yes",
+      "operator": "",
+      "meters": 1002
+    },
+    {
+      "name": "Civilian Lounge-A3",
+      "lat": 30.61525,
+      "lng": -96.346175,
+      "type": "yes",
+      "operator": "",
+      "meters": 1002
+    },
+    {
+      "name": "The Gardens L",
+      "lat": 30.626478,
+      "lng": -96.341942,
+      "type": "university",
+      "operator": "",
+      "meters": 1010
+    },
+    {
+      "name": "David-Gary Residence Hall",
+      "lat": 30.615526,
+      "lng": -96.346439,
+      "type": "dormitory",
+      "operator": "Texas A&M University",
+      "meters": 1014
+    },
+    {
+      "name": "Northpoint Crossing",
+      "lat": 30.62791,
+      "lng": -96.335656,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1027
+    },
+    {
+      "name": "Best Buy",
+      "lat": 30.625915,
+      "lng": -96.329742,
+      "type": "yes",
+      "operator": "",
+      "meters": 1030
+    },
+    {
+      "name": "Gene Stallings Blvd Garage",
+      "lat": 30.611518,
+      "lng": -96.343415,
+      "type": "parking",
+      "operator": "Texas A&M University",
+      "meters": 1037
+    },
+    {
+      "name": "College Main Parking Garage",
+      "lat": 30.619402,
+      "lng": -96.347342,
+      "type": "parking",
+      "operator": "City of College Station",
+      "meters": 1040
+    },
+    {
+      "name": "The Warehouse",
+      "lat": 30.620613,
+      "lng": -96.347141,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1040
+    },
+    {
+      "name": "Northpoint Crossing Building 4",
+      "lat": 30.628014,
+      "lng": -96.33758,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1041
+    },
+    {
+      "name": "Oakwood Intermediate School",
+      "lat": 30.611792,
+      "lng": -96.329102,
+      "type": "yes",
+      "operator": "College Station ISD",
+      "meters": 1045
+    },
+    {
+      "name": "The Gardens K",
+      "lat": 30.6267,
+      "lng": -96.342223,
+      "type": "university",
+      "operator": "",
+      "meters": 1045
+    },
+    {
+      "name": "Kyle Field",
+      "lat": 30.609905,
+      "lng": -96.340389,
+      "type": "stadium",
+      "operator": "",
+      "meters": 1046
+    },
+    {
+      "name": "Saint Thomas Episcopal Church",
+      "lat": 30.60979,
+      "lng": -96.332893,
+      "type": "yes",
+      "operator": "",
+      "meters": 1049
+    },
+    {
+      "name": "Innovative Learning Classroom Building",
+      "lat": 30.611967,
+      "lng": -96.344201,
+      "type": "university",
+      "operator": "",
+      "meters": 1050
+    },
+    {
+      "name": "12 Northgate",
+      "lat": 30.617157,
+      "lng": -96.347356,
+      "type": "yes",
+      "operator": "",
+      "meters": 1053
+    },
+    {
+      "name": "Saint Thomas' Episcopal Church",
+      "lat": 30.609837,
+      "lng": -96.332589,
+      "type": "church",
+      "operator": "",
+      "meters": 1054
+    },
+    {
+      "name": "Texas A&M Hotel and Conference Center",
+      "lat": 30.610977,
+      "lng": -96.342891,
+      "type": "yes",
+      "operator": "",
+      "meters": 1054
+    },
+    {
+      "name": "The Gardens Q",
+      "lat": 30.627328,
+      "lng": -96.341096,
+      "type": "university",
+      "operator": "",
+      "meters": 1055
+    },
+    {
+      "name": "Casa Konderla",
+      "lat": 30.625746,
+      "lng": -96.329079,
+      "type": "yes",
+      "operator": "",
+      "meters": 1057
+    },
+    {
+      "name": "U-Haul",
+      "lat": 30.627995,
+      "lng": -96.334142,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1058
+    },
+    {
+      "name": "The Gardens F",
+      "lat": 30.626477,
+      "lng": -96.342904,
+      "type": "university",
+      "operator": "",
+      "meters": 1060
+    },
+    {
+      "name": "Canterbury Episcopal Student Center",
+      "lat": 30.609578,
+      "lng": -96.333159,
+      "type": "yes",
+      "operator": "",
+      "meters": 1064
+    },
+    {
+      "name": "Fuego Tortilla Grill",
+      "lat": 30.627909,
+      "lng": -96.333448,
+      "type": "yes",
+      "operator": "",
+      "meters": 1065
+    },
+    {
+      "name": "Rodeway Inn",
+      "lat": 30.627796,
+      "lng": -96.332851,
+      "type": "yes",
+      "operator": "",
+      "meters": 1070
+    },
+    {
+      "name": "A&M Consolidated Middle School",
+      "lat": 30.612636,
+      "lng": -96.327795,
+      "type": "yes",
+      "operator": "College Station ISD",
+      "meters": 1072
+    },
+    {
+      "name": "Christian Science Reading Room",
+      "lat": 30.617583,
+      "lng": -96.347642,
+      "type": "church",
+      "operator": "",
+      "meters": 1073
+    },
+    {
+      "name": "Northpoint Crossing Parking Garage #1",
+      "lat": 30.628267,
+      "lng": -96.338075,
+      "type": "parking",
+      "operator": "",
+      "meters": 1074
+    },
+    {
+      "name": "The Hudson",
+      "lat": 30.622384,
+      "lng": -96.346889,
+      "type": "yes",
+      "operator": "",
+      "meters": 1075
+    },
+    {
+      "name": "The Gardens J",
+      "lat": 30.62693,
+      "lng": -96.3425,
+      "type": "university",
+      "operator": "",
+      "meters": 1080
+    },
+    {
+      "name": "The Gardens P",
+      "lat": 30.627456,
+      "lng": -96.341489,
+      "type": "university",
+      "operator": "",
+      "meters": 1084
+    },
+    {
+      "name": "REV Northgate Student Living",
+      "lat": 30.619891,
+      "lng": -96.347833,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1093
+    },
+    {
+      "name": "Legacy Tattoo Lounge",
+      "lat": 30.62848,
+      "lng": -96.335088,
+      "type": "yes",
+      "operator": "",
+      "meters": 1096
+    },
+    {
+      "name": "Twelve North",
+      "lat": 30.618831,
+      "lng": -96.34798,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1099
+    },
+    {
+      "name": "Chimy's Cervecería Sports Bar",
+      "lat": 30.616886,
+      "lng": -96.34784,
+      "type": "yes",
+      "operator": "",
+      "meters": 1104
+    },
+    {
+      "name": "Texas A&M A.I. & Manet Schepps Hillel Center",
+      "lat": 30.60905,
+      "lng": -96.333749,
+      "type": "yes",
+      "operator": "",
+      "meters": 1105
+    },
+    {
+      "name": "Hampton Inn & Suites",
+      "lat": 30.628631,
+      "lng": -96.337009,
+      "type": "yes",
+      "operator": "",
+      "meters": 1105
+    },
+    {
+      "name": "The Spot on Northgate",
+      "lat": 30.617958,
+      "lng": -96.348175,
+      "type": "yes",
+      "operator": "",
+      "meters": 1120
+    },
+    {
+      "name": "Northgate Proper Apartments",
+      "lat": 30.621808,
+      "lng": -96.347632,
+      "type": "yes",
+      "operator": "",
+      "meters": 1120
+    },
+    {
+      "name": "College Station City Hall",
+      "lat": 30.62115,
+      "lng": -96.325136,
+      "type": "yes",
+      "operator": "",
+      "meters": 1121
+    },
+    {
+      "name": "Islamic Community of Bryan",
+      "lat": 30.622258,
+      "lng": -96.347468,
+      "type": "yes",
+      "operator": "",
+      "meters": 1122
+    },
+    {
+      "name": "Grounds Maintenance - Tractor Shed",
+      "lat": 30.626587,
+      "lng": -96.3439,
+      "type": "university",
+      "operator": "",
+      "meters": 1127
+    },
+    {
+      "name": "Association of Baptist Students",
+      "lat": 30.620972,
+      "lng": -96.347985,
+      "type": "yes",
+      "operator": "",
+      "meters": 1128
+    },
+    {
+      "name": "The Gardens M",
+      "lat": 30.627709,
+      "lng": -96.341981,
+      "type": "university",
+      "operator": "",
+      "meters": 1131
+    },
+    {
+      "name": "Bright Football Complex",
+      "lat": 30.608715,
+      "lng": -96.338981,
+      "type": "university",
+      "operator": "",
+      "meters": 1135
+    },
+    {
+      "name": "Jimmy John's",
+      "lat": 30.628579,
+      "lng": -96.333375,
+      "type": "yes",
+      "operator": "",
+      "meters": 1138
+    },
+    {
+      "name": "Davis Player Development Center",
+      "lat": 30.608594,
+      "lng": -96.338493,
+      "type": "university",
+      "operator": "",
+      "meters": 1140
+    },
+    {
+      "name": "The Gardens N",
+      "lat": 30.627979,
+      "lng": -96.341683,
+      "type": "university",
+      "operator": "",
+      "meters": 1145
+    },
+    {
+      "name": "Bank of America",
+      "lat": 30.628882,
+      "lng": -96.33468,
+      "type": "yes",
+      "operator": "",
+      "meters": 1146
+    },
+    {
+      "name": "Grounds Maintenance Supply Bldg",
+      "lat": 30.626555,
+      "lng": -96.344263,
+      "type": "university",
+      "operator": "",
+      "meters": 1147
+    },
+    {
+      "name": "Home2 Suites",
+      "lat": 30.628982,
+      "lng": -96.337544,
+      "type": "yes",
+      "operator": "",
+      "meters": 1148
+    },
+    {
+      "name": "Clayton W. Williams, Jr. Alumni Center",
+      "lat": 30.608367,
+      "lng": -96.336268,
+      "type": "office",
+      "operator": "",
+      "meters": 1149
+    },
+    {
+      "name": "Northpoint Crossing Building 5",
+      "lat": 30.628876,
+      "lng": -96.338852,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1154
+    },
+    {
+      "name": "Grounds Maintenance Storage",
+      "lat": 30.626905,
+      "lng": -96.343935,
+      "type": "university",
+      "operator": "",
+      "meters": 1157
+    },
+    {
+      "name": "The Factory",
+      "lat": 30.621423,
+      "lng": -96.348237,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1163
+    },
+    {
+      "name": "Sonic",
+      "lat": 30.629221,
+      "lng": -96.335977,
+      "type": "yes",
+      "operator": "",
+      "meters": 1171
+    },
+    {
+      "name": "The Church of Jesus Christ of Latter-day Saints Institute of Religion",
+      "lat": 30.608323,
+      "lng": -96.333972,
+      "type": "yes",
+      "operator": "",
+      "meters": 1179
+    },
+    {
+      "name": "Apex",
+      "lat": 30.61847,
+      "lng": -96.348857,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1183
+    },
+    {
+      "name": "Grounds Maintenance Office Shop/Stor",
+      "lat": 30.62687,
+      "lng": -96.344496,
+      "type": "university",
+      "operator": "",
+      "meters": 1188
+    },
+    {
+      "name": "Cherry Street Apartments",
+      "lat": 30.619709,
+      "lng": -96.348948,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1196
+    },
+    {
+      "name": "Grounds Shop Warehouse",
+      "lat": 30.626987,
+      "lng": -96.34463,
+      "type": "university",
+      "operator": "",
+      "meters": 1206
+    },
+    {
+      "name": "Becky Gates Children's Center",
+      "lat": 30.628274,
+      "lng": -96.342818,
+      "type": "university",
+      "operator": "",
+      "meters": 1224
+    },
+    {
+      "name": "Grounds Maintenance Implement Shed",
+      "lat": 30.62733,
+      "lng": -96.344461,
+      "type": "university",
+      "operator": "",
+      "meters": 1225
+    },
+    {
+      "name": "West Campus Switching Station",
+      "lat": 30.613621,
+      "lng": -96.347917,
+      "type": "university",
+      "operator": "",
+      "meters": 1230
+    },
+    {
+      "name": "Econo Lodge",
+      "lat": 30.629683,
+      "lng": -96.338229,
+      "type": "yes",
+      "operator": "",
+      "meters": 1232
+    },
+    {
+      "name": "Grounds Maintenance Greenhouse",
+      "lat": 30.626889,
+      "lng": -96.345187,
+      "type": "greenhouse",
+      "operator": "",
+      "meters": 1233
+    },
+    {
+      "name": "Burger Mojo",
+      "lat": 30.629558,
+      "lng": -96.33365,
+      "type": "yes",
+      "operator": "",
+      "meters": 1238
+    },
+    {
+      "name": "Super 8 College Station",
+      "lat": 30.629848,
+      "lng": -96.33645,
+      "type": "yes",
+      "operator": "",
+      "meters": 1240
+    },
+    {
+      "name": "Embassy Suites",
+      "lat": 30.629695,
+      "lng": -96.334247,
+      "type": "yes",
+      "operator": "",
+      "meters": 1241
+    },
+    {
+      "name": "Grounds Maintenance Greenhouse 4",
+      "lat": 30.627245,
+      "lng": -96.344918,
+      "type": "greenhouse",
+      "operator": "",
+      "meters": 1246
+    },
+    {
+      "name": "Grounds Maintenance Greenhouse 5",
+      "lat": 30.627309,
+      "lng": -96.344847,
+      "type": "greenhouse",
+      "operator": "",
+      "meters": 1247
+    },
+    {
+      "name": "Dutch Bros",
+      "lat": 30.62942,
+      "lng": -96.332577,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1250
+    },
+    {
+      "name": "Northpoint Crossing Building 6",
+      "lat": 30.629792,
+      "lng": -96.33889,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1254
+    },
+    {
+      "name": "McFerrin Athletic Center-Indoor Track",
+      "lat": 30.607876,
+      "lng": -96.340355,
+      "type": "university",
+      "operator": "",
+      "meters": 1259
+    },
+    {
+      "name": "Fairfield Inn & Suites Bryan College Station",
+      "lat": 30.630077,
+      "lng": -96.336859,
+      "type": "yes",
+      "operator": "",
+      "meters": 1266
+    },
+    {
+      "name": "Ag Engineering Research Lab & Shop",
+      "lat": 30.613729,
+      "lng": -96.348474,
+      "type": "university",
+      "operator": "",
+      "meters": 1272
+    },
+    {
+      "name": "Hagler Center",
+      "lat": 30.607267,
+      "lng": -96.33738,
+      "type": "university",
+      "operator": "Texas A&M Foundation",
+      "meters": 1274
+    },
+    {
+      "name": "Cater-Mattil Hall",
+      "lat": 30.6132,
+      "lng": -96.348186,
+      "type": "university",
+      "operator": "",
+      "meters": 1275
+    },
+    {
+      "name": "Grounds Maintenance Potting Shed",
+      "lat": 30.628283,
+      "lng": -96.343821,
+      "type": "university",
+      "operator": "",
+      "meters": 1275
+    },
+    {
+      "name": "Charlotte Sharp Children's Center",
+      "lat": 30.629881,
+      "lng": -96.340163,
+      "type": "kindergarten",
+      "operator": "",
+      "meters": 1292
+    },
+    {
+      "name": "McFerrin Athletic Center-Indoor Football",
+      "lat": 30.607321,
+      "lng": -96.339842,
+      "type": "university",
+      "operator": "",
+      "meters": 1305
+    },
+    {
+      "name": "Aggieland Outfitters",
+      "lat": 30.630141,
+      "lng": -96.333068,
+      "type": "yes",
+      "operator": "",
+      "meters": 1314
+    },
+    {
+      "name": "Ag Engineering Power & Machinery Building",
+      "lat": 30.614139,
+      "lng": -96.349183,
+      "type": "university",
+      "operator": "",
+      "meters": 1315
+    },
+    {
+      "name": "Floriculture Research Greenhouse",
+      "lat": 30.629383,
+      "lng": -96.342576,
+      "type": "greenhouse",
+      "operator": "",
+      "meters": 1322
+    },
+    {
+      "name": "First Watch",
+      "lat": 30.630673,
+      "lng": -96.337792,
+      "type": "yes",
+      "operator": "",
+      "meters": 1337
+    },
+    {
+      "name": "Floriculture Growing Facility",
+      "lat": 30.629451,
+      "lng": -96.342774,
+      "type": "greenhouse",
+      "operator": "",
+      "meters": 1338
+    },
+    {
+      "name": "Price Hobgood Ag Engineering Research Lab",
+      "lat": 30.613492,
+      "lng": -96.349178,
+      "type": "university",
+      "operator": "",
+      "meters": 1344
+    },
+    {
+      "name": "Pilger's Tire & Auto Center",
+      "lat": 30.630156,
+      "lng": -96.331705,
+      "type": "yes",
+      "operator": "",
+      "meters": 1354
+    },
+    {
+      "name": "Hensel Park Telecom Building #2",
+      "lat": 30.629493,
+      "lng": -96.343271,
+      "type": "university",
+      "operator": "",
+      "meters": 1364
+    },
+    {
+      "name": "West Campus Garage",
+      "lat": 30.608455,
+      "lng": -96.344453,
+      "type": "university",
+      "operator": "Texas A&M University",
+      "meters": 1370
+    },
+    {
+      "name": "Whataburger",
+      "lat": 30.618544,
+      "lng": -96.322157,
+      "type": "yes",
+      "operator": "",
+      "meters": 1373
+    },
+    {
+      "name": "HEEP Center",
+      "lat": 30.611407,
+      "lng": -96.348085,
+      "type": "university",
+      "operator": "",
+      "meters": 1374
+    },
+    {
+      "name": "Kleberg Center",
+      "lat": 30.610588,
+      "lng": -96.347362,
+      "type": "university",
+      "operator": "",
+      "meters": 1376
+    },
+    {
+      "name": "Montelongo's Fine Jewelry",
+      "lat": 30.63054,
+      "lng": -96.332318,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1376
+    },
+    {
+      "name": "Hensel Park Telecom Building",
+      "lat": 30.629794,
+      "lng": -96.343194,
+      "type": "university",
+      "operator": "",
+      "meters": 1390
+    },
+    {
+      "name": "Biological Control Facility",
+      "lat": 30.614966,
+      "lng": -96.350412,
+      "type": "university",
+      "operator": "",
+      "meters": 1394
+    },
+    {
+      "name": "Nursery Floral Field Laboratory",
+      "lat": 30.630004,
+      "lng": -96.342976,
+      "type": "university",
+      "operator": "",
+      "meters": 1401
+    },
+    {
+      "name": "Benjamin Knox Gallery",
+      "lat": 30.630812,
+      "lng": -96.332103,
+      "type": "yes",
+      "operator": "",
+      "meters": 1411
+    },
+    {
+      "name": "Business Management Services Building",
+      "lat": 30.61792,
+      "lng": -96.321742,
+      "type": "university",
+      "operator": "",
+      "meters": 1415
+    },
+    {
+      "name": "Student Recreation Center",
+      "lat": 30.607127,
+      "lng": -96.342684,
+      "type": "university",
+      "operator": "",
+      "meters": 1416
+    },
+    {
+      "name": "Floriculture Greenhouse",
+      "lat": 30.63015,
+      "lng": -96.342973,
+      "type": "greenhouse",
+      "operator": "",
+      "meters": 1416
+    },
+    {
+      "name": "Biology Greenhouse",
+      "lat": 30.630246,
+      "lng": -96.342831,
+      "type": "greenhouse",
+      "operator": "",
+      "meters": 1420
+    },
+    {
+      "name": "Utilities & Energy Services Business Office",
+      "lat": 30.615797,
+      "lng": -96.351091,
+      "type": "university",
+      "operator": "",
+      "meters": 1433
+    },
+    {
+      "name": "Blue Baker",
+      "lat": 30.619232,
+      "lng": -96.321523,
+      "type": "yes",
+      "operator": "",
+      "meters": 1434
+    },
+    {
+      "name": "Hensel Park Picnic Shelter",
+      "lat": 30.628738,
+      "lng": -96.346024,
+      "type": "yes",
+      "operator": "",
+      "meters": 1441
+    },
+    {
+      "name": "Aggieland Boutique Hotel",
+      "lat": 30.616073,
+      "lng": -96.321749,
+      "type": "yes",
+      "operator": "",
+      "meters": 1441
+    },
+    {
+      "name": "Sterling Northgate",
+      "lat": 30.619922,
+      "lng": -96.351534,
+      "type": "yes",
+      "operator": "",
+      "meters": 1445
+    },
+    {
+      "name": "Shiraz Shish Kabob",
+      "lat": 30.618344,
+      "lng": -96.321334,
+      "type": "yes",
+      "operator": "",
+      "meters": 1452
+    },
+    {
+      "name": "Jack in the Box",
+      "lat": 30.616619,
+      "lng": -96.321494,
+      "type": "yes",
+      "operator": "",
+      "meters": 1454
+    },
+    {
+      "name": "Entomology Research Lab",
+      "lat": 30.614488,
+      "lng": -96.35098,
+      "type": "university",
+      "operator": "",
+      "meters": 1463
+    },
+    {
+      "name": "Melrose",
+      "lat": 30.617705,
+      "lng": -96.321137,
+      "type": "yes",
+      "operator": "",
+      "meters": 1474
+    },
+    {
+      "name": "Sushi Masa",
+      "lat": 30.631904,
+      "lng": -96.338816,
+      "type": "retail",
+      "operator": "",
+      "meters": 1485
+    },
+    {
+      "name": "Center for Urban and Structural Entomology (CUSE)",
+      "lat": 30.615151,
+      "lng": -96.351508,
+      "type": "university",
+      "operator": "",
+      "meters": 1489
+    },
+    {
+      "name": "TexAgs",
+      "lat": 30.60533,
+      "lng": -96.337757,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1492
+    },
+    {
+      "name": "CUSE-Chemistry",
+      "lat": 30.614934,
+      "lng": -96.35146,
+      "type": "university",
+      "operator": "",
+      "meters": 1492
+    },
+    {
+      "name": "West Campus Dining Facility",
+      "lat": 30.610222,
+      "lng": -96.348633,
+      "type": "university",
+      "operator": "",
+      "meters": 1496
+    },
+    {
+      "name": "Rosenthal Meat Science & Technology Center",
+      "lat": 30.609876,
+      "lng": -96.348324,
+      "type": "university",
+      "operator": "",
+      "meters": 1498
+    },
+    {
+      "name": "Biochemistry/Biophysics Building",
+      "lat": 30.610759,
+      "lng": -96.349252,
+      "type": "university",
+      "operator": "",
+      "meters": 1506
+    },
+    {
+      "name": "College Hill M.B. Church",
+      "lat": 30.630273,
+      "lng": -96.328186,
+      "type": "yes",
+      "operator": "",
+      "meters": 1513
+    },
+    {
+      "name": "Olsen Field Batting Cage Facility",
+      "lat": 30.605889,
+      "lng": -96.342303,
+      "type": "university",
+      "operator": "",
+      "meters": 1529
+    },
+    {
+      "name": "West Campus Library",
+      "lat": 30.611522,
+      "lng": -96.350154,
+      "type": "university",
+      "operator": "",
+      "meters": 1531
+    },
+    {
+      "name": "Forest Science Laboratory Building",
+      "lat": 30.615973,
+      "lng": -96.352278,
+      "type": "university",
+      "operator": "",
+      "meters": 1540
+    },
+    {
+      "name": "Satellite Utility Plant No. 1",
+      "lat": 30.60824,
+      "lng": -96.347202,
+      "type": "university",
+      "operator": "",
+      "meters": 1550
+    },
+    {
+      "name": "Purchasing & Stores",
+      "lat": 30.617198,
+      "lng": -96.352626,
+      "type": "university",
+      "operator": "",
+      "meters": 1552
+    },
+    {
+      "name": "Blue Bell Park",
+      "lat": 30.605404,
+      "lng": -96.341524,
+      "type": "university",
+      "operator": "",
+      "meters": 1555
+    },
+    {
+      "name": "Vineyard Court Designer Suites",
+      "lat": 30.619335,
+      "lng": -96.320056,
+      "type": "yes",
+      "operator": "",
+      "meters": 1575
+    },
+    {
+      "name": "Nuclear Magnetic Resonance Facility",
+      "lat": 30.610291,
+      "lng": -96.349804,
+      "type": "university",
+      "operator": "",
+      "meters": 1580
+    },
+    {
+      "name": "Plant Pathology and Microbiology Building",
+      "lat": 30.609377,
+      "lng": -96.349013,
+      "type": "university",
+      "operator": "",
+      "meters": 1584
+    },
+    {
+      "name": "Grace Bible Church",
+      "lat": 30.609993,
+      "lng": -96.323107,
+      "type": "yes",
+      "operator": "",
+      "meters": 1606
+    },
+    {
+      "name": "Veterinary Medical Sciences Building",
+      "lat": 30.613439,
+      "lng": -96.35216,
+      "type": "university",
+      "operator": "",
+      "meters": 1609
+    },
+    {
+      "name": "Fleet Services",
+      "lat": 30.617827,
+      "lng": -96.353452,
+      "type": "university",
+      "operator": "",
+      "meters": 1625
+    },
+    {
+      "name": "Chick-fil-A",
+      "lat": 30.616279,
+      "lng": -96.319706,
+      "type": "yes",
+      "operator": "",
+      "meters": 1629
+    },
+    {
+      "name": "Medical Sciences Library",
+      "lat": 30.611898,
+      "lng": -96.351676,
+      "type": "university",
+      "operator": "",
+      "meters": 1637
+    },
+    {
+      "name": "Grace Bible Church College Campus",
+      "lat": 30.610667,
+      "lng": -96.3221,
+      "type": "yes",
+      "operator": "",
+      "meters": 1642
+    },
+    {
+      "name": "Wehner Building",
+      "lat": 30.610452,
+      "lng": -96.350844,
+      "type": "university",
+      "operator": "",
+      "meters": 1651
+    },
+    {
+      "name": "Agronomy Field Lab",
+      "lat": 30.615922,
+      "lng": -96.353581,
+      "type": "university",
+      "operator": "",
+      "meters": 1663
+    },
+    {
+      "name": "Veterinary Medicine Administration",
+      "lat": 30.612988,
+      "lng": -96.352574,
+      "type": "university",
+      "operator": "",
+      "meters": 1664
+    },
+    {
+      "name": "West Campus Data Center",
+      "lat": 30.619754,
+      "lng": -96.353886,
+      "type": "university",
+      "operator": "",
+      "meters": 1668
+    },
+    {
+      "name": "College Station Fire Department Station 6",
+      "lat": 30.632477,
+      "lng": -96.329217,
+      "type": "yes",
+      "operator": "",
+      "meters": 1683
+    },
+    {
+      "name": "Transportation Services HQ",
+      "lat": 30.618395,
+      "lng": -96.354111,
+      "type": "university",
+      "operator": "",
+      "meters": 1686
+    },
+    {
+      "name": "Soil/Crop Cotton Genetic Greenhouse",
+      "lat": 30.616395,
+      "lng": -96.353939,
+      "type": "university",
+      "operator": "",
+      "meters": 1688
+    },
+    {
+      "name": "Cotton Ginning Lab",
+      "lat": 30.615183,
+      "lng": -96.353668,
+      "type": "university",
+      "operator": "",
+      "meters": 1689
+    },
+    {
+      "name": "Horticulture/Forest Science Greenhouse",
+      "lat": 30.609239,
+      "lng": -96.350328,
+      "type": "university",
+      "operator": "",
+      "meters": 1690
+    },
+    {
+      "name": "Exxon",
+      "lat": 30.615694,
+      "lng": -96.31907,
+      "type": "roof",
+      "operator": "",
+      "meters": 1701
+    },
+    {
+      "name": "Kohl's",
+      "lat": 30.617472,
+      "lng": -96.318771,
+      "type": "retail",
+      "operator": "",
+      "meters": 1702
+    },
+    {
+      "name": "Reynolds Medical Sciences Building",
+      "lat": 30.611225,
+      "lng": -96.352079,
+      "type": "university",
+      "operator": "",
+      "meters": 1707
+    },
+    {
+      "name": "Beasley Laboratory",
+      "lat": 30.616868,
+      "lng": -96.354214,
+      "type": "university",
+      "operator": "",
+      "meters": 1707
+    },
+    {
+      "name": "Forage and Turf Greenhouse",
+      "lat": 30.616227,
+      "lng": -96.354109,
+      "type": "university",
+      "operator": "",
+      "meters": 1707
+    },
+    {
+      "name": "16",
+      "lat": 30.61138,
+      "lng": -96.320809,
+      "type": "house",
+      "operator": "",
+      "meters": 1708
+    },
+    {
+      "name": "Track & Field Support Center",
+      "lat": 30.604459,
+      "lng": -96.343177,
+      "type": "university",
+      "operator": "",
+      "meters": 1708
+    },
+    {
+      "name": "Wireless Telecommunications Facility",
+      "lat": 30.604336,
+      "lng": -96.342842,
+      "type": "university",
+      "operator": "",
+      "meters": 1709
+    },
+    {
+      "name": "Tetco",
+      "lat": 30.615874,
+      "lng": -96.318894,
+      "type": "yes",
+      "operator": "",
+      "meters": 1714
+    },
+    {
+      "name": "Cos-McFerrin Center for Aggie Basketball",
+      "lat": 30.605445,
+      "lng": -96.345679,
+      "type": "university",
+      "operator": "",
+      "meters": 1716
+    },
+    {
+      "name": "Reed Arena",
+      "lat": 30.605682,
+      "lng": -96.346136,
+      "type": "university",
+      "operator": "",
+      "meters": 1716
+    },
+    {
+      "name": "Normon E. Borlaug Building",
+      "lat": 30.60805,
+      "lng": -96.349483,
+      "type": "university",
+      "operator": "",
+      "meters": 1716
+    },
+    {
+      "name": "Soil & Crop Sci Dry Processing",
+      "lat": 30.61494,
+      "lng": -96.354042,
+      "type": "university",
+      "operator": "",
+      "meters": 1730
+    },
+    {
+      "name": "New Life Baptist Church",
+      "lat": 30.632025,
+      "lng": -96.327122,
+      "type": "yes",
+      "operator": "",
+      "meters": 1732
+    },
+    {
+      "name": "Softball Building",
+      "lat": 30.604372,
+      "lng": -96.343624,
+      "type": "university",
+      "operator": "",
+      "meters": 1733
+    },
+    {
+      "name": "Veterinary Teaching Hospital",
+      "lat": 30.612983,
+      "lng": -96.353365,
+      "type": "university",
+      "operator": "",
+      "meters": 1735
+    },
+    {
+      "name": "Phys Plant-Grounds Maintenance",
+      "lat": 30.618891,
+      "lng": -96.354801,
+      "type": "university",
+      "operator": "",
+      "meters": 1751
+    },
+    {
+      "name": "Soil & Crop Sci Greenhouse",
+      "lat": 30.615928,
+      "lng": -96.35452,
+      "type": "university",
+      "operator": "",
+      "meters": 1752
+    },
+    {
+      "name": "Julia And Mark Ellis '79 Soccer Building",
+      "lat": 30.604074,
+      "lng": -96.343313,
+      "type": "university",
+      "operator": "",
+      "meters": 1752
+    },
+    {
+      "name": "Ellis Field Stands",
+      "lat": 30.604269,
+      "lng": -96.343973,
+      "type": "stadium",
+      "operator": "",
+      "meters": 1757
+    },
+    {
+      "name": "Golden Corral",
+      "lat": 30.632952,
+      "lng": -96.328497,
+      "type": "yes",
+      "operator": "",
+      "meters": 1760
+    },
+    {
+      "name": "Floriculture Farm Storage Building",
+      "lat": 30.610249,
+      "lng": -96.352267,
+      "type": "yes",
+      "operator": "",
+      "meters": 1777
+    },
+    {
+      "name": "Horticulture Field Laboratory",
+      "lat": 30.608394,
+      "lng": -96.350701,
+      "type": "university",
+      "operator": "",
+      "meters": 1778
+    },
+    {
+      "name": "West Campus Office Pavilion",
+      "lat": 30.603901,
+      "lng": -96.343564,
+      "type": "university",
+      "operator": "",
+      "meters": 1779
+    },
+    {
+      "name": "Veterinary Small Animal Hospital",
+      "lat": 30.612184,
+      "lng": -96.353578,
+      "type": "hospital",
+      "operator": "",
+      "meters": 1788
+    },
+    {
+      "name": "Southern Crop Improvement Greenhouse",
+      "lat": 30.607424,
+      "lng": -96.34993,
+      "type": "university",
+      "operator": "",
+      "meters": 1796
+    },
+    {
+      "name": "Simmons Bank",
+      "lat": 30.633955,
+      "lng": -96.330146,
+      "type": "yes",
+      "operator": "",
+      "meters": 1802
+    },
+    {
+      "name": "The Cambridge",
+      "lat": 30.621297,
+      "lng": -96.317875,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1805
+    },
+    {
+      "name": "Physical Plant Administration & Shops",
+      "lat": 30.620472,
+      "lng": -96.355261,
+      "type": "university",
+      "operator": "",
+      "meters": 1806
+    },
+    {
+      "name": "H-E-B",
+      "lat": 30.612624,
+      "lng": -96.3189,
+      "type": "retail",
+      "operator": "",
+      "meters": 1815
+    },
+    {
+      "name": "Office of the State Chemist Building",
+      "lat": 30.617497,
+      "lng": -96.355513,
+      "type": "university",
+      "operator": "",
+      "meters": 1824
+    },
+    {
+      "name": "The Republic Steakhouse",
+      "lat": 30.63387,
+      "lng": -96.328989,
+      "type": "yes",
+      "operator": "",
+      "meters": 1834
+    },
+    {
+      "name": "Bill Moore Stands at Ellis Field",
+      "lat": 30.603769,
+      "lng": -96.344714,
+      "type": "stadium",
+      "operator": "",
+      "meters": 1837
+    },
+    {
+      "name": "Adriance Laboratory",
+      "lat": 30.610348,
+      "lng": -96.353213,
+      "type": "university",
+      "operator": "",
+      "meters": 1849
+    },
+    {
+      "name": "Washington Chapel Baptist Church",
+      "lat": 30.614877,
+      "lng": -96.317621,
+      "type": "yes",
+      "operator": "",
+      "meters": 1856
+    },
+    {
+      "name": "Residence Inn",
+      "lat": 30.63285,
+      "lng": -96.325973,
+      "type": "yes",
+      "operator": "",
+      "meters": 1868
+    },
+    {
+      "name": "Callaway House",
+      "lat": 30.602374,
+      "lng": -96.341159,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1869
+    },
+    {
+      "name": "College Hills Elementary School",
+      "lat": 30.62567,
+      "lng": -96.318668,
+      "type": "school",
+      "operator": "",
+      "meters": 1874
+    },
+    {
+      "name": "Player Development Center-West Campus",
+      "lat": 30.603668,
+      "lng": -96.345565,
+      "type": "university",
+      "operator": "",
+      "meters": 1883
+    },
+    {
+      "name": "Veterinary Large Animal Hospital",
+      "lat": 30.612484,
+      "lng": -96.354922,
+      "type": "hospital",
+      "operator": "",
+      "meters": 1894
+    },
+    {
+      "name": "Rosa's Cafe & Tortilla Factory",
+      "lat": 30.633698,
+      "lng": -96.326994,
+      "type": "yes",
+      "operator": "",
+      "meters": 1900
+    },
+    {
+      "name": "Starbucks",
+      "lat": 30.634302,
+      "lng": -96.328222,
+      "type": "yes",
+      "operator": "",
+      "meters": 1907
+    },
+    {
+      "name": "The AgriLife Center",
+      "lat": 30.606087,
+      "lng": -96.350118,
+      "type": "university",
+      "operator": "",
+      "meters": 1914
+    },
+    {
+      "name": "Drury Plaza Hotel College Station",
+      "lat": 30.634656,
+      "lng": -96.328965,
+      "type": "hotel",
+      "operator": "Drury Hotels",
+      "meters": 1915
+    },
+    {
+      "name": "Wildlife Fisheries & Ecological Sciences Building",
+      "lat": 30.606435,
+      "lng": -96.35061,
+      "type": "university",
+      "operator": "",
+      "meters": 1919
+    },
+    {
+      "name": "Texas A&M Veterinary Medical Diagnostic Laboratory",
+      "lat": 30.618896,
+      "lng": -96.356563,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1920
+    },
+    {
+      "name": "TVMC-Surgery Building",
+      "lat": 30.614449,
+      "lng": -96.356031,
+      "type": "university",
+      "operator": "",
+      "meters": 1928
+    },
+    {
+      "name": "Leach Teaching Gardens Pavilion",
+      "lat": 30.60718,
+      "lng": -96.35172,
+      "type": "university",
+      "operator": "",
+      "meters": 1940
+    },
+    {
+      "name": "H-E-B Car Wash",
+      "lat": 30.613287,
+      "lng": -96.317195,
+      "type": "yes",
+      "operator": "",
+      "meters": 1943
+    },
+    {
+      "name": "H-E-B Fuel",
+      "lat": 30.61309,
+      "lng": -96.317234,
+      "type": "roof",
+      "operator": "",
+      "meters": 1946
+    },
+    {
+      "name": "Veterinary Research Building",
+      "lat": 30.611132,
+      "lng": -96.354892,
+      "type": "university",
+      "operator": "",
+      "meters": 1951
+    },
+    {
+      "name": "Physical Education Activities Program Building",
+      "lat": 30.604926,
+      "lng": -96.349269,
+      "type": "university",
+      "operator": "",
+      "meters": 1959
+    },
+    {
+      "name": "School of Public Health - Lab Bldg 1519",
+      "lat": 30.609945,
+      "lng": -96.35446,
+      "type": "university",
+      "operator": "",
+      "meters": 1975
+    },
+    {
+      "name": "AgriLife Rainwater Harvesting Covered Walkway",
+      "lat": 30.605849,
+      "lng": -96.350798,
+      "type": "roof",
+      "operator": "",
+      "meters": 1978
+    },
+    {
+      "name": "Razzoo's Cajun Cafe",
+      "lat": 30.633759,
+      "lng": -96.325442,
+      "type": "yes",
+      "operator": "",
+      "meters": 1981
+    },
+    {
+      "name": "AgriLife Services Building",
+      "lat": 30.606075,
+      "lng": -96.351149,
+      "type": "university",
+      "operator": "",
+      "meters": 1984
+    },
+    {
+      "name": "Frittella",
+      "lat": 30.635493,
+      "lng": -96.343613,
+      "type": "yes",
+      "operator": "",
+      "meters": 1988
+    },
+    {
+      "name": "Hancock Whitney",
+      "lat": 30.61279,
+      "lng": -96.316891,
+      "type": "yes",
+      "operator": "",
+      "meters": 1988
+    },
+    {
+      "name": "Fazoli's",
+      "lat": 30.617248,
+      "lng": -96.315775,
+      "type": "yes",
+      "operator": "",
+      "meters": 1990
+    },
+    {
+      "name": "Theriogenology Facility, Equine Reproduction",
+      "lat": 30.613216,
+      "lng": -96.356299,
+      "type": "university",
+      "operator": "",
+      "meters": 1990
+    },
+    {
+      "name": "School of Public Health - Admin Bldg 1518",
+      "lat": 30.609502,
+      "lng": -96.354403,
+      "type": "university",
+      "operator": "",
+      "meters": 1995
+    },
+    {
+      "name": "USDA Greenhouse 2",
+      "lat": 30.620538,
+      "lng": -96.357284,
+      "type": "university",
+      "operator": "",
+      "meters": 1999
+    },
+    {
+      "name": "Sakura",
+      "lat": 30.635282,
+      "lng": -96.328296,
+      "type": "retail",
+      "operator": "",
+      "meters": 2004
+    },
+    {
+      "name": "Drybar",
+      "lat": 30.635378,
+      "lng": -96.328411,
+      "type": "retail",
+      "operator": "",
+      "meters": 2010
+    },
+    {
+      "name": "Agriculture and Life Sciences Building",
+      "lat": 30.605504,
+      "lng": -96.350979,
+      "type": "university",
+      "operator": "",
+      "meters": 2018
+    },
+    {
+      "name": "USDA Greenhouse 1",
+      "lat": 30.620863,
+      "lng": -96.357578,
+      "type": "university",
+      "operator": "",
+      "meters": 2031
+    },
+    {
+      "name": "TVMC-Poultry Disease Research",
+      "lat": 30.616299,
+      "lng": -96.357603,
+      "type": "university",
+      "operator": "",
+      "meters": 2037
+    },
+    {
+      "name": "General Services Complex",
+      "lat": 30.622163,
+      "lng": -96.357456,
+      "type": "university",
+      "operator": "",
+      "meters": 2042
+    },
+    {
+      "name": "Vet",
+      "lat": 30.608231,
+      "lng": -96.318894,
+      "type": "commercial",
+      "operator": "",
+      "meters": 2048
+    },
+    {
+      "name": "Turfgrass Field Lab",
+      "lat": 30.619178,
+      "lng": -96.357901,
+      "type": "university",
+      "operator": "",
+      "meters": 2049
+    },
+    {
+      "name": "Equine Athletic Riding Arena",
+      "lat": 30.612694,
+      "lng": -96.356783,
+      "type": "university",
+      "operator": "",
+      "meters": 2053
+    },
+    {
+      "name": "Abuelo's",
+      "lat": 30.6345,
+      "lng": -96.325236,
+      "type": "yes",
+      "operator": "",
+      "meters": 2061
+    },
+    {
+      "name": "Cardiovascular Pathology Laboratory",
+      "lat": 30.616111,
+      "lng": -96.357892,
+      "type": "university",
+      "operator": "",
+      "meters": 2067
+    },
+    {
+      "name": "Connecting Point Church",
+      "lat": 30.617926,
+      "lng": -96.314913,
+      "type": "yes",
+      "operator": "",
+      "meters": 2068
+    },
+    {
+      "name": "Chase",
+      "lat": 30.612227,
+      "lng": -96.316189,
+      "type": "yes",
+      "operator": "",
+      "meters": 2073
+    },
+    {
+      "name": "White Creek Community Center",
+      "lat": 30.607558,
+      "lng": -96.35387,
+      "type": "university",
+      "operator": "",
+      "meters": 2073
+    },
+    {
+      "name": "Homewood Suites by Hilton College Station",
+      "lat": 30.633405,
+      "lng": -96.323167,
+      "type": "yes",
+      "operator": "",
+      "meters": 2074
+    },
+    {
+      "name": "Jot 59",
+      "lat": 30.613427,
+      "lng": -96.315566,
+      "type": "yes",
+      "operator": "",
+      "meters": 2087
+    },
+    {
+      "name": "Hilton College Station & Conference Center",
+      "lat": 30.635645,
+      "lng": -96.326939,
+      "type": "yes",
+      "operator": "Hilton Hotels",
+      "meters": 2095
+    },
+    {
+      "name": "Penberthy Intramural Sports Center",
+      "lat": 30.602002,
+      "lng": -96.346794,
+      "type": "university",
+      "operator": "",
+      "meters": 2102
+    },
+    {
+      "name": "Human Clinical Research Lab",
+      "lat": 30.604473,
+      "lng": -96.350987,
+      "type": "university",
+      "operator": "",
+      "meters": 2103
+    },
+    {
+      "name": "Springer Family Stadium Club",
+      "lat": 30.603084,
+      "lng": -96.348949,
+      "type": "university",
+      "operator": "",
+      "meters": 2106
+    },
+    {
+      "name": "Bahama Buck's",
+      "lat": 30.613682,
+      "lng": -96.315249,
+      "type": "yes",
+      "operator": "",
+      "meters": 2109
+    },
+    {
+      "name": "Cardiovascular Pathology Lab Annex",
+      "lat": 30.615068,
+      "lng": -96.358157,
+      "type": "university",
+      "operator": "",
+      "meters": 2111
+    },
+    {
+      "name": "Schubot Exotic Bird Health Center",
+      "lat": 30.620795,
+      "lng": -96.358421,
+      "type": "university",
+      "operator": "",
+      "meters": 2111
+    },
+    {
+      "name": "Veterinary Medicine Building 3",
+      "lat": 30.612345,
+      "lng": -96.357302,
+      "type": "yes",
+      "operator": "",
+      "meters": 2112
+    },
+    {
+      "name": "Rudy's Country Store & Bar-B-Q",
+      "lat": 30.618357,
+      "lng": -96.31441,
+      "type": "yes",
+      "operator": "",
+      "meters": 2114
+    },
+    {
+      "name": "George P. Mitchell Tennis Center",
+      "lat": 30.602878,
+      "lng": -96.348872,
+      "type": "university",
+      "operator": "",
+      "meters": 2121
+    },
+    {
+      "name": "Veterinary Medicine Building 1",
+      "lat": 30.611557,
+      "lng": -96.357057,
+      "type": "yes",
+      "operator": "",
+      "meters": 2121
+    },
+    {
+      "name": "Brookshire Brothers",
+      "lat": 30.600264,
+      "lng": -96.342169,
+      "type": "yes",
+      "operator": "",
+      "meters": 2121
+    },
+    {
+      "name": "Perennial Grass Breeding and Genetics",
+      "lat": 30.621733,
+      "lng": -96.358422,
+      "type": "university",
+      "operator": "",
+      "meters": 2125
+    },
+    {
+      "name": "Paolo's Italian Kitchen",
+      "lat": 30.635565,
+      "lng": -96.325871,
+      "type": "yes",
+      "operator": "",
+      "meters": 2133
+    },
+    {
+      "name": "VMP Shop",
+      "lat": 30.615227,
+      "lng": -96.358468,
+      "type": "university",
+      "operator": "",
+      "meters": 2137
+    },
+    {
+      "name": "Willie’s Grill & Icehouse",
+      "lat": 30.634876,
+      "lng": -96.323982,
+      "type": "yes",
+      "operator": "",
+      "meters": 2161
+    },
+    {
+      "name": "TVMC-Experimental Animal Building",
+      "lat": 30.615144,
+      "lng": -96.358829,
+      "type": "university",
+      "operator": "",
+      "meters": 2173
+    },
+    {
+      "name": "Institute For Genomic Medicine",
+      "lat": 30.610546,
+      "lng": -96.357141,
+      "type": "university",
+      "operator": "",
+      "meters": 2173
+    },
+    {
+      "name": "EZ Travel Inn",
+      "lat": 30.612611,
+      "lng": -96.314882,
+      "type": "yes",
+      "operator": "",
+      "meters": 2177
+    },
+    {
+      "name": "College Heights Assembly of God",
+      "lat": 30.629932,
+      "lng": -96.355139,
+      "type": "yes",
+      "operator": "",
+      "meters": 2177
+    },
+    {
+      "name": "Building 7",
+      "lat": 30.627732,
+      "lng": -96.356701,
+      "type": "residential",
+      "operator": "",
+      "meters": 2178
+    },
+    {
+      "name": "Texas A&M University System State Headquarters",
+      "lat": 30.63678,
+      "lng": -96.327712,
+      "type": "university",
+      "operator": "",
+      "meters": 2179
+    },
+    {
+      "name": "Delta Zeta Sorority",
+      "lat": 30.624624,
+      "lng": -96.314774,
+      "type": "residential",
+      "operator": "",
+      "meters": 2181
+    },
+    {
+      "name": "W.P. Luse Foundation Building",
+      "lat": 30.609492,
+      "lng": -96.356644,
+      "type": "university",
+      "operator": "",
+      "meters": 2183
+    },
+    {
+      "name": "White Creek Apartments #2 1591",
+      "lat": 30.608171,
+      "lng": -96.355883,
+      "type": "university",
+      "operator": "",
+      "meters": 2193
+    },
+    {
+      "name": "Tick Research Facility",
+      "lat": 30.614775,
+      "lng": -96.358979,
+      "type": "university",
+      "operator": "",
+      "meters": 2195
+    },
+    {
+      "name": "Veterinary Medicine Building 2",
+      "lat": 30.611804,
+      "lng": -96.358003,
+      "type": "yes",
+      "operator": "",
+      "meters": 2196
+    },
+    {
+      "name": "Days Inn by Wyndham College Station University Drive",
+      "lat": 30.636133,
+      "lng": -96.325233,
+      "type": "hotel;yes",
+      "operator": "",
+      "meters": 2218
+    },
+    {
+      "name": "Ozona Grill & Bar",
+      "lat": 30.619322,
+      "lng": -96.313325,
+      "type": "yes",
+      "operator": "",
+      "meters": 2219
+    },
+    {
+      "name": "Delta Delta Delta",
+      "lat": 30.624102,
+      "lng": -96.314154,
+      "type": "residential",
+      "operator": "",
+      "meters": 2221
+    },
+    {
+      "name": "Cash America Pawn",
+      "lat": 30.637188,
+      "lng": -96.345306,
+      "type": "yes",
+      "operator": "",
+      "meters": 2222
+    },
+    {
+      "name": "Buffalo Wild Wings",
+      "lat": 30.63588,
+      "lng": -96.324511,
+      "type": "commercial",
+      "operator": "",
+      "meters": 2228
+    },
+    {
+      "name": "Wildlife & Exotic Animal Ctr",
+      "lat": 30.620261,
+      "lng": -96.359723,
+      "type": "university",
+      "operator": "",
+      "meters": 2229
+    },
+    {
+      "name": "Pearce Animal Pavilion 1160",
+      "lat": 30.599551,
+      "lng": -96.34359,
+      "type": "university",
+      "operator": "",
+      "meters": 2235
+    },
+    {
+      "name": "Gamma Phi Beta",
+      "lat": 30.625254,
+      "lng": -96.314368,
+      "type": "residential",
+      "operator": "",
+      "meters": 2240
+    },
+    {
+      "name": "White Creek Apartments Activity Center 1589",
+      "lat": 30.607657,
+      "lng": -96.356128,
+      "type": "university",
+      "operator": "",
+      "meters": 2244
+    },
+    {
+      "name": "The Lincoln Center",
+      "lat": 30.599036,
+      "lng": -96.330978,
+      "type": "yes",
+      "operator": "",
+      "meters": 2249
+    },
+    {
+      "name": "Target",
+      "lat": 30.610137,
+      "lng": -96.315164,
+      "type": "yes",
+      "operator": "",
+      "meters": 2253
+    },
+    {
+      "name": "Alpha Chi Omega",
+      "lat": 30.623649,
+      "lng": -96.313652,
+      "type": "residential",
+      "operator": "",
+      "meters": 2255
+    },
+    {
+      "name": "White Creek Apartments #3 1592",
+      "lat": 30.607111,
+      "lng": -96.35591,
+      "type": "university",
+      "operator": "",
+      "meters": 2261
+    },
+    {
+      "name": "Rollins Urban and Structural Entomology Facility",
+      "lat": 30.621932,
+      "lng": -96.359921,
+      "type": "university",
+      "operator": "",
+      "meters": 2270
+    },
+    {
+      "name": "Soil Testing Lab",
+      "lat": 30.622718,
+      "lng": -96.359796,
+      "type": "university",
+      "operator": "",
+      "meters": 2273
+    },
+    {
+      "name": "Institute for Preclinical Studies A",
+      "lat": 30.609251,
+      "lng": -96.357588,
+      "type": "university",
+      "operator": "",
+      "meters": 2275
+    },
+    {
+      "name": "Alpha Delta Pi",
+      "lat": 30.624712,
+      "lng": -96.313749,
+      "type": "residential",
+      "operator": "",
+      "meters": 2277
+    },
+    {
+      "name": "White Creek Apartments #1 1590",
+      "lat": 30.607643,
+      "lng": -96.356639,
+      "type": "university",
+      "operator": "",
+      "meters": 2286
+    },
+    {
+      "name": "David Gardner's Jewelers",
+      "lat": 30.636058,
+      "lng": -96.323587,
+      "type": "commercial",
+      "operator": "",
+      "meters": 2292
+    },
+    {
+      "name": "Hawthorne Suites by Wyndham",
+      "lat": 30.635052,
+      "lng": -96.321759,
+      "type": "yes",
+      "operator": "",
+      "meters": 2301
+    },
+    {
+      "name": "McAllisters Deli",
+      "lat": 30.635429,
+      "lng": -96.322215,
+      "type": "yes",
+      "operator": "",
+      "meters": 2308
+    },
+    {
+      "name": "Zeta Tau Alpha",
+      "lat": 30.625513,
+      "lng": -96.313661,
+      "type": "residential",
+      "operator": "",
+      "meters": 2313
+    },
+    {
+      "name": "Mr. Hamburger",
+      "lat": 30.637485,
+      "lng": -96.34701,
+      "type": "yes",
+      "operator": "",
+      "meters": 2318
+    },
+    {
+      "name": "J. Cody's BBQ",
+      "lat": 30.633336,
+      "lng": -96.353838,
+      "type": "yes",
+      "operator": "",
+      "meters": 2324
+    },
+    {
+      "name": "Penberthy RecSports Pavilion 1578",
+      "lat": 30.599944,
+      "lng": -96.347307,
+      "type": "university",
+      "operator": "",
+      "meters": 2328
+    },
+    {
+      "name": "Outback Steakhouse",
+      "lat": 30.610706,
+      "lng": -96.313966,
+      "type": "yes",
+      "operator": "",
+      "meters": 2332
+    },
+    {
+      "name": "Chi Omega House",
+      "lat": 30.625214,
+      "lng": -96.313196,
+      "type": "residential",
+      "operator": "",
+      "meters": 2345
+    },
+    {
+      "name": "Comfort Suites",
+      "lat": 30.63712,
+      "lng": -96.324448,
+      "type": "yes",
+      "operator": "",
+      "meters": 2351
+    },
+    {
+      "name": "Physical Education Boot Camp and Archery Annex",
+      "lat": 30.601741,
+      "lng": -96.351268,
+      "type": "university",
+      "operator": "",
+      "meters": 2357
+    },
+    {
+      "name": "The Tap",
+      "lat": 30.622083,
+      "lng": -96.312118,
+      "type": "yes",
+      "operator": "",
+      "meters": 2363
+    },
+    {
+      "name": "Kappa Alpha Theta",
+      "lat": 30.624807,
+      "lng": -96.312774,
+      "type": "residential",
+      "operator": "",
+      "meters": 2370
+    },
+    {
+      "name": "Health Technologies Building",
+      "lat": 30.604799,
+      "lng": -96.355498,
+      "type": "office",
+      "operator": "",
+      "meters": 2386
+    },
+    {
+      "name": "Aloft Hotel",
+      "lat": 30.635069,
+      "lng": -96.320292,
+      "type": "yes",
+      "operator": "",
+      "meters": 2391
+    },
+    {
+      "name": "University Title Company",
+      "lat": 30.636587,
+      "lng": -96.322522,
+      "type": "commercial",
+      "operator": "",
+      "meters": 2397
+    },
+    {
+      "name": "Electron Beam Food Research Facility",
+      "lat": 30.605689,
+      "lng": -96.356506,
+      "type": "office",
+      "operator": "",
+      "meters": 2400
+    },
+    {
+      "name": "International Ocean Discovery Building",
+      "lat": 30.603544,
+      "lng": -96.354404,
+      "type": "university",
+      "operator": "",
+      "meters": 2403
+    },
+    {
+      "name": "Hyatt Place",
+      "lat": 30.635787,
+      "lng": -96.320883,
+      "type": "yes",
+      "operator": "",
+      "meters": 2417
+    },
+    {
+      "name": "First Financial Bank",
+      "lat": 30.610963,
+      "lng": -96.312875,
+      "type": "yes",
+      "operator": "",
+      "meters": 2419
+    },
+    {
+      "name": "Donald L. Houston Building",
+      "lat": 30.606597,
+      "lng": -96.357656,
+      "type": "office",
+      "operator": "",
+      "meters": 2431
+    },
+    {
+      "name": "College Station House of Prayer",
+      "lat": 30.622984,
+      "lng": -96.311555,
+      "type": "yes",
+      "operator": "",
+      "meters": 2434
+    },
+    {
+      "name": "Chicken Oil Co.",
+      "lat": 30.634499,
+      "lng": -96.354324,
+      "type": "yes",
+      "operator": "",
+      "meters": 2448
+    },
+    {
+      "name": "Copy Corner",
+      "lat": 30.610827,
+      "lng": -96.312398,
+      "type": "commercial",
+      "operator": "",
+      "meters": 2467
+    },
+    {
+      "name": "Bullfrogs and Butterflies Child Care Center",
+      "lat": 30.639623,
+      "lng": -96.327772,
+      "type": "yes",
+      "operator": "",
+      "meters": 2472
+    },
+    {
+      "name": "TTI State Headquarters & Research Building",
+      "lat": 30.602122,
+      "lng": -96.353838,
+      "type": "university",
+      "operator": "",
+      "meters": 2480
+    },
+    {
+      "name": "Pi Beta Phi",
+      "lat": 30.624687,
+      "lng": -96.311378,
+      "type": "residential",
+      "operator": "",
+      "meters": 2494
+    },
+    {
+      "name": "College Station Fire Department Station 1",
+      "lat": 30.61666,
+      "lng": -96.310486,
+      "type": "yes",
+      "operator": "",
+      "meters": 2500
+    },
+    {
+      "name": "Gilchrist Building",
+      "lat": 30.601483,
+      "lng": -96.353392,
+      "type": "university",
+      "operator": "",
+      "meters": 2506
+    },
+    {
+      "name": "Red Lobster",
+      "lat": 30.635991,
+      "lng": -96.319692,
+      "type": "yes",
+      "operator": "",
+      "meters": 2507
+    },
+    {
+      "name": "Big O Tires",
+      "lat": 30.610488,
+      "lng": -96.31192,
+      "type": "yes",
+      "operator": "",
+      "meters": 2523
+    },
+    {
+      "name": "Holiday Inn Express & Suites",
+      "lat": 30.637197,
+      "lng": -96.320913,
+      "type": "yes",
+      "operator": "",
+      "meters": 2541
+    },
+    {
+      "name": "The Farm Patch",
+      "lat": 30.635516,
+      "lng": -96.354581,
+      "type": "yes",
+      "operator": "",
+      "meters": 2547
+    },
+    {
+      "name": "Walgreens",
+      "lat": 30.609139,
+      "lng": -96.312291,
+      "type": "yes",
+      "operator": "",
+      "meters": 2549
+    },
+    {
+      "name": "Valero",
+      "lat": 30.640598,
+      "lng": -96.328289,
+      "type": "roof",
+      "operator": "",
+      "meters": 2559
+    },
+    {
+      "name": "Commerce National Bank",
+      "lat": 30.637144,
+      "lng": -96.320353,
+      "type": "yes",
+      "operator": "",
+      "meters": 2568
+    },
+    {
+      "name": "Offshore Technology Research Center",
+      "lat": 30.602661,
+      "lng": -96.355813,
+      "type": "university",
+      "operator": "",
+      "meters": 2568
+    },
+    {
+      "name": "Kappa Delta",
+      "lat": 30.625273,
+      "lng": -96.310763,
+      "type": "residential",
+      "operator": "",
+      "meters": 2569
+    },
+    {
+      "name": "DEGALLERY",
+      "lat": 30.641543,
+      "lng": -96.33235,
+      "type": "yes",
+      "operator": "",
+      "meters": 2571
+    },
+    {
+      "name": "TownePlace Suites",
+      "lat": 30.636134,
+      "lng": -96.318838,
+      "type": "yes",
+      "operator": "",
+      "meters": 2572
+    },
+    {
+      "name": "Discount Tire",
+      "lat": 30.609889,
+      "lng": -96.311644,
+      "type": "yes",
+      "operator": "",
+      "meters": 2573
+    },
+    {
+      "name": "Testing and Characterization Facility",
+      "lat": 30.604778,
+      "lng": -96.358036,
+      "type": "office",
+      "operator": "",
+      "meters": 2578
+    },
+    {
+      "name": "Circle K",
+      "lat": 30.640724,
+      "lng": -96.328045,
+      "type": "yes",
+      "operator": "",
+      "meters": 2579
+    },
+    {
+      "name": "Spirit Ice Arena",
+      "lat": 30.617263,
+      "lng": -96.309536,
+      "type": "yes",
+      "operator": "",
+      "meters": 2585
+    },
+    {
+      "name": "Comfort Suites Texas Ave.",
+      "lat": 30.610839,
+      "lng": -96.311071,
+      "type": "hotel",
+      "operator": "",
+      "meters": 2586
+    },
+    {
+      "name": "1111 Research Parkway Building",
+      "lat": 30.605572,
+      "lng": -96.359147,
+      "type": "office",
+      "operator": "",
+      "meters": 2613
+    },
+    {
+      "name": "National Center for Therapeutics Manufacturing",
+      "lat": 30.607872,
+      "lng": -96.361514,
+      "type": "university",
+      "operator": "",
+      "meters": 2680
+    }
+  ]
+}

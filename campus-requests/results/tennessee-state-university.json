@@ -1,0 +1,250 @@
+{
+  "label": "Tennessee State University",
+  "at": {
+    "lat": 36.1667,
+    "lng": -86.8295
+  },
+  "meters": 1287,
+  "outlines": [
+    {
+      "name": "Tennessee State University",
+      "middle": "36.1680, -86.8261",
+      "miles": "0.91 × 0.93",
+      "sqmi": 0.85
+    }
+  ],
+  "buildings": [
+    {
+      "name": "Perry L Harned Hall of Science",
+      "lat": 36.167155,
+      "lng": -86.829509,
+      "type": "university",
+      "operator": "",
+      "meters": 51
+    },
+    {
+      "name": "Ned R McWherter Administration Building",
+      "lat": 36.167125,
+      "lng": -86.828937,
+      "type": "university;public",
+      "operator": "",
+      "meters": 69
+    },
+    {
+      "name": "Walter S Davis Humanities Building",
+      "lat": 36.166168,
+      "lng": -86.830277,
+      "type": "yes",
+      "operator": "",
+      "meters": 91
+    },
+    {
+      "name": "Tennessee Agricultural and Industrial State",
+      "lat": 36.167296,
+      "lng": -86.83044,
+      "type": "university",
+      "operator": "",
+      "meters": 107
+    },
+    {
+      "name": "Otis L Floyd-Joseph A Payne Campus Center",
+      "lat": 36.166446,
+      "lng": -86.828333,
+      "type": "yes",
+      "operator": "",
+      "meters": 109
+    },
+    {
+      "name": "Harold M Love Senior Learning Resource Center",
+      "lat": 36.167557,
+      "lng": -86.830277,
+      "type": "yes",
+      "operator": "",
+      "meters": 118
+    },
+    {
+      "name": "Jim N McCord Hall",
+      "lat": 36.165612,
+      "lng": -86.829444,
+      "type": "yes",
+      "operator": "",
+      "meters": 121
+    },
+    {
+      "name": "Martha M Brown-Lois H Daniel Library",
+      "lat": 36.165583,
+      "lng": -86.828363,
+      "type": "yes",
+      "operator": "Tennessee State University",
+      "meters": 161
+    },
+    {
+      "name": "Jane E Elliott Hall",
+      "lat": 36.167001,
+      "lng": -86.831389,
+      "type": "yes",
+      "operator": "",
+      "meters": 173
+    },
+    {
+      "name": "Goodwill Manor",
+      "lat": 36.16839,
+      "lng": -86.829444,
+      "type": "yes",
+      "operator": "",
+      "meters": 188
+    },
+    {
+      "name": "Edna R Hankal Residence Center",
+      "lat": 36.168441,
+      "lng": -86.830403,
+      "type": "university",
+      "operator": "",
+      "meters": 210
+    },
+    {
+      "name": "Frank G Clement Hall",
+      "lat": 36.165057,
+      "lng": -86.828333,
+      "type": "yes",
+      "operator": "",
+      "meters": 211
+    },
+    {
+      "name": "Robert E Clay Hall",
+      "lat": 36.164779,
+      "lng": -86.829444,
+      "type": "yes",
+      "operator": "",
+      "meters": 214
+    },
+    {
+      "name": "Hubert Crouch Hall",
+      "lat": 36.165612,
+      "lng": -86.831666,
+      "type": "yes",
+      "operator": "",
+      "meters": 229
+    },
+    {
+      "name": "Alger V Boswell Complex",
+      "lat": 36.165057,
+      "lng": -86.831389,
+      "type": "yes",
+      "operator": "",
+      "meters": 249
+    },
+    {
+      "name": "Howard Gentry Complex",
+      "lat": 36.169058,
+      "lng": -86.82911,
+      "type": "university",
+      "operator": "",
+      "meters": 264
+    },
+    {
+      "name": "Lewis R Holland Hall",
+      "lat": 36.165612,
+      "lng": -86.8325,
+      "type": "yes",
+      "operator": "",
+      "meters": 295
+    },
+    {
+      "name": "Lewis R. Holland Hall",
+      "lat": 36.165461,
+      "lng": -86.832514,
+      "type": "university",
+      "operator": "",
+      "meters": 304
+    },
+    {
+      "name": "Marie B Strange Music Hall",
+      "lat": 36.163865,
+      "lng": -86.829362,
+      "type": "university",
+      "operator": "",
+      "meters": 315
+    },
+    {
+      "name": "Andrew P Torrence Hall",
+      "lat": 36.164779,
+      "lng": -86.832222,
+      "type": "yes",
+      "operator": "",
+      "meters": 325
+    },
+    {
+      "name": "Harriett H Hale Residence Center",
+      "lat": 36.163839,
+      "lng": -86.831065,
+      "type": "university",
+      "operator": "",
+      "meters": 348
+    },
+    {
+      "name": "Wilfred W Lawson Hall",
+      "lat": 36.167834,
+      "lng": -86.825833,
+      "type": "yes",
+      "operator": "",
+      "meters": 353
+    },
+    {
+      "name": "Merle R Eppse Residence Center",
+      "lat": 36.164157,
+      "lng": -86.827123,
+      "type": "university",
+      "operator": "",
+      "meters": 354
+    },
+    {
+      "name": "Wilma Rudolph Residence Center",
+      "lat": 36.163712,
+      "lng": -86.832247,
+      "type": "university",
+      "operator": "",
+      "meters": 414
+    },
+    {
+      "name": "James E Farrell-Fred Westbrook Hall",
+      "lat": 36.168663,
+      "lng": -86.825068,
+      "type": "yes",
+      "operator": "",
+      "meters": 454
+    },
+    {
+      "name": "Frederick S Humphries Hall",
+      "lat": 36.168112,
+      "lng": -86.824444,
+      "type": "yes",
+      "operator": "",
+      "meters": 480
+    },
+    {
+      "name": "Hadley Community Center",
+      "lat": 36.165894,
+      "lng": -86.823437,
+      "type": "yes",
+      "operator": "",
+      "meters": 552
+    },
+    {
+      "name": "Indoor Football Practice Facility",
+      "lat": 36.170996,
+      "lng": -86.825937,
+      "type": "yes",
+      "operator": "",
+      "meters": 575
+    },
+    {
+      "name": "Hadley Park Branch Nashville and Davidson Public Library",
+      "lat": 36.166832,
+      "lng": -86.82089,
+      "type": "yes",
+      "operator": "",
+      "meters": 773
+    }
+  ]
+}

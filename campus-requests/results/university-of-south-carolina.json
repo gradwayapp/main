@@ -1,0 +1,3264 @@
+{
+  "label": "University of South Carolina",
+  "at": {
+    "lat": 33.994,
+    "lng": -81.0301
+  },
+  "meters": 1609,
+  "outlines": [
+    {
+      "name": "University of South Carolina",
+      "middle": "33.9871, -81.0305",
+      "miles": "1.70 × 2.86",
+      "sqmi": 4.87
+    },
+    {
+      "name": "Darla Moore School of Business",
+      "middle": "33.9945, -81.0335",
+      "miles": "0.09 × 0.08",
+      "sqmi": 0.01
+    }
+  ],
+  "buildings": [
+    {
+      "name": "Honors Residence Hall",
+      "lat": 33.993882,
+      "lng": -81.029473,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 59
+    },
+    {
+      "name": "University Corner",
+      "lat": 33.994083,
+      "lng": -81.030755,
+      "type": "retail",
+      "operator": "",
+      "meters": 61
+    },
+    {
+      "name": "Construction going on here",
+      "lat": 33.994459,
+      "lng": -81.029674,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 64
+    },
+    {
+      "name": "Neutron Generator Building",
+      "lat": 33.995129,
+      "lng": -81.030041,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 126
+    },
+    {
+      "name": "Jones Physical Science Center",
+      "lat": 33.995149,
+      "lng": -81.030438,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 132
+    },
+    {
+      "name": "West Energy Facility",
+      "lat": 33.992968,
+      "lng": -81.029384,
+      "type": "service",
+      "operator": "University of South Carolina",
+      "meters": 132
+    },
+    {
+      "name": "Courtyard Columbia Downtown at USC",
+      "lat": 33.993694,
+      "lng": -81.031526,
+      "type": "hotel",
+      "operator": "",
+      "meters": 136
+    },
+    {
+      "name": "Science & Technology Building",
+      "lat": 33.994585,
+      "lng": -81.031518,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 146
+    },
+    {
+      "name": "Earth and Water Sciences Building",
+      "lat": 33.995362,
+      "lng": -81.030063,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 152
+    },
+    {
+      "name": "The Church of Jesus Christ of Latter-day Saints",
+      "lat": 33.993161,
+      "lng": -81.031424,
+      "type": "church",
+      "operator": "",
+      "meters": 154
+    },
+    {
+      "name": "Horizon I",
+      "lat": 33.992598,
+      "lng": -81.030076,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 156
+    },
+    {
+      "name": "Coker Life Sciences Building",
+      "lat": 33.995377,
+      "lng": -81.029664,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 158
+    },
+    {
+      "name": "Office of Student Financial Aid",
+      "lat": 33.992973,
+      "lng": -81.028585,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 180
+    },
+    {
+      "name": "Longstreet Annex",
+      "lat": 33.995443,
+      "lng": -81.029142,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 183
+    },
+    {
+      "name": "Sumwalt College",
+      "lat": 33.995763,
+      "lng": -81.030324,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 197
+    },
+    {
+      "name": "M. Bert Storey Engineering and Innovation Center",
+      "lat": 33.992349,
+      "lng": -81.030977,
+      "type": "office",
+      "operator": "University of South Carolina",
+      "meters": 201
+    },
+    {
+      "name": "Ernest F. Hollings Special Collections Library",
+      "lat": 33.99447,
+      "lng": -81.027815,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 217
+    },
+    {
+      "name": "Thomas Cooper Library",
+      "lat": 33.995044,
+      "lng": -81.028074,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 220
+    },
+    {
+      "name": "Longstreet Theatre",
+      "lat": 33.995884,
+      "lng": -81.029338,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 221
+    },
+    {
+      "name": "University of South Carolina Scanning Service",
+      "lat": 33.992233,
+      "lng": -81.028825,
+      "type": "office",
+      "operator": "University of South Carolina",
+      "meters": 229
+    },
+    {
+      "name": "Sumter Street Parking Garage",
+      "lat": 33.992514,
+      "lng": -81.028311,
+      "type": "parking",
+      "operator": "University of South Carolina",
+      "meters": 233
+    },
+    {
+      "name": "Greene Street United Methodist Church",
+      "lat": 33.995152,
+      "lng": -81.032275,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 238
+    },
+    {
+      "name": "Horizon Garage",
+      "lat": 33.991822,
+      "lng": -81.030252,
+      "type": "parking",
+      "operator": "University of South Carolina",
+      "meters": 243
+    },
+    {
+      "name": "Blossom Garage",
+      "lat": 33.993558,
+      "lng": -81.027406,
+      "type": "parking",
+      "operator": "University of South Carolina",
+      "meters": 253
+    },
+    {
+      "name": "Carolina Coliseum",
+      "lat": 33.993625,
+      "lng": -81.033096,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 279
+    },
+    {
+      "name": "Green Quadrangle",
+      "lat": 33.991828,
+      "lng": -81.028442,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 286
+    },
+    {
+      "name": "South Quadrangle",
+      "lat": 33.993022,
+      "lng": -81.027124,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 295
+    },
+    {
+      "name": "The Wilshire House at Union Station",
+      "lat": 33.991285,
+      "lng": -81.029688,
+      "type": "apartments",
+      "operator": "",
+      "meters": 304
+    },
+    {
+      "name": "Center for Health and Well-Being",
+      "lat": 33.995619,
+      "lng": -81.027419,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 306
+    },
+    {
+      "name": "Carolina Volleyball Center",
+      "lat": 33.992781,
+      "lng": -81.033096,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 308
+    },
+    {
+      "name": "Green Quad B",
+      "lat": 33.991458,
+      "lng": -81.028704,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 311
+    },
+    {
+      "name": "Wardlaw College",
+      "lat": 33.99677,
+      "lng": -81.030619,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 312
+    },
+    {
+      "name": "Learning Center for Sustainable Futures",
+      "lat": 33.991738,
+      "lng": -81.028018,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 316
+    },
+    {
+      "name": "Darla Moore Building",
+      "lat": 33.994488,
+      "lng": -81.033479,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 316
+    },
+    {
+      "name": "Strom Thurmond Wellness and Fitness Center",
+      "lat": 33.991603,
+      "lng": -81.031981,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 318
+    },
+    {
+      "name": "Baptist Collegiate Ministries",
+      "lat": 33.99645,
+      "lng": -81.031907,
+      "type": "university",
+      "operator": "",
+      "meters": 319
+    },
+    {
+      "name": "School of Journalism and Mass Communications",
+      "lat": 33.996873,
+      "lng": -81.029331,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 327
+    },
+    {
+      "name": "Thomson Building",
+      "lat": 33.995685,
+      "lng": -81.026913,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 348
+    },
+    {
+      "name": "Bull St. Garage",
+      "lat": 33.994999,
+      "lng": -81.026388,
+      "type": "parking",
+      "operator": "University of South Carolina",
+      "meters": 360
+    },
+    {
+      "name": "Corner Pantry #106",
+      "lat": 33.996397,
+      "lng": -81.032728,
+      "type": "retail",
+      "operator": "",
+      "meters": 360
+    },
+    {
+      "name": "Kennedy Greenhouse Studio",
+      "lat": 33.997217,
+      "lng": -81.029649,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 360
+    },
+    {
+      "name": "Preston Residential College",
+      "lat": 33.996985,
+      "lng": -81.028375,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 368
+    },
+    {
+      "name": "Shell",
+      "lat": 33.996522,
+      "lng": -81.03292,
+      "type": "roof",
+      "operator": "",
+      "meters": 382
+    },
+    {
+      "name": "Union Station",
+      "lat": 33.99061,
+      "lng": -81.029391,
+      "type": "retail",
+      "operator": "",
+      "meters": 383
+    },
+    {
+      "name": "Lieber College",
+      "lat": 33.997422,
+      "lng": -81.02955,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 384
+    },
+    {
+      "name": "Russell House University Union",
+      "lat": 33.996487,
+      "lng": -81.027184,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 386
+    },
+    {
+      "name": "East Quadrangle",
+      "lat": 33.993878,
+      "lng": -81.025873,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 390
+    },
+    {
+      "name": "North Energy Facility",
+      "lat": 33.993673,
+      "lng": -81.03435,
+      "type": "service",
+      "operator": "University of South Carolina",
+      "meters": 393
+    },
+    {
+      "name": "Pinckney College",
+      "lat": 33.997557,
+      "lng": -81.029159,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 405
+    },
+    {
+      "name": "Booker T. Washington Auditorium",
+      "lat": 33.993271,
+      "lng": -81.025647,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 418
+    },
+    {
+      "name": "Byrnes Building",
+      "lat": 33.997742,
+      "lng": -81.030593,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 419
+    },
+    {
+      "name": "650 Lincoln",
+      "lat": 33.992205,
+      "lng": -81.034091,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 419
+    },
+    {
+      "name": "Koger Center for the Arts",
+      "lat": 33.99564,
+      "lng": -81.034211,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 421
+    },
+    {
+      "name": "Legare College",
+      "lat": 33.997657,
+      "lng": -81.028803,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 424
+    },
+    {
+      "name": "University Greenhouse",
+      "lat": 33.997442,
+      "lng": -81.028077,
+      "type": "greenhouse",
+      "operator": "",
+      "meters": 426
+    },
+    {
+      "name": "Calcott Social Sciences Center",
+      "lat": 33.996198,
+      "lng": -81.02628,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 429
+    },
+    {
+      "name": "Woodrow",
+      "lat": 33.997267,
+      "lng": -81.027331,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 444
+    },
+    {
+      "name": "President's House",
+      "lat": 33.997742,
+      "lng": -81.028344,
+      "type": "university",
+      "operator": "",
+      "meters": 446
+    },
+    {
+      "name": "Solomon Blatt Physical Education Center",
+      "lat": 33.992251,
+      "lng": -81.025588,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 459
+    },
+    {
+      "name": "Currell Annex",
+      "lat": 33.997666,
+      "lng": -81.02774,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 462
+    },
+    {
+      "name": "Discovery Building",
+      "lat": 33.994853,
+      "lng": -81.03517,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 477
+    },
+    {
+      "name": "Celia Dial Saxon Hall",
+      "lat": 33.993557,
+      "lng": -81.035259,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 478
+    },
+    {
+      "name": "South Tower",
+      "lat": 33.995557,
+      "lng": -81.025226,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 482
+    },
+    {
+      "name": "Norman J. Arnold School of Public Health",
+      "lat": 33.996801,
+      "lng": -81.0341,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 483
+    },
+    {
+      "name": "South Caroliniana Library",
+      "lat": 33.998386,
+      "lng": -81.029969,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 488
+    },
+    {
+      "name": "Molinaroli College of Engineering and Computing",
+      "lat": 33.989908,
+      "lng": -81.028039,
+      "type": "university",
+      "operator": "",
+      "meters": 493
+    },
+    {
+      "name": "Rutledge College",
+      "lat": 33.997983,
+      "lng": -81.027687,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 496
+    },
+    {
+      "name": "Kappa Kappa Gamma",
+      "lat": 33.990897,
+      "lng": -81.034012,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 499
+    },
+    {
+      "name": "Harper College",
+      "lat": 33.998471,
+      "lng": -81.029555,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 500
+    },
+    {
+      "name": "Currell College",
+      "lat": 33.99781,
+      "lng": -81.027136,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 504
+    },
+    {
+      "name": "McClintock",
+      "lat": 33.996924,
+      "lng": -81.025826,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 511
+    },
+    {
+      "name": "Swearingen Engineering Center",
+      "lat": 33.989456,
+      "lng": -81.029252,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 511
+    },
+    {
+      "name": "Delta Zeta",
+      "lat": 33.990574,
+      "lng": -81.03383,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 513
+    },
+    {
+      "name": "Discovery Plaza Garage",
+      "lat": 33.995449,
+      "lng": -81.035392,
+      "type": "parking",
+      "operator": "University of South Carolina",
+      "meters": 514
+    },
+    {
+      "name": "Elliott College",
+      "lat": 33.99859,
+      "lng": -81.02921,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 517
+    },
+    {
+      "name": "Cornell Arms Apartments",
+      "lat": 33.998609,
+      "lng": -81.030952,
+      "type": "apartments",
+      "operator": "",
+      "meters": 518
+    },
+    {
+      "name": "Sonic",
+      "lat": 33.989363,
+      "lng": -81.030659,
+      "type": "retail",
+      "operator": "",
+      "meters": 518
+    },
+    {
+      "name": "Melton Observatory",
+      "lat": 33.997569,
+      "lng": -81.026418,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 522
+    },
+    {
+      "name": "Patterson Hall",
+      "lat": 33.996048,
+      "lng": -81.024916,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 529
+    },
+    {
+      "name": "World War Memorial Building",
+      "lat": 33.998828,
+      "lng": -81.030174,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 537
+    },
+    {
+      "name": "Sims",
+      "lat": 33.996559,
+      "lng": -81.025155,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 537
+    },
+    {
+      "name": "Flinn Hall",
+      "lat": 33.998862,
+      "lng": -81.029659,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 542
+    },
+    {
+      "name": "Copenhaver Band Hall",
+      "lat": 33.990557,
+      "lng": -81.0259,
+      "type": "university",
+      "operator": "",
+      "meters": 545
+    },
+    {
+      "name": "McCutchen House",
+      "lat": 33.998781,
+      "lng": -81.028796,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 545
+    },
+    {
+      "name": "Chi Psi",
+      "lat": 33.990077,
+      "lng": -81.033665,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 546
+    },
+    {
+      "name": "Lambda Chi Alpha",
+      "lat": 33.991136,
+      "lng": -81.035021,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 554
+    },
+    {
+      "name": "Engineering Technical Fabrication Facility",
+      "lat": 33.990047,
+      "lng": -81.026296,
+      "type": "industrial",
+      "operator": "",
+      "meters": 562
+    },
+    {
+      "name": "Sigma Phi Epsilon",
+      "lat": 33.989753,
+      "lng": -81.033527,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 568
+    },
+    {
+      "name": "Kappa Alpha Order Rho",
+      "lat": 33.990676,
+      "lng": -81.034788,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 569
+    },
+    {
+      "name": "Davis College",
+      "lat": 33.998004,
+      "lng": -81.026229,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 571
+    },
+    {
+      "name": "Yvonne and Schuyler Moore Child Development Research Center",
+      "lat": 33.992761,
+      "lng": -81.024044,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 575
+    },
+    {
+      "name": "Edgar A. Brown Building",
+      "lat": 33.999027,
+      "lng": -81.031706,
+      "type": "office",
+      "operator": "",
+      "meters": 578
+    },
+    {
+      "name": "Maxcy College",
+      "lat": 33.999141,
+      "lng": -81.029131,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 579
+    },
+    {
+      "name": "DeSaussure College",
+      "lat": 33.998951,
+      "lng": -81.028125,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 580
+    },
+    {
+      "name": "Solomon Blatt Building",
+      "lat": 33.998569,
+      "lng": -81.0332,
+      "type": "office",
+      "operator": "",
+      "meters": 583
+    },
+    {
+      "name": "Petigru College",
+      "lat": 33.997761,
+      "lng": -81.025655,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 585
+    },
+    {
+      "name": "Sigma Nu",
+      "lat": 33.990315,
+      "lng": -81.03468,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 588
+    },
+    {
+      "name": "Reserve Officers' Training Corps Center",
+      "lat": 33.994096,
+      "lng": -81.023703,
+      "type": "university",
+      "operator": "",
+      "meters": 590
+    },
+    {
+      "name": "Wade Hampton",
+      "lat": 33.99715,
+      "lng": -81.024899,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 594
+    },
+    {
+      "name": "Biomedical Engineering Building",
+      "lat": 33.988994,
+      "lng": -81.027742,
+      "type": "university",
+      "operator": "",
+      "meters": 598
+    },
+    {
+      "name": "Silas N. Pearman Building",
+      "lat": 33.996627,
+      "lng": -81.035772,
+      "type": "office",
+      "operator": "",
+      "meters": 599
+    },
+    {
+      "name": "McKissick Museum",
+      "lat": 33.99876,
+      "lng": -81.026953,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 604
+    },
+    {
+      "name": "International Friendship Ministries",
+      "lat": 33.995703,
+      "lng": -81.023782,
+      "type": "church",
+      "operator": "",
+      "meters": 612
+    },
+    {
+      "name": "Sigma Alpha Epsilon",
+      "lat": 33.989804,
+      "lng": -81.034499,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 618
+    },
+    {
+      "name": "Bates West",
+      "lat": 33.990491,
+      "lng": -81.024838,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 623
+    },
+    {
+      "name": "Carolina Heights",
+      "lat": 33.9968,
+      "lng": -81.024232,
+      "type": "apartments",
+      "operator": "",
+      "meters": 624
+    },
+    {
+      "name": "Thornwell College",
+      "lat": 33.999415,
+      "lng": -81.028292,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 625
+    },
+    {
+      "name": "Richland Cotton Mill",
+      "lat": 33.988467,
+      "lng": -81.028686,
+      "type": "apartments",
+      "operator": "",
+      "meters": 629
+    },
+    {
+      "name": "Methodist Student Network - Columbia Wesley",
+      "lat": 33.997163,
+      "lng": -81.024365,
+      "type": "church",
+      "operator": "",
+      "meters": 635
+    },
+    {
+      "name": "Osborne Administration Building",
+      "lat": 33.999331,
+      "lng": -81.027583,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 637
+    },
+    {
+      "name": "Sigma Chi",
+      "lat": 33.990865,
+      "lng": -81.035919,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 640
+    },
+    {
+      "name": "The Assembly",
+      "lat": 33.998069,
+      "lng": -81.035012,
+      "type": "apartments",
+      "operator": "",
+      "meters": 640
+    },
+    {
+      "name": "Alpha Xi Delta",
+      "lat": 33.989308,
+      "lng": -81.034205,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 645
+    },
+    {
+      "name": "Rembert Dennis Building",
+      "lat": 33.998973,
+      "lng": -81.03371,
+      "type": "office",
+      "operator": "",
+      "meters": 645
+    },
+    {
+      "name": "LeConte College",
+      "lat": 33.998363,
+      "lng": -81.025465,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 646
+    },
+    {
+      "name": "Wade Hampton State Office Building",
+      "lat": 33.999562,
+      "lng": -81.032168,
+      "type": "office",
+      "operator": "",
+      "meters": 647
+    },
+    {
+      "name": "Singley Apartments",
+      "lat": 33.997501,
+      "lng": -81.024488,
+      "type": "apartments",
+      "operator": "",
+      "meters": 647
+    },
+    {
+      "name": "Gressette Building",
+      "lat": 33.999279,
+      "lng": -81.033125,
+      "type": "office",
+      "operator": "",
+      "meters": 650
+    },
+    {
+      "name": "Tri Delta",
+      "lat": 33.990392,
+      "lng": -81.035661,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 651
+    },
+    {
+      "name": "John C. Calhoun State Office Building",
+      "lat": 33.999769,
+      "lng": -81.031507,
+      "type": "office",
+      "operator": "",
+      "meters": 655
+    },
+    {
+      "name": "Campus Village Building 1",
+      "lat": 33.989606,
+      "lng": -81.025259,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 662
+    },
+    {
+      "name": "Bates House",
+      "lat": 33.990873,
+      "lng": -81.023957,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 665
+    },
+    {
+      "name": "Kappa Delta",
+      "lat": 33.990058,
+      "lng": -81.035538,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 666
+    },
+    {
+      "name": "St. Thomas More Catholic Church",
+      "lat": 33.99746,
+      "lng": -81.024199,
+      "type": "church",
+      "operator": "",
+      "meters": 666
+    },
+    {
+      "name": "Sawyer On Lincoln",
+      "lat": 33.988367,
+      "lng": -81.032626,
+      "type": "apartments",
+      "operator": "",
+      "meters": 668
+    },
+    {
+      "name": "Colonial Life Arena",
+      "lat": 33.994802,
+      "lng": -81.037319,
+      "type": "stadium",
+      "operator": "University of South Carolina",
+      "meters": 671
+    },
+    {
+      "name": "Biomass Facility",
+      "lat": 33.988688,
+      "lng": -81.026585,
+      "type": "industrial",
+      "operator": "",
+      "meters": 674
+    },
+    {
+      "name": "Newman Center",
+      "lat": 33.997669,
+      "lng": -81.024287,
+      "type": "university",
+      "operator": "",
+      "meters": 674
+    },
+    {
+      "name": "Zeta Tau Alpha",
+      "lat": 33.989136,
+      "lng": -81.034655,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 685
+    },
+    {
+      "name": "Alpha Delta Pi",
+      "lat": 33.989601,
+      "lng": -81.035316,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 686
+    },
+    {
+      "name": "1600 Park Circle",
+      "lat": 33.994589,
+      "lng": -81.022667,
+      "type": "apartments",
+      "operator": "",
+      "meters": 688
+    },
+    {
+      "name": "Phillips House",
+      "lat": 34.000167,
+      "lng": -81.029032,
+      "type": "detached",
+      "operator": "",
+      "meters": 693
+    },
+    {
+      "name": "Williams-Brice College of Nursing",
+      "lat": 33.998093,
+      "lng": -81.024429,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 693
+    },
+    {
+      "name": "Williams-Brice Auditorium",
+      "lat": 33.998384,
+      "lng": -81.024697,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 697
+    },
+    {
+      "name": "Campus Village Garage",
+      "lat": 33.989023,
+      "lng": -81.025403,
+      "type": "parking",
+      "operator": "",
+      "meters": 703
+    },
+    {
+      "name": "McCord House",
+      "lat": 34.000114,
+      "lng": -81.027939,
+      "type": "detached",
+      "operator": "",
+      "meters": 708
+    },
+    {
+      "name": "Claire Tower",
+      "lat": 34.000385,
+      "lng": -81.029863,
+      "type": "apartments",
+      "operator": "",
+      "meters": 710
+    },
+    {
+      "name": "Campus Village Building 3",
+      "lat": 33.989801,
+      "lng": -81.024286,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 711
+    },
+    {
+      "name": "Barnwell College",
+      "lat": 33.999674,
+      "lng": -81.02648,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 714
+    },
+    {
+      "name": "Sloan College",
+      "lat": 33.999416,
+      "lng": -81.025922,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 715
+    },
+    {
+      "name": "Gamma Phi Beta",
+      "lat": 33.990642,
+      "lng": -81.036726,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 716
+    },
+    {
+      "name": "Columbia Innovation Center",
+      "lat": 33.987574,
+      "lng": -81.030548,
+      "type": "commercial",
+      "operator": "",
+      "meters": 716
+    },
+    {
+      "name": "Park Street Garage",
+      "lat": 33.997525,
+      "lng": -81.036611,
+      "type": "parking",
+      "operator": "",
+      "meters": 717
+    },
+    {
+      "name": "Kappa Sigma",
+      "lat": 33.989024,
+      "lng": -81.035089,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 720
+    },
+    {
+      "name": "Humanities Classroom Building",
+      "lat": 33.998876,
+      "lng": -81.024851,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 727
+    },
+    {
+      "name": "The Senate Club",
+      "lat": 34.000546,
+      "lng": -81.029267,
+      "type": "apartments",
+      "operator": "",
+      "meters": 732
+    },
+    {
+      "name": "Hamilton College",
+      "lat": 33.999996,
+      "lng": -81.026642,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 739
+    },
+    {
+      "name": "Alpha Chi Omega",
+      "lat": 33.989749,
+      "lng": -81.0363,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 742
+    },
+    {
+      "name": "South Energy Facility",
+      "lat": 33.988972,
+      "lng": -81.024763,
+      "type": "service",
+      "operator": "",
+      "meters": 745
+    },
+    {
+      "name": "Gateway 737",
+      "lat": 33.992854,
+      "lng": -81.038068,
+      "type": "apartments",
+      "operator": "",
+      "meters": 746
+    },
+    {
+      "name": "John R. Welsh Humanities Building",
+      "lat": 33.998833,
+      "lng": -81.02439,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 752
+    },
+    {
+      "name": "Building 1",
+      "lat": 33.988355,
+      "lng": -81.034618,
+      "type": "industrial",
+      "operator": "",
+      "meters": 753
+    },
+    {
+      "name": "South Carolina State House",
+      "lat": 34.000319,
+      "lng": -81.033125,
+      "type": "government",
+      "operator": "",
+      "meters": 756
+    },
+    {
+      "name": "Chi Omega",
+      "lat": 33.989345,
+      "lng": -81.036111,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 758
+    },
+    {
+      "name": "Pi Kappa Phi",
+      "lat": 33.990233,
+      "lng": -81.037033,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 764
+    },
+    {
+      "name": "Campus Village Building 2",
+      "lat": 33.989282,
+      "lng": -81.024051,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 766
+    },
+    {
+      "name": "East Energy Facility",
+      "lat": 33.998351,
+      "lng": -81.023648,
+      "type": "service",
+      "operator": "University of South Carolina",
+      "meters": 767
+    },
+    {
+      "name": "South Carolina State Fleet",
+      "lat": 34.000776,
+      "lng": -81.028267,
+      "type": "civic",
+      "operator": "",
+      "meters": 772
+    },
+    {
+      "name": "Campus Village Building 4",
+      "lat": 33.989821,
+      "lng": -81.023367,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 775
+    },
+    {
+      "name": "Phi Mu",
+      "lat": 33.989868,
+      "lng": -81.036894,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 777
+    },
+    {
+      "name": "Pendleton Street Parking Garage",
+      "lat": 34.000627,
+      "lng": -81.026818,
+      "type": "parking",
+      "operator": "",
+      "meters": 797
+    },
+    {
+      "name": "Gambrell Hall",
+      "lat": 33.999016,
+      "lng": -81.023896,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 799
+    },
+    {
+      "name": "Former Columbia Central Fire Station",
+      "lat": 33.9993,
+      "lng": -81.036012,
+      "type": "office",
+      "operator": "",
+      "meters": 803
+    },
+    {
+      "name": "Benson Building",
+      "lat": 33.990509,
+      "lng": -81.02248,
+      "type": "university",
+      "operator": "",
+      "meters": 803
+    },
+    {
+      "name": "Grand Lodge Building",
+      "lat": 34.001318,
+      "lng": -81.029557,
+      "type": "public",
+      "operator": "",
+      "meters": 815
+    },
+    {
+      "name": "UKirk Presbyterian Student Center",
+      "lat": 33.998092,
+      "lng": -81.022764,
+      "type": "church",
+      "operator": "",
+      "meters": 815
+    },
+    {
+      "name": "St. James A.M.E. Church",
+      "lat": 33.993294,
+      "lng": -81.021235,
+      "type": "church",
+      "operator": "",
+      "meters": 821
+    },
+    {
+      "name": "Maxcy Gregg Pool Building",
+      "lat": 33.995505,
+      "lng": -81.021353,
+      "type": "toilets",
+      "operator": "",
+      "meters": 824
+    },
+    {
+      "name": "Trinity Episcopal Cathedral",
+      "lat": 34.00141,
+      "lng": -81.03084,
+      "type": "church",
+      "operator": "",
+      "meters": 827
+    },
+    {
+      "name": "Columbia Metropolitan Convention Center",
+      "lat": 33.997449,
+      "lng": -81.038068,
+      "type": "office",
+      "operator": "",
+      "meters": 829
+    },
+    {
+      "name": "Ernest F. Hollings National Advocacy Center",
+      "lat": 34.000039,
+      "lng": -81.024765,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 832
+    },
+    {
+      "name": "Senate Plaza",
+      "lat": 34.001205,
+      "lng": -81.027049,
+      "type": "apartments",
+      "operator": "",
+      "meters": 849
+    },
+    {
+      "name": "701 Barnwell",
+      "lat": 33.997821,
+      "lng": -81.022081,
+      "type": "apartments",
+      "operator": "",
+      "meters": 853
+    },
+    {
+      "name": "Saga",
+      "lat": 33.986299,
+      "lng": -81.030313,
+      "type": "apartments",
+      "operator": "",
+      "meters": 857
+    },
+    {
+      "name": "Herbemont-Singleton-Haskell-Cain House",
+      "lat": 33.999094,
+      "lng": -81.023075,
+      "type": "detached",
+      "operator": "",
+      "meters": 860
+    },
+    {
+      "name": "Rutledge Building",
+      "lat": 34.001659,
+      "lng": -81.028751,
+      "type": "apartments",
+      "operator": "",
+      "meters": 861
+    },
+    {
+      "name": "Howard Caldwell House",
+      "lat": 33.99829,
+      "lng": -81.022302,
+      "type": "detached",
+      "operator": "",
+      "meters": 863
+    },
+    {
+      "name": "820 Henderson",
+      "lat": 33.999426,
+      "lng": -81.02331,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 869
+    },
+    {
+      "name": "Carolina Soccer Center",
+      "lat": 33.987774,
+      "lng": -81.02432,
+      "type": "university",
+      "operator": "",
+      "meters": 874
+    },
+    {
+      "name": "The Lourie Center",
+      "lat": 33.995428,
+      "lng": -81.020765,
+      "type": "office",
+      "operator": "",
+      "meters": 875
+    },
+    {
+      "name": "Wright-Clary House",
+      "lat": 33.999472,
+      "lng": -81.023149,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 884
+    },
+    {
+      "name": "Kirkland Apartments",
+      "lat": 34.000996,
+      "lng": -81.025391,
+      "type": "hotel",
+      "operator": "",
+      "meters": 891
+    },
+    {
+      "name": "Vista Suites, LLC.",
+      "lat": 34.000126,
+      "lng": -81.03636,
+      "type": "commercial",
+      "operator": "",
+      "meters": 893
+    },
+    {
+      "name": "Greene Crossing",
+      "lat": 33.990127,
+      "lng": -81.038633,
+      "type": "apartments",
+      "operator": "",
+      "meters": 897
+    },
+    {
+      "name": "Bishop Finlay House",
+      "lat": 33.998817,
+      "lng": -81.022212,
+      "type": "detached",
+      "operator": "",
+      "meters": 903
+    },
+    {
+      "name": "Commerce Bank",
+      "lat": 34.00213,
+      "lng": -81.029713,
+      "type": "commercial",
+      "operator": "",
+      "meters": 905
+    },
+    {
+      "name": "Graduate by Hilton Columbia, S.C.",
+      "lat": 34.001084,
+      "lng": -81.025274,
+      "type": "hotel",
+      "operator": "",
+      "meters": 905
+    },
+    {
+      "name": "Carolina Indoor Track & Field Complex",
+      "lat": 33.988222,
+      "lng": -81.023156,
+      "type": "sports_centre",
+      "operator": "",
+      "meters": 907
+    },
+    {
+      "name": "Moving Image Research Collections",
+      "lat": 33.987305,
+      "lng": -81.035727,
+      "type": "university",
+      "operator": "",
+      "meters": 907
+    },
+    {
+      "name": "Supreme Court of South Carolina",
+      "lat": 34.001946,
+      "lng": -81.032485,
+      "type": "government",
+      "operator": "",
+      "meters": 910
+    },
+    {
+      "name": "Cain-Matthews-Tompkins House",
+      "lat": 34.00107,
+      "lng": -81.025124,
+      "type": "hotel",
+      "operator": "",
+      "meters": 910
+    },
+    {
+      "name": "Thomas Taylor House",
+      "lat": 34.001963,
+      "lng": -81.027815,
+      "type": "university",
+      "operator": "",
+      "meters": 910
+    },
+    {
+      "name": "Capitol Center",
+      "lat": 34.001235,
+      "lng": -81.034815,
+      "type": "office",
+      "operator": "",
+      "meters": 914
+    },
+    {
+      "name": "Tower at 1301 Gervais",
+      "lat": 34.002193,
+      "lng": -81.031598,
+      "type": "commercial",
+      "operator": "",
+      "meters": 921
+    },
+    {
+      "name": "Site of the Seaboard Café",
+      "lat": 33.999375,
+      "lng": -81.037722,
+      "type": "retail",
+      "operator": "",
+      "meters": 922
+    },
+    {
+      "name": "Motor Supply Company",
+      "lat": 33.999792,
+      "lng": -81.037334,
+      "type": "retail",
+      "operator": "",
+      "meters": 927
+    },
+    {
+      "name": "The Apartments at Palmetto Compress",
+      "lat": 33.990915,
+      "lng": -81.039481,
+      "type": "apartments",
+      "operator": "",
+      "meters": 930
+    },
+    {
+      "name": "1723 Greene Street Apartments",
+      "lat": 33.998835,
+      "lng": -81.021833,
+      "type": "semidetached_house",
+      "operator": "",
+      "meters": 933
+    },
+    {
+      "name": "Horry-Guignard House",
+      "lat": 34.001993,
+      "lng": -81.02703,
+      "type": "house",
+      "operator": "",
+      "meters": 933
+    },
+    {
+      "name": "Columbia Amtrak Station",
+      "lat": 33.994266,
+      "lng": -81.040223,
+      "type": "train_station",
+      "operator": "",
+      "meters": 934
+    },
+    {
+      "name": "Christopher Towers",
+      "lat": 33.998012,
+      "lng": -81.021198,
+      "type": "apartments",
+      "operator": "",
+      "meters": 934
+    },
+    {
+      "name": "Former Seaboard Freight Depot",
+      "lat": 33.999243,
+      "lng": -81.038031,
+      "type": "retail",
+      "operator": "",
+      "meters": 935
+    },
+    {
+      "name": "Main & Gervais",
+      "lat": 34.001718,
+      "lng": -81.03419,
+      "type": "office",
+      "operator": "",
+      "meters": 937
+    },
+    {
+      "name": "Greene Crossing Square",
+      "lat": 33.99242,
+      "lng": -81.040091,
+      "type": "apartments",
+      "operator": "",
+      "meters": 938
+    },
+    {
+      "name": "Greene Crossing Flats",
+      "lat": 33.99328,
+      "lng": -81.040265,
+      "type": "apartments",
+      "operator": "",
+      "meters": 941
+    },
+    {
+      "name": "Senate Street Garage",
+      "lat": 34.001635,
+      "lng": -81.025596,
+      "type": "parking",
+      "operator": "",
+      "meters": 945
+    },
+    {
+      "name": "Carolina Gardens",
+      "lat": 33.988657,
+      "lng": -81.022126,
+      "type": "apartments",
+      "operator": "",
+      "meters": 945
+    },
+    {
+      "name": "Close-Hipp Building",
+      "lat": 34.000408,
+      "lng": -81.023339,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 947
+    },
+    {
+      "name": "Adluh Flour Mill",
+      "lat": 33.998145,
+      "lng": -81.039155,
+      "type": "industrial",
+      "operator": "",
+      "meters": 954
+    },
+    {
+      "name": "Motor Pool Services Automotive Repair Shop Facility",
+      "lat": 33.98646,
+      "lng": -81.035059,
+      "type": "garages",
+      "operator": "",
+      "meters": 955
+    },
+    {
+      "name": "Dodie Anderson Academic Enrichment Center",
+      "lat": 33.986932,
+      "lng": -81.02401,
+      "type": "university",
+      "operator": "",
+      "meters": 966
+    },
+    {
+      "name": "Coker House",
+      "lat": 33.999767,
+      "lng": -81.022211,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 970
+    },
+    {
+      "name": "University of South Carolina School of Law",
+      "lat": 34.002547,
+      "lng": -81.027721,
+      "type": "university",
+      "operator": "",
+      "meters": 975
+    },
+    {
+      "name": "Church of Jesus Christ",
+      "lat": 33.98525,
+      "lng": -81.028922,
+      "type": "church",
+      "operator": "",
+      "meters": 979
+    },
+    {
+      "name": "Palmetto Club Building",
+      "lat": 34.002551,
+      "lng": -81.032665,
+      "type": "commercial",
+      "operator": "",
+      "meters": 980
+    },
+    {
+      "name": "Lady Street Parking Garage",
+      "lat": 34.001789,
+      "lng": -81.035068,
+      "type": "parking",
+      "operator": "City of Columbia",
+      "meters": 980
+    },
+    {
+      "name": "Athletic Village Parking Garage",
+      "lat": 33.986518,
+      "lng": -81.024383,
+      "type": "university",
+      "operator": "",
+      "meters": 985
+    },
+    {
+      "name": "Barringer House",
+      "lat": 34.000308,
+      "lng": -81.022573,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 987
+    },
+    {
+      "name": "Marion Street Garage",
+      "lat": 34.002865,
+      "lng": -81.031105,
+      "type": "parking",
+      "operator": "",
+      "meters": 990
+    },
+    {
+      "name": "South Carolina State Armory",
+      "lat": 34.001467,
+      "lng": -81.03599,
+      "type": "retail",
+      "operator": "",
+      "meters": 992
+    },
+    {
+      "name": "The Charles Edward",
+      "lat": 33.999548,
+      "lng": -81.02155,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1001
+    },
+    {
+      "name": "Carolina Gamecocks Water Tower",
+      "lat": 33.990507,
+      "lng": -81.020056,
+      "type": "water_tower",
+      "operator": "",
+      "meters": 1004
+    },
+    {
+      "name": "The Lady",
+      "lat": 34.00302,
+      "lng": -81.031841,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1016
+    },
+    {
+      "name": "Rice Athletics Center",
+      "lat": 33.986978,
+      "lng": -81.023055,
+      "type": "university",
+      "operator": "",
+      "meters": 1016
+    },
+    {
+      "name": "McMaster School",
+      "lat": 34.002527,
+      "lng": -81.026023,
+      "type": "university",
+      "operator": "",
+      "meters": 1020
+    },
+    {
+      "name": "Southern Pacific 1584",
+      "lat": 33.9941,
+      "lng": -81.041173,
+      "type": "caboose",
+      "operator": "",
+      "meters": 1021
+    },
+    {
+      "name": "Greenhouse #2",
+      "lat": 33.987248,
+      "lng": -81.02254,
+      "type": "greenhouse",
+      "operator": "",
+      "meters": 1024
+    },
+    {
+      "name": "Children's Law Center Training Center",
+      "lat": 34.002756,
+      "lng": -81.026595,
+      "type": "university",
+      "operator": "",
+      "meters": 1026
+    },
+    {
+      "name": "Cambria Hotel Columbia Downtown The Vista",
+      "lat": 34.001328,
+      "lng": -81.036943,
+      "type": "hotel",
+      "operator": "",
+      "meters": 1031
+    },
+    {
+      "name": "Capitol Station",
+      "lat": 34.00322,
+      "lng": -81.031345,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1032
+    },
+    {
+      "name": "Haltiwanger House",
+      "lat": 33.99964,
+      "lng": -81.021203,
+      "type": "detached",
+      "operator": "",
+      "meters": 1032
+    },
+    {
+      "name": "Saluda Landing",
+      "lat": 33.996057,
+      "lng": -81.019161,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1034
+    },
+    {
+      "name": "Gervais Place",
+      "lat": 33.999939,
+      "lng": -81.03885,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1042
+    },
+    {
+      "name": "Children's Law Center",
+      "lat": 34.003021,
+      "lng": -81.02672,
+      "type": "university",
+      "operator": "",
+      "meters": 1050
+    },
+    {
+      "name": "Palmetto Place",
+      "lat": 33.99027,
+      "lng": -81.040617,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1055
+    },
+    {
+      "name": "Capstone House",
+      "lat": 34.000296,
+      "lng": -81.021524,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 1056
+    },
+    {
+      "name": "The Palms on Main",
+      "lat": 34.002715,
+      "lng": -81.034717,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1058
+    },
+    {
+      "name": "The Dixie Condo",
+      "lat": 33.999278,
+      "lng": -81.02054,
+      "type": "semidetached_house",
+      "operator": "",
+      "meters": 1059
+    },
+    {
+      "name": "Ministry House",
+      "lat": 34.003535,
+      "lng": -81.030118,
+      "type": "church",
+      "operator": "",
+      "meters": 1060
+    },
+    {
+      "name": "Palmer Ministry Building",
+      "lat": 34.003539,
+      "lng": -81.029884,
+      "type": "church",
+      "operator": "",
+      "meters": 1061
+    },
+    {
+      "name": "The Palms on Lady",
+      "lat": 34.002529,
+      "lng": -81.035399,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1067
+    },
+    {
+      "name": "University Facilities Management",
+      "lat": 33.984957,
+      "lng": -81.026239,
+      "type": "university",
+      "operator": "",
+      "meters": 1067
+    },
+    {
+      "name": "Columbia Evangelical Church",
+      "lat": 34.001849,
+      "lng": -81.023326,
+      "type": "church",
+      "operator": "",
+      "meters": 1073
+    },
+    {
+      "name": "W.B. Smith Whaley House",
+      "lat": 34.003459,
+      "lng": -81.027597,
+      "type": "detached",
+      "operator": "",
+      "meters": 1077
+    },
+    {
+      "name": "Vista Center",
+      "lat": 33.987641,
+      "lng": -81.038982,
+      "type": "industrial",
+      "operator": "",
+      "meters": 1082
+    },
+    {
+      "name": "Columbia Hall",
+      "lat": 34.001169,
+      "lng": -81.022152,
+      "type": "dormitory",
+      "operator": "University of South Carolina",
+      "meters": 1083
+    },
+    {
+      "name": "Park Place",
+      "lat": 33.989097,
+      "lng": -81.040255,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1083
+    },
+    {
+      "name": "The Bible Church Of God Fellowship",
+      "lat": 33.984272,
+      "lng": -81.031389,
+      "type": "church",
+      "operator": "",
+      "meters": 1088
+    },
+    {
+      "name": "1321 Lofts",
+      "lat": 34.003794,
+      "lng": -81.031567,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1097
+    },
+    {
+      "name": "Meridian Building",
+      "lat": 34.003343,
+      "lng": -81.033934,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1097
+    },
+    {
+      "name": "RADIUS Church - Southside",
+      "lat": 33.985004,
+      "lng": -81.035032,
+      "type": "church",
+      "operator": "",
+      "meters": 1099
+    },
+    {
+      "name": "1333 Main",
+      "lat": 34.00315,
+      "lng": -81.034825,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1107
+    },
+    {
+      "name": "First Presbyterian Church",
+      "lat": 34.004013,
+      "lng": -81.03059,
+      "type": "church",
+      "operator": "",
+      "meters": 1114
+    },
+    {
+      "name": "USC Development Foundation",
+      "lat": 34.002357,
+      "lng": -81.023433,
+      "type": "university",
+      "operator": "",
+      "meters": 1114
+    },
+    {
+      "name": "Taylor House",
+      "lat": 34.000398,
+      "lng": -81.020793,
+      "type": "detached",
+      "operator": "",
+      "meters": 1115
+    },
+    {
+      "name": "Consolidated Building",
+      "lat": 34.003444,
+      "lng": -81.034187,
+      "type": "office",
+      "operator": "",
+      "meters": 1116
+    },
+    {
+      "name": "Roost Athletic Training Center",
+      "lat": 33.98634,
+      "lng": -81.022175,
+      "type": "university",
+      "operator": "",
+      "meters": 1122
+    },
+    {
+      "name": "Boyne-Pressley-Spigner House",
+      "lat": 34.000861,
+      "lng": -81.021147,
+      "type": "university",
+      "operator": "University of South Carolina",
+      "meters": 1124
+    },
+    {
+      "name": "The Yards",
+      "lat": 33.989414,
+      "lng": -81.019102,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1135
+    },
+    {
+      "name": "Meridian Parking Deck",
+      "lat": 34.00389,
+      "lng": -81.033443,
+      "type": "parking",
+      "operator": "",
+      "meters": 1142
+    },
+    {
+      "name": "Arcade Building",
+      "lat": 34.003755,
+      "lng": -81.034058,
+      "type": "retail",
+      "operator": "",
+      "meters": 1144
+    },
+    {
+      "name": "611 Waccamaw",
+      "lat": 33.996348,
+      "lng": -81.017967,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1149
+    },
+    {
+      "name": "Gadsden Place",
+      "lat": 33.999683,
+      "lng": -81.04058,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1154
+    },
+    {
+      "name": "National Loan and Exchange Bank Building",
+      "lat": 34.003746,
+      "lng": -81.034387,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1154
+    },
+    {
+      "name": "First National Bank",
+      "lat": 34.003825,
+      "lng": -81.034155,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1155
+    },
+    {
+      "name": "Washington Square",
+      "lat": 34.003574,
+      "lng": -81.035008,
+      "type": "office",
+      "operator": "",
+      "meters": 1157
+    },
+    {
+      "name": "The Court",
+      "lat": 34.000362,
+      "lng": -81.02008,
+      "type": "detached",
+      "operator": "",
+      "meters": 1163
+    },
+    {
+      "name": "William Sloan House",
+      "lat": 34.003101,
+      "lng": -81.023777,
+      "type": "detached",
+      "operator": "",
+      "meters": 1168
+    },
+    {
+      "name": "Carolina Tennis Center",
+      "lat": 33.985381,
+      "lng": -81.022866,
+      "type": "university",
+      "operator": "",
+      "meters": 1168
+    },
+    {
+      "name": "The Roost Residence Halls",
+      "lat": 33.985946,
+      "lng": -81.021775,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 1179
+    },
+    {
+      "name": "John C. Heslep House",
+      "lat": 33.99281,
+      "lng": -81.017392,
+      "type": "detached",
+      "operator": "",
+      "meters": 1179
+    },
+    {
+      "name": "Cornerstone Baptist Church",
+      "lat": 33.984195,
+      "lng": -81.035063,
+      "type": "church",
+      "operator": "",
+      "meters": 1182
+    },
+    {
+      "name": "Columbia Electric Street Railway, Light & Power Substation",
+      "lat": 34.003128,
+      "lng": -81.036702,
+      "type": "office",
+      "operator": "",
+      "meters": 1183
+    },
+    {
+      "name": "Sumter Street Self Storage",
+      "lat": 33.984689,
+      "lng": -81.023889,
+      "type": "retail",
+      "operator": "",
+      "meters": 1183
+    },
+    {
+      "name": "City Market",
+      "lat": 33.999357,
+      "lng": -81.041227,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1186
+    },
+    {
+      "name": "Vista Lofts",
+      "lat": 33.999065,
+      "lng": -81.041516,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1194
+    },
+    {
+      "name": "The Luther Lee Building",
+      "lat": 34.001778,
+      "lng": -81.039069,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1197
+    },
+    {
+      "name": "Palmetto Building",
+      "lat": 34.004242,
+      "lng": -81.034508,
+      "type": "hotel",
+      "operator": "",
+      "meters": 1209
+    },
+    {
+      "name": "DePass House",
+      "lat": 34.001578,
+      "lng": -81.020611,
+      "type": "detached",
+      "operator": "",
+      "meters": 1215
+    },
+    {
+      "name": "New Samaritan Baptist Church",
+      "lat": 33.994883,
+      "lng": -81.043272,
+      "type": "church",
+      "operator": "",
+      "meters": 1218
+    },
+    {
+      "name": "1401 Main",
+      "lat": 34.004097,
+      "lng": -81.035248,
+      "type": "office",
+      "operator": "",
+      "meters": 1219
+    },
+    {
+      "name": "Exxon",
+      "lat": 33.989648,
+      "lng": -81.042277,
+      "type": "outbuilding",
+      "operator": "",
+      "meters": 1222
+    },
+    {
+      "name": "Park & Washington",
+      "lat": 34.002603,
+      "lng": -81.038381,
+      "type": "office",
+      "operator": "",
+      "meters": 1224
+    },
+    {
+      "name": "Fishburne House",
+      "lat": 34.001788,
+      "lng": -81.020702,
+      "type": "detached",
+      "operator": "",
+      "meters": 1225
+    },
+    {
+      "name": "Livingston House",
+      "lat": 34.001135,
+      "lng": -81.019901,
+      "type": "detached",
+      "operator": "",
+      "meters": 1230
+    },
+    {
+      "name": "VERVE Columbia",
+      "lat": 33.988679,
+      "lng": -81.041853,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1235
+    },
+    {
+      "name": "Brown House",
+      "lat": 34.001833,
+      "lng": -81.020563,
+      "type": "detached",
+      "operator": "",
+      "meters": 1238
+    },
+    {
+      "name": "Ellis Hall",
+      "lat": 34.005058,
+      "lng": -81.032018,
+      "type": "church",
+      "operator": "",
+      "meters": 1242
+    },
+    {
+      "name": "South Carolina Small Business Chamber of Commerce",
+      "lat": 34.004305,
+      "lng": -81.024824,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1245
+    },
+    {
+      "name": "Whaley Street United Methodist Church",
+      "lat": 33.984874,
+      "lng": -81.037914,
+      "type": "church",
+      "operator": "",
+      "meters": 1245
+    },
+    {
+      "name": "Lincoln Street Parking Deck",
+      "lat": 34.001757,
+      "lng": -81.039944,
+      "type": "parking",
+      "operator": "",
+      "meters": 1252
+    },
+    {
+      "name": "The Standard",
+      "lat": 34.003592,
+      "lng": -81.03722,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1252
+    },
+    {
+      "name": "North Carolina Mutual Building",
+      "lat": 34.003184,
+      "lng": -81.037983,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1253
+    },
+    {
+      "name": "A.S. Salley House",
+      "lat": 34.001134,
+      "lng": -81.019564,
+      "type": "detached",
+      "operator": "",
+      "meters": 1254
+    },
+    {
+      "name": "The R.L. Bryan Company Building",
+      "lat": 34.001258,
+      "lng": -81.040566,
+      "type": "office",
+      "operator": "",
+      "meters": 1258
+    },
+    {
+      "name": "FBC Estep Family Life Center",
+      "lat": 34.005071,
+      "lng": -81.033016,
+      "type": "civic",
+      "operator": "",
+      "meters": 1260
+    },
+    {
+      "name": "Heslep House",
+      "lat": 33.992023,
+      "lng": -81.016636,
+      "type": "detached",
+      "operator": "",
+      "meters": 1261
+    },
+    {
+      "name": "Frierson House",
+      "lat": 34.001957,
+      "lng": -81.020216,
+      "type": "detached",
+      "operator": "",
+      "meters": 1270
+    },
+    {
+      "name": "Sumter Street Garage",
+      "lat": 34.005021,
+      "lng": -81.033761,
+      "type": "parking",
+      "operator": "",
+      "meters": 1271
+    },
+    {
+      "name": "James S. Gadsden Sr. Building",
+      "lat": 34.0045,
+      "lng": -81.024658,
+      "type": "church",
+      "operator": "",
+      "meters": 1271
+    },
+    {
+      "name": "Wesley Methodist Church",
+      "lat": 34.004428,
+      "lng": -81.024287,
+      "type": "church",
+      "operator": "",
+      "meters": 1277
+    },
+    {
+      "name": "Washington Street United Methodist Church",
+      "lat": 34.005478,
+      "lng": -81.031098,
+      "type": "church",
+      "operator": "",
+      "meters": 1280
+    },
+    {
+      "name": "Victory Savings Bank",
+      "lat": 34.002939,
+      "lng": -81.038874,
+      "type": "office",
+      "operator": "",
+      "meters": 1282
+    },
+    {
+      "name": "Leaphart House",
+      "lat": 34.001995,
+      "lng": -81.020064,
+      "type": "detached",
+      "operator": "",
+      "meters": 1283
+    },
+    {
+      "name": "612 Whaley",
+      "lat": 33.98404,
+      "lng": -81.037151,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1284
+    },
+    {
+      "name": "Heritage Condos",
+      "lat": 34.003644,
+      "lng": -81.022368,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1288
+    },
+    {
+      "name": "The Carolinian",
+      "lat": 34.005443,
+      "lng": -81.027735,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1291
+    },
+    {
+      "name": "Carter House",
+      "lat": 34.002043,
+      "lng": -81.019909,
+      "type": "detached",
+      "operator": "",
+      "meters": 1297
+    },
+    {
+      "name": "1420 Sumter",
+      "lat": 34.005418,
+      "lng": -81.033007,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1298
+    },
+    {
+      "name": "Claussen's",
+      "lat": 34.00029,
+      "lng": -81.018195,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1301
+    },
+    {
+      "name": "1441 Main",
+      "lat": 34.00482,
+      "lng": -81.03556,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1304
+    },
+    {
+      "name": "Place on the Greene",
+      "lat": 33.999707,
+      "lng": -81.017687,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1308
+    },
+    {
+      "name": "Richland Library Main",
+      "lat": 34.004176,
+      "lng": -81.037425,
+      "type": "retail",
+      "operator": "Richland County Public Library",
+      "meters": 1318
+    },
+    {
+      "name": "Reeder House",
+      "lat": 34.001778,
+      "lng": -81.040925,
+      "type": "detached",
+      "operator": "",
+      "meters": 1321
+    },
+    {
+      "name": "Boyce Chapel",
+      "lat": 34.005722,
+      "lng": -81.03269,
+      "type": "chapel",
+      "operator": "",
+      "meters": 1325
+    },
+    {
+      "name": "Freshe Poke",
+      "lat": 33.996733,
+      "lng": -81.044095,
+      "type": "retail",
+      "operator": "",
+      "meters": 1326
+    },
+    {
+      "name": "Lindsay",
+      "lat": 34.005703,
+      "lng": -81.033201,
+      "type": "church",
+      "operator": "",
+      "meters": 1332
+    },
+    {
+      "name": "Zimmerman School",
+      "lat": 34.005865,
+      "lng": -81.027915,
+      "type": "detached",
+      "operator": "",
+      "meters": 1335
+    },
+    {
+      "name": "Alston House",
+      "lat": 34.004694,
+      "lng": -81.023457,
+      "type": "detached",
+      "operator": "",
+      "meters": 1338
+    },
+    {
+      "name": "Dial Residence",
+      "lat": 34.003702,
+      "lng": -81.02149,
+      "type": "detached",
+      "operator": "",
+      "meters": 1339
+    },
+    {
+      "name": "Prisma Marion Street Garage",
+      "lat": 34.006041,
+      "lng": -81.031385,
+      "type": "parking",
+      "operator": "",
+      "meters": 1344
+    },
+    {
+      "name": "Edwards House",
+      "lat": 34.003834,
+      "lng": -81.021561,
+      "type": "detached",
+      "operator": "",
+      "meters": 1347
+    },
+    {
+      "name": "Columbia Municipal Court",
+      "lat": 34.002577,
+      "lng": -81.040565,
+      "type": "government",
+      "operator": "",
+      "meters": 1357
+    },
+    {
+      "name": "DLES Evidence Intake & Storage Building",
+      "lat": 34.00571,
+      "lng": -81.025867,
+      "type": "service",
+      "operator": "",
+      "meters": 1359
+    },
+    {
+      "name": "Big Apple",
+      "lat": 34.004141,
+      "lng": -81.038352,
+      "type": "detached",
+      "operator": "",
+      "meters": 1360
+    },
+    {
+      "name": "Palm Breeze Suites",
+      "lat": 34.002516,
+      "lng": -81.019508,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1360
+    },
+    {
+      "name": "Plaza Centre",
+      "lat": 34.000439,
+      "lng": -81.017507,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1364
+    },
+    {
+      "name": "Sylvan Building",
+      "lat": 34.005597,
+      "lng": -81.035021,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1367
+    },
+    {
+      "name": "Lyles-Gudmundson House",
+      "lat": 33.992408,
+      "lng": -81.015376,
+      "type": "detached",
+      "operator": "",
+      "meters": 1369
+    },
+    {
+      "name": "Olympia Mills",
+      "lat": 33.98279,
+      "lng": -81.036289,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1371
+    },
+    {
+      "name": "ACOA Club",
+      "lat": 34.001585,
+      "lng": -81.01836,
+      "type": "retail",
+      "operator": "",
+      "meters": 1372
+    },
+    {
+      "name": "Zion Baptist Church",
+      "lat": 34.002291,
+      "lng": -81.04113,
+      "type": "church",
+      "operator": "",
+      "meters": 1373
+    },
+    {
+      "name": "Wyman House",
+      "lat": 34.003008,
+      "lng": -81.019828,
+      "type": "detached",
+      "operator": "",
+      "meters": 1378
+    },
+    {
+      "name": "Confederate Printing Plant",
+      "lat": 33.998226,
+      "lng": -81.044226,
+      "type": "terrace",
+      "operator": "",
+      "meters": 1384
+    },
+    {
+      "name": "Kress Building",
+      "lat": 34.005782,
+      "lng": -81.034974,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1385
+    },
+    {
+      "name": "Prisma Health Baptist Hospital Parking",
+      "lat": 34.006021,
+      "lng": -81.034389,
+      "type": "parking",
+      "operator": "",
+      "meters": 1394
+    },
+    {
+      "name": "Gen Wiley Jones House",
+      "lat": 34.006688,
+      "lng": -81.029408,
+      "type": "detached",
+      "operator": "",
+      "meters": 1412
+    },
+    {
+      "name": "Capitol Places V",
+      "lat": 34.005986,
+      "lng": -81.035198,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1413
+    },
+    {
+      "name": "Renaissance Plaza Condos",
+      "lat": 34.00032,
+      "lng": -81.043432,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1416
+    },
+    {
+      "name": "Five Points Lofts",
+      "lat": 34.000809,
+      "lng": -81.0171,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1418
+    },
+    {
+      "name": "South Carolina Bar Conference Center",
+      "lat": 34.004406,
+      "lng": -81.039109,
+      "type": "office",
+      "operator": "",
+      "meters": 1424
+    },
+    {
+      "name": "The Land Bank Loft Apartments",
+      "lat": 34.006754,
+      "lng": -81.03177,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1426
+    },
+    {
+      "name": "Canal Dime Savings Bank",
+      "lat": 34.006081,
+      "lng": -81.035362,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1428
+    },
+    {
+      "name": "McDonald's",
+      "lat": 33.997319,
+      "lng": -81.04513,
+      "type": "retail",
+      "operator": "",
+      "meters": 1434
+    },
+    {
+      "name": "Columbia Fire Department Fire Station 2",
+      "lat": 33.981227,
+      "lng": -81.027789,
+      "type": "fire_station",
+      "operator": "",
+      "meters": 1436
+    },
+    {
+      "name": "Columbia Museum of Art",
+      "lat": 34.005901,
+      "lng": -81.036203,
+      "type": "public",
+      "operator": "",
+      "meters": 1438
+    },
+    {
+      "name": "Market Place Shopping Center",
+      "lat": 34.00283,
+      "lng": -81.018677,
+      "type": "retail",
+      "operator": "",
+      "meters": 1440
+    },
+    {
+      "name": "Prisma Health Baptist Hospital",
+      "lat": 34.006694,
+      "lng": -81.033259,
+      "type": "hospital",
+      "operator": "Community Hospital Corporation",
+      "meters": 1441
+    },
+    {
+      "name": "Church of God of Prophecy",
+      "lat": 33.981325,
+      "lng": -81.026548,
+      "type": "church",
+      "operator": "",
+      "meters": 1447
+    },
+    {
+      "name": "Duffie’s Bookstore Building",
+      "lat": 34.006294,
+      "lng": -81.035374,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1451
+    },
+    {
+      "name": "1600 Hampton St. Annex",
+      "lat": 34.00699,
+      "lng": -81.02744,
+      "type": "university",
+      "operator": "",
+      "meters": 1465
+    },
+    {
+      "name": "Hotel Trundle",
+      "lat": 34.006602,
+      "lng": -81.034803,
+      "type": "hotel",
+      "operator": "",
+      "meters": 1467
+    },
+    {
+      "name": "1600 Hampton Street",
+      "lat": 34.007094,
+      "lng": -81.028198,
+      "type": "university",
+      "operator": "",
+      "meters": 1467
+    },
+    {
+      "name": "Finlay House",
+      "lat": 33.997097,
+      "lng": -81.014595,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1470
+    },
+    {
+      "name": "The O'Kelly Family VIP Lobby",
+      "lat": 33.985551,
+      "lng": -81.042392,
+      "type": "stadium",
+      "operator": "",
+      "meters": 1472
+    },
+    {
+      "name": "Saintt Luke Lutheran Church",
+      "lat": 33.980892,
+      "lng": -81.032365,
+      "type": "church",
+      "operator": "",
+      "meters": 1472
+    },
+    {
+      "name": "McCrory's Building",
+      "lat": 34.00653,
+      "lng": -81.035478,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1479
+    },
+    {
+      "name": "Saint Peters Roman Catholic Church",
+      "lat": 34.005583,
+      "lng": -81.038037,
+      "type": "church",
+      "operator": "",
+      "meters": 1481
+    },
+    {
+      "name": "Oliver Gospel Mission Building",
+      "lat": 34.006036,
+      "lng": -81.037099,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1486
+    },
+    {
+      "name": "Gallus Stadium Park Inn",
+      "lat": 33.98162,
+      "lng": -81.023983,
+      "type": "hotel",
+      "operator": "",
+      "meters": 1488
+    },
+    {
+      "name": "Bethel African Methodist Episcopal Church",
+      "lat": 34.007002,
+      "lng": -81.033945,
+      "type": "church",
+      "operator": "",
+      "meters": 1489
+    },
+    {
+      "name": "Baptist Educational and Missionary Convention of South Carolina",
+      "lat": 34.007388,
+      "lng": -81.029288,
+      "type": "church",
+      "operator": "",
+      "meters": 1491
+    },
+    {
+      "name": "The Hall",
+      "lat": 33.995412,
+      "lng": -81.046301,
+      "type": "retail",
+      "operator": "",
+      "meters": 1502
+    },
+    {
+      "name": "Finlay House Parking Garage",
+      "lat": 33.996933,
+      "lng": -81.014167,
+      "type": "parking",
+      "operator": "",
+      "meters": 1505
+    },
+    {
+      "name": "M.H. Baxley's Grocery",
+      "lat": 34.006321,
+      "lng": -81.023296,
+      "type": "retail",
+      "operator": "",
+      "meters": 1507
+    },
+    {
+      "name": "Beverly Apartments",
+      "lat": 34.00754,
+      "lng": -81.031174,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1509
+    },
+    {
+      "name": "Columbia Welding Co.",
+      "lat": 33.982399,
+      "lng": -81.021579,
+      "type": "warehouse",
+      "operator": "",
+      "meters": 1510
+    },
+    {
+      "name": "South Carolina Bar",
+      "lat": 34.00517,
+      "lng": -81.039466,
+      "type": "office",
+      "operator": "",
+      "meters": 1513
+    },
+    {
+      "name": "Church of the Apostles",
+      "lat": 34.007651,
+      "lng": -81.030521,
+      "type": "church",
+      "operator": "",
+      "meters": 1518
+    },
+    {
+      "name": "Charlie E's Pest Control",
+      "lat": 34.002568,
+      "lng": -81.017178,
+      "type": "retail",
+      "operator": "",
+      "meters": 1525
+    },
+    {
+      "name": "Manson Building",
+      "lat": 34.006949,
+      "lng": -81.035588,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1526
+    },
+    {
+      "name": "Efird's Department Store",
+      "lat": 34.006672,
+      "lng": -81.036498,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1527
+    },
+    {
+      "name": "Berry Building",
+      "lat": 34.007057,
+      "lng": -81.035279,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1528
+    },
+    {
+      "name": "Parkside Condominiums",
+      "lat": 34.004831,
+      "lng": -81.040317,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1529
+    },
+    {
+      "name": "SpringHill Suites Columbia Downtown/The Vista",
+      "lat": 33.999605,
+      "lng": -81.045264,
+      "type": "hotel",
+      "operator": "",
+      "meters": 1531
+    },
+    {
+      "name": "New Ebenezer Baptist Church",
+      "lat": 34.006154,
+      "lng": -81.022238,
+      "type": "church",
+      "operator": "",
+      "meters": 1534
+    },
+    {
+      "name": "Masjid al-Muslimiin",
+      "lat": 34.005707,
+      "lng": -81.021286,
+      "type": "mosque",
+      "operator": "",
+      "meters": 1534
+    },
+    {
+      "name": "Granby Mills",
+      "lat": 33.982171,
+      "lng": -81.038698,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1536
+    },
+    {
+      "name": "Berry's On Main Building",
+      "lat": 34.007044,
+      "lng": -81.035631,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1537
+    },
+    {
+      "name": "A.P. Williams Funeral Home",
+      "lat": 34.006962,
+      "lng": -81.024306,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1537
+    },
+    {
+      "name": "Peter John Cannon Parking Facility",
+      "lat": 34.007339,
+      "lng": -81.034959,
+      "type": "parking",
+      "operator": "City of Columbia",
+      "meters": 1549
+    },
+    {
+      "name": "Robert E. David Building",
+      "lat": 34.004046,
+      "lng": -81.041749,
+      "type": "office",
+      "operator": "",
+      "meters": 1550
+    },
+    {
+      "name": "W.T. Grant Building",
+      "lat": 34.007215,
+      "lng": -81.035654,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1556
+    },
+    {
+      "name": "Lever Building",
+      "lat": 34.006974,
+      "lng": -81.036511,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1559
+    },
+    {
+      "name": "Shandon College Ministry",
+      "lat": 33.99911,
+      "lng": -81.014355,
+      "type": "college",
+      "operator": "",
+      "meters": 1559
+    },
+    {
+      "name": "The Rive Columbia",
+      "lat": 34.00043,
+      "lng": -81.045204,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1565
+    },
+    {
+      "name": "Chesnut Cottage",
+      "lat": 34.007751,
+      "lng": -81.026322,
+      "type": "detached",
+      "operator": "",
+      "meters": 1568
+    },
+    {
+      "name": "Robinson Building",
+      "lat": 34.006997,
+      "lng": -81.03673,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1569
+    },
+    {
+      "name": "Municipal Parking Facility",
+      "lat": 34.006784,
+      "lng": -81.037397,
+      "type": "parking",
+      "operator": "",
+      "meters": 1573
+    },
+    {
+      "name": "Schulte-United Building",
+      "lat": 34.007358,
+      "lng": -81.035777,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1575
+    },
+    {
+      "name": "Phoenix Building",
+      "lat": 34.007157,
+      "lng": -81.036538,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1579
+    },
+    {
+      "name": "South Saluda Apartments",
+      "lat": 33.987752,
+      "lng": -81.014628,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1587
+    },
+    {
+      "name": "Haverty's Building",
+      "lat": 34.007468,
+      "lng": -81.035826,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1588
+    },
+    {
+      "name": "Lutheran Publication Building",
+      "lat": 34.007739,
+      "lng": -81.034979,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1593
+    },
+    {
+      "name": "The Church In The Lord Jesus Christ Of the Apostles' Doctrine, Inc.",
+      "lat": 33.979689,
+      "lng": -81.030972,
+      "type": "church",
+      "operator": "",
+      "meters": 1593
+    },
+    {
+      "name": "Habenicht-McDougall Building",
+      "lat": 34.007311,
+      "lng": -81.036581,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1596
+    },
+    {
+      "name": "Seegers-Habenicht Building",
+      "lat": 34.007357,
+      "lng": -81.036667,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1604
+    },
+    {
+      "name": "Full Gospel Word Church",
+      "lat": 33.983643,
+      "lng": -81.017984,
+      "type": "church",
+      "operator": "",
+      "meters": 1604
+    },
+    {
+      "name": "Woodrow Wilson Family Home & Gardens",
+      "lat": 34.008212,
+      "lng": -81.027087,
+      "type": "detached",
+      "operator": "",
+      "meters": 1605
+    },
+    {
+      "name": "Holy Trinity Lutheran Church",
+      "lat": 33.999886,
+      "lng": -81.01417,
+      "type": "church",
+      "operator": "",
+      "meters": 1608
+    },
+    {
+      "name": "Cabaniss Building",
+      "lat": 34.007418,
+      "lng": -81.036718,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1612
+    },
+    {
+      "name": "Fair-Rutherford House",
+      "lat": 34.007314,
+      "lng": -81.023138,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1614
+    },
+    {
+      "name": "C. Lem Harper Building",
+      "lat": 34.002976,
+      "lng": -81.044062,
+      "type": "public",
+      "operator": "",
+      "meters": 1629
+    },
+    {
+      "name": "United States Post Office",
+      "lat": 34.006842,
+      "lng": -81.038933,
+      "type": "public",
+      "operator": "United States Postal Service",
+      "meters": 1644
+    },
+    {
+      "name": "The Station at Five Points",
+      "lat": 34.006337,
+      "lng": -81.02012,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1652
+    }
+  ]
+}
