@@ -1,0 +1,55 @@
+# Every Tuesday, copy each campus photo (the "Campus" link in campus.json) to GradWay's own site, shrunk to
+# at most 1600 px wide, so the Confirm page and dashboard never wait on a slow outside site.
+# Run it by hand any time (after adding a campus or changing a photo): GitHub → Actions → "Campus photos" → Run workflow.
+name: Campus photos
+
+on:
+  schedule:
+    - cron: "47 9 * * 2" # Tuesdays at 9:47 UTC (3:47 AM Central)
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Just one campus (its slug, e.g. mississippi-state-university). Leave empty for all."
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: campus-photos
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install the image tool
+        run: npm install --no-save --no-audit --no-fund sharp@0.33.5
+
+      - name: Copy the photos
+        run: node tools/campus-photos.mjs ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
+
+      - name: Save them to the site
+        if: always()
+        run: |
+          git config user.name "GradWay bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img/campus data/campus-photos.json
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git commit -q -m "Update campus photos"
+          for attempt in 1 2 3; do
+            git push -q origin HEAD:main && exit 0
+            echo "Push raced another change; trying again."
+            git pull -q --rebase origin main && sleep 3
+          done
+          exit 1

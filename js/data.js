@@ -5,7 +5,35 @@ const METERS_PER_MILE = 1609.34;
 const METERS_PER_DEG_LAT = 111_320;
 
 /** Loads the campus list: live file first, bundled sample if that fails. */
+/** GradWay's own photo copies: { slug: { file, hash } } (data/campus-photos.json), or {} if not there yet. */
+async function photoCopies(config) {
+  if (!config.campusPhotosURL || typeof fetch === "undefined") return {};
+  try {
+    const response = await fetch(config.campusPhotosURL, { cache: "no-cache", signal: AbortSignal.timeout?.(4000) });
+    return response.ok ? (await response.json()).photos || {} : {};
+  } catch { return {}; }
+}
+
+/** A campus with a copy on GradWay's site loads that; the original link stays as the fallback. */
+function useCopies(list, copies) {
+  for (const campus of list) {
+    const copy = copies[campus.slug];
+    if (copy?.file && campus.photoURL && (!copy.source || copy.source === campus.photoURL)) {
+      campus.photoSource = campus.photoURL;
+      campus.photoURL = `${copy.file}?v=${copy.hash || ""}`;
+    }
+  }
+  return list;
+}
+
 export async function loadCampuses(config) {
+  const copiesLoading = photoCopies(config);
+  const result = await loadCampusList(config);
+  useCopies(result.campuses, await copiesLoading);
+  return result;
+}
+
+async function loadCampusList(config) {
   const sources = [
     { url: config.campusDataURL, sample: false },
     { url: config.fallbackCampusDataURL, sample: true }
