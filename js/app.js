@@ -2619,10 +2619,10 @@ function renderCampuses() {
 
 function campusRow(c) {
   const current = state.campus;
-  const where = (c.state ? ` ${c.state.name.toLowerCase()} ${c.state.abbr.toLowerCase()}` : "") + (c.city ? ` ${c.city.toLowerCase()}` : "");
+  const where = (c.state ? ` ${c.state.name.toLowerCase()} ${c.state.abbr.toLowerCase()}` : "") + (c.city ? ` ${c.city.toLowerCase()}` : "") + (c.hbcu ? " hbcu" : "");
   return `
     <button class="campus-row ${current?.name === c.name ? "is-current" : ""}" data-campus="${h(c.name)}" data-search="${h(c.name.toLowerCase() + where)}">
-      ${badge(c, "small")}<span class="campus-row-text"><span class="campus-row-name">${h(c.name)}</span>${c.city ? `<span class="campus-row-city">${h(c.city)}</span>` : ""}</span>${current?.name === c.name ? `<span class="tag">Current</span>` : icon("chevronRight", "row-chevron")}
+      ${badge(c, "small")}<span class="campus-row-text"><span class="campus-row-name">${h(c.name)}</span>${c.city || c.hbcu ? `<span class="campus-row-meta">${c.hbcu ? `<span class="hbcu-badge" title="Historically Black college or university">HBCU</span>` : ""}${c.city ? `<span class="campus-row-city">${h(c.city)}</span>` : ""}</span>` : ""}</span>${current?.name === c.name ? `<span class="tag">Current</span>` : icon("chevronRight", "row-chevron")}
     </button>`;
 }
 

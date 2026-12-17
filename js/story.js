@@ -32,7 +32,7 @@ export function storyPages(campuses = []) {
     },
     {
       id: "learn", ms: 9000,
-      eyebrow: "2013 · Starkville",
+      eyebrow: "2012 · Starkville",
       title: "Teaching himself to build apps",
       body: "He studied electrical engineering and found iOS development in Professor Rodney Pearson's iProgram class. Over the next two years he published more than 8 apps to the App Store, built on nights and weekends.",
       scene: `<div class="scene story-scene story-learn">

@@ -239,6 +239,8 @@ export function normalizeCampus(raw) {
     accent: toHex(accentFor(themeRGB)),
     // "Starkville, MS": shown under the name on Change campus, since a school can have more than one campus.
     city: clean(raw.City) || "",
+    // Historically Black colleges and universities: "HBCU": true in campus.json shows a badge on Change campus.
+    hbcu: raw.HBCU === true || /^(true|yes)$/i.test(String(raw.HBCU ?? "").trim()),
     center,
     region: regionFor(center, raw.Span),
     links: {
