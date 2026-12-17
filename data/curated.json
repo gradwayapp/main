@@ -507,6 +507,751 @@
         "lat": 33.494583,
         "lng": -88.419864
       }
+    ],
+    "Hinds Community College": [
+      {
+        "name": "A.L. Denton Hall",
+        "category": "academic",
+        "kind": "Administrative building",
+        "lat": 32.25612,
+        "lng": -90.416112,
+        "aliases": [
+          "dnh",
+          "records",
+          "registrar",
+          "advising and registration",
+          "admissions placement testing"
+        ]
+      },
+      {
+        "name": "Adam Jenkins Jr. Hall",
+        "category": "academic",
+        "kind": "Administrative building",
+        "lat": 32.255866,
+        "lng": -90.416763,
+        "aliases": [
+          "ajh",
+          "enrollment center",
+          "student finance",
+          "financial aid",
+          "honors institute",
+          "veterans affairs",
+          "business office"
+        ]
+      },
+      {
+        "name": "Agriculture Arena",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.244914,
+        "lng": -90.414918,
+        "aliases": [
+          "aar",
+          "ag arena"
+        ]
+      },
+      {
+        "name": "Agriculture Technology",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.246495,
+        "lng": -90.415096,
+        "aliases": [
+          "ag tech"
+        ]
+      },
+      {
+        "name": "Allen-Dukes-Whitaker Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 32.255406,
+        "lng": -90.418363,
+        "aliases": [
+          "adw",
+          "allen-dukes-whitaker residence hall"
+        ]
+      },
+      {
+        "name": "Aviation Classrooms and AMT Lab (JBHY)",
+        "category": "academic",
+        "kind": "Aviation building",
+        "lat": 32.300819,
+        "lng": -90.407882,
+        "aliases": [
+          "aviation maintenance",
+          "amt",
+          "aviation classrooms",
+          "john bell williams airport"
+        ]
+      },
+      {
+        "name": "Bee Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.25746,
+        "lng": -90.417497,
+        "aliases": [
+          "bh"
+        ]
+      },
+      {
+        "name": "Beemon Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.256821,
+        "lng": -90.417419,
+        "aliases": [
+          "bmh"
+        ]
+      },
+      {
+        "name": "Brooks Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.25769,
+        "lng": -90.41603,
+        "aliases": [
+          "brh"
+        ]
+      },
+      {
+        "name": "Brooks Theatre",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.257704,
+        "lng": -90.415717,
+        "aliases": [
+          "thea",
+          "theatre",
+          "theater"
+        ]
+      },
+      {
+        "name": "Bull Test Center",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.244083,
+        "lng": -90.415164,
+        "aliases": [
+          "btc"
+        ]
+      },
+      {
+        "name": "Business Services",
+        "category": "academic",
+        "kind": "Administrative building",
+        "lat": 32.253916,
+        "lng": -90.411319,
+        "aliases": [
+          "accounting",
+          "accounts payable",
+          "fixed assets"
+        ]
+      },
+      {
+        "name": "Cafeteria",
+        "category": "food",
+        "kind": "Campus dining",
+        "lat": 32.25655,
+        "lng": -90.416168,
+        "aliases": [
+          "cft",
+          "dining hall"
+        ]
+      },
+      {
+        "name": "Cain-Cochran Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.255175,
+        "lng": -90.416713,
+        "aliases": [
+          "cch"
+        ]
+      },
+      {
+        "name": "Career-Tech Complex (CTA)",
+        "category": "academic",
+        "kind": "Career-tech building",
+        "lat": 32.258671,
+        "lng": -90.417016,
+        "aliases": [
+          "cta",
+          "business and office",
+          "computer programming",
+          "related studies"
+        ]
+      },
+      {
+        "name": "Career-Tech Complex (CTB)",
+        "category": "academic",
+        "kind": "Career-tech building",
+        "lat": 32.259019,
+        "lng": -90.416291,
+        "aliases": [
+          "ctb",
+          "manufacturing training",
+          "carpentry",
+          "brick masonry"
+        ]
+      },
+      {
+        "name": "Career-Tech Complex (CTC)",
+        "category": "academic",
+        "kind": "Career-tech building",
+        "lat": 32.259005,
+        "lng": -90.41668,
+        "aliases": [
+          "ctc",
+          "computer programming",
+          "communication electronics repair"
+        ]
+      },
+      {
+        "name": "Career-Tech Complex (CTD)",
+        "category": "academic",
+        "kind": "Career-tech building",
+        "lat": 32.258978,
+        "lng": -90.417038,
+        "aliases": [
+          "ctd",
+          "heating and air conditioning",
+          "hvac"
+        ]
+      },
+      {
+        "name": "Career-Tech Complex (CTE)",
+        "category": "academic",
+        "kind": "Career-tech building",
+        "lat": 32.25901,
+        "lng": -90.417418,
+        "aliases": [
+          "cte",
+          "machine shop",
+          "welding"
+        ]
+      },
+      {
+        "name": "Career-Tech Complex (CTF)",
+        "category": "academic",
+        "kind": "Career-tech building",
+        "lat": 32.258924,
+        "lng": -90.417764,
+        "aliases": [
+          "ctf",
+          "auto machinist",
+          "auto electronics",
+          "auto mechanics"
+        ]
+      },
+      {
+        "name": "Career-Tech Complex (CTG)",
+        "category": "academic",
+        "kind": "Career-tech building",
+        "lat": 32.258439,
+        "lng": -90.418412,
+        "aliases": [
+          "ctg",
+          "auto vehicles and accessories marketing",
+          "mobile teams construction",
+          "tree service",
+          "pressure washing"
+        ]
+      },
+      {
+        "name": "Central MS Research and Extension Center (MSU)",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.243607,
+        "lng": -90.416502,
+        "aliases": [
+          "msu extension",
+          "research and extension center"
+        ]
+      },
+      {
+        "name": "Cleon McKnight Tennis Center",
+        "category": "academic",
+        "kind": "Tennis courts",
+        "lat": 32.260079,
+        "lng": -90.415462,
+        "aliases": [
+          "tennis"
+        ]
+      },
+      {
+        "name": "Commercial Aviation Flight Hangar and UAS Lab (JBCY)",
+        "category": "academic",
+        "kind": "Aviation building",
+        "lat": 32.302537,
+        "lng": -90.412203,
+        "aliases": [
+          "commercial aviation",
+          "flight hangar",
+          "uas",
+          "drone lab",
+          "john bell williams airport"
+        ]
+      },
+      {
+        "name": "D.G. \"Sonny\" Fountain Hall",
+        "category": "academic",
+        "kind": "Administrative building",
+        "lat": 32.253776,
+        "lng": -90.413491,
+        "aliases": [
+          "fountain hall",
+          "alumni and foundation"
+        ]
+      },
+      {
+        "name": "Davis Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 32.257483,
+        "lng": -90.418153,
+        "aliases": [
+          "dvh",
+          "davis residence hall"
+        ]
+      },
+      {
+        "name": "Diesel Equipment (Gray Partridge Center)",
+        "category": "academic",
+        "kind": "Career-tech building",
+        "lat": 32.254041,
+        "lng": -90.405617,
+        "aliases": [
+          "gpc",
+          "diesel",
+          "gray partridge center"
+        ]
+      },
+      {
+        "name": "Eagle Ridge Conference Center",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.245007,
+        "lng": -90.406813,
+        "aliases": [
+          "conference center"
+        ]
+      },
+      {
+        "name": "Eagle Ridge Driving Range",
+        "category": "academic",
+        "kind": "Golf course",
+        "lat": 32.247737,
+        "lng": -90.413586,
+        "aliases": [
+          "driving range"
+        ]
+      },
+      {
+        "name": "Eagle Ridge Golf Course",
+        "category": "academic",
+        "kind": "Golf course",
+        "lat": 32.25014,
+        "lng": -90.41112,
+        "aliases": [
+          "golf course"
+        ]
+      },
+      {
+        "name": "Eagle Ridge Golf Course Maintenance Shop",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.24706,
+        "lng": -90.415217,
+        "aliases": [
+          "gcm"
+        ]
+      },
+      {
+        "name": "Eagle Ridge Golf Course Pro Shop and Grill",
+        "category": "food",
+        "kind": "Campus building",
+        "lat": 32.246601,
+        "lng": -90.411497,
+        "aliases": [
+          "gps",
+          "pro shop",
+          "golf"
+        ]
+      },
+      {
+        "name": "Facilities Management",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.253858,
+        "lng": -90.416983,
+        "aliases": [
+          "fm"
+        ]
+      },
+      {
+        "name": "Gibbes Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.258213,
+        "lng": -90.416957,
+        "aliases": [
+          "wgh",
+          "adult and continuing education"
+        ]
+      },
+      {
+        "name": "Greaves Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 32.255584,
+        "lng": -90.414721,
+        "aliases": [
+          "grh",
+          "greaves residence hall"
+        ]
+      },
+      {
+        "name": "Hardy-Puryear Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 32.256231,
+        "lng": -90.419087,
+        "aliases": [
+          "hpr",
+          "hardy-puryear residence hall"
+        ]
+      },
+      {
+        "name": "Harris-Patrick Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.256291,
+        "lng": -90.416792,
+        "aliases": [
+          "hph",
+          "harris patrick hall"
+        ]
+      },
+      {
+        "name": "Herrin-Stewart Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.255675,
+        "lng": -90.415961,
+        "aliases": [
+          "hsh"
+        ]
+      },
+      {
+        "name": "Institutional Effectiveness and Accreditation",
+        "category": "academic",
+        "kind": "Administrative building",
+        "lat": 32.255546,
+        "lng": -90.414327
+      },
+      {
+        "name": "Intramural Fields",
+        "category": "academic",
+        "kind": "Athletic field",
+        "lat": 32.259848,
+        "lng": -90.417503,
+        "aliases": [
+          "intramurals"
+        ]
+      },
+      {
+        "name": "Joe G. Moss Baseball Field",
+        "category": "academic",
+        "kind": "Athletic field",
+        "lat": 32.257208,
+        "lng": -90.412161,
+        "aliases": [
+          "baseball"
+        ]
+      },
+      {
+        "name": "John Bell Williams Airport Main Terminal",
+        "category": "academic",
+        "kind": "Airport terminal",
+        "lat": 32.302966,
+        "lng": -90.412985,
+        "aliases": [
+          "airport",
+          "kjvw",
+          "main terminal"
+        ]
+      },
+      {
+        "name": "Katherine Denton Art Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.258285,
+        "lng": -90.415979,
+        "aliases": [
+          "dab",
+          "marie hull art gallery",
+          "art building"
+        ]
+      },
+      {
+        "name": "Maintenance",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.253942,
+        "lng": -90.410394
+      },
+      {
+        "name": "Marshall Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 32.256139,
+        "lng": -90.418511,
+        "aliases": [
+          "mrh",
+          "marshall residence hall"
+        ]
+      },
+      {
+        "name": "Mayo Fieldhouse",
+        "category": "gym",
+        "kind": "Athletics",
+        "lat": 32.256779,
+        "lng": -90.414441,
+        "aliases": [
+          "mfh",
+          "athletics"
+        ]
+      },
+      {
+        "name": "McKenzie Arena",
+        "category": "academic",
+        "kind": "Athletics",
+        "lat": 32.245288,
+        "lng": -90.415629,
+        "aliases": [
+          "mka"
+        ]
+      },
+      {
+        "name": "McLendon Library",
+        "category": "library",
+        "kind": "Academic building",
+        "lat": 32.257134,
+        "lng": -90.416851,
+        "aliases": [
+          "mcl",
+          "library",
+          "media center",
+          "writing center",
+          "mswcc proctored testing"
+        ]
+      },
+      {
+        "name": "Moss Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.256011,
+        "lng": -90.417579,
+        "aliases": [
+          "mh",
+          "disability services",
+          "deaf and hard of hearing",
+          "student success center"
+        ]
+      },
+      {
+        "name": "Pickett Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 32.2556,
+        "lng": -90.417478,
+        "aliases": [
+          "pkh",
+          "old main women's residence"
+        ]
+      },
+      {
+        "name": "Porter Hall",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.252907,
+        "lng": -90.413194,
+        "aliases": [
+          "ph"
+        ]
+      },
+      {
+        "name": "Raymond Lake Lodge",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.246799,
+        "lng": -90.408626,
+        "aliases": [
+          "ldg"
+        ]
+      },
+      {
+        "name": "Reeves Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.257994,
+        "lng": -90.415944,
+        "aliases": [
+          "rh"
+        ]
+      },
+      {
+        "name": "Renfroe Stadium and Gene Murphy Field",
+        "category": "academic",
+        "kind": "Stadium",
+        "lat": 32.257804,
+        "lng": -90.414426,
+        "aliases": [
+          "football stadium",
+          "renfroe stadium",
+          "gene murphy field"
+        ]
+      },
+      {
+        "name": "René T. Warren Softball Field",
+        "category": "academic",
+        "kind": "Athletic field",
+        "lat": 32.255824,
+        "lng": -90.411985,
+        "aliases": [
+          "softball",
+          "rene t. warren softball field"
+        ]
+      },
+      {
+        "name": "Riggs-Virden Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 32.255032,
+        "lng": -90.414175,
+        "aliases": [
+          "riggs-virden residence hall"
+        ]
+      },
+      {
+        "name": "Sale Barn/Arena",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.24403,
+        "lng": -90.414443,
+        "aliases": [
+          "slb"
+        ]
+      },
+      {
+        "name": "Sheffield-Woolley Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 32.255751,
+        "lng": -90.414182,
+        "aliases": [
+          "swh",
+          "sheffield-woolley residence hall"
+        ]
+      },
+      {
+        "name": "Show/Holding Arena",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.244635,
+        "lng": -90.414466,
+        "aliases": [
+          "sha"
+        ]
+      },
+      {
+        "name": "Stadium Building",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.257687,
+        "lng": -90.415257,
+        "aliases": [
+          "sb"
+        ]
+      },
+      {
+        "name": "Student Union",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.25708,
+        "lng": -90.416254,
+        "aliases": [
+          "sub",
+          "student union building",
+          "bookstore",
+          "post office",
+          "campus police",
+          "student housing"
+        ]
+      },
+      {
+        "name": "T.H. Kendall III Agricultural Complex",
+        "category": "academic",
+        "kind": "Campus area",
+        "lat": 32.244654,
+        "lng": -90.414889,
+        "aliases": [
+          "ag complex",
+          "agricultural complex",
+          "kendall complex"
+        ]
+      },
+      {
+        "name": "Tom Shepherd Soccer Field",
+        "category": "academic",
+        "kind": "Athletic field",
+        "lat": 32.260025,
+        "lng": -90.416709,
+        "aliases": [
+          "soccer"
+        ]
+      },
+      {
+        "name": "Troy Arlis Ricks Wellness Complex",
+        "category": "gym",
+        "kind": "Campus building",
+        "lat": 32.256607,
+        "lng": -90.414561,
+        "aliases": [
+          "wellness center",
+          "gym",
+          "rec center"
+        ]
+      },
+      {
+        "name": "Vashti Underwood Muse Band Hall",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.258573,
+        "lng": -90.414869,
+        "aliases": [
+          "band hall"
+        ]
+      },
+      {
+        "name": "Veterinary Technology",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 32.245703,
+        "lng": -90.415174,
+        "aliases": [
+          "vet tech",
+          "vet"
+        ]
+      },
+      {
+        "name": "Warehouse",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.254213,
+        "lng": -90.410461
+      }
     ]
   }
 }
