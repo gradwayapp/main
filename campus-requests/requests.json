@@ -1,12 +1,1 @@
-[
- {"label": "Texas A&M University", "at": "30.6187,-96.3365", "miles": 1.6},
- {"label": "The University of Texas at Austin", "at": "30.2849,-97.7341", "miles": 1.1},
- {"label": "University of Houston", "at": "29.7199,-95.3422", "miles": 1.0},
- {"label": "University of South Carolina", "at": "33.9940,-81.0301", "miles": 1.0},
- {"label": "San Francisco State University", "at": "37.7241,-122.4799", "miles": 0.6},
- {"label": "Morehouse College", "at": "33.7469,-84.4148", "miles": 0.5},
- {"label": "Spelman College", "at": "33.7450,-84.4106", "miles": 0.4},
- {"label": "Southern University and A&M College", "at": "30.5240,-91.1920", "miles": 1.0},
- {"label": "Tennessee State University", "at": "36.1667,-86.8295", "miles": 0.8},
- {"label": "Morgan State University", "at": "39.3437,-76.5839", "miles": 0.7}
-]
+[{"label": "The University of Texas at Austin", "at": "30.2849,-97.7341", "miles": 1.1}]
