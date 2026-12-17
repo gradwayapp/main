@@ -1422,6 +1422,36 @@ async function refreshDashboard() {
 
 // MARK: - Your day, Your spots, weekly recap (js/personal.js)
 
+// MARK: - Campus photos
+
+/**
+ * Campus photos come from other sites, and a slow one can stop partway, which left half a picture showing.
+ * A photo now stays hidden (the campus-color artwork shows) until it has fully loaded and decoded, then fades
+ * in. After 10 seconds the confirm page centers the badge as it does with no photo; if the photo still
+ * arrives later, it fades in then. A photo that fails is removed.
+ */
+const PHOTO_WAIT_MS = 10_000;
+function watchPhoto(img) {
+  if (img.dataset.watched) return;
+  img.dataset.watched = "1";
+  const stage = img.closest(".confirm-stage");
+  const slow = img.dataset.slow;
+  const show = () => {
+    clearTimeout(timer);
+    if (!img.isConnected) return;
+    img.classList.remove("photo-wait");
+    if (slow) stage?.classList.remove(slow);
+  };
+  const fail = () => { clearTimeout(timer); if (slow) stage?.classList.add(slow); img.remove(); };
+  const loaded = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => (img.naturalWidth ? show() : fail()));
+  const timer = setTimeout(() => { if (slow && img.isConnected && img.classList.contains("photo-wait")) stage?.classList.add(slow); }, PHOTO_WAIT_MS);
+  if (img.complete) { if (img.naturalWidth) loaded(); else fail(); return; }
+  img.addEventListener("load", loaded, { once: true });
+  img.addEventListener("error", fail, { once: true });
+}
+new MutationObserver(() => document.querySelectorAll("img.photo-wait:not([data-watched])").forEach(watchPhoto))
+  .observe(document.body, { childList: true, subtree: true });
+
 // MARK: - Dashboard header photo
 
 /** A real campus photo (not missing, and not GradWay's own icon standing in as a placeholder). */
@@ -1439,7 +1469,7 @@ function dashHeroBackground(campus) {
   const photo = campusPhoto(campus);
   return `<div class="dash-hero-bg" aria-hidden="true">
     <span class="dash-art"><span class="dash-art-glow"></span><span class="dash-art-stripes"></span><span class="dash-art-mark">${h(campus.initials || "")}</span></span>
-    ${photo ? `<img class="dash-photo" src="${h(photo)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+    ${photo ? `<img class="dash-photo photo-wait" src="${h(photo)}" alt="" decoding="async" referrerpolicy="no-referrer">` : ""}
     <span class="dash-scrim"></span>
   </div>`;
 }
@@ -2659,7 +2689,7 @@ function renderConfirm(slugArg) {
       </header>
       <div class="confirm-stage">
         <div class="confirm-hero">
-          ${campus.photoURL ? `<img class="confirm-photo" src="${h(campus.photoURL)}" alt="${h(campus.name)} campus" loading="eager" referrerpolicy="no-referrer">` : ""}
+          ${campus.photoURL ? `<img class="confirm-photo photo-wait" src="${h(campus.photoURL)}" alt="${h(campus.name)} campus" loading="eager" referrerpolicy="no-referrer" data-slow="no-photo">` : ""}
           <div class="confirm-shade"></div>
         </div>
         <div class="confirm-badge">${badge(campus)}</div>
@@ -2686,8 +2716,6 @@ function renderConfirm(slugArg) {
     page.dataset.leaving = "1";
     animateConfirmOut(page).then(() => { state.skipTransition = true; go("#/campuses"); });
   });
-  const photo = view.querySelector(".confirm-photo");
-  photo?.addEventListener("error", () => { photo.remove(); view.querySelector(".confirm-stage")?.classList.add("no-photo"); });
   if (!campus.photoURL) view.querySelector(".confirm-stage")?.classList.add("no-photo");
   if (campus.region) currentWeather(config, campus.region.center).then(w => {
     const pill = $("#confirm-weather");

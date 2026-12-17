@@ -934,6 +934,10 @@ html[data-theme="light"] .campus-art stop + stop { stop-opacity: 0; }
   border: 1px solid var(--line);
 }
 .confirm-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Campus photos stay hidden until fully loaded (js/app.js watchPhoto), then fade in: never half a picture. */
+.confirm-photo, .dash-photo { transition: opacity .5s ease; }
+img.photo-wait { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .confirm-photo, .dash-photo { transition: none; } }
 .confirm-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgb(13 19 34 / 0.85)); }
 .confirm-badge { position: absolute; left: 16px; bottom: 16px; }
 .confirm-badge .badge { --size: 64px; }
