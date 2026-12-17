@@ -1,0 +1,4724 @@
+{
+  "label": "The University of Texas at Austin",
+  "at": {
+    "lat": 30.2849,
+    "lng": -97.7341
+  },
+  "meters": 1770,
+  "outlines": [
+    {
+      "name": "University of Texas at Austin",
+      "middle": "30.3362, -97.7538",
+      "miles": "3.80 × 8.45",
+      "sqmi": 32.1
+    },
+    {
+      "name": "Austin Presbyterian Theological Seminary",
+      "middle": "30.2932, -97.7377",
+      "miles": "0.18 × 0.21",
+      "sqmi": 0.04
+    },
+    {
+      "name": "Austin Community College Rio Grande Campus",
+      "middle": "30.2767, -97.7479",
+      "miles": "0.14 × 0.13",
+      "sqmi": 0.02
+    },
+    {
+      "name": "Seminary of the Southwest",
+      "middle": "30.2929, -97.7325",
+      "miles": "0.13 × 0.12",
+      "sqmi": 0.02
+    }
+  ],
+  "buildings": [
+    {
+      "name": "Texas Cowboys Pavillion",
+      "lat": 30.284972,
+      "lng": -97.734008,
+      "type": "pavilion",
+      "operator": "",
+      "meters": 12
+    },
+    {
+      "name": "Etter-Harbin Alumni Center",
+      "lat": 30.284335,
+      "lng": -97.734475,
+      "type": "university",
+      "operator": "",
+      "meters": 72
+    },
+    {
+      "name": "F Loren Winship Drama Building",
+      "lat": 30.285902,
+      "lng": -97.734487,
+      "type": "university",
+      "operator": "",
+      "meters": 117
+    },
+    {
+      "name": "Patton Hall",
+      "lat": 30.284924,
+      "lng": -97.735386,
+      "type": "university",
+      "operator": "",
+      "meters": 124
+    },
+    {
+      "name": "L. Theo Bellmont Hall",
+      "lat": 30.283746,
+      "lng": -97.733512,
+      "type": "university",
+      "operator": "",
+      "meters": 140
+    },
+    {
+      "name": "Laboratory Theatre Building",
+      "lat": 30.285952,
+      "lng": -97.735225,
+      "type": "university",
+      "operator": "",
+      "meters": 159
+    },
+    {
+      "name": "Red McCombs Red Zone",
+      "lat": 30.284881,
+      "lng": -97.732428,
+      "type": "university",
+      "operator": "",
+      "meters": 161
+    },
+    {
+      "name": "UTM Cooling Tower 2",
+      "lat": 30.286421,
+      "lng": -97.734418,
+      "type": "yes",
+      "operator": "",
+      "meters": 172
+    },
+    {
+      "name": "Art Building and Museum",
+      "lat": 30.28616,
+      "lng": -97.732958,
+      "type": "university",
+      "operator": "",
+      "meters": 178
+    },
+    {
+      "name": "Gregory Aquatic Pool Equipment Building",
+      "lat": 30.284448,
+      "lng": -97.735895,
+      "type": "yes",
+      "operator": "",
+      "meters": 180
+    },
+    {
+      "name": "Jackson Geological Sciences Building",
+      "lat": 30.285879,
+      "lng": -97.735604,
+      "type": "university",
+      "operator": "",
+      "meters": 181
+    },
+    {
+      "name": "Moore-Hill Dormitory",
+      "lat": 30.283685,
+      "lng": -97.735423,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 185
+    },
+    {
+      "name": "DKR Memorial Stadium",
+      "lat": 30.283822,
+      "lng": -97.732614,
+      "type": "stadium",
+      "operator": "",
+      "meters": 186
+    },
+    {
+      "name": "Cooling Tower 1",
+      "lat": 30.286609,
+      "lng": -97.734771,
+      "type": "yes",
+      "operator": "",
+      "meters": 201
+    },
+    {
+      "name": "Hal C. Weaver Power Plant",
+      "lat": 30.286547,
+      "lng": -97.735262,
+      "type": "university",
+      "operator": "",
+      "meters": 214
+    },
+    {
+      "name": "Hal C. Weaver Power Plant Annex",
+      "lat": 30.28684,
+      "lng": -97.734407,
+      "type": "university",
+      "operator": "",
+      "meters": 218
+    },
+    {
+      "name": "William C. Powers, Jr. Student Activity Center",
+      "lat": 30.284904,
+      "lng": -97.736462,
+      "type": "university",
+      "operator": "",
+      "meters": 227
+    },
+    {
+      "name": "Gregory Gymnasium",
+      "lat": 30.283987,
+      "lng": -97.736283,
+      "type": "university",
+      "operator": "",
+      "meters": 233
+    },
+    {
+      "name": "Roberts Hall",
+      "lat": 30.283008,
+      "lng": -97.735169,
+      "type": "dormitory",
+      "operator": "University of Texas at Austin",
+      "meters": 234
+    },
+    {
+      "name": "Chilling Station No. 6",
+      "lat": 30.286417,
+      "lng": -97.735785,
+      "type": "university",
+      "operator": "",
+      "meters": 234
+    },
+    {
+      "name": "E. William Doty Fine Arts Building",
+      "lat": 30.285851,
+      "lng": -97.73177,
+      "type": "university",
+      "operator": "",
+      "meters": 247
+    },
+    {
+      "name": "Bernard and Audre Rapoport Building",
+      "lat": 30.285225,
+      "lng": -97.736733,
+      "type": "university",
+      "operator": "",
+      "meters": 255
+    },
+    {
+      "name": "E. P. Schoch Building",
+      "lat": 30.28577,
+      "lng": -97.73667,
+      "type": "university",
+      "operator": "",
+      "meters": 265
+    },
+    {
+      "name": "Brackenridge Hall Dormitory",
+      "lat": 30.28312,
+      "lng": -97.735972,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 267
+    },
+    {
+      "name": "Bill and Melinda Gates Computer Science Complex",
+      "lat": 30.286246,
+      "lng": -97.736446,
+      "type": "university",
+      "operator": "",
+      "meters": 270
+    },
+    {
+      "name": "San Jacinto Hall",
+      "lat": 30.282465,
+      "lng": -97.734334,
+      "type": "dormitory",
+      "operator": "University of Texas at Austin",
+      "meters": 272
+    },
+    {
+      "name": "Hal C. Weaver Power Plant Expansion",
+      "lat": 30.286878,
+      "lng": -97.735868,
+      "type": "university",
+      "operator": "",
+      "meters": 278
+    },
+    {
+      "name": "South End Zone",
+      "lat": 30.282737,
+      "lng": -97.732655,
+      "type": "university",
+      "operator": "",
+      "meters": 278
+    },
+    {
+      "name": "Texas Memorial Museum",
+      "lat": 30.286981,
+      "lng": -97.732365,
+      "type": "university",
+      "operator": "",
+      "meters": 285
+    },
+    {
+      "name": "Prather Hall",
+      "lat": 30.282385,
+      "lng": -97.735031,
+      "type": "dormitory",
+      "operator": "University of Texas at Austin",
+      "meters": 294
+    },
+    {
+      "name": "Engineering Discovery Building",
+      "lat": 30.28756,
+      "lng": -97.734696,
+      "type": "yes",
+      "operator": "",
+      "meters": 301
+    },
+    {
+      "name": "Moncrief-Neuhaus Athletic Center",
+      "lat": 30.282458,
+      "lng": -97.732675,
+      "type": "university",
+      "operator": "",
+      "meters": 304
+    },
+    {
+      "name": "O’Donnell Building for Applied Computational Engineering and Sciences",
+      "lat": 30.286825,
+      "lng": -97.736565,
+      "type": "university",
+      "operator": "",
+      "meters": 319
+    },
+    {
+      "name": "Jester East Hall",
+      "lat": 30.282353,
+      "lng": -97.735925,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 333
+    },
+    {
+      "name": "College of Fine Arts Performing Arts Center",
+      "lat": 30.286296,
+      "lng": -97.731028,
+      "type": "university",
+      "operator": "",
+      "meters": 333
+    },
+    {
+      "name": "Gary L. Thomas Energy Engineering Building",
+      "lat": 30.287514,
+      "lng": -97.735824,
+      "type": "university",
+      "operator": "",
+      "meters": 335
+    },
+    {
+      "name": "San Jacinto Garage",
+      "lat": 30.287731,
+      "lng": -97.732877,
+      "type": "garage",
+      "operator": "University of Texas at Austin",
+      "meters": 336
+    },
+    {
+      "name": "Waggener Hall",
+      "lat": 30.285105,
+      "lng": -97.737604,
+      "type": "university",
+      "operator": "",
+      "meters": 337
+    },
+    {
+      "name": "Jester Center",
+      "lat": 30.282898,
+      "lng": -97.736808,
+      "type": "university",
+      "operator": "",
+      "meters": 342
+    },
+    {
+      "name": "University Police Building",
+      "lat": 30.284073,
+      "lng": -97.730437,
+      "type": "university",
+      "operator": "",
+      "meters": 364
+    },
+    {
+      "name": "Caven Clark Field Support Building",
+      "lat": 30.281672,
+      "lng": -97.734901,
+      "type": "yes",
+      "operator": "University of Texas at Austin",
+      "meters": 367
+    },
+    {
+      "name": "McCombs School of Business",
+      "lat": 30.284213,
+      "lng": -97.737855,
+      "type": "university",
+      "operator": "",
+      "meters": 369
+    },
+    {
+      "name": "Music Building East",
+      "lat": 30.287347,
+      "lng": -97.731341,
+      "type": "university",
+      "operator": "",
+      "meters": 380
+    },
+    {
+      "name": "Manor Garage",
+      "lat": 30.282792,
+      "lng": -97.730985,
+      "type": "yes",
+      "operator": "",
+      "meters": 380
+    },
+    {
+      "name": "Engineering Education and Research Center",
+      "lat": 30.288257,
+      "lng": -97.735345,
+      "type": "university",
+      "operator": "",
+      "meters": 392
+    },
+    {
+      "name": "Robert A. Welch Hall",
+      "lat": 30.286469,
+      "lng": -97.737808,
+      "type": "university",
+      "operator": "",
+      "meters": 397
+    },
+    {
+      "name": "Jester West Hall",
+      "lat": 30.282108,
+      "lng": -97.736681,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 397
+    },
+    {
+      "name": "Recreational Sports Center",
+      "lat": 30.281534,
+      "lng": -97.732387,
+      "type": "university",
+      "operator": "",
+      "meters": 409
+    },
+    {
+      "name": "J. T. Patterson Laboratories Building",
+      "lat": 30.288008,
+      "lng": -97.736424,
+      "type": "university",
+      "operator": "",
+      "meters": 411
+    },
+    {
+      "name": "Creekside Residence Hall",
+      "lat": 30.288542,
+      "lng": -97.733312,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 412
+    },
+    {
+      "name": "Graduate School of Business Building",
+      "lat": 30.284179,
+      "lng": -97.738344,
+      "type": "university",
+      "operator": "",
+      "meters": 415
+    },
+    {
+      "name": "Music Recital Hall",
+      "lat": 30.287255,
+      "lng": -97.730645,
+      "type": "university",
+      "operator": "",
+      "meters": 423
+    },
+    {
+      "name": "Garrison Hall",
+      "lat": 30.285138,
+      "lng": -97.738495,
+      "type": "university",
+      "operator": "",
+      "meters": 423
+    },
+    {
+      "name": "Richard Mithoff Track and Soccer Fieldhouse",
+      "lat": 30.281997,
+      "lng": -97.731111,
+      "type": "university",
+      "operator": "",
+      "meters": 432
+    },
+    {
+      "name": "Computation Center",
+      "lat": 30.285637,
+      "lng": -97.738531,
+      "type": "university",
+      "operator": "",
+      "meters": 433
+    },
+    {
+      "name": "Will C. Hogg Building",
+      "lat": 30.286087,
+      "lng": -97.738405,
+      "type": "university",
+      "operator": "",
+      "meters": 434
+    },
+    {
+      "name": "Chilling Station No. 4",
+      "lat": 30.28867,
+      "lng": -97.732464,
+      "type": "university",
+      "operator": "",
+      "meters": 448
+    },
+    {
+      "name": "Perry-Castañeda Library",
+      "lat": 30.28276,
+      "lng": -97.738206,
+      "type": "university",
+      "operator": "",
+      "meters": 460
+    },
+    {
+      "name": "Dorothy Gebauer Building",
+      "lat": 30.28634,
+      "lng": -97.738625,
+      "type": "university",
+      "operator": "",
+      "meters": 463
+    },
+    {
+      "name": "Batts Hall",
+      "lat": 30.284805,
+      "lng": -97.738921,
+      "type": "university",
+      "operator": "",
+      "meters": 463
+    },
+    {
+      "name": "Jesse H. Jones Hall",
+      "lat": 30.288597,
+      "lng": -97.731734,
+      "type": "university",
+      "operator": "",
+      "meters": 470
+    },
+    {
+      "name": "Mezes Hall",
+      "lat": 30.284377,
+      "lng": -97.738961,
+      "type": "university",
+      "operator": "",
+      "meters": 470
+    },
+    {
+      "name": "Center for American History",
+      "lat": 30.285208,
+      "lng": -97.729172,
+      "type": "university",
+      "operator": "",
+      "meters": 474
+    },
+    {
+      "name": "Ernest Cockrell, Jr. Hall",
+      "lat": 30.288991,
+      "lng": -97.735516,
+      "type": "university",
+      "operator": "",
+      "meters": 475
+    },
+    {
+      "name": "Lyndon Baines Johnson Presidential Library and Museum",
+      "lat": 30.285895,
+      "lng": -97.729285,
+      "type": "yes",
+      "operator": "National Archives and Records Administration",
+      "meters": 475
+    },
+    {
+      "name": "Norman Hackerman Building",
+      "lat": 30.287627,
+      "lng": -97.73802,
+      "type": "university",
+      "operator": "",
+      "meters": 483
+    },
+    {
+      "name": "Benedict Hall",
+      "lat": 30.283966,
+      "lng": -97.739019,
+      "type": "university",
+      "operator": "",
+      "meters": 484
+    },
+    {
+      "name": "Brazos Garage",
+      "lat": 30.280927,
+      "lng": -97.73622,
+      "type": "yes",
+      "operator": "University of Texas at Austin",
+      "meters": 486
+    },
+    {
+      "name": "Physics, Math, and Astronomy Building",
+      "lat": 30.288846,
+      "lng": -97.73632,
+      "type": "university",
+      "operator": "",
+      "meters": 488
+    },
+    {
+      "name": "Central Chilling Station No. 3",
+      "lat": 30.280676,
+      "lng": -97.735571,
+      "type": "service",
+      "operator": "University of Texas at Austin",
+      "meters": 490
+    },
+    {
+      "name": "University Teaching Center",
+      "lat": 30.283028,
+      "lng": -97.738758,
+      "type": "university",
+      "operator": "",
+      "meters": 493
+    },
+    {
+      "name": "John B. Connally Center for Justice",
+      "lat": 30.288051,
+      "lng": -97.730456,
+      "type": "university",
+      "operator": "",
+      "meters": 495
+    },
+    {
+      "name": "Larry R. Faulkner Nano Science and Technology Building",
+      "lat": 30.287853,
+      "lng": -97.737985,
+      "type": "university",
+      "operator": "",
+      "meters": 497
+    },
+    {
+      "name": "Louise and James Robert Moffett Molecular Biology Building",
+      "lat": 30.288479,
+      "lng": -97.73728,
+      "type": "university",
+      "operator": "",
+      "meters": 502
+    },
+    {
+      "name": "T. S. Painter Hall",
+      "lat": 30.28697,
+      "lng": -97.738763,
+      "type": "university",
+      "operator": "",
+      "meters": 503
+    },
+    {
+      "name": "Sid Richardson Hall",
+      "lat": 30.284995,
+      "lng": -97.728865,
+      "type": "university",
+      "operator": "",
+      "meters": 503
+    },
+    {
+      "name": "Austin",
+      "lat": 30.281678,
+      "lng": -97.73782,
+      "type": "yes",
+      "operator": "",
+      "meters": 506
+    },
+    {
+      "name": "Townes Hall",
+      "lat": 30.288539,
+      "lng": -97.730796,
+      "type": "university",
+      "operator": "",
+      "meters": 514
+    },
+    {
+      "name": "Main Building",
+      "lat": 30.28601,
+      "lng": -97.739359,
+      "type": "university",
+      "operator": "",
+      "meters": 520
+    },
+    {
+      "name": "J. Frank Dobie House",
+      "lat": 30.28943,
+      "lng": -97.732559,
+      "type": "detached",
+      "operator": "",
+      "meters": 525
+    },
+    {
+      "name": "University Christian Church",
+      "lat": 30.283313,
+      "lng": -97.739273,
+      "type": "church",
+      "operator": "",
+      "meters": 527
+    },
+    {
+      "name": "Anna Hiss Gymnasium",
+      "lat": 30.288529,
+      "lng": -97.737729,
+      "type": "university",
+      "operator": "",
+      "meters": 533
+    },
+    {
+      "name": "Joe C. Thompson Conference Center",
+      "lat": 30.287006,
+      "lng": -97.729094,
+      "type": "university",
+      "operator": "",
+      "meters": 535
+    },
+    {
+      "name": "Blanton Museum of Art",
+      "lat": 30.280984,
+      "lng": -97.737417,
+      "type": "yes",
+      "operator": "",
+      "meters": 539
+    },
+    {
+      "name": "Texas Alpha Phi",
+      "lat": 30.283009,
+      "lng": -97.739288,
+      "type": "yes",
+      "operator": "",
+      "meters": 541
+    },
+    {
+      "name": "Moody Center",
+      "lat": 30.280975,
+      "lng": -97.730652,
+      "type": "stadium",
+      "operator": "",
+      "meters": 548
+    },
+    {
+      "name": "Basketball and Rowing Training Facility",
+      "lat": 30.280407,
+      "lng": -97.731732,
+      "type": "university",
+      "operator": "",
+      "meters": 549
+    },
+    {
+      "name": "Kappa Kappa Gamma",
+      "lat": 30.282749,
+      "lng": -97.739345,
+      "type": "yes",
+      "operator": "",
+      "meters": 558
+    },
+    {
+      "name": "Pharmacy Building",
+      "lat": 30.288156,
+      "lng": -97.738596,
+      "type": "university",
+      "operator": "",
+      "meters": 563
+    },
+    {
+      "name": "Lee and Joe Jamail Texas Swimming Center",
+      "lat": 30.279823,
+      "lng": -97.733496,
+      "type": "yes",
+      "operator": "",
+      "meters": 568
+    },
+    {
+      "name": "Engineering Teaching Center II",
+      "lat": 30.289898,
+      "lng": -97.735418,
+      "type": "university",
+      "operator": "",
+      "meters": 570
+    },
+    {
+      "name": "George I. Sanchez Building",
+      "lat": 30.281677,
+      "lng": -97.738763,
+      "type": "university",
+      "operator": "",
+      "meters": 574
+    },
+    {
+      "name": "Edgar A. Smith Building",
+      "lat": 30.281114,
+      "lng": -97.738205,
+      "type": "university",
+      "operator": "",
+      "meters": 577
+    },
+    {
+      "name": "Parlin Hall",
+      "lat": 30.284903,
+      "lng": -97.740106,
+      "type": "university",
+      "operator": "",
+      "meters": 577
+    },
+    {
+      "name": "Neural Molecular Science Building",
+      "lat": 30.289206,
+      "lng": -97.737555,
+      "type": "university",
+      "operator": "",
+      "meters": 582
+    },
+    {
+      "name": "Mary E. Gearing Hall",
+      "lat": 30.287716,
+      "lng": -97.739217,
+      "type": "university",
+      "operator": "",
+      "meters": 583
+    },
+    {
+      "name": "Calhoun Hall",
+      "lat": 30.28449,
+      "lng": -97.740179,
+      "type": "university",
+      "operator": "",
+      "meters": 585
+    },
+    {
+      "name": "Longhorns for Christ Campus Center",
+      "lat": 30.282165,
+      "lng": -97.739322,
+      "type": "yes",
+      "operator": "",
+      "meters": 586
+    },
+    {
+      "name": "Homer Rainey Hall",
+      "lat": 30.284063,
+      "lng": -97.740194,
+      "type": "university",
+      "operator": "",
+      "meters": 592
+    },
+    {
+      "name": "University Catholic Center",
+      "lat": 30.283391,
+      "lng": -97.74006,
+      "type": "church",
+      "operator": "",
+      "meters": 596
+    },
+    {
+      "name": "Biological Laboratories",
+      "lat": 30.287218,
+      "lng": -97.739762,
+      "type": "university",
+      "operator": "",
+      "meters": 602
+    },
+    {
+      "name": "Battle Hall",
+      "lat": 30.28541,
+      "lng": -97.740343,
+      "type": "university",
+      "operator": "",
+      "meters": 602
+    },
+    {
+      "name": "Burdine Hall",
+      "lat": 30.288868,
+      "lng": -97.738514,
+      "type": "university",
+      "operator": "",
+      "meters": 612
+    },
+    {
+      "name": "Piney Woods Portal",
+      "lat": 30.280418,
+      "lng": -97.737983,
+      "type": "yes",
+      "operator": "",
+      "meters": 622
+    },
+    {
+      "name": "Chemical and Petroleum Engineering Building",
+      "lat": 30.290234,
+      "lng": -97.736139,
+      "type": "university",
+      "operator": "",
+      "meters": 625
+    },
+    {
+      "name": "Peter T. Flawn Academic Center",
+      "lat": 30.286287,
+      "lng": -97.740432,
+      "type": "university",
+      "operator": "",
+      "meters": 627
+    },
+    {
+      "name": "Employees Retirement System of Texas",
+      "lat": 30.279695,
+      "lng": -97.736669,
+      "type": "yes",
+      "operator": "",
+      "meters": 629
+    },
+    {
+      "name": "West Mall Office Building",
+      "lat": 30.285435,
+      "lng": -97.740628,
+      "type": "office",
+      "operator": "",
+      "meters": 630
+    },
+    {
+      "name": "1836 San Jacinto",
+      "lat": 30.279535,
+      "lng": -97.736239,
+      "type": "office",
+      "operator": "",
+      "meters": 631
+    },
+    {
+      "name": "Biomedical Engineering Building",
+      "lat": 30.28912,
+      "lng": -97.738504,
+      "type": "university",
+      "operator": "",
+      "meters": 632
+    },
+    {
+      "name": "University Avenue Church of Christ",
+      "lat": 30.281392,
+      "lng": -97.739462,
+      "type": "church",
+      "operator": "",
+      "meters": 646
+    },
+    {
+      "name": "Sutton Hall",
+      "lat": 30.284955,
+      "lng": -97.740832,
+      "type": "university",
+      "operator": "",
+      "meters": 646
+    },
+    {
+      "name": "Trinity Garage",
+      "lat": 30.279084,
+      "lng": -97.73388,
+      "type": "garage",
+      "operator": "University of Texas",
+      "meters": 647
+    },
+    {
+      "name": "Gordon-White Building",
+      "lat": 30.287833,
+      "lng": -97.739945,
+      "type": "university",
+      "operator": "",
+      "meters": 649
+    },
+    {
+      "name": "George H.W. Bush State Office Building",
+      "lat": 30.279881,
+      "lng": -97.73758,
+      "type": "office",
+      "operator": "",
+      "meters": 651
+    },
+    {
+      "name": "Chilling Station No. 5",
+      "lat": 30.290663,
+      "lng": -97.735477,
+      "type": "university",
+      "operator": "",
+      "meters": 654
+    },
+    {
+      "name": "Sarah M. and Charles E. Seay Building",
+      "lat": 30.29007,
+      "lng": -97.737345,
+      "type": "university",
+      "operator": "",
+      "meters": 654
+    },
+    {
+      "name": "Blanton Dormitory",
+      "lat": 30.288535,
+      "lng": -97.739484,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 656
+    },
+    {
+      "name": "Materials Transfer Center",
+      "lat": 30.283482,
+      "lng": -97.727446,
+      "type": "yes",
+      "operator": "",
+      "meters": 658
+    },
+    {
+      "name": "Hogg Memorial Auditorium",
+      "lat": 30.28688,
+      "lng": -97.740627,
+      "type": "university",
+      "operator": "",
+      "meters": 664
+    },
+    {
+      "name": "Andrews Dormitory",
+      "lat": 30.288229,
+      "lng": -97.739852,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 665
+    },
+    {
+      "name": "LS1",
+      "lat": 30.290596,
+      "lng": -97.736274,
+      "type": "yes",
+      "operator": "",
+      "meters": 667
+    },
+    {
+      "name": "Bob Bullock IMAX",
+      "lat": 30.280581,
+      "lng": -97.738937,
+      "type": "no",
+      "operator": "",
+      "meters": 668
+    },
+    {
+      "name": "Continuing Engineering Education",
+      "lat": 30.29064,
+      "lng": -97.73644,
+      "type": "university",
+      "operator": "",
+      "meters": 677
+    },
+    {
+      "name": "Prairies and Lakes Portal",
+      "lat": 30.279936,
+      "lng": -97.738179,
+      "type": "yes",
+      "operator": "",
+      "meters": 677
+    },
+    {
+      "name": "Goldsmith Hall",
+      "lat": 30.285412,
+      "lng": -97.741146,
+      "type": "university",
+      "operator": "",
+      "meters": 679
+    },
+    {
+      "name": "Harry Ransom Center",
+      "lat": 30.284335,
+      "lng": -97.741229,
+      "type": "university",
+      "operator": "University of Texas at Austin",
+      "meters": 687
+    },
+    {
+      "name": "Collections Deposit Library",
+      "lat": 30.278768,
+      "lng": -97.733045,
+      "type": "university",
+      "operator": "",
+      "meters": 689
+    },
+    {
+      "name": "AT&T Executive Education and Conference Center",
+      "lat": 30.281978,
+      "lng": -97.740437,
+      "type": "university",
+      "operator": "",
+      "meters": 690
+    },
+    {
+      "name": "2617 Speedway",
+      "lat": 30.29081,
+      "lng": -97.736356,
+      "type": "university",
+      "operator": "",
+      "meters": 692
+    },
+    {
+      "name": "Panhandle Plains Portal",
+      "lat": 30.279764,
+      "lng": -97.738244,
+      "type": "yes",
+      "operator": "",
+      "meters": 696
+    },
+    {
+      "name": "Union Building",
+      "lat": 30.286651,
+      "lng": -97.741137,
+      "type": "university",
+      "operator": "",
+      "meters": 703
+    },
+    {
+      "name": "Texas State History Museum",
+      "lat": 30.280292,
+      "lng": -97.73916,
+      "type": "yes",
+      "operator": "Texas State Preservation Board",
+      "meters": 706
+    },
+    {
+      "name": "Carothers Dormitory",
+      "lat": 30.288697,
+      "lng": -97.740096,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 714
+    },
+    {
+      "name": "Student Services Building",
+      "lat": 30.29011,
+      "lng": -97.738456,
+      "type": "university",
+      "operator": "",
+      "meters": 715
+    },
+    {
+      "name": "Arthur P. Watson House",
+      "lat": 30.278494,
+      "lng": -97.733447,
+      "type": "yes",
+      "operator": "",
+      "meters": 715
+    },
+    {
+      "name": "CPB",
+      "lat": 30.291054,
+      "lng": -97.736258,
+      "type": "yes",
+      "operator": "",
+      "meters": 715
+    },
+    {
+      "name": "Dobie Twenty21",
+      "lat": 30.283383,
+      "lng": -97.741345,
+      "type": "yes",
+      "operator": "",
+      "meters": 716
+    },
+    {
+      "name": "Athletic Fields Pavilion (Eastside)",
+      "lat": 30.284832,
+      "lng": -97.726541,
+      "type": "university",
+      "operator": "",
+      "meters": 726
+    },
+    {
+      "name": "Littlefield Dormitory",
+      "lat": 30.289307,
+      "lng": -97.739728,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 730
+    },
+    {
+      "name": "Littlefield House",
+      "lat": 30.288117,
+      "lng": -97.740778,
+      "type": "detached",
+      "operator": "",
+      "meters": 734
+    },
+    {
+      "name": "Indoor Practice Facility",
+      "lat": 30.286292,
+      "lng": -97.726561,
+      "type": "university",
+      "operator": "",
+      "meters": 740
+    },
+    {
+      "name": "State Parking Garage R",
+      "lat": 30.278657,
+      "lng": -97.736821,
+      "type": "yes",
+      "operator": "State of Texas",
+      "meters": 742
+    },
+    {
+      "name": "Little Campus",
+      "lat": 30.278541,
+      "lng": -97.731672,
+      "type": "yes",
+      "operator": "",
+      "meters": 744
+    },
+    {
+      "name": "William B. Travis Building",
+      "lat": 30.279049,
+      "lng": -97.737928,
+      "type": "yes",
+      "operator": "",
+      "meters": 747
+    },
+    {
+      "name": "2609 University Avenue",
+      "lat": 30.290315,
+      "lng": -97.73872,
+      "type": "university",
+      "operator": "",
+      "meters": 748
+    },
+    {
+      "name": "South Texas Plains Portal",
+      "lat": 30.279295,
+      "lng": -97.738408,
+      "type": "yes",
+      "operator": "",
+      "meters": 748
+    },
+    {
+      "name": "Tower View Apartments",
+      "lat": 30.287734,
+      "lng": -97.727007,
+      "type": "yes",
+      "operator": "",
+      "meters": 750
+    },
+    {
+      "name": "Athletic Fields Pavilion",
+      "lat": 30.2853,
+      "lng": -97.726283,
+      "type": "university",
+      "operator": "",
+      "meters": 752
+    },
+    {
+      "name": "Speedway Garage",
+      "lat": 30.291168,
+      "lng": -97.737081,
+      "type": "garage",
+      "operator": "",
+      "meters": 753
+    },
+    {
+      "name": "Kola Family and Cosmetic Dentistry",
+      "lat": 30.29167,
+      "lng": -97.734121,
+      "type": "commercial",
+      "operator": "",
+      "meters": 753
+    },
+    {
+      "name": "John W. Hargis Hall",
+      "lat": 30.278364,
+      "lng": -97.732025,
+      "type": "university",
+      "operator": "",
+      "meters": 754
+    },
+    {
+      "name": "Facilities Complex Building 7",
+      "lat": 30.283335,
+      "lng": -97.726442,
+      "type": "university",
+      "operator": "",
+      "meters": 756
+    },
+    {
+      "name": "Health Discovery Building",
+      "lat": 30.278121,
+      "lng": -97.734685,
+      "type": "hospital",
+      "operator": "",
+      "meters": 756
+    },
+    {
+      "name": "University United Methodist Church",
+      "lat": 30.287931,
+      "lng": -97.741219,
+      "type": "church",
+      "operator": "",
+      "meters": 762
+    },
+    {
+      "name": "Hill Country Portal",
+      "lat": 30.279173,
+      "lng": -97.738454,
+      "type": "yes",
+      "operator": "",
+      "meters": 762
+    },
+    {
+      "name": "Cambridge Tower",
+      "lat": 30.280729,
+      "lng": -97.740406,
+      "type": "apartments",
+      "operator": "",
+      "meters": 763
+    },
+    {
+      "name": "Bridgeway Building",
+      "lat": 30.290792,
+      "lng": -97.738222,
+      "type": "university",
+      "operator": "",
+      "meters": 765
+    },
+    {
+      "name": "Littlefield Carriage House",
+      "lat": 30.28856,
+      "lng": -97.740868,
+      "type": "university",
+      "operator": "",
+      "meters": 767
+    },
+    {
+      "name": "Aerospace Engineering Building",
+      "lat": 30.291133,
+      "lng": -97.737561,
+      "type": "office",
+      "operator": "",
+      "meters": 769
+    },
+    {
+      "name": "Animal Resource Center",
+      "lat": 30.291611,
+      "lng": -97.736075,
+      "type": "university",
+      "operator": "",
+      "meters": 770
+    },
+    {
+      "name": "Chipotle",
+      "lat": 30.285656,
+      "lng": -97.742082,
+      "type": "yes",
+      "operator": "",
+      "meters": 771
+    },
+    {
+      "name": "Robert B. Rowling Hall",
+      "lat": 30.282104,
+      "lng": -97.741455,
+      "type": "university",
+      "operator": "",
+      "meters": 772
+    },
+    {
+      "name": "Rally House",
+      "lat": 30.285546,
+      "lng": -97.742134,
+      "type": "yes",
+      "operator": "",
+      "meters": 775
+    },
+    {
+      "name": "Medici Roasting",
+      "lat": 30.285452,
+      "lng": -97.742143,
+      "type": "yes",
+      "operator": "",
+      "meters": 775
+    },
+    {
+      "name": "Sweetgreen",
+      "lat": 30.285757,
+      "lng": -97.74211,
+      "type": "yes",
+      "operator": "",
+      "meters": 775
+    },
+    {
+      "name": "University Federal Credit Union",
+      "lat": 30.285888,
+      "lng": -97.742099,
+      "type": "yes",
+      "operator": "",
+      "meters": 776
+    },
+    {
+      "name": "Church of Scientology of Austin",
+      "lat": 30.285263,
+      "lng": -97.742177,
+      "type": "yes",
+      "operator": "",
+      "meters": 777
+    },
+    {
+      "name": "University United Methodist Church Early Childhood Center",
+      "lat": 30.288265,
+      "lng": -97.741187,
+      "type": "yes",
+      "operator": "",
+      "meters": 777
+    },
+    {
+      "name": "University Co-op",
+      "lat": 30.286175,
+      "lng": -97.742077,
+      "type": "yes",
+      "operator": "",
+      "meters": 779
+    },
+    {
+      "name": "William Randolph Hearst Building",
+      "lat": 30.288913,
+      "lng": -97.740771,
+      "type": "university",
+      "operator": "",
+      "meters": 781
+    },
+    {
+      "name": "2nd STREET",
+      "lat": 30.286678,
+      "lng": -97.741992,
+      "type": "commercial",
+      "operator": "",
+      "meters": 783
+    },
+    {
+      "name": "Potbelly",
+      "lat": 30.286822,
+      "lng": -97.741958,
+      "type": "yes",
+      "operator": "",
+      "meters": 784
+    },
+    {
+      "name": "Happy Cloud Smokes Shop",
+      "lat": 30.286762,
+      "lng": -97.741994,
+      "type": "yes",
+      "operator": "",
+      "meters": 786
+    },
+    {
+      "name": "Wingstop",
+      "lat": 30.286892,
+      "lng": -97.741951,
+      "type": "yes",
+      "operator": "",
+      "meters": 786
+    },
+    {
+      "name": "7-Eleven",
+      "lat": 30.287068,
+      "lng": -97.741939,
+      "type": "commercial",
+      "operator": "",
+      "meters": 790
+    },
+    {
+      "name": "Miss Behavin",
+      "lat": 30.286956,
+      "lng": -97.741992,
+      "type": "yes",
+      "operator": "",
+      "meters": 792
+    },
+    {
+      "name": "Computational Resource Building",
+      "lat": 30.282128,
+      "lng": -97.726481,
+      "type": "university",
+      "operator": "",
+      "meters": 794
+    },
+    {
+      "name": "Peach Tree Apartments",
+      "lat": 30.280924,
+      "lng": -97.740987,
+      "type": "apartments",
+      "operator": "",
+      "meters": 795
+    },
+    {
+      "name": "Arno Nowotny Building",
+      "lat": 30.278246,
+      "lng": -97.731018,
+      "type": "university",
+      "operator": "",
+      "meters": 797
+    },
+    {
+      "name": "Stephen F. Austin State Office Building",
+      "lat": 30.279343,
+      "lng": -97.739342,
+      "type": "yes",
+      "operator": "",
+      "meters": 797
+    },
+    {
+      "name": "Barefoot",
+      "lat": 30.28722,
+      "lng": -97.741955,
+      "type": "commercial",
+      "operator": "",
+      "meters": 797
+    },
+    {
+      "name": "No. 19 Venture",
+      "lat": 30.28734,
+      "lng": -97.741925,
+      "type": "yes",
+      "operator": "",
+      "meters": 799
+    },
+    {
+      "name": "Nursing School",
+      "lat": 30.277731,
+      "lng": -97.733504,
+      "type": "university",
+      "operator": "",
+      "meters": 799
+    },
+    {
+      "name": "Centro Coffe",
+      "lat": 30.287392,
+      "lng": -97.74192,
+      "type": "commercial",
+      "operator": "",
+      "meters": 800
+    },
+    {
+      "name": "Mo Bamba Cards & Collectables",
+      "lat": 30.287444,
+      "lng": -97.741914,
+      "type": "commercial",
+      "operator": "",
+      "meters": 802
+    },
+    {
+      "name": "Athletic Fields Pavilion (Rehab)",
+      "lat": 30.286631,
+      "lng": -97.725983,
+      "type": "university",
+      "operator": "",
+      "meters": 803
+    },
+    {
+      "name": "Saint Austin Catholic School",
+      "lat": 30.283589,
+      "lng": -97.742328,
+      "type": "school",
+      "operator": "",
+      "meters": 803
+    },
+    {
+      "name": "Kinsolving Dormitory",
+      "lat": 30.290381,
+      "lng": -97.739611,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 807
+    },
+    {
+      "name": "Shoe Palace",
+      "lat": 30.28755,
+      "lng": -97.74195,
+      "type": "yes",
+      "operator": "",
+      "meters": 809
+    },
+    {
+      "name": "Facilities Complex Building 6",
+      "lat": 30.283448,
+      "lng": -97.725837,
+      "type": "university",
+      "operator": "",
+      "meters": 810
+    },
+    {
+      "name": "Jesse H. Jones Communication Center - A",
+      "lat": 30.289418,
+      "lng": -97.740737,
+      "type": "university",
+      "operator": "",
+      "meters": 812
+    },
+    {
+      "name": "University Presbyterian Church",
+      "lat": 30.285511,
+      "lng": -97.742576,
+      "type": "church",
+      "operator": "",
+      "meters": 817
+    },
+    {
+      "name": "1Up Repairs",
+      "lat": 30.282948,
+      "lng": -97.742303,
+      "type": "yes",
+      "operator": "",
+      "meters": 817
+    },
+    {
+      "name": "Saint Austin Catholic Church",
+      "lat": 30.283133,
+      "lng": -97.742368,
+      "type": "church",
+      "operator": "",
+      "meters": 818
+    },
+    {
+      "name": "University Baptist Church",
+      "lat": 30.284757,
+      "lng": -97.742629,
+      "type": "church",
+      "operator": "",
+      "meters": 819
+    },
+    {
+      "name": "K-Bop",
+      "lat": 30.282896,
+      "lng": -97.742338,
+      "type": "yes",
+      "operator": "",
+      "meters": 822
+    },
+    {
+      "name": "Congregational Church of Austin",
+      "lat": 30.286673,
+      "lng": -97.74242,
+      "type": "yes",
+      "operator": "",
+      "meters": 823
+    },
+    {
+      "name": "Möge Tee",
+      "lat": 30.282817,
+      "lng": -97.742343,
+      "type": "yes",
+      "operator": "",
+      "meters": 825
+    },
+    {
+      "name": "27th Street Garage",
+      "lat": 30.291272,
+      "lng": -97.738546,
+      "type": "garage",
+      "operator": "The University of Texas at Austin",
+      "meters": 827
+    },
+    {
+      "name": "East Campus Garage",
+      "lat": 30.279698,
+      "lng": -97.727938,
+      "type": "yes",
+      "operator": "",
+      "meters": 828
+    },
+    {
+      "name": "Jesse H. Jones Communication Center - B",
+      "lat": 30.289199,
+      "lng": -97.741167,
+      "type": "university",
+      "operator": "",
+      "meters": 830
+    },
+    {
+      "name": "1914 Noodles & More",
+      "lat": 30.282631,
+      "lng": -97.742335,
+      "type": "yes",
+      "operator": "",
+      "meters": 830
+    },
+    {
+      "name": "Scholz Garten",
+      "lat": 30.27768,
+      "lng": -97.736333,
+      "type": "yes",
+      "operator": "",
+      "meters": 831
+    },
+    {
+      "name": "Texas Hillel Foundation",
+      "lat": 30.284175,
+      "lng": -97.742713,
+      "type": "church",
+      "operator": "",
+      "meters": 831
+    },
+    {
+      "name": "Neko Yubu",
+      "lat": 30.282567,
+      "lng": -97.742345,
+      "type": "retail",
+      "operator": "",
+      "meters": 833
+    },
+    {
+      "name": "Phở Tháisơn",
+      "lat": 30.282497,
+      "lng": -97.742351,
+      "type": "yes",
+      "operator": "",
+      "meters": 836
+    },
+    {
+      "name": "Comal Child Development Center Annex",
+      "lat": 30.282975,
+      "lng": -97.72567,
+      "type": "university",
+      "operator": "",
+      "meters": 837
+    },
+    {
+      "name": "Turner Hall",
+      "lat": 30.279948,
+      "lng": -97.740667,
+      "type": "yes",
+      "operator": "",
+      "meters": 837
+    },
+    {
+      "name": "Greenwood Towers",
+      "lat": 30.280573,
+      "lng": -97.741255,
+      "type": "yes",
+      "operator": "",
+      "meters": 839
+    },
+    {
+      "name": "Tapioca House",
+      "lat": 30.282424,
+      "lng": -97.742357,
+      "type": "yes",
+      "operator": "",
+      "meters": 839
+    },
+    {
+      "name": "1914 Poke Bowl",
+      "lat": 30.282638,
+      "lng": -97.742444,
+      "type": "yes",
+      "operator": "",
+      "meters": 840
+    },
+    {
+      "name": "Mail Service Building",
+      "lat": 30.282747,
+      "lng": -97.725699,
+      "type": "university_building",
+      "operator": "",
+      "meters": 841
+    },
+    {
+      "name": "The Castilian",
+      "lat": 30.287313,
+      "lng": -97.74241,
+      "type": "apartments",
+      "operator": "",
+      "meters": 842
+    },
+    {
+      "name": "CAVA",
+      "lat": 30.288541,
+      "lng": -97.741783,
+      "type": "yes",
+      "operator": "",
+      "meters": 842
+    },
+    {
+      "name": "Lyndon B. Johnson Building",
+      "lat": 30.277956,
+      "lng": -97.737702,
+      "type": "public",
+      "operator": "",
+      "meters": 846
+    },
+    {
+      "name": "State Parking Garage Q",
+      "lat": 30.277694,
+      "lng": -97.736919,
+      "type": "yes",
+      "operator": "",
+      "meters": 846
+    },
+    {
+      "name": "Big Bend Country Portal",
+      "lat": 30.278428,
+      "lng": -97.738735,
+      "type": "yes",
+      "operator": "",
+      "meters": 846
+    },
+    {
+      "name": "Harrison Library",
+      "lat": 30.292338,
+      "lng": -97.732214,
+      "type": "yes",
+      "operator": "",
+      "meters": 847
+    },
+    {
+      "name": "China Family",
+      "lat": 30.282645,
+      "lng": -97.742546,
+      "type": "yes",
+      "operator": "",
+      "meters": 849
+    },
+    {
+      "name": "Monkies Vintage & Thrift",
+      "lat": 30.2823,
+      "lng": -97.742426,
+      "type": "yes",
+      "operator": "",
+      "meters": 850
+    },
+    {
+      "name": "Spectrum News",
+      "lat": 30.279425,
+      "lng": -97.740335,
+      "type": "yes",
+      "operator": "",
+      "meters": 854
+    },
+    {
+      "name": "Union on San Antonio",
+      "lat": 30.283304,
+      "lng": -97.742811,
+      "type": "apartments",
+      "operator": "",
+      "meters": 855
+    },
+    {
+      "name": "Domino's",
+      "lat": 30.28213,
+      "lng": -97.74243,
+      "type": "yes",
+      "operator": "",
+      "meters": 857
+    },
+    {
+      "name": "Episcopal Diocese of Austin",
+      "lat": 30.29253,
+      "lng": -97.732782,
+      "type": "yes",
+      "operator": "",
+      "meters": 858
+    },
+    {
+      "name": "Crown and Anchor Pub",
+      "lat": 30.292549,
+      "lng": -97.735623,
+      "type": "yes",
+      "operator": "",
+      "meters": 863
+    },
+    {
+      "name": "Health Transformation Building",
+      "lat": 30.277189,
+      "lng": -97.735119,
+      "type": "hospital",
+      "operator": "",
+      "meters": 863
+    },
+    {
+      "name": "Gulf Coast Portal",
+      "lat": 30.278275,
+      "lng": -97.738789,
+      "type": "yes",
+      "operator": "",
+      "meters": 863
+    },
+    {
+      "name": "Barbara Jordan State Office Building",
+      "lat": 30.278137,
+      "lng": -97.738526,
+      "type": "yes",
+      "operator": "",
+      "meters": 864
+    },
+    {
+      "name": "Capitol Credit Union",
+      "lat": 30.280167,
+      "lng": -97.741235,
+      "type": "yes",
+      "operator": "",
+      "meters": 864
+    },
+    {
+      "name": "Shelton Chapel",
+      "lat": 30.292022,
+      "lng": -97.737742,
+      "type": "yes",
+      "operator": "",
+      "meters": 866
+    },
+    {
+      "name": "Dealey Center for New Media",
+      "lat": 30.290171,
+      "lng": -97.740764,
+      "type": "university",
+      "operator": "",
+      "meters": 868
+    },
+    {
+      "name": "Moontower",
+      "lat": 30.285666,
+      "lng": -97.743149,
+      "type": "apartments",
+      "operator": "",
+      "meters": 873
+    },
+    {
+      "name": "University Co-op Parking Garage",
+      "lat": 30.286167,
+      "lng": -97.743089,
+      "type": "yes",
+      "operator": "",
+      "meters": 875
+    },
+    {
+      "name": "Hampton Inn & Suites Austin at The University/Capitol",
+      "lat": 30.279567,
+      "lng": -97.74083,
+      "type": "yes",
+      "operator": "",
+      "meters": 877
+    },
+    {
+      "name": "Comal Child Development Center",
+      "lat": 30.282933,
+      "lng": -97.725245,
+      "type": "university",
+      "operator": "",
+      "meters": 878
+    },
+    {
+      "name": "University Sign Shop",
+      "lat": 30.292577,
+      "lng": -97.736294,
+      "type": "university",
+      "operator": "",
+      "meters": 879
+    },
+    {
+      "name": "All Saints Episcopal Day School",
+      "lat": 30.291441,
+      "lng": -97.739238,
+      "type": "school",
+      "operator": "",
+      "meters": 879
+    },
+    {
+      "name": "Intervarsity Christian Church",
+      "lat": 30.285263,
+      "lng": -97.743288,
+      "type": "church",
+      "operator": "",
+      "meters": 883
+    },
+    {
+      "name": "Ion Austin",
+      "lat": 30.284273,
+      "lng": -97.743264,
+      "type": "apartments",
+      "operator": "",
+      "meters": 883
+    },
+    {
+      "name": "Starbucks",
+      "lat": 30.287955,
+      "lng": -97.742598,
+      "type": "yes",
+      "operator": "",
+      "meters": 884
+    },
+    {
+      "name": "The Otis Hotel, Autograph Collection",
+      "lat": 30.282462,
+      "lng": -97.742859,
+      "type": "yes",
+      "operator": "",
+      "meters": 884
+    },
+    {
+      "name": "Pi Beta Phi",
+      "lat": 30.286903,
+      "lng": -97.74304,
+      "type": "yes",
+      "operator": "",
+      "meters": 887
+    },
+    {
+      "name": "Capitol Complex North Central Utility Plant",
+      "lat": 30.278788,
+      "lng": -97.74003,
+      "type": "yes",
+      "operator": "",
+      "meters": 887
+    },
+    {
+      "name": "iVape ATX Austin",
+      "lat": 30.289456,
+      "lng": -97.741697,
+      "type": "commercial",
+      "operator": "",
+      "meters": 888
+    },
+    {
+      "name": "Raising Cane's",
+      "lat": 30.281527,
+      "lng": -97.742481,
+      "type": "yes",
+      "operator": "",
+      "meters": 888
+    },
+    {
+      "name": "Eclectic Eyewear",
+      "lat": 30.289507,
+      "lng": -97.741696,
+      "type": "commercial",
+      "operator": "",
+      "meters": 891
+    },
+    {
+      "name": "Walter Webb Hall",
+      "lat": 30.289308,
+      "lng": -97.741858,
+      "type": "university",
+      "operator": "",
+      "meters": 892
+    },
+    {
+      "name": "iClips",
+      "lat": 30.289551,
+      "lng": -97.741679,
+      "type": "commercial",
+      "operator": "",
+      "meters": 893
+    },
+    {
+      "name": "Victory Lap",
+      "lat": 30.287961,
+      "lng": -97.742695,
+      "type": "yes",
+      "operator": "",
+      "meters": 893
+    },
+    {
+      "name": "Chase",
+      "lat": 30.289635,
+      "lng": -97.741653,
+      "type": "yes",
+      "operator": "",
+      "meters": 896
+    },
+    {
+      "name": "The Callaway House Austin",
+      "lat": 30.284728,
+      "lng": -97.743451,
+      "type": "apartments",
+      "operator": "",
+      "meters": 898
+    },
+    {
+      "name": "The Church of Jesus Christ of Latter-day Saints",
+      "lat": 30.283617,
+      "lng": -97.743358,
+      "type": "yes",
+      "operator": "",
+      "meters": 900
+    },
+    {
+      "name": "State Parking Garage B",
+      "lat": 30.277015,
+      "lng": -97.736225,
+      "type": "parking",
+      "operator": "",
+      "meters": 900
+    },
+    {
+      "name": "The G",
+      "lat": 30.280252,
+      "lng": -97.741786,
+      "type": "apartments",
+      "operator": "",
+      "meters": 901
+    },
+    {
+      "name": "Diocese of Austin Chancery",
+      "lat": 30.278217,
+      "lng": -97.739449,
+      "type": "church",
+      "operator": "",
+      "meters": 903
+    },
+    {
+      "name": "Frank Erwin Center",
+      "lat": 30.27694,
+      "lng": -97.732201,
+      "type": "ruins",
+      "operator": "",
+      "meters": 904
+    },
+    {
+      "name": "Jenn's Copy & Binding",
+      "lat": 30.289731,
+      "lng": -97.741666,
+      "type": "yes",
+      "operator": "",
+      "meters": 904
+    },
+    {
+      "name": "Snag",
+      "lat": 30.289799,
+      "lng": -97.741659,
+      "type": "retail",
+      "operator": "",
+      "meters": 908
+    },
+    {
+      "name": "Aster's Ethiopian Restaurant",
+      "lat": 30.287265,
+      "lng": -97.725033,
+      "type": "yes",
+      "operator": "",
+      "meters": 909
+    },
+    {
+      "name": "GHA",
+      "lat": 30.281985,
+      "lng": -97.725245,
+      "type": "construction",
+      "operator": "",
+      "meters": 910
+    },
+    {
+      "name": "1972 Pub",
+      "lat": 30.2899,
+      "lng": -97.741626,
+      "type": "yes",
+      "operator": "",
+      "meters": 912
+    },
+    {
+      "name": "Villas on Nueces",
+      "lat": 30.285555,
+      "lng": -97.743574,
+      "type": "apartments",
+      "operator": "",
+      "meters": 913
+    },
+    {
+      "name": "Skyloft Austin",
+      "lat": 30.286205,
+      "lng": -97.743518,
+      "type": "apartments",
+      "operator": "",
+      "meters": 916
+    },
+    {
+      "name": "The Diner at Victory Lap",
+      "lat": 30.288211,
+      "lng": -97.742893,
+      "type": "yes",
+      "operator": "",
+      "meters": 921
+    },
+    {
+      "name": "San Antonio Garage",
+      "lat": 30.288686,
+      "lng": -97.742661,
+      "type": "garage",
+      "operator": "",
+      "meters": 924
+    },
+    {
+      "name": "Facilities Complex Building 5",
+      "lat": 30.283636,
+      "lng": -97.724593,
+      "type": "university",
+      "operator": "",
+      "meters": 924
+    },
+    {
+      "name": "Austin Folk House",
+      "lat": 30.285316,
+      "lng": -97.743714,
+      "type": "yes",
+      "operator": "",
+      "meters": 924
+    },
+    {
+      "name": "State Parking Garage P",
+      "lat": 30.277115,
+      "lng": -97.737504,
+      "type": "yes",
+      "operator": "",
+      "meters": 925
+    },
+    {
+      "name": "All Saints' Episcopal Church",
+      "lat": 30.29167,
+      "lng": -97.739733,
+      "type": "church",
+      "operator": "",
+      "meters": 927
+    },
+    {
+      "name": "New Guild Cooperative",
+      "lat": 30.286857,
+      "lng": -97.743499,
+      "type": "yes",
+      "operator": "",
+      "meters": 928
+    },
+    {
+      "name": "Rodeway Inn University / Downtown",
+      "lat": 30.287654,
+      "lng": -97.72498,
+      "type": "yes",
+      "operator": "",
+      "meters": 928
+    },
+    {
+      "name": "Chabad House",
+      "lat": 30.284131,
+      "lng": -97.743744,
+      "type": "yes",
+      "operator": "",
+      "meters": 930
+    },
+    {
+      "name": "Robert E. Johnson Conference Center",
+      "lat": 30.277274,
+      "lng": -97.738139,
+      "type": "yes",
+      "operator": "",
+      "meters": 932
+    },
+    {
+      "name": "Rather House",
+      "lat": 30.293263,
+      "lng": -97.733061,
+      "type": "yes",
+      "operator": "",
+      "meters": 935
+    },
+    {
+      "name": "Chick-fil-A",
+      "lat": 30.281714,
+      "lng": -97.743116,
+      "type": "yes",
+      "operator": "",
+      "meters": 935
+    },
+    {
+      "name": "Seneca Falls Cooperative",
+      "lat": 30.28715,
+      "lng": -97.743491,
+      "type": "yes",
+      "operator": "",
+      "meters": 936
+    },
+    {
+      "name": "Kappa Delta",
+      "lat": 30.287581,
+      "lng": -97.743368,
+      "type": "yes",
+      "operator": "",
+      "meters": 938
+    },
+    {
+      "name": "GHF",
+      "lat": 30.281454,
+      "lng": -97.725166,
+      "type": "construction",
+      "operator": "",
+      "meters": 940
+    },
+    {
+      "name": "Health Center Garage",
+      "lat": 30.2765,
+      "lng": -97.735393,
+      "type": "parking",
+      "operator": "The University of Texas at Austin",
+      "meters": 942
+    },
+    {
+      "name": "Gethsemane Church",
+      "lat": 30.277814,
+      "lng": -97.739518,
+      "type": "church",
+      "operator": "",
+      "meters": 944
+    },
+    {
+      "name": "Leona Child Development Center",
+      "lat": 30.283043,
+      "lng": -97.724501,
+      "type": "university",
+      "operator": "",
+      "meters": 945
+    },
+    {
+      "name": "Dell Seton Medical Center at the University of Texas",
+      "lat": 30.276392,
+      "lng": -97.734145,
+      "type": "hospital",
+      "operator": "",
+      "meters": 946
+    },
+    {
+      "name": "Moxy Austin - University",
+      "lat": 30.290259,
+      "lng": -97.741758,
+      "type": "yes",
+      "operator": "",
+      "meters": 946
+    },
+    {
+      "name": "Hilton Garden Inn",
+      "lat": 30.279339,
+      "lng": -97.741628,
+      "type": "yes",
+      "operator": "",
+      "meters": 951
+    },
+    {
+      "name": "Robert E. Johnson State Legislative Office Building",
+      "lat": 30.277124,
+      "lng": -97.738317,
+      "type": "yes",
+      "operator": "",
+      "meters": 955
+    },
+    {
+      "name": "Luther Hall",
+      "lat": 30.277848,
+      "lng": -97.739829,
+      "type": "yes",
+      "operator": "",
+      "meters": 958
+    },
+    {
+      "name": "Enchanted Florist",
+      "lat": 30.279213,
+      "lng": -97.741651,
+      "type": "yes",
+      "operator": "",
+      "meters": 962
+    },
+    {
+      "name": "P. Terry's",
+      "lat": 30.281895,
+      "lng": -97.74355,
+      "type": "yes",
+      "operator": "",
+      "meters": 967
+    },
+    {
+      "name": "Austin Fire Department Station 2",
+      "lat": 30.28255,
+      "lng": -97.743803,
+      "type": "yes",
+      "operator": "Austin Fire Department",
+      "meters": 968
+    },
+    {
+      "name": "Almetris Duren Hall",
+      "lat": 30.291534,
+      "lng": -97.740648,
+      "type": "dormitory",
+      "operator": "",
+      "meters": 969
+    },
+    {
+      "name": "Travis County Civil and Family Courts Facility",
+      "lat": 30.280328,
+      "lng": -97.742695,
+      "type": "yes",
+      "operator": "Travis County",
+      "meters": 969
+    },
+    {
+      "name": "Rise at West Campus",
+      "lat": 30.285865,
+      "lng": -97.744142,
+      "type": "apartments",
+      "operator": "",
+      "meters": 970
+    },
+    {
+      "name": "Inspire on 22nd",
+      "lat": 30.285412,
+      "lng": -97.744185,
+      "type": "apartments",
+      "operator": "",
+      "meters": 970
+    },
+    {
+      "name": "Carrington–Covert House",
+      "lat": 30.277997,
+      "lng": -97.740289,
+      "type": "yes",
+      "operator": "",
+      "meters": 971
+    },
+    {
+      "name": "Megabus",
+      "lat": 30.276604,
+      "lng": -97.737297,
+      "type": "yes",
+      "operator": "",
+      "meters": 972
+    },
+    {
+      "name": "Denton A. Cooley Pavillion",
+      "lat": 30.276177,
+      "lng": -97.733023,
+      "type": "university",
+      "operator": "",
+      "meters": 975
+    },
+    {
+      "name": "GHB",
+      "lat": 30.282121,
+      "lng": -97.724469,
+      "type": "construction",
+      "operator": "",
+      "meters": 975
+    },
+    {
+      "name": "DoubleTree by Hilton Austin - University Area",
+      "lat": 30.277179,
+      "lng": -97.729246,
+      "type": "yes",
+      "operator": "",
+      "meters": 977
+    },
+    {
+      "name": "The Linden",
+      "lat": 30.279435,
+      "lng": -97.742086,
+      "type": "construction",
+      "operator": "",
+      "meters": 978
+    },
+    {
+      "name": "Facilities Complex Building 8",
+      "lat": 30.285393,
+      "lng": -97.723923,
+      "type": "university",
+      "operator": "",
+      "meters": 979
+    },
+    {
+      "name": "2400 Nueces",
+      "lat": 30.288407,
+      "lng": -97.74345,
+      "type": "apartments",
+      "operator": "The University of Texas as Austin",
+      "meters": 979
+    },
+    {
+      "name": "Custodial Services Training Fac",
+      "lat": 30.283822,
+      "lng": -97.723977,
+      "type": "university",
+      "operator": "",
+      "meters": 979
+    },
+    {
+      "name": "Scottish Rite Dormitory",
+      "lat": 30.29244,
+      "lng": -97.739437,
+      "type": "yes",
+      "operator": "",
+      "meters": 983
+    },
+    {
+      "name": "Nueces House",
+      "lat": 30.287229,
+      "lng": -97.744006,
+      "type": "apartments",
+      "operator": "",
+      "meters": 986
+    },
+    {
+      "name": "Roppolo's Pizzeria",
+      "lat": 30.290999,
+      "lng": -97.741548,
+      "type": "retail",
+      "operator": "",
+      "meters": 986
+    },
+    {
+      "name": "Diablo Rojo Tattoos & Piercing",
+      "lat": 30.291083,
+      "lng": -97.741498,
+      "type": "yes",
+      "operator": "",
+      "meters": 989
+    },
+    {
+      "name": "Torre Student Living",
+      "lat": 30.28361,
+      "lng": -97.744354,
+      "type": "apartments",
+      "operator": "",
+      "meters": 995
+    },
+    {
+      "name": "Alpha Chi Omega",
+      "lat": 30.288991,
+      "lng": -97.743347,
+      "type": "detached",
+      "operator": "",
+      "meters": 998
+    },
+    {
+      "name": "Jimmy John's",
+      "lat": 30.282133,
+      "lng": -97.743997,
+      "type": "yes",
+      "operator": "",
+      "meters": 999
+    },
+    {
+      "name": "Kerbey Lane Cafe",
+      "lat": 30.291206,
+      "lng": -97.74153,
+      "type": "yes",
+      "operator": "",
+      "meters": 1000
+    },
+    {
+      "name": "Nueces Mosque",
+      "lat": 30.283198,
+      "lng": -97.744345,
+      "type": "mosque",
+      "operator": "",
+      "meters": 1002
+    },
+    {
+      "name": "GHE",
+      "lat": 30.281647,
+      "lng": -97.724364,
+      "type": "construction",
+      "operator": "",
+      "meters": 1002
+    },
+    {
+      "name": "Facilities Complex Building 3",
+      "lat": 30.284697,
+      "lng": -97.723658,
+      "type": "university",
+      "operator": "",
+      "meters": 1003
+    },
+    {
+      "name": "Denny's",
+      "lat": 30.276691,
+      "lng": -97.729611,
+      "type": "yes",
+      "operator": "",
+      "meters": 1009
+    },
+    {
+      "name": "SBS",
+      "lat": 30.280558,
+      "lng": -97.724867,
+      "type": "yes",
+      "operator": "",
+      "meters": 1010
+    },
+    {
+      "name": "The Quarters at Hardin House",
+      "lat": 30.285885,
+      "lng": -97.744558,
+      "type": "yes",
+      "operator": "",
+      "meters": 1010
+    },
+    {
+      "name": "Twenty Two 15",
+      "lat": 30.286297,
+      "lng": -97.744536,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1014
+    },
+    {
+      "name": "Whitehall Cooperative",
+      "lat": 30.289375,
+      "lng": -97.743324,
+      "type": "house",
+      "operator": "",
+      "meters": 1016
+    },
+    {
+      "name": "Villas on Rio",
+      "lat": 30.284796,
+      "lng": -97.744683,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1016
+    },
+    {
+      "name": "J. Dan Brown Family Player Development Center",
+      "lat": 30.279335,
+      "lng": -97.725699,
+      "type": "yes",
+      "operator": "",
+      "meters": 1017
+    },
+    {
+      "name": "University Interscholastic League",
+      "lat": 30.283312,
+      "lng": -97.723657,
+      "type": "university",
+      "operator": "",
+      "meters": 1018
+    },
+    {
+      "name": "Tiff's Treats",
+      "lat": 30.281865,
+      "lng": -97.744125,
+      "type": "yes",
+      "operator": "",
+      "meters": 1020
+    },
+    {
+      "name": "Kenney–Lomax House",
+      "lat": 30.285016,
+      "lng": -97.744726,
+      "type": "yes",
+      "operator": "",
+      "meters": 1020
+    },
+    {
+      "name": "21 Rio",
+      "lat": 30.284284,
+      "lng": -97.744722,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1022
+    },
+    {
+      "name": "GHC",
+      "lat": 30.281998,
+      "lng": -97.723961,
+      "type": "construction",
+      "operator": "",
+      "meters": 1026
+    },
+    {
+      "name": "Facilities Complex Building 4",
+      "lat": 30.284323,
+      "lng": -97.723411,
+      "type": "university",
+      "operator": "",
+      "meters": 1028
+    },
+    {
+      "name": "Yugo Austin Nueces",
+      "lat": 30.289598,
+      "lng": -97.743336,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1029
+    },
+    {
+      "name": "Yugo Austin Waterloo",
+      "lat": 30.288244,
+      "lng": -97.744121,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1032
+    },
+    {
+      "name": "Signature 1909",
+      "lat": 30.283688,
+      "lng": -97.744784,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1035
+    },
+    {
+      "name": "Villas on 24th",
+      "lat": 30.287666,
+      "lng": -97.744415,
+      "type": "residential",
+      "operator": "",
+      "meters": 1037
+    },
+    {
+      "name": "GHD",
+      "lat": 30.281659,
+      "lng": -97.72395,
+      "type": "construction",
+      "operator": "",
+      "meters": 1039
+    },
+    {
+      "name": "GrandMarc Austin",
+      "lat": 30.290921,
+      "lng": -97.742412,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1042
+    },
+    {
+      "name": "Development Center",
+      "lat": 30.287287,
+      "lng": -97.723586,
+      "type": "university",
+      "operator": "",
+      "meters": 1044
+    },
+    {
+      "name": "UT Administration Building",
+      "lat": 30.279308,
+      "lng": -97.742846,
+      "type": "university",
+      "operator": "",
+      "meters": 1045
+    },
+    {
+      "name": "St David's Occupational Health Services",
+      "lat": 30.290598,
+      "lng": -97.725436,
+      "type": "yes",
+      "operator": "",
+      "meters": 1046
+    },
+    {
+      "name": "Health Learning Building",
+      "lat": 30.27551,
+      "lng": -97.733325,
+      "type": "hospital",
+      "operator": "",
+      "meters": 1047
+    },
+    {
+      "name": "Pointe on Rio",
+      "lat": 30.283041,
+      "lng": -97.744853,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1053
+    },
+    {
+      "name": "Rambler",
+      "lat": 30.290106,
+      "lng": -97.743282,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1055
+    },
+    {
+      "name": "Texas Workforce Commission Annex",
+      "lat": 30.275975,
+      "lng": -97.737847,
+      "type": "public",
+      "operator": "",
+      "meters": 1056
+    },
+    {
+      "name": "Genevieve Tarlton Hearon Respite Recovery Building",
+      "lat": 30.275479,
+      "lng": -97.735627,
+      "type": "yes",
+      "operator": "",
+      "meters": 1058
+    },
+    {
+      "name": "Yugo Austin Rio",
+      "lat": 30.288261,
+      "lng": -97.744419,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1059
+    },
+    {
+      "name": "Guadalupe Garage",
+      "lat": 30.279526,
+      "lng": -97.743236,
+      "type": "garage",
+      "operator": "",
+      "meters": 1061
+    },
+    {
+      "name": "Facilities Complex Building 2",
+      "lat": 30.28392,
+      "lng": -97.7231,
+      "type": "university",
+      "operator": "",
+      "meters": 1062
+    },
+    {
+      "name": "OFPC Field Staff Office",
+      "lat": 30.279345,
+      "lng": -97.725003,
+      "type": "office",
+      "operator": "",
+      "meters": 1070
+    },
+    {
+      "name": "Delta Gamma",
+      "lat": 30.288941,
+      "lng": -97.744226,
+      "type": "yes",
+      "operator": "",
+      "meters": 1071
+    },
+    {
+      "name": "Texas Workforce Commission",
+      "lat": 30.27621,
+      "lng": -97.738956,
+      "type": "yes",
+      "operator": "",
+      "meters": 1073
+    },
+    {
+      "name": "Capitol Checkpoint North",
+      "lat": 30.276532,
+      "lng": -97.739657,
+      "type": "yes",
+      "operator": "",
+      "meters": 1073
+    },
+    {
+      "name": "Austin Lakes Hospital",
+      "lat": 30.289016,
+      "lng": -97.723953,
+      "type": "hospital",
+      "operator": "",
+      "meters": 1076
+    },
+    {
+      "name": "The Nine at Rio",
+      "lat": 30.284362,
+      "lng": -97.745393,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1086
+    },
+    {
+      "name": "Palmetto Apartment Complex",
+      "lat": 30.284782,
+      "lng": -97.745425,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1087
+    },
+    {
+      "name": "William P. Clements, Jr. Building",
+      "lat": 30.278087,
+      "lng": -97.742234,
+      "type": "public",
+      "operator": "",
+      "meters": 1088
+    },
+    {
+      "name": "In-N-Out Burger",
+      "lat": 30.292215,
+      "lng": -97.741651,
+      "type": "yes",
+      "operator": "",
+      "meters": 1090
+    },
+    {
+      "name": "John H. Reagan Building",
+      "lat": 30.276672,
+      "lng": -97.740402,
+      "type": "yes",
+      "operator": "",
+      "meters": 1097
+    },
+    {
+      "name": "Shell",
+      "lat": 30.288062,
+      "lng": -97.744929,
+      "type": "roof",
+      "operator": "",
+      "meters": 1098
+    },
+    {
+      "name": "Facilities Complex Building 1",
+      "lat": 30.284541,
+      "lng": -97.72259,
+      "type": "university",
+      "operator": "",
+      "meters": 1106
+    },
+    {
+      "name": "Texas Law Center",
+      "lat": 30.277113,
+      "lng": -97.741368,
+      "type": "public",
+      "operator": "",
+      "meters": 1112
+    },
+    {
+      "name": "Oakwood Cemetery Chapel",
+      "lat": 30.276573,
+      "lng": -97.727685,
+      "type": "yes",
+      "operator": "",
+      "meters": 1112
+    },
+    {
+      "name": "Union on 24th",
+      "lat": 30.287636,
+      "lng": -97.74525,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1113
+    },
+    {
+      "name": "El Chile Cafe Y Cantina",
+      "lat": 30.28354,
+      "lng": -97.722568,
+      "type": "yes",
+      "operator": "",
+      "meters": 1118
+    },
+    {
+      "name": "Goodall Wooten House",
+      "lat": 30.283054,
+      "lng": -97.745551,
+      "type": "yes",
+      "operator": "",
+      "meters": 1119
+    },
+    {
+      "name": "Harris Hall",
+      "lat": 30.2898,
+      "lng": -97.7239,
+      "type": "yes",
+      "operator": "",
+      "meters": 1121
+    },
+    {
+      "name": "ΦΚΣ",
+      "lat": 30.288387,
+      "lng": -97.745087,
+      "type": "yes",
+      "operator": "",
+      "meters": 1124
+    },
+    {
+      "name": "21st Street Co-op",
+      "lat": 30.283816,
+      "lng": -97.745878,
+      "type": "residential",
+      "operator": "",
+      "meters": 1137
+    },
+    {
+      "name": "Central Services Annex",
+      "lat": 30.274899,
+      "lng": -97.736802,
+      "type": "yes",
+      "operator": "",
+      "meters": 1142
+    },
+    {
+      "name": "Moody Bank Tower",
+      "lat": 30.278329,
+      "lng": -97.743273,
+      "type": "office",
+      "operator": "",
+      "meters": 1144
+    },
+    {
+      "name": "The Standard",
+      "lat": 30.286991,
+      "lng": -97.745783,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1146
+    },
+    {
+      "name": "Rio House Apartments",
+      "lat": 30.280759,
+      "lng": -97.745082,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1151
+    },
+    {
+      "name": "The Quarters Sterling House",
+      "lat": 30.284953,
+      "lng": -97.746114,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1154
+    },
+    {
+      "name": "Austin-Travis County EMS Station 3",
+      "lat": 30.274524,
+      "lng": -97.734366,
+      "type": "fire_station",
+      "operator": "Austin-Travis County EMS",
+      "meters": 1154
+    },
+    {
+      "name": "The Quarters Grayson House",
+      "lat": 30.285568,
+      "lng": -97.74617,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1161
+    },
+    {
+      "name": "Texas Chili Parlor",
+      "lat": 30.276954,
+      "lng": -97.741966,
+      "type": "yes",
+      "operator": "",
+      "meters": 1162
+    },
+    {
+      "name": "DoubleTree Suites by Hilton Austin Downtown Capitol",
+      "lat": 30.277371,
+      "lng": -97.74253,
+      "type": "yes",
+      "operator": "",
+      "meters": 1165
+    },
+    {
+      "name": "Wahrenberger House",
+      "lat": 30.276817,
+      "lng": -97.741869,
+      "type": "yes",
+      "operator": "",
+      "meters": 1168
+    },
+    {
+      "name": "Austin Fire Station Number 3",
+      "lat": 30.294649,
+      "lng": -97.738751,
+      "type": "yes",
+      "operator": "Austin Fire Department",
+      "meters": 1172
+    },
+    {
+      "name": "William Paul Floral Design",
+      "lat": 30.276835,
+      "lng": -97.742009,
+      "type": "yes",
+      "operator": "",
+      "meters": 1175
+    },
+    {
+      "name": "Capitol Extention",
+      "lat": 30.275631,
+      "lng": -97.73999,
+      "type": "yes",
+      "operator": "",
+      "meters": 1176
+    },
+    {
+      "name": "Crest at Pearl",
+      "lat": 30.283292,
+      "lng": -97.746208,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1176
+    },
+    {
+      "name": "Sam Houston Building",
+      "lat": 30.275038,
+      "lng": -97.738601,
+      "type": "yes",
+      "operator": "",
+      "meters": 1179
+    },
+    {
+      "name": "PostNet",
+      "lat": 30.276738,
+      "lng": -97.742044,
+      "type": "yes",
+      "operator": "",
+      "meters": 1186
+    },
+    {
+      "name": "El Sapo",
+      "lat": 30.284045,
+      "lng": -97.72177,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1188
+    },
+    {
+      "name": "Innovation Tower",
+      "lat": 30.274164,
+      "lng": -97.7347,
+      "type": "office",
+      "operator": "",
+      "meters": 1195
+    },
+    {
+      "name": "South by Southwest",
+      "lat": 30.277111,
+      "lng": -97.742718,
+      "type": "office",
+      "operator": "",
+      "meters": 1198
+    },
+    {
+      "name": "The Mark Austin",
+      "lat": 30.287688,
+      "lng": -97.746161,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1199
+    },
+    {
+      "name": "Rancho Rio Eatery",
+      "lat": 30.290538,
+      "lng": -97.744762,
+      "type": "yes",
+      "operator": "",
+      "meters": 1200
+    },
+    {
+      "name": "Texas Medical Association",
+      "lat": 30.277725,
+      "lng": -97.743474,
+      "type": "yes",
+      "operator": "",
+      "meters": 1203
+    },
+    {
+      "name": "The Villas on Guadalupe",
+      "lat": 30.293832,
+      "lng": -97.741324,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1211
+    },
+    {
+      "name": "Texas Supreme Court Building",
+      "lat": 30.275853,
+      "lng": -97.741141,
+      "type": "yes",
+      "operator": "",
+      "meters": 1212
+    },
+    {
+      "name": "Block on 25th East",
+      "lat": 30.289604,
+      "lng": -97.745567,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1219
+    },
+    {
+      "name": "Whataburger",
+      "lat": 30.293457,
+      "lng": -97.742171,
+      "type": "yes",
+      "operator": "",
+      "meters": 1227
+    },
+    {
+      "name": "Daniel Price Sr. State Office Building",
+      "lat": 30.276224,
+      "lng": -97.742031,
+      "type": "yes",
+      "operator": "",
+      "meters": 1229
+    },
+    {
+      "name": "Tom C. Clark Building",
+      "lat": 30.275877,
+      "lng": -97.741555,
+      "type": "yes",
+      "operator": "",
+      "meters": 1233
+    },
+    {
+      "name": "Burro Cheese Kitchen",
+      "lat": 30.273925,
+      "lng": -97.736578,
+      "type": "yes",
+      "operator": "",
+      "meters": 1243
+    },
+    {
+      "name": "First English Lutheran Church",
+      "lat": 30.295427,
+      "lng": -97.738863,
+      "type": "church",
+      "operator": "",
+      "meters": 1257
+    },
+    {
+      "name": "21 Pearl West Campus",
+      "lat": 30.284545,
+      "lng": -97.747197,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1258
+    },
+    {
+      "name": "Magnolia",
+      "lat": 30.279232,
+      "lng": -97.722747,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1259
+    },
+    {
+      "name": "St. Martin's Ev. Lutheran Church",
+      "lat": 30.279099,
+      "lng": -97.745376,
+      "type": "church",
+      "operator": "",
+      "meters": 1260
+    },
+    {
+      "name": "uBreakiFix",
+      "lat": 30.277967,
+      "lng": -97.744478,
+      "type": "yes",
+      "operator": "",
+      "meters": 1260
+    },
+    {
+      "name": "Mauthe Myrick Building",
+      "lat": 30.277522,
+      "lng": -97.74408,
+      "type": "yes",
+      "operator": "",
+      "meters": 1261
+    },
+    {
+      "name": "Pearl Street Inn",
+      "lat": 30.28291,
+      "lng": -97.747129,
+      "type": "yes",
+      "operator": "",
+      "meters": 1270
+    },
+    {
+      "name": "Christ Science Church",
+      "lat": 30.276557,
+      "lng": -97.743133,
+      "type": "church",
+      "operator": "",
+      "meters": 1270
+    },
+    {
+      "name": "Westhill House",
+      "lat": 30.281319,
+      "lng": -97.746672,
+      "type": "yes",
+      "operator": "",
+      "meters": 1271
+    },
+    {
+      "name": "The Venue on Guadalupe",
+      "lat": 30.294199,
+      "lng": -97.741852,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1274
+    },
+    {
+      "name": "Goodman Building",
+      "lat": 30.275779,
+      "lng": -97.742168,
+      "type": "yes",
+      "operator": "",
+      "meters": 1276
+    },
+    {
+      "name": "Arab Cowboy",
+      "lat": 30.287923,
+      "lng": -97.746982,
+      "type": "yes",
+      "operator": "",
+      "meters": 1282
+    },
+    {
+      "name": "Texas State Capitol",
+      "lat": 30.27469,
+      "lng": -97.740345,
+      "type": "government",
+      "operator": "",
+      "meters": 1284
+    },
+    {
+      "name": "Dirty Martin's",
+      "lat": 30.293998,
+      "lng": -97.742352,
+      "type": "yes",
+      "operator": "",
+      "meters": 1285
+    },
+    {
+      "name": "Taylor Law",
+      "lat": 30.279256,
+      "lng": -97.722407,
+      "type": "yes",
+      "operator": "",
+      "meters": 1286
+    },
+    {
+      "name": "Capitol Visitor's Parking Garage",
+      "lat": 30.273662,
+      "lng": -97.737418,
+      "type": "yes",
+      "operator": "",
+      "meters": 1290
+    },
+    {
+      "name": "Lorenzo de Zavala State Archive and Library",
+      "lat": 30.273903,
+      "lng": -97.738458,
+      "type": "yes",
+      "operator": "Texas State Library and Archives Commission",
+      "meters": 1292
+    },
+    {
+      "name": "Block on 25th West",
+      "lat": 30.28975,
+      "lng": -97.746346,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1294
+    },
+    {
+      "name": "EastGate Condominiums",
+      "lat": 30.283746,
+      "lng": -97.720669,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1296
+    },
+    {
+      "name": "KXAN Building (CW)",
+      "lat": 30.283662,
+      "lng": -97.747615,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1305
+    },
+    {
+      "name": "Smith-Clark and Smith-Bickler Houses",
+      "lat": 30.27743,
+      "lng": -97.744728,
+      "type": "yes",
+      "operator": "",
+      "meters": 1316
+    },
+    {
+      "name": "Wells Fargo",
+      "lat": 30.278307,
+      "lng": -97.745481,
+      "type": "yes",
+      "operator": "",
+      "meters": 1316
+    },
+    {
+      "name": "Waller Creek Tunnel Inlet Facility",
+      "lat": 30.273157,
+      "lng": -97.735817,
+      "type": "yes",
+      "operator": "",
+      "meters": 1316
+    },
+    {
+      "name": "Cain & Abel's",
+      "lat": 30.287908,
+      "lng": -97.747371,
+      "type": "yes",
+      "operator": "",
+      "meters": 1317
+    },
+    {
+      "name": "Sour Duck Market",
+      "lat": 30.279945,
+      "lng": -97.721582,
+      "type": "yes",
+      "operator": "",
+      "meters": 1322
+    },
+    {
+      "name": "Texas Trial Lawyers Association Building",
+      "lat": 30.275361,
+      "lng": -97.742375,
+      "type": "yes",
+      "operator": "",
+      "meters": 1325
+    },
+    {
+      "name": "Diplomat West Campus",
+      "lat": 30.284513,
+      "lng": -97.747897,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1326
+    },
+    {
+      "name": "Cornerstone Building",
+      "lat": 30.276361,
+      "lng": -97.743905,
+      "type": "yes",
+      "operator": "",
+      "meters": 1337
+    },
+    {
+      "name": "The Sobering Center",
+      "lat": 30.272815,
+      "lng": -97.733449,
+      "type": "yes",
+      "operator": "",
+      "meters": 1345
+    },
+    {
+      "name": "Austin Daily Press",
+      "lat": 30.280231,
+      "lng": -97.721157,
+      "type": "yes",
+      "operator": "",
+      "meters": 1347
+    },
+    {
+      "name": "Valero",
+      "lat": 30.283937,
+      "lng": -97.719992,
+      "type": "roof",
+      "operator": "",
+      "meters": 1359
+    },
+    {
+      "name": "St David's Foundation",
+      "lat": 30.276499,
+      "lng": -97.744402,
+      "type": "yes",
+      "operator": "",
+      "meters": 1361
+    },
+    {
+      "name": "JuiceLand",
+      "lat": 30.280015,
+      "lng": -97.721067,
+      "type": "yes",
+      "operator": "",
+      "meters": 1364
+    },
+    {
+      "name": "The Wheel",
+      "lat": 30.280262,
+      "lng": -97.72089,
+      "type": "yes",
+      "operator": "",
+      "meters": 1369
+    },
+    {
+      "name": "Envoy Apartments West Campus",
+      "lat": 30.285176,
+      "lng": -97.748435,
+      "type": "apartments",
+      "operator": "The Westside Group, Inc.",
+      "meters": 1377
+    },
+    {
+      "name": "West Campus Flats",
+      "lat": 30.285016,
+      "lng": -97.748495,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1382
+    },
+    {
+      "name": "Penthouse Condos",
+      "lat": 30.275933,
+      "lng": -97.744106,
+      "type": "yes",
+      "operator": "",
+      "meters": 1385
+    },
+    {
+      "name": "Abo Youssef Food Truck",
+      "lat": 30.284073,
+      "lng": -97.719699,
+      "type": "yes",
+      "operator": "",
+      "meters": 1386
+    },
+    {
+      "name": "29th Street Ballroom",
+      "lat": 30.295327,
+      "lng": -97.742044,
+      "type": "yes",
+      "operator": "",
+      "meters": 1388
+    },
+    {
+      "name": "McCarthy Print",
+      "lat": 30.279006,
+      "lng": -97.721352,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1388
+    },
+    {
+      "name": "Thai Thani",
+      "lat": 30.283836,
+      "lng": -97.719673,
+      "type": "yes",
+      "operator": "",
+      "meters": 1390
+    },
+    {
+      "name": "Tweedy's Bar",
+      "lat": 30.295527,
+      "lng": -97.741749,
+      "type": "yes",
+      "operator": "",
+      "meters": 1391
+    },
+    {
+      "name": "Texas Association of Community Development",
+      "lat": 30.28018,
+      "lng": -97.720685,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1391
+    },
+    {
+      "name": "Neill-Cochran House Museum",
+      "lat": 30.287478,
+      "lng": -97.748291,
+      "type": "yes",
+      "operator": "",
+      "meters": 1392
+    },
+    {
+      "name": "Rio Grande Square Student Housing",
+      "lat": 30.293721,
+      "lng": -97.744401,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1393
+    },
+    {
+      "name": "First United Methodist Church of Austin",
+      "lat": 30.274738,
+      "lng": -97.742659,
+      "type": "church",
+      "operator": "",
+      "meters": 1397
+    },
+    {
+      "name": "Texas State Teachers Association",
+      "lat": 30.275125,
+      "lng": -97.743372,
+      "type": "yes",
+      "operator": "",
+      "meters": 1405
+    },
+    {
+      "name": "University of Texas Physicians Central Texas Trinity Professional Office",
+      "lat": 30.272631,
+      "lng": -97.737651,
+      "type": "yes",
+      "operator": "",
+      "meters": 1406
+    },
+    {
+      "name": "Saint Paul Lutheran Church",
+      "lat": 30.293951,
+      "lng": -97.723875,
+      "type": "church",
+      "operator": "",
+      "meters": 1406
+    },
+    {
+      "name": "Texas Workforce Comission",
+      "lat": 30.272402,
+      "lng": -97.736882,
+      "type": "public",
+      "operator": "",
+      "meters": 1415
+    },
+    {
+      "name": "HillTop",
+      "lat": 30.288537,
+      "lng": -97.748222,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1415
+    },
+    {
+      "name": "Barranca Square Student Apartments",
+      "lat": 30.291161,
+      "lng": -97.746951,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1417
+    },
+    {
+      "name": "Executive Office Building",
+      "lat": 30.275907,
+      "lng": -97.744569,
+      "type": "yes",
+      "operator": "",
+      "meters": 1418
+    },
+    {
+      "name": "Shed",
+      "lat": 30.27812,
+      "lng": -97.721579,
+      "type": "yes",
+      "operator": "",
+      "meters": 1419
+    },
+    {
+      "name": "Granger House and The Perch",
+      "lat": 30.280089,
+      "lng": -97.74782,
+      "type": "yes",
+      "operator": "",
+      "meters": 1422
+    },
+    {
+      "name": "Food Mart",
+      "lat": 30.279629,
+      "lng": -97.720574,
+      "type": "retail",
+      "operator": "",
+      "meters": 1425
+    },
+    {
+      "name": "Elaine's Pork and Pie",
+      "lat": 30.284012,
+      "lng": -97.719273,
+      "type": "yes",
+      "operator": "",
+      "meters": 1427
+    },
+    {
+      "name": "State Insurance Building",
+      "lat": 30.272719,
+      "lng": -97.73883,
+      "type": "public",
+      "operator": "",
+      "meters": 1429
+    },
+    {
+      "name": "1400 Rio Grande",
+      "lat": 30.278267,
+      "lng": -97.746844,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1429
+    },
+    {
+      "name": "Super 8 Austin/Dtwn/Capitol Area",
+      "lat": 30.272323,
+      "lng": -97.731003,
+      "type": "yes",
+      "operator": "",
+      "meters": 1430
+    },
+    {
+      "name": "Chicken Coop",
+      "lat": 30.277983,
+      "lng": -97.721511,
+      "type": "yes",
+      "operator": "",
+      "meters": 1433
+    },
+    {
+      "name": "Texas Federation of Womens Clubs Headquarters",
+      "lat": 30.287986,
+      "lng": -97.748617,
+      "type": "public",
+      "operator": "",
+      "meters": 1435
+    },
+    {
+      "name": "Vain Salon",
+      "lat": 30.279121,
+      "lng": -97.720724,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1436
+    },
+    {
+      "name": "Agricultural Greenhouse",
+      "lat": 30.278083,
+      "lng": -97.7213,
+      "type": "greenhouse",
+      "operator": "",
+      "meters": 1444
+    },
+    {
+      "name": "Market Shed",
+      "lat": 30.278018,
+      "lng": -97.721299,
+      "type": "shed",
+      "operator": "",
+      "meters": 1448
+    },
+    {
+      "name": "Daniel H and William T Caswell Houses",
+      "lat": 30.279375,
+      "lng": -97.747783,
+      "type": "yes",
+      "operator": "",
+      "meters": 1450
+    },
+    {
+      "name": "Capitol Complex Visitor Center",
+      "lat": 30.272647,
+      "lng": -97.739286,
+      "type": "yes",
+      "operator": "",
+      "meters": 1451
+    },
+    {
+      "name": "Texas Association of Counties",
+      "lat": 30.27612,
+      "lng": -97.745291,
+      "type": "yes",
+      "operator": "",
+      "meters": 1452
+    },
+    {
+      "name": "1121 at Symphony Square",
+      "lat": 30.271844,
+      "lng": -97.734604,
+      "type": "office",
+      "operator": "",
+      "meters": 1453
+    },
+    {
+      "name": "Agricultural Portable",
+      "lat": 30.278119,
+      "lng": -97.721157,
+      "type": "yes",
+      "operator": "",
+      "meters": 1454
+    },
+    {
+      "name": "Yugo The Corner",
+      "lat": 30.29024,
+      "lng": -97.747933,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1455
+    },
+    {
+      "name": "Out of the Closet",
+      "lat": 30.296103,
+      "lng": -97.741967,
+      "type": "retail",
+      "operator": "",
+      "meters": 1457
+    },
+    {
+      "name": "Corinth Baptist Church",
+      "lat": 30.276761,
+      "lng": -97.722178,
+      "type": "church",
+      "operator": "",
+      "meters": 1459
+    },
+    {
+      "name": "Montage Apartments West Campus",
+      "lat": 30.29456,
+      "lng": -97.74443,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1462
+    },
+    {
+      "name": "300s Wing",
+      "lat": 30.277782,
+      "lng": -97.721279,
+      "type": "school",
+      "operator": "",
+      "meters": 1464
+    },
+    {
+      "name": "La Quinta Inn",
+      "lat": 30.272159,
+      "lng": -97.737992,
+      "type": "yes",
+      "operator": "",
+      "meters": 1465
+    },
+    {
+      "name": "Velocity Credit Union",
+      "lat": 30.271709,
+      "lng": -97.733722,
+      "type": "yes",
+      "operator": "",
+      "meters": 1467
+    },
+    {
+      "name": "Saint Elias Antiochan Orthodox Church - Downtown Campus",
+      "lat": 30.271883,
+      "lng": -97.736645,
+      "type": "yes",
+      "operator": "",
+      "meters": 1468
+    },
+    {
+      "name": "Westgate Tower",
+      "lat": 30.27408,
+      "lng": -97.742882,
+      "type": "yes",
+      "operator": "",
+      "meters": 1469
+    },
+    {
+      "name": "School House Pub",
+      "lat": 30.284159,
+      "lng": -97.718796,
+      "type": "yes",
+      "operator": "",
+      "meters": 1472
+    },
+    {
+      "name": "The Asscastle",
+      "lat": 30.287776,
+      "lng": -97.749135,
+      "type": "yes",
+      "operator": "",
+      "meters": 1479
+    },
+    {
+      "name": "Waterford Condominiums",
+      "lat": 30.288531,
+      "lng": -97.748922,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1479
+    },
+    {
+      "name": "Buffalo Exchange",
+      "lat": 30.29586,
+      "lng": -97.74289,
+      "type": "yes",
+      "operator": "",
+      "meters": 1482
+    },
+    {
+      "name": "Charles W Barnes House",
+      "lat": 30.272431,
+      "lng": -97.728616,
+      "type": "yes",
+      "operator": "",
+      "meters": 1483
+    },
+    {
+      "name": "Texas Association of Broadcasters Ann Arnold Center",
+      "lat": 30.271656,
+      "lng": -97.736207,
+      "type": "yes",
+      "operator": "",
+      "meters": 1487
+    },
+    {
+      "name": "Chapman House",
+      "lat": 30.271843,
+      "lng": -97.730744,
+      "type": "yes",
+      "operator": "",
+      "meters": 1487
+    },
+    {
+      "name": "Salsa Limón",
+      "lat": 30.29661,
+      "lng": -97.74165,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1490
+    },
+    {
+      "name": "Waterloo Greenway",
+      "lat": 30.271515,
+      "lng": -97.734993,
+      "type": "yes",
+      "operator": "",
+      "meters": 1491
+    },
+    {
+      "name": "Texan26",
+      "lat": 30.290658,
+      "lng": -97.748237,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1501
+    },
+    {
+      "name": "Thai Kitchen",
+      "lat": 30.296723,
+      "lng": -97.741636,
+      "type": "yes",
+      "operator": "",
+      "meters": 1501
+    },
+    {
+      "name": "The Waller",
+      "lat": 30.271353,
+      "lng": -97.734548,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1507
+    },
+    {
+      "name": "1876 Jeremiah Hamilton Building",
+      "lat": 30.271287,
+      "lng": -97.735243,
+      "type": "yes",
+      "operator": "",
+      "meters": 1518
+    },
+    {
+      "name": "Willow Branch Lofts",
+      "lat": 30.279623,
+      "lng": -97.71952,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1518
+    },
+    {
+      "name": "Hardeman House",
+      "lat": 30.271221,
+      "lng": -97.734922,
+      "type": "yes",
+      "operator": "",
+      "meters": 1523
+    },
+    {
+      "name": "Taquería de Diez",
+      "lat": 30.297048,
+      "lng": -97.741453,
+      "type": "retail",
+      "operator": "",
+      "meters": 1524
+    },
+    {
+      "name": "Central Christian Church",
+      "lat": 30.27458,
+      "lng": -97.744581,
+      "type": "church",
+      "operator": "",
+      "meters": 1526
+    },
+    {
+      "name": "Vape City",
+      "lat": 30.297113,
+      "lng": -97.741356,
+      "type": "yes",
+      "operator": "",
+      "meters": 1526
+    },
+    {
+      "name": "Capitol Studios",
+      "lat": 30.271619,
+      "lng": -97.73815,
+      "type": "yes",
+      "operator": "",
+      "meters": 1527
+    },
+    {
+      "name": "State Insurance Building Annex",
+      "lat": 30.27186,
+      "lng": -97.739106,
+      "type": "public",
+      "operator": "",
+      "meters": 1528
+    },
+    {
+      "name": "James Earl Rudder Building",
+      "lat": 30.271978,
+      "lng": -97.739543,
+      "type": "yes",
+      "operator": "",
+      "meters": 1529
+    },
+    {
+      "name": "Dewitt C. Greer Building",
+      "lat": 30.27217,
+      "lng": -97.740228,
+      "type": "yes",
+      "operator": "",
+      "meters": 1533
+    },
+    {
+      "name": "Avenir",
+      "lat": 30.271293,
+      "lng": -97.731502,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1533
+    },
+    {
+      "name": "Alexan Waterloo",
+      "lat": 30.271057,
+      "lng": -97.733814,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1539
+    },
+    {
+      "name": "Avis",
+      "lat": 30.271,
+      "lng": -97.73344,
+      "type": "yes",
+      "operator": "",
+      "meters": 1547
+    },
+    {
+      "name": "Rio Grande Campus Annex",
+      "lat": 30.277113,
+      "lng": -97.747513,
+      "type": "college",
+      "operator": "",
+      "meters": 1552
+    },
+    {
+      "name": "Ned Granger Travis County Admin Building",
+      "lat": 30.273892,
+      "lng": -97.744039,
+      "type": "yes",
+      "operator": "",
+      "meters": 1552
+    },
+    {
+      "name": "Austin Fire Department Fire and Arson Investigation Section",
+      "lat": 30.297098,
+      "lng": -97.742039,
+      "type": "fire_station",
+      "operator": "Austin Fire Department",
+      "meters": 1556
+    },
+    {
+      "name": "Gene Johnson Automotive Services",
+      "lat": 30.284764,
+      "lng": -97.717867,
+      "type": "yes",
+      "operator": "",
+      "meters": 1559
+    },
+    {
+      "name": "Home Steam Laundry and Cleaners",
+      "lat": 30.2842,
+      "lng": -97.717879,
+      "type": "yes",
+      "operator": "",
+      "meters": 1559
+    },
+    {
+      "name": "Melroy Apartments North University",
+      "lat": 30.298968,
+      "lng": -97.735081,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1567
+    },
+    {
+      "name": "Thomas Jefferson Rusk Building",
+      "lat": 30.27156,
+      "lng": -97.739449,
+      "type": "public",
+      "operator": "",
+      "meters": 1570
+    },
+    {
+      "name": "PECU",
+      "lat": 30.271203,
+      "lng": -97.738242,
+      "type": "yes",
+      "operator": "",
+      "meters": 1574
+    },
+    {
+      "name": "Teacher Retirement System",
+      "lat": 30.270938,
+      "lng": -97.737277,
+      "type": "yes",
+      "operator": "",
+      "meters": 1582
+    },
+    {
+      "name": "Doyle House",
+      "lat": 30.270705,
+      "lng": -97.735394,
+      "type": "yes",
+      "operator": "",
+      "meters": 1583
+    },
+    {
+      "name": "Governor's Carriage House",
+      "lat": 30.273115,
+      "lng": -97.74338,
+      "type": "yes",
+      "operator": "",
+      "meters": 1585
+    },
+    {
+      "name": "Haymaker",
+      "lat": 30.284785,
+      "lng": -97.717591,
+      "type": "yes",
+      "operator": "",
+      "meters": 1585
+    },
+    {
+      "name": "Phillips Upshaw and Richard Funeral Home",
+      "lat": 30.273343,
+      "lng": -97.724431,
+      "type": "yes",
+      "operator": "",
+      "meters": 1585
+    },
+    {
+      "name": "Avia Apartments",
+      "lat": 30.291224,
+      "lng": -97.748892,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1585
+    },
+    {
+      "name": "The Texan Shoal Creek",
+      "lat": 30.289994,
+      "lng": -97.749589,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1591
+    },
+    {
+      "name": "The Old Bakery and Emporium",
+      "lat": 30.272196,
+      "lng": -97.741748,
+      "type": "yes",
+      "operator": "",
+      "meters": 1592
+    },
+    {
+      "name": "Sno.Co Flattop Shaved Ice",
+      "lat": 30.284433,
+      "lng": -97.71749,
+      "type": "trailer",
+      "operator": "",
+      "meters": 1596
+    },
+    {
+      "name": "The VORTEX",
+      "lat": 30.283864,
+      "lng": -97.717445,
+      "type": "yes",
+      "operator": "",
+      "meters": 1603
+    },
+    {
+      "name": "Rio Grande Campus 1000 Building",
+      "lat": 30.276535,
+      "lng": -97.747709,
+      "type": "college",
+      "operator": "",
+      "meters": 1604
+    },
+    {
+      "name": "Governor's Mansion",
+      "lat": 30.272785,
+      "lng": -97.743179,
+      "type": "yes",
+      "operator": "",
+      "meters": 1605
+    },
+    {
+      "name": "Austin Recreation Center",
+      "lat": 30.278312,
+      "lng": -97.748979,
+      "type": "yes",
+      "operator": "",
+      "meters": 1606
+    },
+    {
+      "name": "The Butterfly Bar @ The VORTEX",
+      "lat": 30.283723,
+      "lng": -97.717414,
+      "type": "yes",
+      "operator": "",
+      "meters": 1608
+    },
+    {
+      "name": "The Block",
+      "lat": 30.29048,
+      "lng": -97.749549,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1608
+    },
+    {
+      "name": "Sanctuary of Deliverance",
+      "lat": 30.275382,
+      "lng": -97.721472,
+      "type": "yes",
+      "operator": "",
+      "meters": 1610
+    },
+    {
+      "name": "Single Family Residential - Historic Home",
+      "lat": 30.284436,
+      "lng": -97.750892,
+      "type": "house",
+      "operator": "",
+      "meters": 1613
+    },
+    {
+      "name": "Baccarat Apartments",
+      "lat": 30.294051,
+      "lng": -97.721071,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1613
+    },
+    {
+      "name": "Downright Austin, A Renaissance Hotel",
+      "lat": 30.270352,
+      "lng": -97.734324,
+      "type": "yes",
+      "operator": "",
+      "meters": 1618
+    },
+    {
+      "name": "The Nine at West Campus",
+      "lat": 30.291033,
+      "lng": -97.749389,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1619
+    },
+    {
+      "name": "Patrizi's",
+      "lat": 30.283874,
+      "lng": -97.717269,
+      "type": "yes",
+      "operator": "",
+      "meters": 1620
+    },
+    {
+      "name": "Rio Grande Campus 3000 Building",
+      "lat": 30.277349,
+      "lng": -97.748545,
+      "type": "college",
+      "operator": "",
+      "meters": 1621
+    },
+    {
+      "name": "Southgate-Lewis House",
+      "lat": 30.273264,
+      "lng": -97.723894,
+      "type": "yes",
+      "operator": "",
+      "meters": 1623
+    },
+    {
+      "name": "Travis County Credit Union",
+      "lat": 30.270446,
+      "lng": -97.731549,
+      "type": "yes",
+      "operator": "Travis County Credit Union",
+      "meters": 1626
+    },
+    {
+      "name": "KTBC Studios",
+      "lat": 30.271296,
+      "lng": -97.740527,
+      "type": "yes",
+      "operator": "",
+      "meters": 1634
+    },
+    {
+      "name": "Capitol Quarters",
+      "lat": 30.275092,
+      "lng": -97.746796,
+      "type": "apartments",
+      "operator": "Vivid Management",
+      "meters": 1636
+    },
+    {
+      "name": "Saint Mary Cathedral",
+      "lat": 30.271078,
+      "lng": -97.739988,
+      "type": "cathedral",
+      "operator": "",
+      "meters": 1638
+    },
+    {
+      "name": "Quiznos",
+      "lat": 30.271739,
+      "lng": -97.74179,
+      "type": "yes",
+      "operator": "",
+      "meters": 1639
+    },
+    {
+      "name": "Major Brand Gas",
+      "lat": 30.272922,
+      "lng": -97.724056,
+      "type": "yes",
+      "operator": "",
+      "meters": 1644
+    },
+    {
+      "name": "Capitol Center",
+      "lat": 30.271386,
+      "lng": -97.741113,
+      "type": "office",
+      "operator": "",
+      "meters": 1647
+    },
+    {
+      "name": "Franklin Barbecue",
+      "lat": 30.270163,
+      "lng": -97.73127,
+      "type": "yes",
+      "operator": "",
+      "meters": 1661
+    },
+    {
+      "name": "AT&T",
+      "lat": 30.271826,
+      "lng": -97.742486,
+      "type": "yes",
+      "operator": "",
+      "meters": 1662
+    },
+    {
+      "name": "Holt Building",
+      "lat": 30.272953,
+      "lng": -97.744519,
+      "type": "yes",
+      "operator": "",
+      "meters": 1663
+    },
+    {
+      "name": "First Baptist Church of Austin",
+      "lat": 30.270254,
+      "lng": -97.737589,
+      "type": "church",
+      "operator": "",
+      "meters": 1663
+    },
+    {
+      "name": "German Texans Heritage Society",
+      "lat": 30.270067,
+      "lng": -97.73641,
+      "type": "yes",
+      "operator": "",
+      "meters": 1664
+    },
+    {
+      "name": "House Park",
+      "lat": 30.278895,
+      "lng": -97.750018,
+      "type": "stadium",
+      "operator": "",
+      "meters": 1668
+    },
+    {
+      "name": "WH Passon Historical Society",
+      "lat": 30.272952,
+      "lng": -97.723528,
+      "type": "yes",
+      "operator": "",
+      "meters": 1672
+    },
+    {
+      "name": "Heman Marion Sweatt Travis County Courthouse",
+      "lat": 30.273374,
+      "lng": -97.745276,
+      "type": "yes",
+      "operator": "",
+      "meters": 1672
+    },
+    {
+      "name": "Volume 7 Apartments",
+      "lat": 30.285526,
+      "lng": -97.716673,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1675
+    },
+    {
+      "name": "East Austin Community Center",
+      "lat": 30.271875,
+      "lng": -97.725283,
+      "type": "yes",
+      "operator": "",
+      "meters": 1678
+    },
+    {
+      "name": "Ernest O. Thompson Building",
+      "lat": 30.271951,
+      "lng": -97.743067,
+      "type": "public",
+      "operator": "",
+      "meters": 1678
+    },
+    {
+      "name": "Capitol Tower",
+      "lat": 30.270593,
+      "lng": -97.73974,
+      "type": "yes",
+      "operator": "",
+      "meters": 1681
+    },
+    {
+      "name": "Homer Thornberry Judicial Building",
+      "lat": 30.270344,
+      "lng": -97.738832,
+      "type": "yes",
+      "operator": "",
+      "meters": 1681
+    },
+    {
+      "name": "David Chapel Missionary Baptist Church",
+      "lat": 30.280062,
+      "lng": -97.717499,
+      "type": "church",
+      "operator": "",
+      "meters": 1682
+    },
+    {
+      "name": "Millett Opera House",
+      "lat": 30.270858,
+      "lng": -97.740709,
+      "type": "yes",
+      "operator": "",
+      "meters": 1685
+    },
+    {
+      "name": "Cofer & Connelly, PLLC - Austin Criminal Defense & Family Lawyer",
+      "lat": 30.27469,
+      "lng": -97.7471,
+      "type": "yes",
+      "operator": "",
+      "meters": 1687
+    },
+    {
+      "name": "Texas Bankers Association",
+      "lat": 30.272067,
+      "lng": -97.743511,
+      "type": "construction",
+      "operator": "",
+      "meters": 1689
+    },
+    {
+      "name": "Texas Finance Commission",
+      "lat": 30.291372,
+      "lng": -97.750046,
+      "type": "yes",
+      "operator": "",
+      "meters": 1692
+    },
+    {
+      "name": "Waller Creek Center",
+      "lat": 30.269624,
+      "lng": -97.734723,
+      "type": "yes",
+      "operator": "",
+      "meters": 1700
+    },
+    {
+      "name": "Hyatt House",
+      "lat": 30.269788,
+      "lng": -97.736804,
+      "type": "yes",
+      "operator": "",
+      "meters": 1700
+    },
+    {
+      "name": "Texas Public Policy Foundtation",
+      "lat": 30.270895,
+      "lng": -97.741289,
+      "type": "yes",
+      "operator": "",
+      "meters": 1703
+    },
+    {
+      "name": "The Beverly at Medical Center",
+      "lat": 30.269612,
+      "lng": -97.735563,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1706
+    },
+    {
+      "name": "The Ivory",
+      "lat": 30.27553,
+      "lng": -97.72,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1708
+    },
+    {
+      "name": "Curative",
+      "lat": 30.271168,
+      "lng": -97.742127,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1710
+    },
+    {
+      "name": "Cheer Up Charlies",
+      "lat": 30.269626,
+      "lng": -97.736383,
+      "type": "yes",
+      "operator": "",
+      "meters": 1712
+    },
+    {
+      "name": "Blackwell Thurman Criminal Justice Center",
+      "lat": 30.273822,
+      "lng": -97.746555,
+      "type": "yes",
+      "operator": "Travis COunty",
+      "meters": 1717
+    },
+    {
+      "name": "Colonel Monroe M Shipe House",
+      "lat": 30.300207,
+      "lng": -97.731672,
+      "type": "yes",
+      "operator": "",
+      "meters": 1718
+    },
+    {
+      "name": "Olivet Baptist Church",
+      "lat": 30.271203,
+      "lng": -97.725747,
+      "type": "yes",
+      "operator": "",
+      "meters": 1721
+    },
+    {
+      "name": "Hertz",
+      "lat": 30.269398,
+      "lng": -97.734017,
+      "type": "yes",
+      "operator": "",
+      "meters": 1724
+    },
+    {
+      "name": "9th St Garage",
+      "lat": 30.271707,
+      "lng": -97.743738,
+      "type": "yes",
+      "operator": "",
+      "meters": 1735
+    },
+    {
+      "name": "Austin Community College Parking",
+      "lat": 30.276627,
+      "lng": -97.749431,
+      "type": "yes",
+      "operator": "Austin Community College",
+      "meters": 1736
+    },
+    {
+      "name": "Gibbs Building",
+      "lat": 30.275096,
+      "lng": -97.719935,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1743
+    },
+    {
+      "name": "Central Booking",
+      "lat": 30.273403,
+      "lng": -97.746449,
+      "type": "yes",
+      "operator": "Travis County Sheriff's Office",
+      "meters": 1744
+    },
+    {
+      "name": "Texas Music Museum",
+      "lat": 30.269443,
+      "lng": -97.730621,
+      "type": "yes",
+      "operator": "",
+      "meters": 1751
+    },
+    {
+      "name": "Vaughn Building",
+      "lat": 30.270079,
+      "lng": -97.740314,
+      "type": "yes",
+      "operator": "",
+      "meters": 1753
+    },
+    {
+      "name": "West 24th Street Apartments",
+      "lat": 30.288853,
+      "lng": -97.751782,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1754
+    },
+    {
+      "name": "Arthur N and Jane Y McCallum House",
+      "lat": 30.299374,
+      "lng": -97.741395,
+      "type": "yes",
+      "operator": "",
+      "meters": 1755
+    },
+    {
+      "name": "823 Congress",
+      "lat": 30.270457,
+      "lng": -97.74147,
+      "type": "yes",
+      "operator": "",
+      "meters": 1755
+    },
+    {
+      "name": "Sandstone Apartments",
+      "lat": 30.284523,
+      "lng": -97.715795,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1758
+    },
+    {
+      "name": "Holiday Inn Express & Suites Austin Downtown - University by IHG",
+      "lat": 30.269194,
+      "lng": -97.736809,
+      "type": "yes",
+      "operator": "",
+      "meters": 1766
+    },
+    {
+      "name": "Signature Austin",
+      "lat": 30.268998,
+      "lng": -97.734178,
+      "type": "yes",
+      "operator": "",
+      "meters": 1768
+    },
+    {
+      "name": "Simpson United Methodist Church",
+      "lat": 30.27315,
+      "lng": -97.721673,
+      "type": "church",
+      "operator": "",
+      "meters": 1769
+    },
+    {
+      "name": "PD Thai",
+      "lat": 30.299863,
+      "lng": -97.740385,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1770
+    },
+    {
+      "name": "Kelly W. Keith, D.D.S.",
+      "lat": 30.300813,
+      "lng": -97.733735,
+      "type": "yes",
+      "operator": "",
+      "meters": 1770
+    },
+    {
+      "name": "Nori",
+      "lat": 30.299922,
+      "lng": -97.740296,
+      "type": "commercial",
+      "operator": "",
+      "meters": 1773
+    },
+    {
+      "name": "KTBC-TV",
+      "lat": 30.27007,
+      "lng": -97.74101,
+      "type": "yes",
+      "operator": "",
+      "meters": 1778
+    },
+    {
+      "name": "Arnold Bakery Building",
+      "lat": 30.269423,
+      "lng": -97.72946,
+      "type": "yes",
+      "operator": "",
+      "meters": 1778
+    },
+    {
+      "name": "C&M Services",
+      "lat": 30.274631,
+      "lng": -97.71988,
+      "type": "yes",
+      "operator": "",
+      "meters": 1780
+    },
+    {
+      "name": "Central Presbyterian Church",
+      "lat": 30.269773,
+      "lng": -97.740303,
+      "type": "church",
+      "operator": "",
+      "meters": 1784
+    },
+    {
+      "name": "The Shoal",
+      "lat": 30.275954,
+      "lng": -97.749546,
+      "type": "apartments",
+      "operator": "",
+      "meters": 1786
+    },
+    {
+      "name": "Ebenezer Baptist Church",
+      "lat": 30.268983,
+      "lng": -97.730565,
+      "type": "church",
+      "operator": "",
+      "meters": 1802
+    }
+  ]
+}
