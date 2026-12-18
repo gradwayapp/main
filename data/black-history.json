@@ -9,7 +9,10 @@
     "title": "Richard E. Holmes, MSU's first Black student",
     "text": "On July 19, 1965, Richard E. Holmes of Starkville enrolled at Mississippi State, becoming its first African American student. He went on to earn bachelor's and master's degrees there and became a physician, later returning to MSU as a staff physician at the student health center. MSU named its Holmes Cultural Diversity Center for him in 1991, and in August 2026 dedicated Holmes Plaza with a monument in his honor. Dr. Holmes died in October 2026 at 82.",
     "place": "Holmes Cultural Diversity Center",
-    "source": { "title": "MSU: Holmes Plaza dedication (2026)", "url": "https://www.msstate.edu/newsroom/article/2026/08/legacy-msus-first-african-american-student-marked-holmes-plaza-dedication" }
+    "source": {
+     "title": "MSU: Holmes Plaza dedication (2026)",
+     "url": "https://www.msstate.edu/newsroom/article/2026/08/legacy-msus-first-african-american-student-marked-holmes-plaza-dedication"
+    }
    },
    {
     "id": "msu-game-of-change",
@@ -18,7 +21,10 @@
     "title": "The Game of Change",
     "text": "In March 1963, an unwritten rule barred Mississippi teams from playing integrated opponents. MSU President Dean Colvard and coach Babe McCarthy slipped the all-white Bulldogs out of the state to face Loyola Chicago, which started four Black players, in the NCAA tournament. The game on March 15, 1963, opened with a handshake between captains Jerry Harkness and Joe Dan Gold, and is remembered as a milestone in desegregating college basketball.",
     "place": "Humphrey Coliseum",
-    "source": { "title": "MSU Libraries: MSU vs. Loyola 1963", "url": "https://www.library.msstate.edu/collections/digital/msu-vs-loyola-1963" }
+    "source": {
+     "title": "MSU Libraries: MSU vs. Loyola 1963",
+     "url": "https://www.library.msstate.edu/collections/digital/msu-vs-loyola-1963"
+    }
    },
    {
     "id": "msu-dowsing-bell",
@@ -27,7 +33,21 @@
     "title": "Frank Dowsing Jr. and Robert Bell break the color line",
     "text": "Frank Dowsing Jr. of Tupelo and Robert Bell of Meridian enrolled in 1969 and became Mississippi State's first African American student-athletes, playing football through 1972. Dowsing was an All-American defensive back, an Academic All-American, and was elected Mr. Mississippi State by his classmates. Dowsing-Bell Plaza at the north end of Davis Wade Stadium honors them.",
     "place": "Davis Wade Stadium",
-    "source": { "title": "MSU: Dowsing-Bell Plaza dedication", "url": "https://www.msstate.edu/newsroom/article/2017/11/mississippi-state-dedicates-dowsing-bell-plaza-honor-msu-athletics" }
+    "source": {
+     "title": "MSU: Dowsing-Bell Plaza dedication",
+     "url": "https://www.msstate.edu/newsroom/article/2017/11/mississippi-state-dedicates-dowsing-bell-plaza-honor-msu-athletics"
+    }
+   },
+   {
+    "id": "msu-barnes",
+    "year": "1968",
+    "kind": "Academic achievement",
+    "title": "John Barnes, MSU's first Black graduate",
+    "text": "In 1968, John L. \"Johnny\" Barnes earned a degree in economics and became Mississippi State's first Black graduate. Three years after Richard Holmes enrolled, Barnes was the first to walk across the stage, and MSU welcomed him back to campus in 2025.",
+    "source": {
+     "title": "MSU: First Black graduate John Barnes visits campus",
+     "url": "https://memo.msstate.edu/story.php?id=8115"
+    }
    }
   ],
   "Jackson State University": [
@@ -38,7 +58,10 @@
     "title": "Founded to educate the newly freed",
     "text": "Jackson State began on October 23, 1877, as Natchez Seminary, founded by the American Baptist Home Mission Society. Its first students were twenty newly freed people preparing to become ministers and teachers. The school moved to Jackson in 1882 and to its present campus in 1902. Ayer Hall is named for its founding president, Charles Ayer.",
     "place": "Ayer Hall",
-    "source": { "title": "JSU: History and milestones", "url": "https://jsums.edu/universitycommunications/?p=265" }
+    "source": {
+     "title": "JSU: History and milestones",
+     "url": "https://jsums.edu/universitycommunications/?p=265"
+    }
    },
    {
     "id": "jsu-margaret-walker",
@@ -47,7 +70,10 @@
     "title": "Margaret Walker founds a home for Black history",
     "text": "Poet and novelist Margaret Walker, author of For My People and Jubilee, taught English at Jackson State for three decades. In 1968 she founded the Institute for the Study of the History, Life, and Culture of Black People, one of the early Black Studies institutes. Today it is the Margaret Walker Center in Ayer Hall, an archive and museum of African American history and culture.",
     "place": "Ayer Hall",
-    "source": { "title": "National Park Service: Margaret Walker Center", "url": "https://www.nps.gov/articles/000/mississippi-margaret-walker-center.htm" }
+    "source": {
+     "title": "National Park Service: Margaret Walker Center",
+     "url": "https://www.nps.gov/articles/000/mississippi-margaret-walker-center.htm"
+    }
    },
    {
     "id": "jsu-gibbs-green",
@@ -56,7 +82,10 @@
     "title": "Remembering Phillip Gibbs and James Earl Green",
     "text": "On the night of May 14–15, 1970, Jackson police and Mississippi Highway Patrol officers opened fire on students outside Alexander Hall. Phillip Lafayette Gibbs, 21, a Jackson State junior, and James Earl Green, 17, a senior at nearby Jim Hill High School, were killed, and a dozen others were wounded. No one was ever charged. The Gibbs-Green Memorial Plaza now marks the site, and Jackson State holds a commemoration every May.",
     "place": "Alexander Residence Hall",
-    "source": { "title": "Margaret Walker Center: The Gibbs-Green Tragedy", "url": "https://www.jsums.edu/margaretwalkercenter/gibbs-green-50th-commemoration-exhibit/the-gibbs-green-tragedy/" }
+    "source": {
+     "title": "Margaret Walker Center: The Gibbs-Green Tragedy",
+     "url": "https://www.jsums.edu/margaretwalkercenter/gibbs-green-50th-commemoration-exhibit/the-gibbs-green-tragedy/"
+    }
    },
    {
     "id": "jsu-meredith",
@@ -64,7 +93,10 @@
     "kind": "Civil rights",
     "title": "Where James Meredith started",
     "text": "Before he integrated the University of Mississippi in 1962, James Meredith was a student at Jackson State College. From 1960 to 1962 he applied to Ole Miss again and again from here, until a federal court ordered his admission.",
-    "source": { "title": "HISTORY: Integration of Ole Miss", "url": "https://www.history.com/articles/ole-miss-integration" }
+    "source": {
+     "title": "HISTORY: Integration of Ole Miss",
+     "url": "https://www.history.com/articles/ole-miss-integration"
+    }
    }
   ],
   "University of Mississippi": [
@@ -75,7 +107,10 @@
     "title": "James Meredith integrates Ole Miss",
     "text": "On October 1, 1962, Air Force veteran James Meredith registered as the University of Mississippi's first Black student. The night before, a white mob attacked the U.S. Marshals protecting him; two people were killed before federal troops restored order. Meredith attended class that morning and graduated in 1963. A Civil Rights Monument near the Lyceum honors him.",
     "place": "The Lyceum",
-    "source": { "title": "UM Libraries: Integration of the University of Mississippi", "url": "https://egrove.olemiss.edu/integration/" }
+    "source": {
+     "title": "UM Libraries: Integration of the University of Mississippi",
+     "url": "https://egrove.olemiss.edu/integration/"
+    }
    },
    {
     "id": "um-enslaved-laborers",
@@ -84,7 +119,10 @@
     "title": "The enslaved laborers who built the campus",
     "text": "Enslaved African Americans built the university's first buildings, including the Lyceum, Barnard Observatory and the Old Chapel (now the Croft Institute). Since 2018, a plaque near the Lyceum honors these laborers as part of the university's work to tell the full history of its campus.",
     "place": "The Lyceum",
-    "source": { "title": "UM: History and context plaques", "url": "https://context.olemiss.edu" }
+    "source": {
+     "title": "UM: History and context plaques",
+     "url": "https://context.olemiss.edu"
+    }
    },
    {
     "id": "um-williams-reed",
@@ -93,7 +131,880 @@
     "title": "\"Gentle\" Ben Williams and James Reed",
     "text": "Ben Williams of Yazoo City and James Reed of Meridian enrolled in 1971 as Ole Miss football's first Black players. Williams played as a freshman in 1972, became a first-team All-American in 1975 He was also the first Black student elected Colonel Reb. Ole Miss retired his No. 74, and the Williams-Reed Football Foyer in the Manning Center honors both men.",
     "place": "Vaught-Hemingway Stadium",
-    "source": { "title": "Ole Miss Athletics: Honoring Williams and Reed", "url": "https://olemisssports.com/news/2014/3/21/Ole_Miss_Honors_Contributions_Of_Williams_Reed" }
+    "source": {
+     "title": "Ole Miss Athletics: Honoring Williams and Reed",
+     "url": "https://olemisssports.com/news/2014/3/21/Ole_Miss_Honors_Contributions_Of_Williams_Reed"
+    }
+   },
+   {
+    "id": "um-firsts-in-scholarship",
+    "year": "1968",
+    "kind": "Academic achievement",
+    "title": "Firsts in the classroom",
+    "text": "After James Meredith's 1963 diploma came more academic firsts: Robert Walker completed Ole Miss's first graduate degree by a Black student in 1968, and Jeanette Jennings became the first Black faculty member in 1970, as an assistant professor of social work. Decades later, Ole Miss graduated four African American students with doctorates in mathematics at one commencement, more than any other university in the nation.",
+    "place": "The Lyceum",
+    "source": {
+     "title": "UM: 60 Years of Integration timeline",
+     "url": "https://60years.olemiss.edu/?p=3250"
+    }
+   }
+  ],
+  "Howard University": [
+   {
+    "id": "howard-founding",
+    "year": "1867",
+    "kind": "Founding",
+    "title": "Chartered by Congress",
+    "text": "Howard University was chartered by an act of Congress on March 2, 1867, and accepted its first students that May. It was named for General Oliver O. Howard, head of the Freedmen's Bureau, and grew into one of the country's leading universities for Black doctors, lawyers, teachers and ministers.",
+    "place": "Oliver Howard Hall",
+    "source": {
+     "title": "Library of Congress: Today in History, Howard University",
+     "url": "https://www.loc.gov/item/today-in-history/november-20"
+    }
+   },
+   {
+    "id": "howard-houston-marshall",
+    "year": "1933",
+    "kind": "Law and civil rights",
+    "title": "The law school that took down Jim Crow",
+    "text": "Beginning in 1929, vice dean Charles Hamilton Houston turned Howard's law school into a training ground for civil rights lawyers. His most famous student, Thurgood Marshall, graduated first in his class in 1933, argued Brown v. Board of Education, and in 1967 became the first African American Supreme Court justice. Nine of the ten lawyers who argued Brown studied or taught at Howard Law.",
+    "source": {
+     "title": "National Park Service: Howard University",
+     "url": "https://www.nps.gov/places/washington-dc-andrew-rankin-memorial-chapel-frederick-douglass-memorial-hall-and-founders-library-at-howard-university.htm"
+    }
+   },
+   {
+    "id": "howard-aka",
+    "year": "1908",
+    "kind": "Student life",
+    "title": "Alpha Kappa Alpha begins in Miner Hall",
+    "text": "On January 15, 1908, Ethel Hedgeman and eight classmates met in Howard's Miner Hall and founded Alpha Kappa Alpha, the first Greek-letter organization established by Black college women.",
+    "source": {
+     "title": "Alpha Kappa Alpha: Our History",
+     "url": "https://aka1908.com/history"
+    }
+   },
+   {
+    "id": "howard-just",
+    "year": "1915",
+    "kind": "Academic achievement",
+    "title": "Ernest Everett Just, biologist",
+    "text": "Ernest Everett Just joined Howard's faculty and in 1912 became head of its zoology department. His research on fertilization and the cell surface changed how scientists understood how living things develop, and in 1915 he received the NAACP's very first Spingarn Medal.",
+    "place": "Ernest Just Hall",
+    "source": {
+     "title": "American Academy of Arts & Sciences: Ernest Everett Just",
+     "url": "https://www.amacad.org/person/ernest-everett-just"
+    }
+   }
+  ],
+  "Hampton University": [
+   {
+    "id": "hampton-oak",
+    "year": "1863",
+    "kind": "Before 1900",
+    "title": "The Emancipation Oak",
+    "text": "In 1861 Mary Smith Peake, a free Black teacher hired by the American Missionary Association, began teaching people who had escaped slavery under a live oak near Fort Monroe. In 1863 the community gathered under the same tree for the first Southern reading of the Emancipation Proclamation. The Emancipation Oak still grows on Hampton's campus.",
+    "source": {
+     "title": "National Park Service: Mary Smith Peake",
+     "url": "https://www.nps.gov/people/mary-smith-peake.htm"
+    }
+   },
+   {
+    "id": "hampton-founding",
+    "year": "1868",
+    "kind": "Founding",
+    "title": "A school on Peake's classroom",
+    "text": "Five years after Peake's death, the American Missionary Association founded what became Hampton University on the site of her outdoor classroom. Union general Samuel Chapman Armstrong led the new Hampton Normal and Agricultural Institute, which opened in 1868 to train formerly enslaved people as teachers and tradespeople.",
+    "place": "Armstrong Hall",
+    "source": {
+     "title": "National Park Service: The Hampton Model",
+     "url": "https://www.nps.gov/bowa/learn/historyculture/the-hampton-model.htm"
+    }
+   },
+   {
+    "id": "hampton-btw",
+    "year": "1875",
+    "kind": "Alumni",
+    "title": "Booker T. Washington's start",
+    "text": "In 1872, at 16, Booker T. Washington walked hundreds of miles to Hampton and paid his way by working as a janitor. He graduated with honors in 1875, came back to teach, and in 1881 Armstrong recommended him to lead a new school in Alabama: Tuskegee.",
+    "source": {
+     "title": "Hampton University: Booker T. Washington",
+     "url": "https://home.hamptonu.edu/about/2025/05/21/booker-t-washington/"
+    }
+   },
+   {
+    "id": "hampton-mary-jackson",
+    "year": "1942",
+    "kind": "Academic achievement",
+    "title": "Mary Jackson, NASA's first Black woman engineer",
+    "text": "Mary Winston Jackson graduated from Hampton Institute in 1942 with degrees in mathematics and physical science. She joined NASA's predecessor in 1951 as a \"human computer,\" and in 1958 became NASA's first Black female engineer. NASA's headquarters in Washington now bears her name.",
+    "source": {
+     "title": "NASA: Mary W. Jackson biography",
+     "url": "https://www.nasa.gov/people/mary-w-jackson-biography/"
+    }
+   }
+  ],
+  "Tuskegee University": [
+   {
+    "id": "tuskegee-founding",
+    "year": "1881",
+    "kind": "Founding",
+    "title": "Built brick by brick",
+    "text": "Tuskegee opened on July 4, 1881, with Booker T. Washington as its first leader. Washington believed students should build their own campus, and they did: making the bricks and raising many of the buildings themselves. His home, The Oaks, is now part of the Tuskegee Institute National Historic Site.",
+    "place": "The Oaks - Home of Booker T. Washington",
+    "source": {
+     "title": "National Park Service: Tuskegee Institute",
+     "url": "https://www.nps.gov/articles/tuskinstitute.htm"
+    }
+   },
+   {
+    "id": "tuskegee-carver",
+    "year": "1896",
+    "kind": "Scientists",
+    "title": "George Washington Carver arrives",
+    "text": "Washington recruited George Washington Carver, also born into slavery, to lead Tuskegee's agriculture department in 1896. Carver spent the rest of his career here and found more than 300 uses for the peanut and more than 100 for the sweet potato, giving Southern farmers new crops to rotate with cotton.",
+    "place": "George Washington Carver Museum",
+    "source": {
+     "title": "National Park Service: Tuskegee Institute FAQs",
+     "url": "https://www.nps.gov/tuin/faqs.htm"
+    }
+   },
+   {
+    "id": "tuskegee-airmen",
+    "year": "1940s",
+    "kind": "Military",
+    "title": "Where the Tuskegee Airmen trained",
+    "text": "During World War II, Tuskegee trained the renowned Tuskegee Airmen, the Black pilots who flew for the U.S. military. The campus was named a National Historic Landmark in 1966, and part of it became a National Historic Site in 1974.",
+    "source": {
+     "title": "SAH Archipedia: Tuskegee University",
+     "url": "https://sah-archipedia.org/buildings/AL-01-087-0056"
+    }
+   }
+  ],
+  "Florida A&M University": [
+   {
+    "id": "famu-founding",
+    "year": "1887",
+    "kind": "Founding",
+    "title": "Fifteen students and two teachers",
+    "text": "FAMU opened on October 3, 1887, as the State Normal College for Colored Students, with 15 students and two instructors. Its first president was Thomas DeSaille Tucker, a Pensacola attorney, and its second faculty member was Thomas Van Renssalaer Gibbs, the former state legislator who had pushed the law creating the school.",
+    "place": "Tucker Hall",
+    "source": {
+     "title": "FAMU: History",
+     "url": "https://www.famu.edu/about-famu/history/"
+    }
+   },
+   {
+    "id": "famu-bus-boycott",
+    "year": "1956",
+    "kind": "Civil rights",
+    "title": "Two students start the Tallahassee bus boycott",
+    "text": "On May 26, 1956, FAMU students Wilhelmina Jakes and Carrie Patterson sat beside a white woman on a city bus and were arrested for \"placing themselves in a position to incite a riot.\" FAMU students voted to stop riding the buses, the city's Black community joined them, and the boycott lasted nearly seven months.",
+    "place": "Lee Hall",
+    "source": {
+     "title": "Florida Memory: The Tallahassee Bus Boycott",
+     "url": "https://floridamemory.com/learn/classroom/learning-units/civil-rights/tallahasseebusboycott/"
+    }
+   },
+   {
+    "id": "famu-marching-100",
+    "year": "1946",
+    "kind": "Music",
+    "title": "The Marching 100",
+    "text": "When William P. Foster became FAMU's band director in 1946, the band had just 16 members. He named it the Marching \"100\" for the size he aimed to reach, and over 52 years built the high-stepping, much-imitated style that shaped HBCU bands across the country.",
+    "place": "Foster-Tanner",
+    "source": {
+     "title": "FAMU: The Incomparable Marching 100",
+     "url": "https://cssah.famu.edu/departments-and-centers/music/marching100.php"
+    }
+   },
+   {
+    "id": "famu-ira-robinson",
+    "year": "1960s",
+    "kind": "Academic achievement",
+    "title": "The nation's youngest pharmacy dean",
+    "text": "FAMU pharmacy graduate Ira C. Robinson became the University of Florida's first Black Ph.D. graduate. At 28, he returned to his alma mater as the nation's youngest dean of a pharmacy college, and he later led Howard University's College of Pharmacy.",
+    "place": "College of Pharmacy and Pharmaceutical Sciences",
+    "source": {
+     "title": "University of Florida: First Black Ph.D. graduate honored",
+     "url": "https://news.ufl.edu/2022/04/ira-c-robinson/"
+    }
+   }
+  ],
+  "North Carolina A&T State University": [
+   {
+    "id": "ncat-a-and-t-four",
+    "year": "1960",
+    "kind": "Civil rights",
+    "title": "The A&T Four",
+    "text": "On February 1, 1960, A&T freshmen Ezell Blair Jr. (later Jibreel Khazan), Franklin McCain, Joseph McNeil and David Richmond sat down at the whites-only lunch counter at Woolworth's in downtown Greensboro. By the end of that month, sit-ins had spread to at least 250 towns, and that summer Woolworth's opened its counters to everyone. Their statue stands in front of the Dudley Memorial Building.",
+    "place": "Dudley Memorial Building",
+    "source": {
+     "title": "N.C. A&T: 63rd Anniversary of the Sit-In",
+     "url": "https://ncat.edu/news/2023/02/february-one-observance.php"
+    }
+   },
+   {
+    "id": "ncat-mcnair",
+    "year": "1971",
+    "kind": "Scientists",
+    "title": "Ronald McNair, physicist and astronaut",
+    "text": "Ronald McNair graduated magna cum laude in physics from A&T in 1971, earned a Ph.D. from MIT, and in 1984 became the second African American to fly in space. He died with his crewmates aboard the space shuttle Challenger on January 28, 1986. McNair Hall on campus carries his name.",
+    "place": "McNair Hall",
+    "source": {
+     "title": "University of Kansas: The Legacy of Ronald E. McNair",
+     "url": "https://mcnair.ku.edu/history"
+    }
+   },
+   {
+    "id": "ncat-negro-history-week",
+    "year": "1926",
+    "kind": "Firsts",
+    "title": "An early home of Black History Month",
+    "text": "When Carter G. Woodson's Negro History Week was first celebrated on February 1, 1926, A&T was among the first schools to formally observe it. That week grew into Black History Month in 1976.",
+    "source": {
+     "title": "N.C. A&T: 60th Sit-In Anniversary",
+     "url": "https://ncat.edu/news/2020/02/60th-sit-in-anniversary.php"
+    }
+   }
+  ],
+  "Fisk University": [
+   {
+    "id": "fisk-jubilee-singers",
+    "year": "1871",
+    "kind": "Music",
+    "title": "The Jubilee Singers save Fisk",
+    "text": "With Fisk nearly out of money, treasurer George White set out on October 6, 1871, with nine student singers to raise funds. The Jubilee Singers brought spirituals to audiences across the North and Europe, sang for Queen Victoria in 1873, and raised enough to build Jubilee Hall, Fisk's first permanent building.",
+    "place": "Jubilee Hall",
+    "source": {
+     "title": "Tennessee Historical Commission marker: Fisk Jubilee Singers",
+     "url": "https://www.hmdb.org/m.asp?m=151700"
+    }
+   },
+   {
+    "id": "fisk-du-bois",
+    "year": "1888",
+    "kind": "Writers and scholars",
+    "title": "W.E.B. Du Bois, class of 1888",
+    "text": "W.E.B. Du Bois graduated from Fisk in 1888 before going on to Harvard, where he became the first Black person to earn a Ph.D. there. A founder of the NAACP and author of The Souls of Black Folk, he always considered Fisk his true alma mater.",
+    "place": "DuBois Hall",
+    "source": {
+     "title": "PBS American Experience: Fisk University",
+     "url": "https://www.pbs.org/wgbh/americanexperience/features/singers-fisk-university"
+    }
+   },
+   {
+    "id": "fisk-diane-nash",
+    "year": "1960",
+    "kind": "Civil rights",
+    "title": "Diane Nash and the Nashville sit-ins",
+    "text": "In 1960, Fisk student Diane Nash, then 22, led the Nashville sit-ins with students from across the city. The peaceful protests at downtown lunch counters ran from February to May and integrated several downtown restaurants.",
+    "source": {
+     "title": "WPLN: Diane Nash returns to Fisk",
+     "url": "https://wpln.org/?p=78548"
+    }
+   }
+  ],
+  "Morehouse College": [
+   {
+    "id": "morehouse-founding",
+    "year": "1867",
+    "kind": "Founding",
+    "title": "Augusta Institute",
+    "text": "Morehouse began in 1867 as Augusta Institute, founded in Augusta, Georgia, by William Jefferson White and Richard C. Coulter, who had been born into slavery, to educate freedmen as ministers and teachers. The school moved to Atlanta in 1879 and took the name Morehouse College in 1919.",
+    "place": "William Jefferson White Hall",
+    "source": {
+     "title": "New Georgia Encyclopedia: Morehouse College",
+     "url": "https://www.georgiaencyclopedia.org/articles/education/morehouse-college"
+    }
+   },
+   {
+    "id": "morehouse-mays",
+    "year": "1940",
+    "kind": "Leaders",
+    "title": "Benjamin Mays, the mentor",
+    "text": "Benjamin E. Mays became president of Morehouse in 1940. His Tuesday morning talks pushed students, including a young Martin Luther King Jr., to take up the fight for civil rights, and he built Morehouse's national reputation.",
+    "place": "Benjamin E. Mays Hall",
+    "source": {
+     "title": "New Georgia Encyclopedia: Morehouse College",
+     "url": "https://www.georgiaencyclopedia.org/articles/education/morehouse-college"
+    }
+   },
+   {
+    "id": "morehouse-king",
+    "year": "1948",
+    "kind": "Civil rights",
+    "title": "Martin Luther King Jr., class of 1948",
+    "text": "Martin Luther King Jr. entered Morehouse in 1944 and graduated in 1948, following his father and grandfather. Morehouse now holds a major collection of his papers, and the Martin Luther King Jr. International Chapel stands on campus.",
+    "place": "Martin Luther King Jr. International Chapel",
+    "source": {
+     "title": "Morehouse College: King at Morehouse",
+     "url": "https://morehouse.edu/life/campus/martin-luther-king-jr-collection/king-at-morehouse/"
+    }
+   },
+   {
+    "id": "morehouse-nabrit",
+    "year": "1932",
+    "kind": "Academic achievement",
+    "title": "Samuel Nabrit, marine biologist",
+    "text": "Samuel Nabrit graduated from Morehouse in 1925, taught at his alma mater, and in 1932 became the first African American to earn a Ph.D. from Brown University. He was also the first Morehouse graduate to earn a Ph.D., and later the first African American appointed to the U.S. Atomic Energy Commission.",
+    "place": "Nabrit-Mapp-McBay Hall",
+    "source": {
+     "title": "Brown University: First African American receives doctorate",
+     "url": "https://250.brown.edu/timeline/441.html"
+    }
+   }
+  ],
+  "Spelman College": [
+   {
+    "id": "spelman-founding",
+    "year": "1881",
+    "kind": "Founding",
+    "title": "A school in a church basement",
+    "text": "On April 11, 1881, teachers Sophia Packard and Harriet Giles opened a school for Black women in the basement of Atlanta's Friendship Baptist Church, with 11 students. Support from John D. Rockefeller later let the school move to a nine-acre site that had been Union army barracks.",
+    "place": "Packard Hall",
+    "source": {
+     "title": "New Georgia Encyclopedia: Spelman College",
+     "url": "https://www.georgiaencyclopedia.org/articles/education/spelman-college/"
+    }
+   },
+   {
+    "id": "spelman-first-degrees",
+    "year": "1901",
+    "kind": "Firsts",
+    "title": "The first degrees",
+    "text": "Spelman awarded its first college degrees in 1901. It is the oldest private historically Black liberal arts college for women in the country.",
+    "place": "Giles Hall",
+    "source": {
+     "title": "Wikipedia: Spelman College",
+     "url": "https://en.wikipedia.org/wiki/Spelman_College"
+    }
+   },
+   {
+    "id": "spelman-appeal",
+    "year": "1960",
+    "kind": "Civil rights",
+    "title": "Roslyn Pope and An Appeal for Human Rights",
+    "text": "Spelman student government president Roslyn Pope led the drafting of An Appeal for Human Rights, a manifesto from students at the six Atlanta University Center schools. It ran as a full-page ad in Atlanta's newspapers on March 9, 1960, and launched the Atlanta Student Movement.",
+    "source": {
+     "title": "Wikipedia: An Appeal for Human Rights",
+     "url": "https://en.wikipedia.org/wiki/An_Appeal_for_Human_Rights"
+    }
+   },
+   {
+    "id": "spelman-wrrc",
+    "year": "1981",
+    "kind": "Academic achievement",
+    "title": "A first in women's studies",
+    "text": "In 1981, Spelman opened the Women's Research and Resource Center, the first women's studies center at an HBCU. It was founded by Spelman alumna and scholar Beverly Guy-Sheftall.",
+    "source": {
+     "title": "Spelman College: History in Brief",
+     "url": "https://www.spelman.edu/about/history-in-brief.html"
+    }
+   }
+  ],
+  "Clark Atlanta University": [
+   {
+    "id": "cau-founding",
+    "year": "1865",
+    "kind": "Founding",
+    "title": "Two schools founded after the Civil War",
+    "text": "Clark Atlanta joins two schools founded just after the Civil War: Atlanta University (1865), the South's first HBCU to grant graduate degrees, and Clark College (1869), the nation's first four-year liberal arts college for African American students. They combined on July 1, 1988.",
+    "source": {
+     "title": "Clark Atlanta University: About",
+     "url": "https://www.cau.edu/about/"
+    }
+   },
+   {
+    "id": "cau-du-bois",
+    "year": "1897",
+    "kind": "Writers and scholars",
+    "title": "W.E.B. Du Bois at Atlanta University",
+    "text": "W.E.B. Du Bois taught at Atlanta University for 23 years, from 1897 to 1910 and again from 1934 to 1944. There he ran groundbreaking studies of Black life in America and wrote many of his most influential works.",
+    "source": {
+     "title": "Clark Atlanta University: Institutional History",
+     "url": "https://www.cau.edu/?p=13173"
+    }
+   },
+   {
+    "id": "cau-student-movement",
+    "year": "1960",
+    "kind": "Civil rights",
+    "title": "The Atlanta Student Movement",
+    "text": "Students from Clark College, Atlanta University and the other Atlanta University Center schools published An Appeal for Human Rights on March 9, 1960, then began sit-ins at downtown restaurants. A historical marker for the movement stands in front of the Clark Atlanta student center, on Atlanta Student Movement Boulevard.",
+    "place": "Bishop Cornelius L. Henderson Student Center",
+    "source": {
+     "title": "Morehouse College: 60 years since the Atlanta Student Movement",
+     "url": "https://news.morehouse.edu/morehouse-faculty/the-auc-commemorates-60-years-since-launch-of-the-atlanta-student-movement"
+    }
+   }
+  ],
+  "Tougaloo College": [
+   {
+    "id": "tougaloo-founding",
+    "year": "1869",
+    "kind": "Founding",
+    "title": "A college on a former plantation",
+    "text": "In 1869 the American Missionary Association bought land from former slaveholder John W. Boddie, including his mansion, to start a school for freed people and their children. Chartered as Tougaloo University in 1871, the college still uses the mansion, its oldest building.",
+    "place": "Robert O. Wilder Building",
+    "source": {
+     "title": "National Park Service: Robert O. Wilder Building",
+     "url": "https://www.nps.gov/places/robert-o-wilder-building.htm"
+    }
+   },
+   {
+    "id": "tougaloo-nine",
+    "year": "1961",
+    "kind": "Civil rights",
+    "title": "The Tougaloo Nine",
+    "text": "On March 27, 1961, nine Tougaloo students held a \"read-in\" at Jackson's whites-only public library and were arrested. Medgar Evers made sure the press covered it. It is remembered as the first sit-in in Mississippi, and students at Jackson State College marched in support the next day.",
+    "source": {
+     "title": "Mississippi Civil Rights Museum: Tougaloo Nine",
+     "url": "https://mcrm.mdah.ms.gov/node/161"
+    }
+   },
+   {
+    "id": "tougaloo-woolworth",
+    "year": "1963",
+    "kind": "Civil rights",
+    "title": "The Woolworth's sit-in",
+    "text": "On May 28, 1963, Tougaloo students and faculty, including Anne Moody, sat in at the Woolworth's lunch counter in downtown Jackson and were attacked by a white mob. Tougaloo's Woodworth Chapel became a hub of the Jackson Movement, where Medgar Evers, Martin Luther King Jr. and Fannie Lou Hamer all spoke.",
+    "place": "Woodworth Chapel",
+    "source": {
+     "title": "Mississippi Civil Rights Museum: Woolworth's sit-in",
+     "url": "https://mcrm.mdah.ms.gov/node/164"
+    }
+   },
+   {
+    "id": "tougaloo-first-degree",
+    "year": "1901",
+    "kind": "Academic achievement",
+    "title": "From freedmen's school to college",
+    "text": "Tougaloo first offered college-credit courses in 1897 and awarded its first Bachelor of Arts degree in 1901, to Traverse S. Crawford. The school that began by teaching formerly enslaved people to read became one of Mississippi's leading colleges, and it has produced many of the state's Black doctors.",
+    "place": "L. Zenobia Coleman Library",
+    "source": {
+     "title": "Tougaloo College: History",
+     "url": "https://www.tougaloo.edu/node/254"
+    }
+   }
+  ],
+  "Alcorn State University": [
+   {
+    "id": "alcorn-land-grant",
+    "year": "1871",
+    "kind": "Founding",
+    "title": "The first Black land-grant college",
+    "text": "Founded in 1871 on the old campus of Oakland College, Alcorn was Mississippi's first public college for Black students and the nation's first historically Black land-grant college.",
+    "source": {
+     "title": "Alcorn State University: History",
+     "url": "https://www.alcorn.edu/discover-alcorn/history"
+    }
+   },
+   {
+    "id": "alcorn-revels",
+    "year": "1871",
+    "kind": "Leaders",
+    "title": "Hiram Revels, senator and president",
+    "text": "Hiram Rhodes Revels was sworn in on February 25, 1870, as the first African American to serve in the U.S. Congress. After his Senate term, he became Alcorn's first president in 1871.",
+    "place": "Revels Hall",
+    "source": {
+     "title": "Alcorn State University: Notable Alcornites",
+     "url": "https://www.alcorn.edu/discover-alcorn/notable-alcornites"
+    }
+   },
+   {
+    "id": "alcorn-evers",
+    "year": "1950s",
+    "kind": "Civil rights",
+    "title": "Medgar Evers, Alcorn graduate",
+    "text": "Civil rights leader Medgar Evers studied at Alcorn before becoming the NAACP's first field secretary in Mississippi. He was assassinated outside his Jackson home in 1963. A life-size bronze statue by Ed Dwight, unveiled in 2013, stands in the residence complex named for him.",
+    "place": "Medger Wiley Evers Heritage Village Complex",
+    "source": {
+     "title": "SAH Archipedia: Alcorn State University",
+     "url": "https://sah-archipedia.org/buildings/MS-02-ND80"
+    }
+   },
+   {
+    "id": "alcorn-beulah-robinson",
+    "year": "1888",
+    "kind": "Academic achievement",
+    "title": "Beulah Turner Robinson, a national first",
+    "text": "In 1888, Alcorn alumna Beulah Turner Robinson became the first Black woman in the United States to graduate from a state-supported college or university. A residence hall on campus is named for her.",
+    "place": "Beulah Turner Robinson Hall",
+    "source": {
+     "title": "Alcorn State University: Notable Women Alcornites",
+     "url": "https://www.alcorn.edu/discover-alcorn/notable-women-alcornites"
+    }
+   }
+  ],
+  "Mississippi Valley State University": [
+   {
+    "id": "mvsu-founding",
+    "year": "1950",
+    "kind": "Founding",
+    "title": "Mississippi Vocational College",
+    "text": "The state opened Mississippi Vocational College in the Delta in 1950 under president J.H. White. The state opened it partly in an attempt to keep Black students from applying to Mississippi's white public universities. It became Mississippi Valley State University in 1974.",
+    "place": "James Herbert White Library",
+    "source": {
+     "title": "NFL.com: How Deacon Jones and Jerry Rice put Mississippi Valley State on the map",
+     "url": "https://www.nfl.com/news/how-nfl-legends-deacon-jones-and-jerry-rice-put-mississippi-valley-state-on-the-"
+    }
+   },
+   {
+    "id": "mvsu-deacon-jones",
+    "year": "1960s",
+    "kind": "Athletes",
+    "title": "Deacon Jones",
+    "text": "Valley alumnus Deacon Jones became one of the most feared pass rushers in NFL history. He mastered the head slap, a move the league later banned, and was named to the NFL's All-Time Team and the Pro Football Hall of Fame.",
+    "source": {
+     "title": "NFL.com: How Deacon Jones and Jerry Rice put Mississippi Valley State on the map",
+     "url": "https://www.nfl.com/news/how-nfl-legends-deacon-jones-and-jerry-rice-put-mississippi-valley-state-on-the-"
+    }
+   },
+   {
+    "id": "mvsu-rice-totten",
+    "year": "1984",
+    "kind": "Athletes",
+    "title": "Rice and Totten",
+    "text": "Quarterback Willie \"Satellite\" Totten and receiver Jerry Rice played together on Valley's 1984 team. Rice went on to the Pro Football Hall of Fame, and the stadium is named for both of them.",
+    "place": "Rice-Totten Stadium",
+    "source": {
+     "title": "Wikipedia: Mississippi Valley State University",
+     "url": "https://en.wikipedia.org/wiki/Mississippi_Valley_State_University"
+    }
+   },
+   {
+    "id": "mvsu-perkins",
+    "year": "1964",
+    "kind": "Academic achievement",
+    "title": "Claude Perkins, from the Delta to a college presidency",
+    "text": "Claude G. Perkins graduated from what was then Mississippi Vocational College in 1964, went on to earn a master's degree at Purdue and a Ph.D. at Ohio University, and served as a graduate dean in Georgia. In 2009 he came out of retirement to become the 12th president of Virginia Union University, setting it on a path to long-term success.",
+    "source": {
+     "title": "Library of Virginia: Claude G. Perkins",
+     "url": "https://www.lva.virginia.gov/collections/educator-resources/changemakers/items/show/244"
+    }
+   }
+  ],
+  "Grambling State University": [
+   {
+    "id": "grambling-founding",
+    "year": "1901",
+    "kind": "Founding",
+    "title": "Sent by Booker T. Washington",
+    "text": "An association of Black farmers in north Louisiana, organized in 1896, wanted a school for their children and asked Booker T. Washington for help, and he sent Charles P. Adams, who became Grambling's founder and first president. The Colored Industrial and Agricultural School opened on November 1, 1901.",
+    "source": {
+     "title": "Clio: Eddie Robinson Museum, Grambling State",
+     "url": "https://theclio.com/entry/21185"
+    }
+   },
+   {
+    "id": "grambling-robinson",
+    "year": "1985",
+    "kind": "Athletes",
+    "title": "Eddie Robinson, 408 wins",
+    "text": "Coach Eddie Robinson led Grambling for 56 years. On October 5, 1985, a win over Prairie View made him college football's all-time wins leader, passing Bear Bryant. He retired in 1997 with 408 wins and helped open the NFL to Black quarterbacks.",
+    "place": "Eddie G. Robinson Museum",
+    "source": {
+     "title": "64 Parishes: Eddie G. Robinson",
+     "url": "https://64parishes.org/entry/eddie-g-robinson"
+    }
+   },
+   {
+    "id": "grambling-doug-williams",
+    "year": "1988",
+    "kind": "Athletes",
+    "title": "Doug Williams makes Super Bowl history",
+    "text": "Grambling quarterback Doug Williams became the first Black quarterback to win a Super Bowl, earning MVP of Super Bowl XXII. He later succeeded Robinson as Grambling's coach. Grambling has sent more players to the NFL than any other HBCU.",
+    "place": "Eddie G. Robinson Memorial Stadium",
+    "source": {
+     "title": "Grambling State: Doug Williams Center",
+     "url": "https://gram.edu/news/?p=8701"
+    }
+   },
+   {
+    "id": "grambling-nelson",
+    "year": "1963",
+    "kind": "Academic achievement",
+    "title": "Ivory V. Nelson, chemist and president",
+    "text": "Ivory V. Nelson graduated magna cum laude from Grambling in 1959 with a focus on chemistry, then earned a Ph.D. in analytical chemistry from the University of Kansas in 1963, becoming Grambling's first male graduate to earn a Ph.D. He went on to lead four colleges and universities, including Central Washington University, where he was the first African American president, and Lincoln University in Pennsylvania.",
+    "source": {
+     "title": "JSU: Pioneering educator Nelson becomes interim provost",
+     "url": "https://www.jsumsnews.com/?p=31508"
+    }
+   }
+  ],
+  "Prairie View A&M University": [
+   {
+    "id": "pvamu-founding",
+    "year": "1876",
+    "kind": "Founding",
+    "title": "Texas's first public college for Black students",
+    "text": "On August 14, 1876, the Texas Legislature created Alta Vista Agricultural and Mechanical College of Texas for Colored Youth, on land that had been the Alta Vista plantation. Now Prairie View A&M, it is the second-oldest public institution of higher learning in Texas.",
+    "source": {
+     "title": "Prairie View A&M: College History",
+     "url": "https://pvamu.edu/about_pvamu/college-history"
+    }
+   },
+   {
+    "id": "pvamu-pvil",
+    "year": "1923",
+    "kind": "Education",
+    "title": "The Prairie View Interscholastic League",
+    "text": "Shut out of the state's high school league, Black high schools in Texas competed through a league run by Prairie View from 1923. The Prairie View Interscholastic League governed their academic and athletic contests until the main league admitted Black schools in the 1960s.",
+    "source": {
+     "title": "Wikipedia: Prairie View Interscholastic League",
+     "url": "https://en.wikipedia.org/wiki/Prairie_View_Interscholastic_League"
+    }
+   },
+   {
+    "id": "pvamu-alumni",
+    "year": "1920s",
+    "kind": "Academic achievement",
+    "title": "Founders and pioneers",
+    "text": "Prairie View alumni include Frederick Douglass Patterson, who founded the United Negro College Fund, and psychologist Inez Beverly Prosser, a pioneer among African Americans earning doctorates in psychology.",
+    "source": {
+     "title": "UNT Libraries: Prairie View A&M University",
+     "url": "https://omeka.library.unt.edu/s/st-johns/page/prairie-view"
+    }
+   }
+  ],
+  "Southern University and A&M College": [
+   {
+    "id": "southern-founding",
+    "year": "1880",
+    "kind": "Founding",
+    "title": "From New Orleans to Scott's Bluff",
+    "text": "Louisiana chartered Southern University in 1880. It opened in New Orleans in 1881 with 12 students, then in 1914 moved to Scotlandville, an all-Black town on the bluffs north of Baton Rouge, reopening under president J.S. Clark.",
+    "place": "J.S. Clark Administration Building",
+    "source": {
+     "title": "64 Parishes: Southern University",
+     "url": "https://64parishes.org/entry/southern-university-and-agricultural-mechanical-college"
+    }
+   },
+   {
+    "id": "southern-sit-ins",
+    "year": "1960",
+    "kind": "Civil rights",
+    "title": "The Southern University 16",
+    "text": "On March 28, 1960, seven Southern students sat in at the Kress lunch counter in downtown Baton Rouge and were arrested within 20 minutes. Sixteen students in all were expelled for the sit-ins. Thurgood Marshall took their case to the U.S. Supreme Court, which overturned their convictions 9–0 in Garner v. Louisiana (1961).",
+    "source": {
+     "title": "64 Parishes: Garner v. Louisiana",
+     "url": "https://64parishes.org/entry/garner-v-louisiana"
+    }
+   },
+   {
+    "id": "southern-human-jukebox",
+    "year": "1969",
+    "kind": "Music",
+    "title": "The Human Jukebox",
+    "text": "Southern's band was founded in 1947 by T. Leroy Davis. Under director Isaac \"Doc\" Greggs, starting in 1969, it became the Human Jukebox, named for playing the hits of the day. Greggs led it for 36 years, through six Super Bowls and three presidential inaugurations.",
+    "place": "Isaac Greggs Band Hall",
+    "source": {
+     "title": "WAFB: A brief history of the Human Jukebox",
+     "url": "https://www.wafb.com/story/38060598/a-brief-history-of-the-southern-university-human-jukebox-marching-band"
+    }
+   },
+   {
+    "id": "southern-prestage",
+    "year": "1954",
+    "kind": "Academic achievement",
+    "title": "Jewel Prestage, political scientist",
+    "text": "Jewel Limar Prestage entered Southern at 16 and graduated in 1951. At 22 she earned a Ph.D. from the University of Iowa, becoming the first African American woman to earn a doctorate in political science. She came back to chair Southern's political science department for 18 years, turning it into the nation's leading source of Black Ph.D.s in the field.",
+    "source": {
+     "title": "Southern University: SU mourns Dr. Jewel L. Prestage",
+     "url": "https://www.subr.edu/news/658"
+    }
+   }
+  ],
+  "Tennessee State University": [
+   {
+    "id": "tsu-rudolph",
+    "year": "1960",
+    "kind": "Athletes",
+    "title": "Wilma Rudolph, three golds in Rome",
+    "text": "Wilma Rudolph enrolled at what was then Tennessee A&I in 1958 and ran for Ed Temple's Tigerbelles. At the 1960 Rome Olympics she won the 100 meters, 200 meters and 4x100 relay, becoming the first American woman to win three gold medals at a single Olympics.",
+    "place": "Wilma Rudolph Residence Center",
+    "source": {
+     "title": "TSU Newsroom: Remembering Wilma Rudolph",
+     "url": "https://tnstatenewsroom.com/tsu-remembers-famed-alum-and-most-iconic-female-track-and-field-star-wilma-rudolph/"
+    }
+   },
+   {
+    "id": "tsu-tigerbelles",
+    "year": "1952",
+    "kind": "Athletes",
+    "title": "Ed Temple's Tigerbelles",
+    "text": "Coach Ed Temple's Tigerbelles won 23 Olympic medals. Barbara Jones won gold at 15 in 1952, and Wyomia Tyus became the first athlete to win back-to-back Olympic golds in the 100 meters, in 1964 and 1968. Temple retired in 1993 after 43 years at TSU.",
+    "source": {
+     "title": "Tennessee Encyclopedia: Edward S. Temple",
+     "url": "https://tennesseeencyclopedia.net/?p=1688"
+    }
+   },
+   {
+    "id": "tsu-freedom-riders",
+    "year": "1961",
+    "kind": "Civil rights",
+    "title": "The Freedom Riders 14",
+    "text": "In 1961, 14 TSU students joined the Freedom Rides to challenge segregated interstate travel. They were jailed in Mississippi for more than a month, and when they came home, the school expelled them. Forty-seven years later, in 2008, TSU awarded them honorary doctorates.",
+    "source": {
+     "title": "WPLN: TSU honors Freedom Riders",
+     "url": "https://wpln.org/?p=4210"
+    }
+   },
+   {
+    "id": "tsu-martha-brown",
+    "year": "1926",
+    "kind": "Academic achievement",
+    "title": "Martha Brown builds the library",
+    "text": "Martha M. Brown, a member of TSU's first faculty in 1912, took charge of its two-room library. In 1926 she won a grant from the Rosenwald Fund to help build a new library, and TSU's main library still carries her name.",
+    "place": "Martha M Brown-Lois H Daniel Library",
+    "source": {
+     "title": "TSU Libraries: Centennial milestones",
+     "url": "https://library3.tnstate.edu/library/Centennial/milestones_lib.htm"
+    }
+   }
+  ],
+  "Morgan State University": [
+   {
+    "id": "morgan-founding",
+    "year": "1867",
+    "kind": "Founding",
+    "title": "Centenary Biblical Institute",
+    "text": "Morgan began in 1867 as the Centenary Biblical Institute, founded by the Methodist Episcopal Church to train young men for the ministry, with early classes at Baltimore's Sharp Street church. It became Morgan College in 1890, named for board chairman Rev. Lyttleton Morgan, and was bought by the state in 1939.",
+    "source": {
+     "title": "Morgan State University: Our History",
+     "url": "https://www.morgan.edu/about/our-history"
+    }
+   },
+   {
+    "id": "morgan-reads",
+    "year": "1955",
+    "kind": "Civil rights",
+    "title": "The Read's Drug Store sit-in",
+    "text": "On January 20, 1955, five years before Greensboro, Morgan students and the Baltimore chapter of CORE sat in at Read's Drug Store lunch counters downtown and near campus. Within days, Read's announced it would serve everyone at all of its stores, one of the first successful student-led sit-ins in the country.",
+    "source": {
+     "title": "Baltimore Heritage: Read's Drug Store",
+     "url": "https://explore.baltimoreheritage.org/items/show/93"
+    }
+   },
+   {
+    "id": "morgan-northwood",
+    "year": "1963",
+    "kind": "Civil rights",
+    "title": "Desegregating Northwood",
+    "text": "From the early 1950s, Morgan students protested segregation at Northwood shopping center, right next to campus. In 1963 more than 415 people, most of them Morgan students, were arrested protesting the segregated Northwood Theatre. Morgan has since helped redevelop the plaza.",
+    "source": {
+     "title": "Morgan State University: Formerly segregated plaza redeveloped",
+     "url": "https://www.morgan.edu/news/formerly-segregated-plaza-now-redeveloped-with-help-of-hbcu"
+    }
+   },
+   {
+    "id": "morgan-nsbp",
+    "year": "1977",
+    "kind": "Academic achievement",
+    "title": "Birthplace of the National Society of Black Physicists",
+    "text": "The National Society of Black Physicists was founded at Morgan State on April 28, 1977, chosen for Morgan's large physics department and its nearness to other HBCUs and national labs. The American Physical Society has since named Morgan a Historic Site in physics.",
+    "source": {
+     "title": "Morgan State: APS names Morgan a Historic Site",
+     "url": "https://news.morgan.edu/aps-new-historic-site"
+    }
+   }
+  ],
+  "Texas Southern University": [
+   {
+    "id": "tsu-houston-founding",
+    "year": "1947",
+    "kind": "Founding",
+    "title": "Born from Sweatt v. Painter",
+    "text": "When Heman Sweatt was denied admission to the University of Texas law school in 1946, the state created Texas State University for Negroes in Houston rather than admit him. The Supreme Court still ruled for Sweatt in 1950, a step toward Brown v. Board. In 1951, after students petitioned to drop \"for Negroes,\" the school became Texas Southern University.",
+    "place": "Thurgood Marshall School of Law",
+    "source": {
+     "title": "Texas Southern University: History",
+     "url": "https://www.tsu.edu/about/history"
+    }
+   },
+   {
+    "id": "tsu-houston-sit-in",
+    "year": "1960",
+    "kind": "Civil rights",
+    "title": "Houston's first sit-in",
+    "text": "On March 4, 1960, a group of TSU students met at the flagpole by Hannah Hall, said a prayer, and marched in pairs to the Weingarten's lunch counter on Almeda Road. It was Houston's first sit-in, and within months many of the city's public places desegregated.",
+    "place": "Mack H. Hannah Hall",
+    "source": {
+     "title": "Texas Historical Commission: Houston's First Sit-in",
+     "url": "https://atlas.thc.state.tx.us/Details/5507015713"
+    }
+   },
+   {
+    "id": "tsu-houston-jordan",
+    "year": "1956",
+    "kind": "Leaders",
+    "title": "Barbara Jordan, champion debater",
+    "text": "Barbara Jordan came to TSU in 1952 and became a national champion debater, beating teams from Brown and Yale and tying Harvard. She graduated magna cum laude and went on to Congress. TSU's school of public affairs is named for her and Mickey Leland.",
+    "place": "Barbara Jordan-Mickey Leland School of Public Affairs",
+    "source": {
+     "title": "ABC13: TSU graduates turned Black history trailblazers",
+     "url": "https://abc13.com/post/4-tsu-graduates-turned-black-history-trailblazers/6001128/"
+    }
+   },
+   {
+    "id": "tsu-houston-nabrit",
+    "year": "1955",
+    "kind": "Academic achievement",
+    "title": "Samuel Nabrit leads TSU",
+    "text": "Biologist Samuel Nabrit, the first African American to earn a Ph.D. from Brown University, became president of Texas Southern in 1955. He later recalled that while he led TSU, no student was expelled for joining civil rights demonstrations. TSU's science center annex is named for him.",
+    "place": "Samuel Milton Nabrit Science Center Annex",
+    "source": {
+     "title": "BlackPast: Samuel Milton Nabrit",
+     "url": "https://blackpast.org/african-american-history/nabrit-samuel-milton-1905-2003"
+    }
+   }
+  ],
+  "Alabama A&M University": [
+   {
+    "id": "aamu-founding",
+    "year": "1875",
+    "kind": "Founding",
+    "title": "Founded by William Hooper Councill",
+    "text": "Alabama A&M was founded by William Hooper Councill, who was born into slavery in 1849 and brought to Huntsville by slave traders as a boy. In 1875, at 26, he became the first principal of the new state normal school for Black teachers, which opened in a church with 61 students.",
+    "place": "William Councill Hall",
+    "source": {
+     "title": "Encyclopedia of Alabama: William Hooper Councill",
+     "url": "https://encyclopediaofalabama.org/article/william-hooper-councill/"
+    }
+   },
+   {
+    "id": "aamu-the-hill",
+    "year": "1891",
+    "kind": "Education",
+    "title": "Moving to The Hill",
+    "text": "With new federal land-grant funding in 1891, the school became the State Agricultural and Mechanical College for Negroes and moved to a hilltop outside Huntsville. The community that grew around it took the name Normal, and alumni still call the campus \"The Hill.\"",
+    "source": {
+     "title": "Encyclopedia of Alabama: Alabama A&M University",
+     "url": "https://encyclopediaofalabama.org/article/alabama-am-university-aamu/"
+    }
+   },
+   {
+    "id": "aamu-band",
+    "year": "2023",
+    "kind": "Music",
+    "title": "The Marching Maroon & White leads the way",
+    "text": "Alabama A&M's band traces its history to the 1890s. It led the Tournament of Roses Parade in 2006, and in 2023 it became the first HBCU band to lead the Macy's Thanksgiving Day Parade.",
+    "source": {
+     "title": "Wikipedia: Alabama A&M University",
+     "url": "https://en.wikipedia.org/wiki/Alabama_A%26M_University"
+    }
+   },
+   {
+    "id": "aamu-clyde-foster",
+    "year": "1960s",
+    "kind": "Academic achievement",
+    "title": "Clyde Foster opens doors to NASA",
+    "text": "Alabama A&M alumnus Clyde Foster, a mathematician at NASA's Marshall Space Flight Center, helped create a computer science program at his alma mater in the late 1960s, making Alabama A&M the first public college in Alabama to offer the major. He went on to help hundreds of African Americans find careers at NASA.",
+    "source": {
+     "title": "Alabama A&M: Foster created pathways at NASA",
+     "url": "https://www.aamu.edu/about/inside-aamu/news/foster-created-pathways-for-hundreds-of-african-americans-at-nasa.html"
+    }
    }
   ]
  }

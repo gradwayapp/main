@@ -1251,8 +1251,6 @@ function renderDashboard() {
         <span><span class="card-title">Find Buildings</span><span class="muted">${buildingCount} buildings at ${h(campus.name)}</span></span>
         ${icon("chevronRight", "row-chevron")}</a>` : "")}
 
-    <div id="history-slot">${historyCard(campus)}</div>
-
     ${state.isSample ? `<p class="notice">Preview data: the live campus list couldn't be reached, so two sample campuses are showing.</p>` : ""}
 
     ${installCard()}
@@ -1289,6 +1287,8 @@ function renderDashboard() {
       <a class="row row-middle" href="ambassadors.html${state.campus?.slug ? `?campus=${encodeURIComponent(state.campus.slug)}&src=app` : "?src=app"}"><span class="row-icon">${icon("star")}</span><span class="row-text"><span class="row-title">Become a Campus Ambassador</span><span class="row-sub">Help new students on your campus and build your résumé</span></span>${icon("chevronRight", "row-chevron")}</a>
       <a class="row row-last" href="${h(config.feedbackURL)}" target="_blank" rel="noopener"><span class="row-icon">${icon("feedback")}</span><span class="row-text"><span class="row-title">Tell us what to improve</span><span class="row-sub">Send feedback to the GradWay team</span></span>${icon("chevronRight", "row-chevron")}</a>
     </div>`, "section-about")}
+
+    <div id="history-slot">${historyCard(campus)}</div>
 
     <section class="section change-campus" aria-label="Campus">
       <div class="rows"><a class="row row-only" href="#/campuses" data-change-campus><span class="row-icon">${icon("swap")}</span><span class="row-text"><span class="row-title">Change campus</span><span class="row-sub">You're on ${h(campus.name)}. Switch to another school anytime.</span></span>${icon("chevronRight", "row-chevron")}</a></div>
