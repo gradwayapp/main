@@ -33,6 +33,7 @@ import { newTourId, bestOrder, encodeTour, decodeTour, googleMapsLinks, PATH_FAC
 import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, roomLine } from "./building-codes.js";
 import { icon } from "./icons.js";
 import { isDemo, demoInfo, loadDemo, endDemo } from "./demo.js";
+import { loadHistory, storiesFor, storyOfTheDay } from "./history.js";
 import { greetingHTML, checkName, daySummary, weatherTip, spotFrom, spotId, weeklyRecap, recapHTML } from "./personal.js";
 import { rectOf, animateConfirmIn, animateConfirmOut, washFrom } from "./confirm-motion.js";
 import { forgetFeed, loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds, eventsStripHTML, gameDayHTML, tickCountdowns } from "./feed.js";
@@ -505,6 +506,7 @@ function render() {
   const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, feed: renderFeed, tour: () => renderTour(route.name === "tour" ? route.arg : parseRoute(state.leftHash || "").arg), parking: renderParking,
     visit: () => renderVisitRoute(route.params), day: () => dayPage(futureCtx()),
     demo: renderDemo,
+    history: renderHistory,
     move: () => renderMove({ view, footer, track: trackEvent, endpoint: config.insightsEndpoint, code: route.arg, isCurrent: () => state.renderedLeft === "move" }),
     rewards: () => renderRewards({ view, campus: state.campus, footer, track: trackEvent, isCurrent: () => state.renderedLeft === "rewards" && state.campus?.name === store.campusName }) };
   trackPage(route.name === "confirm" ? state.campuses.find(c => c.slug === route.arg) : state.campus,
@@ -1248,6 +1250,8 @@ function renderDashboard() {
         <span class="row-icon">${icon("building")}</span>
         <span><span class="card-title">Find Buildings</span><span class="muted">${buildingCount} buildings at ${h(campus.name)}</span></span>
         ${icon("chevronRight", "row-chevron")}</a>` : "")}
+
+    <div id="history-slot">${historyCard(campus)}</div>
 
     ${state.isSample ? `<p class="notice">Preview data: the live campus list couldn't be reached, so two sample campuses are showing.</p>` : ""}
 
@@ -2817,6 +2821,66 @@ function welcomeArt() {
     <g class="art-label"><rect x="234" y="24" width="118" height="26" rx="13"/><text x="293" y="42">Lee Hall · 9:00</text></g>
     </g>
   </svg>`;
+}
+
+// MARK: - Black history at the campus (data/black-history.json, js/history.js)
+
+/** Dashboard card: one story a day, opening the full list. Empty until the campus has stories. */
+function historyCard(campus) {
+  const list = storiesFor(campus.name);
+  if (!list.length) {
+    loadHistory(config.historyURL).then(() => {
+      const slot = document.getElementById("history-slot");
+      if (slot && !slot.childElementCount && state.campus?.name === campus.name && storiesFor(campus.name).length) slot.innerHTML = historyCard(campus);
+    });
+    return "";
+  }
+  const story = storyOfTheDay(list);
+  const short = story.text.length > 150 ? `${story.text.slice(0, story.text.lastIndexOf(" ", 147))}…` : story.text;
+  return `<a class="card glass history-card" href="#/history?story=${encodeURIComponent(story.id)}">
+    <span class="eyebrow gold">Black history at ${h(campus.initials || campus.name)}</span>
+    <span class="history-card-title">${h(story.title)}</span>
+    <span class="history-meta">${h(story.year)} · ${h(story.kind)}</span>
+    <span class="muted history-card-text">${h(short)}</span>
+    <span class="history-more">Read all ${list.length} stories ${icon("chevronRight")}</span>
+  </a>`;
+}
+
+function renderHistory() {
+  const campus = state.campus;
+  const list = storiesFor(campus.name);
+  if (!list.length) {
+    view.innerHTML = `<header class="page-header"><a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a><div><p class="eyebrow gold">${h(campus.name)}</p><h1 class="page-title">Black history</h1></div></header>
+      <p class="muted" id="history-wait">Loading…</p>${footer()}`;
+    loadHistory(config.historyURL).then(() => {
+      if (routeName() !== "history") return;
+      if (storiesFor(campus.name).length) renderHistory();
+      else { const w = $("#history-wait"); if (w) w.textContent = `GradWay doesn't have Black history stories for ${campus.name} yet. They're coming to more campuses soon.`; }
+    });
+    return;
+  }
+  const wanted = parseRoute().params?.get?.("story");
+  view.innerHTML = `
+    <header class="page-header">
+      <a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a>
+      <div><p class="eyebrow gold">${h(campus.name)}</p><h1 class="page-title">Black history</h1></div>
+    </header>
+    <p class="lead">People and moments that shaped ${h(campus.name)}. Each story links to where you can read more.</p>
+    <div class="history-list">
+      ${list.map(s => `<article class="card glass history-story" id="story-${h(s.id)}">
+        <p class="history-meta"><span class="history-year">${h(s.year)}</span> ${h(s.kind)}</p>
+        <h2 class="history-title">${h(s.title)}</h2>
+        <p class="history-text">${h(s.text)}</p>
+        <div class="history-actions">
+          ${s.place ? `<a class="btn btn-glass btn-small" href="${mapSearch(s.place)}">${icon("pin")} See it on the map</a>` : ""}
+          <a class="history-source" href="${h(s.source.url)}" target="_blank" rel="noopener">Source: ${h(s.source.title)} ↗</a>
+        </div>
+      </article>`).join("")}
+    </div>
+    <p class="muted small center">Know a story that belongs here, or see something to correct? <a href="${h(config.feedbackURL || "#/")}" target="_blank" rel="noopener">Tell us</a>.</p>
+    ${footer()}`;
+  if (wanted) document.getElementById(`story-${wanted}`)?.scrollIntoView({ block: "start" });
+  trackEvent("history-open", campus.name);
 }
 
 // MARK: - Demo data (#/demo, for QA and showing GradWay to others)

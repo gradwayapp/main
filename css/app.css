@@ -2794,3 +2794,19 @@ html[data-theme="light"] .demo-float { background: rgba(255, 250, 240, 0.95); co
 @media (max-width: 899px) { body[data-route="map"] .demo-float { display: none; } }
 body[data-route="demo"] .demo-float { display: none; }
 body.is-demo .footer { padding-bottom: 76px; }
+
+/* Black history at the campus (dashboard card and #/history) */
+.history-card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; border-left: 3px solid var(--gold); }
+.history-card-title { font: 700 20px/1.25 var(--display); }
+.history-card-text { line-height: 1.45; }
+.history-meta { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.history-more { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-weight: 700; font-size: 14.5px; }
+.history-more .icon { width: 16px; height: 16px; }
+.history-list { display: grid; gap: 14px; }
+.history-story { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 16px; }
+.history-year { display: inline-block; margin-right: 8px; padding: 2px 10px; border-radius: 999px; background: rgba(228, 180, 99, 0.16); color: var(--gold); letter-spacing: 0.02em; }
+.history-title { margin: 0; font: 700 22px/1.25 var(--display); text-wrap: balance; }
+.history-text { margin: 0; line-height: 1.6; max-width: 68ch; }
+.history-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.history-source { color: var(--gold); font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+html[data-theme="light"] .history-source, html[data-theme="light"] .history-more, html[data-theme="light"] .history-year { color: #8a5a12; }

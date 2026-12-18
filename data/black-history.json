@@ -1,0 +1,100 @@
+{
+ "about": "Black history at each GradWay campus: short, sourced stories shown on the dashboard (one a day) and on #/history. Every story needs a source a reader can open. \"place\" is a building on the campus's list, for See it on the map.",
+ "campuses": {
+  "Mississippi State University": [
+   {
+    "id": "msu-holmes",
+    "year": "1965",
+    "kind": "Trailblazer",
+    "title": "Richard E. Holmes, MSU's first Black student",
+    "text": "On July 19, 1965, Richard E. Holmes of Starkville enrolled at Mississippi State, becoming its first African American student. He went on to earn bachelor's and master's degrees there and became a physician, later returning to MSU as a staff physician at the student health center. MSU named its Holmes Cultural Diversity Center for him in 1991, and in August 2026 dedicated Holmes Plaza with a monument in his honor. Dr. Holmes died in October 2026 at 82.",
+    "place": "Holmes Cultural Diversity Center",
+    "source": { "title": "MSU: Holmes Plaza dedication (2026)", "url": "https://www.msstate.edu/newsroom/article/2026/08/legacy-msus-first-african-american-student-marked-holmes-plaza-dedication" }
+   },
+   {
+    "id": "msu-game-of-change",
+    "year": "1963",
+    "kind": "Sports and civil rights",
+    "title": "The Game of Change",
+    "text": "In March 1963, an unwritten rule barred Mississippi teams from playing integrated opponents. MSU President Dean Colvard and coach Babe McCarthy slipped the all-white Bulldogs out of the state to face Loyola Chicago, which started four Black players, in the NCAA tournament. The game on March 15, 1963, opened with a handshake between captains Jerry Harkness and Joe Dan Gold, and is remembered as a milestone in desegregating college basketball.",
+    "place": "Humphrey Coliseum",
+    "source": { "title": "MSU Libraries: MSU vs. Loyola 1963", "url": "https://www.library.msstate.edu/collections/digital/msu-vs-loyola-1963" }
+   },
+   {
+    "id": "msu-dowsing-bell",
+    "year": "1969",
+    "kind": "Athletes",
+    "title": "Frank Dowsing Jr. and Robert Bell break the color line",
+    "text": "Frank Dowsing Jr. of Tupelo and Robert Bell of Meridian enrolled in 1969 and became Mississippi State's first African American student-athletes, playing football through 1972. Dowsing was an All-American defensive back, an Academic All-American, and was elected Mr. Mississippi State by his classmates. Dowsing-Bell Plaza at the north end of Davis Wade Stadium honors them.",
+    "place": "Davis Wade Stadium",
+    "source": { "title": "MSU: Dowsing-Bell Plaza dedication", "url": "https://www.msstate.edu/newsroom/article/2017/11/mississippi-state-dedicates-dowsing-bell-plaza-honor-msu-athletics" }
+   }
+  ],
+  "Jackson State University": [
+   {
+    "id": "jsu-founding",
+    "year": "1877",
+    "kind": "Founding",
+    "title": "Founded to educate the newly freed",
+    "text": "Jackson State began on October 23, 1877, as Natchez Seminary, founded by the American Baptist Home Mission Society. Its first students were twenty newly freed people preparing to become ministers and teachers. The school moved to Jackson in 1882 and to its present campus in 1902. Ayer Hall is named for its founding president, Charles Ayer.",
+    "place": "Ayer Hall",
+    "source": { "title": "JSU: History and milestones", "url": "https://jsums.edu/universitycommunications/?p=265" }
+   },
+   {
+    "id": "jsu-margaret-walker",
+    "year": "1968",
+    "kind": "Writers and scholars",
+    "title": "Margaret Walker founds a home for Black history",
+    "text": "Poet and novelist Margaret Walker, author of For My People and Jubilee, taught English at Jackson State for three decades. In 1968 she founded the Institute for the Study of the History, Life, and Culture of Black People, one of the early Black Studies institutes. Today it is the Margaret Walker Center in Ayer Hall, an archive and museum of African American history and culture.",
+    "place": "Ayer Hall",
+    "source": { "title": "National Park Service: Margaret Walker Center", "url": "https://www.nps.gov/articles/000/mississippi-margaret-walker-center.htm" }
+   },
+   {
+    "id": "jsu-gibbs-green",
+    "year": "1970",
+    "kind": "Civil rights",
+    "title": "Remembering Phillip Gibbs and James Earl Green",
+    "text": "On the night of May 14–15, 1970, Jackson police and Mississippi Highway Patrol officers opened fire on students outside Alexander Hall. Phillip Lafayette Gibbs, 21, a Jackson State junior, and James Earl Green, 17, a senior at nearby Jim Hill High School, were killed, and a dozen others were wounded. No one was ever charged. The Gibbs-Green Memorial Plaza now marks the site, and Jackson State holds a commemoration every May.",
+    "place": "Alexander Residence Hall",
+    "source": { "title": "Margaret Walker Center: The Gibbs-Green Tragedy", "url": "https://www.jsums.edu/margaretwalkercenter/gibbs-green-50th-commemoration-exhibit/the-gibbs-green-tragedy/" }
+   },
+   {
+    "id": "jsu-meredith",
+    "year": "1962",
+    "kind": "Civil rights",
+    "title": "Where James Meredith started",
+    "text": "Before he integrated the University of Mississippi in 1962, James Meredith was a student at Jackson State College. From 1960 to 1962 he applied to Ole Miss again and again from here, until a federal court ordered his admission.",
+    "source": { "title": "HISTORY: Integration of Ole Miss", "url": "https://www.history.com/articles/ole-miss-integration" }
+   }
+  ],
+  "University of Mississippi": [
+   {
+    "id": "um-meredith",
+    "year": "1962",
+    "kind": "Civil rights",
+    "title": "James Meredith integrates Ole Miss",
+    "text": "On October 1, 1962, Air Force veteran James Meredith registered as the University of Mississippi's first Black student. The night before, a white mob attacked the U.S. Marshals protecting him; two people were killed before federal troops restored order. Meredith attended class that morning and graduated in 1963. A Civil Rights Monument near the Lyceum honors him.",
+    "place": "The Lyceum",
+    "source": { "title": "UM Libraries: Integration of the University of Mississippi", "url": "https://egrove.olemiss.edu/integration/" }
+   },
+   {
+    "id": "um-enslaved-laborers",
+    "year": "1840s",
+    "kind": "Before 1900",
+    "title": "The enslaved laborers who built the campus",
+    "text": "Enslaved African Americans built the university's first buildings, including the Lyceum, Barnard Observatory and the Old Chapel (now the Croft Institute). Since 2018, a plaque near the Lyceum honors these laborers as part of the university's work to tell the full history of its campus.",
+    "place": "The Lyceum",
+    "source": { "title": "UM: History and context plaques", "url": "https://context.olemiss.edu" }
+   },
+   {
+    "id": "um-williams-reed",
+    "year": "1972",
+    "kind": "Athletes",
+    "title": "\"Gentle\" Ben Williams and James Reed",
+    "text": "Ben Williams of Yazoo City and James Reed of Meridian enrolled in 1971 as Ole Miss football's first Black players. Williams played as a freshman in 1972, became a first-team All-American in 1975 He was also the first Black student elected Colonel Reb. Ole Miss retired his No. 74, and the Williams-Reed Football Foyer in the Manning Center honors both men.",
+    "place": "Vaught-Hemingway Stadium",
+    "source": { "title": "Ole Miss Athletics: Honoring Williams and Reed", "url": "https://olemisssports.com/news/2014/3/21/Ole_Miss_Honors_Contributions_Of_Williams_Reed" }
+   }
+  ]
+ }
+}
