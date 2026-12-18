@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17T23:57:27.328Z",
+ "updated": "2026-12-18T00:09:13.875Z",
  "campuses": {
   "texas-southern-university": {
    "name": "Texas Southern University",
@@ -200,6 +200,11 @@
    "name": "University of South Alabama",
    "built": "2026-12-15T07:18:26.872Z",
    "places": 84
+  },
+  "san-francisco-state-university": {
+   "name": "San Francisco State University",
+   "built": "2026-12-18T00:09:13.511Z",
+   "places": 210
   }
  }
 }
