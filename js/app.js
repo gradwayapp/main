@@ -33,7 +33,7 @@ import { newTourId, bestOrder, encodeTour, decodeTour, googleMapsLinks, PATH_FAC
 import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, roomLine } from "./building-codes.js";
 import { icon } from "./icons.js";
 import { isDemo, demoInfo, loadDemo, endDemo } from "./demo.js";
-import { loadHistory, storiesFor, storyOfTheDay } from "./history.js";
+import { loadHistory, storiesFor, storyOfTheDay, featuredStories } from "./history.js";
 import { greetingHTML, checkName, daySummary, weatherTip, spotFrom, spotId, weeklyRecap, recapHTML } from "./personal.js";
 import { rectOf, animateConfirmIn, animateConfirmOut, washFrom } from "./confirm-motion.js";
 import { forgetFeed, loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds, eventsStripHTML, gameDayHTML, tickCountdowns } from "./feed.js";
@@ -2835,7 +2835,7 @@ function historyCard(campus) {
     });
     return "";
   }
-  const story = storyOfTheDay(list);
+  const story = storyOfTheDay(featuredStories(list));
   const short = story.text.length > 150 ? `${story.text.slice(0, story.text.lastIndexOf(" ", 147))}…` : story.text;
   return `<a class="card glass history-card" href="#/history?story=${encodeURIComponent(story.id)}">
     <span class="eyebrow gold">Black American History at ${h(campus.initials || campus.name)}</span>

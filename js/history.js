@@ -18,6 +18,12 @@ export function storiesFor(campusName) {
   return Array.isArray(list) ? list.filter(s => s?.title && s?.text && s?.source?.url) : [];
 }
 
+/** Academic-achievement stories lead the dashboard card; the full page keeps every story. */
+export const featuredStories = list => {
+  const academic = list.filter(s => s.kind === "Academic achievement");
+  return academic.length ? academic : list;
+};
+
 /** The story for today: the same all day, the next one tomorrow. */
 export function storyOfTheDay(list, now = new Date()) {
   if (!list.length) return null;
