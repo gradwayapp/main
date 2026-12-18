@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T00:18:16.195Z",
+ "updated": "2026-12-18T00:21:29.847Z",
  "campuses": {
   "texas-southern-university": {
    "name": "Texas Southern University",
@@ -215,6 +215,11 @@
    "name": "Spelman College",
    "built": "2026-12-18T00:18:15.869Z",
    "places": 18
+  },
+  "southern-university-and-a-and-m-college": {
+   "name": "Southern University and A&M College",
+   "built": "2026-12-18T00:21:29.405Z",
+   "places": 66
   }
  }
 }
