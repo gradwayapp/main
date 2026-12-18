@@ -2838,7 +2838,7 @@ function historyCard(campus) {
   const story = storyOfTheDay(list);
   const short = story.text.length > 150 ? `${story.text.slice(0, story.text.lastIndexOf(" ", 147))}…` : story.text;
   return `<a class="card glass history-card" href="#/history?story=${encodeURIComponent(story.id)}">
-    <span class="eyebrow gold">Black history at ${h(campus.initials || campus.name)}</span>
+    <span class="eyebrow gold">Black American History at ${h(campus.initials || campus.name)}</span>
     <span class="history-card-title">${h(story.title)}</span>
     <span class="history-meta">${h(story.year)} · ${h(story.kind)}</span>
     <span class="muted history-card-text">${h(short)}</span>
@@ -2850,12 +2850,12 @@ function renderHistory() {
   const campus = state.campus;
   const list = storiesFor(campus.name);
   if (!list.length) {
-    view.innerHTML = `<header class="page-header"><a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a><div><p class="eyebrow gold">${h(campus.name)}</p><h1 class="page-title">Black history</h1></div></header>
+    view.innerHTML = `<header class="page-header"><a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a><div><p class="eyebrow gold">${h(campus.name)}</p><h1 class="page-title">Black American History</h1></div></header>
       <p class="muted" id="history-wait">Loading…</p>${footer()}`;
     loadHistory(config.historyURL).then(() => {
       if (routeName() !== "history") return;
       if (storiesFor(campus.name).length) renderHistory();
-      else { const w = $("#history-wait"); if (w) w.textContent = `GradWay doesn't have Black history stories for ${campus.name} yet. They're coming to more campuses soon.`; }
+      else { const w = $("#history-wait"); if (w) w.textContent = `GradWay doesn't have Black American History stories for ${campus.name} yet. They're coming to more campuses soon.`; }
     });
     return;
   }
@@ -2863,7 +2863,7 @@ function renderHistory() {
   view.innerHTML = `
     <header class="page-header">
       <a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a>
-      <div><p class="eyebrow gold">${h(campus.name)}</p><h1 class="page-title">Black history</h1></div>
+      <div><p class="eyebrow gold">${h(campus.name)}</p><h1 class="page-title">Black American History</h1></div>
     </header>
     <p class="lead">People and moments that shaped ${h(campus.name)}. Each story links to where you can read more.</p>
     <div class="history-list">
