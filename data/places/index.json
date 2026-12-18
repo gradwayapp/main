@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T00:21:29.847Z",
+ "updated": "2026-12-18T00:24:49.869Z",
  "campuses": {
   "texas-southern-university": {
    "name": "Texas Southern University",
@@ -220,6 +220,11 @@
    "name": "Southern University and A&M College",
    "built": "2026-12-18T00:21:29.405Z",
    "places": 66
+  },
+  "tennessee-state-university": {
+   "name": "Tennessee State University",
+   "built": "2026-12-18T00:24:49.435Z",
+   "places": 80
   }
  }
 }
