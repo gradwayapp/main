@@ -2840,23 +2840,26 @@ function historyCard(campus) {
   const eyebrow = `<span class="eyebrow gold">Black American History at ${h(campus.initials || campus.name)}</span>`;
   if (!list.length) {
     const person = storyOfTheDay(state_.items);
-    return `<a class="card glass history-card" href="#/history?inventor=${encodeURIComponent(inventorId(person))}">
+    return legacy(`<a class="card glass history-card" href="#/history?inventor=${encodeURIComponent(inventorId(person))}">
       ${eyebrow}
       <span class="history-card-title">${h(person.name)}</span>
       <span class="history-meta">${h(person.year)} · Inventor from ${h(state_.name)}</span>
       <span class="muted history-card-text">${h(trim(person.text))}</span>
       <span class="history-more">See ${state_.items.length > 1 ? `all ${state_.items.length} inventors` : "the inventor"} from ${h(state_.name)} ${icon("chevronRight")}</span>
-    </a>`;
+    </a>`);
   }
   const story = storyOfTheDay(featuredStories(list));
-  return `<a class="card glass history-card" href="#/history?story=${encodeURIComponent(story.id)}">
+  return legacy(`<a class="card glass history-card" href="#/history?story=${encodeURIComponent(story.id)}">
     ${eyebrow}
     <span class="history-card-title">${h(story.title)}</span>
     <span class="history-meta">${h(story.year)} · ${h(story.kind)}</span>
     <span class="muted history-card-text">${h(trim(story.text))}</span>
     <span class="history-more">Read all ${list.length} stories ${icon("chevronRight")}</span>
-  </a>`;
+  </a>`);
 }
+
+/** The dashboard's "Legacy" section around the Black American History card. */
+const legacy = card => `<section class="section section-legacy"><h2 class="section-title">Legacy</h2>${card}</section>`;
 
 const inventorId = person => person.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
