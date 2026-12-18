@@ -4,7 +4,7 @@
 //  - official: from the registrar's list in data/building-codes.json (exact)
 //  - automatic: worked out from each building's name (initials, the first letters, the name without vowels).
 //    An automatic code is used only when it fits exactly one building; otherwise GradWay asks which one.
-// A room number becomes a floor hint ("Room 214 · usually on the 2nd floor").
+// A room number becomes a floor hint ("Room 214 · likely 2nd floor").
 
 import { matchBuilding, parseDays } from "./schedule-import.js";
 
@@ -115,18 +115,18 @@ export function resolveBuilding(text, buildings, index, { strict = true } = {}) 
 
 const ordinal = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
 
-/** "214" → "usually on the 2nd floor"; "B12" → "usually on the basement level". Empty when there's no good guess. */
+/** "214" → "likely 2nd floor"; "B12" → "likely basement". Empty when there's no good guess. */
 export function floorHint(room) {
   const r = String(room || "").trim().toUpperCase();
-  if (/^B\d/.test(r) || /^LL/.test(r)) return "usually on the basement level";
+  if (/^B\d/.test(r) || /^LL/.test(r)) return "likely basement";
   const digits = /^[A-Z]?(\d{3,4})[A-Z]?(?:-\d+)?$/.exec(r)?.[1];
   if (!digits) return "";
   const floor = Number(digits[0]);
   if (floor === 0) return ""; // "0204": the zero may be padding, so no guess
-  return `usually on the ${ordinal(floor)} floor`;
+  return `likely ${ordinal(floor)} floor`;
 }
 
-/** "Room 214 · usually on the 2nd floor" */
+/** "Room 214 · likely 2nd floor" (short enough for one line in the sheet) */
 export function roomLine(room) {
   if (!room) return "";
   const hint = floorHint(room);

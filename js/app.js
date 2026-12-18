@@ -4981,7 +4981,7 @@ function selectItem(item, { zoomMeters } = {}) {
           <p class="eyebrow accent">${h(item.kind || "Place")}</p>
           <h2 class="detail-name">${h(item.name)}</h2>
           ${item.address ? `<p class="muted small">${h(item.address)}</p>` : ""}
-          ${state.room && sameBuilding(item.name, state.room.building) ? `<p class="room-hint">${icon("building")} ${h(roomLine(state.room.room))}</p>` : ""}
+          ${state.room && sameBuilding(item.name, state.room.building) ? `<p class="room-hint">${icon("building")}<span class="room-hint-text">${h(roomLine(state.room.room))}</span></p>` : ""}
           ${item.offer ? `<p class="deal-offer">${icon("tag")} ${h(item.offer)}</p>` : ""}
           ${item.url ? `<a class="muted small alt-maps" href="${h(item.url)}" target="_blank" rel="noopener sponsored" data-sponsor-link="${h(item.name)}">Visit website</a>` : ""}
         </div>
