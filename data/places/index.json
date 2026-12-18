@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T00:09:13.875Z",
+ "updated": "2026-12-18T00:13:49.105Z",
  "campuses": {
   "texas-southern-university": {
    "name": "Texas Southern University",
@@ -205,6 +205,11 @@
    "name": "San Francisco State University",
    "built": "2026-12-18T00:09:13.511Z",
    "places": 210
+  },
+  "morehouse-college": {
+   "name": "Morehouse College",
+   "built": "2026-12-18T00:13:48.641Z",
+   "places": 19
   }
  }
 }
