@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T00:13:49.105Z",
+ "updated": "2026-12-18T00:18:16.195Z",
  "campuses": {
   "texas-southern-university": {
    "name": "Texas Southern University",
@@ -210,6 +210,11 @@
    "name": "Morehouse College",
    "built": "2026-12-18T00:13:48.641Z",
    "places": 19
+  },
+  "spelman-college": {
+   "name": "Spelman College",
+   "built": "2026-12-18T00:18:15.869Z",
+   "places": 18
   }
  }
 }
