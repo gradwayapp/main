@@ -139,6 +139,17 @@
       "url": "https://lemelson.mit.edu/resources/madam-walker"
      },
      "tie": "Born in Delta"
+    },
+    {
+     "name": "Betty Wright Harris",
+     "invention": "Spot test for explosives",
+     "year": "1986",
+     "text": "Born in Louisiana in 1940 and raised on a farm by the Ouachita River, chemist Betty Harris started college at 16. At Los Alamos National Laboratory she patented a spot test in 1986 that quickly shows whether a sample contains TATB, a durable explosive.",
+     "source": {
+      "title": "Los Alamos National Laboratory: Betty Harris",
+      "url": "https://discover.lanl.gov/publications/at-the-bradbury/2022-feb/black-history-harris"
+     },
+     "tie": "Born in Louisiana"
     }
    ]
   },
@@ -166,6 +177,17 @@
       "url": "https://new.blackpast.org/?p=36652"
      },
      "tie": "Born in Dallas"
+    },
+    {
+     "name": "Jack Johnson",
+     "invention": "Improved wrench",
+     "year": "1922",
+     "text": "Born in Galveston in 1878, Jack Johnson became the first Black heavyweight boxing champion of the world. In 1922 he patented an improved wrench. It wasn't the first wrench ever made, but the improvement was his own.",
+     "source": {
+      "title": "Jim Crow Museum: Jack Johnson and the Wrench",
+      "url": "https://jimcrowmuseum.ferris.edu/question/2005/february.htm"
+     },
+     "tie": "Born in Galveston"
     }
    ]
   },
@@ -253,6 +275,17 @@
       "url": "https://www.invent.org/inductees/david-crosthwait"
      },
      "tie": "Grew up in Kansas City"
+    },
+    {
+     "name": "Roy Clay Sr.",
+     "invention": "HP's first computer",
+     "year": "1966",
+     "text": "Born in Kinloch, Missouri, in 1929, Roy Clay faced discrimination early in his career, then went on to lead the Hewlett-Packard team that built the company's first computer, the 2116A.",
+     "source": {
+      "title": "College Board: Pioneers in Computer Science, Roy L. Clay Sr.",
+      "url": "https://elective.collegeboard.org/roy-clay-computer-science-pioneer"
+     },
+     "tie": "Born in Kinloch"
     }
    ]
   },
@@ -367,6 +400,17 @@
       "url": "https://connecticuthistory.org/sarah-boone-first-connecticut-black-woman-to-receive-patent/"
      },
      "tie": "Born in Craven County"
+    },
+    {
+     "name": "Leonidas Berry",
+     "invention": "Gastroscope biopsy attachment",
+     "year": "1955",
+     "text": "Born in Woodsdale, North Carolina, in 1902, physician Leonidas Berry was a pioneer of gastroscopy. In 1955 he invented the Eder-Berry biopsy attachment, which made the gastroscope the first direct-vision suction instrument for taking tissue samples from the stomach.",
+     "source": {
+      "title": "UIC Department of Medicine: Leonidas Harris Berry",
+      "url": "https://chicago.medicine.uic.edu/medicine/about-us/diversity-inclusion/black-history-profile/leonidas-harris-berry"
+     },
+     "tie": "Born in Woodsdale"
     }
    ]
   },
@@ -394,6 +438,17 @@
       "url": "https://blackpast.org/aah/benjamin-miriam-e-1861-1947"
      },
      "tie": "Born in Charleston"
+    },
+    {
+     "name": "Joseph Lee",
+     "invention": "Bread kneading and crumbing machines",
+     "year": "1895",
+     "text": "Born in South Carolina in 1849 and enslaved for the first ten years of his life, Joseph Lee became a cook, steward and hotel owner. He patented a bread kneading machine in 1894 and a bread crumbing machine in 1895, and was inducted into the National Inventors Hall of Fame in 2019.",
+     "source": {
+      "title": "National Inventors Hall of Fame: Joseph Lee",
+      "url": "https://www.invent.org/inductees/joseph-lee"
+     },
+     "tie": "Born in South Carolina"
     }
    ]
   },
@@ -508,6 +563,17 @@
       "url": "https://www.smithsonianmag.com/innovation/unsung-black-developer-unlocked-code-turning-video-game-consolo-into-virtual-living-room-arcade-180988819/"
      },
      "tie": "Worked in Silicon Valley"
+    },
+    {
+     "name": "Roy Clay Sr.",
+     "invention": "HP's first computer",
+     "year": "1966",
+     "text": "Called the Godfather of Silicon Valley, Roy Clay was recruited to Hewlett-Packard in Palo Alto in 1965. He led the team that designed HP's first computer, the 2116A, and wrote its software.",
+     "source": {
+      "title": "HP History: Roy Clay, Godfather of Silicon Valley",
+      "url": "https://www.hewlettpackardhistory.com/item/the-godfather-of-silicon-valley/"
+     },
+     "tie": "Worked in Palo Alto"
     }
    ]
   },
@@ -524,6 +590,17 @@
       "url": "https://www.invent.org/inductees/emmett-w-chappelle"
      },
      "tie": "Born in Phoenix"
+    },
+    {
+     "name": "Richard Spikes",
+     "invention": "Beer tapper",
+     "year": "1907",
+     "text": "Richard Spikes was living in Bisbee, Arizona, when he patented a beer tapper in 1907, the first of several patents that later included an automatic gear shift.",
+     "source": {
+      "title": "The Black Wall Street Times: Richard Spikes",
+      "url": "https://theblackwallsttimes.com/2022/02/17/black-inventor-richard-spikes-created-beer-taps-and-much-more/"
+     },
+     "tie": "Patented in Bisbee"
     }
    ]
   },
@@ -540,6 +617,28 @@
       "url": "https://www.lemelson.org/?p=16630"
      },
      "tie": "Taught in Florida"
+    },
+    {
+     "name": "Mark Dean",
+     "invention": "IBM PC and the ISA bus",
+     "year": "1981",
+     "text": "Mark Dean joined IBM in Boca Raton, Florida, in 1979, where the team that built the first IBM personal computer worked. He holds three of the nine original IBM PC patents and earned his master's degree at Florida Atlantic University.",
+     "source": {
+      "title": "IBM: Mark Dean",
+      "url": "https://www.ibm.com/history/mark-dean"
+     },
+     "tie": "Worked in Boca Raton"
+    },
+    {
+     "name": "Stan Campbell",
+     "invention": "Data and AI patents",
+     "year": "2000s",
+     "text": "Raised in Miami's Liberty City, Stan Campbell wrote data analysis for NASA's Voyager 2 spacecraft while still a student at FAMU. He went on to found Eagle Force, a data company, and holds 14 patents, including work in artificial intelligence.",
+     "source": {
+      "title": "HBCU Gameday: Campbell's FAMU roots drive him as an inventor",
+      "url": "https://hbcugameday.com/2022/07/04/campbells-famu-roots-drives-him-as-an-inventor-and-investor/"
+     },
+     "tie": "Grew up in Miami, studied at FAMU"
     }
    ]
   },
@@ -556,6 +655,17 @@
       "url": "https://encyclopediaofarkansas.net/entries/cornelius-robinson-coffey-6940/"
      },
      "tie": "Born in Newport"
+    },
+    {
+     "name": "Dorothy McFadden Hoover",
+     "invention": "Aeronautical mathematics",
+     "year": "1940s",
+     "text": "Born in Hope in 1918, Dorothy Hoover studied at Arkansas AM&N, now UAPB, and became a pioneer in aeronautical mathematics and physics. Her work later took her to NASA's Goddard Space Flight Center, solving math problems for the space program.",
+     "source": {
+      "title": "Encyclopedia of Arkansas: Dorothy M. Hoover",
+      "url": "https://encyclopediaofarkansas.net/entries/dorothy-mcfadden-hoover-12344/"
+     },
+     "tie": "Born in Hope"
     }
    ]
   }
