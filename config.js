@@ -85,6 +85,8 @@ window.GRADWAY_CONFIG = {
   campusPhotosURL: "data/campus-photos.json",
   // Black history stories for each campus (js/history.js).
   historyURL: "data/black-history.json",
+  // Black American inventors by state, listed under the stories (js/history.js).
+  inventorsURL: "data/black-inventors.json",
   // Where partners.html sends messages if insightsEndpoint isn't set: a form service that takes JSON,
   // such as Formspree ("https://formspree.io/f/your-id"). null = the person emails contactEmail instead.
   partnerFormURL: null,

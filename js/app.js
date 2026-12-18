@@ -33,7 +33,7 @@ import { newTourId, bestOrder, encodeTour, decodeTour, googleMapsLinks, PATH_FAC
 import { loadOfficialCodes, buildCodeIndex, resolveBuilding, matchLocation, roomLine } from "./building-codes.js";
 import { icon } from "./icons.js";
 import { isDemo, demoInfo, loadDemo, endDemo } from "./demo.js";
-import { loadHistory, storiesFor, storyOfTheDay, featuredStories } from "./history.js";
+import { loadHistory, storiesFor, storyOfTheDay, featuredStories, loadInventors, inventorsFor } from "./history.js";
 import { greetingHTML, checkName, daySummary, weatherTip, spotFrom, spotId, weeklyRecap, recapHTML } from "./personal.js";
 import { rectOf, animateConfirmIn, animateConfirmOut, washFrom } from "./confirm-motion.js";
 import { forgetFeed, loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds, eventsStripHTML, gameDayHTML, tickCountdowns } from "./feed.js";
@@ -2825,47 +2825,83 @@ function welcomeArt() {
 
 // MARK: - Black history at the campus (data/black-history.json, js/history.js)
 
-/** Dashboard card: one story a day, opening the full list. Empty until the campus has stories. */
+/** Dashboard card: one story a day, opening the full list. A campus without stories yet features
+ * an inventor from its state instead; empty until either file has loaded. */
 function historyCard(campus) {
-  const list = storiesFor(campus.name);
-  if (!list.length) {
-    loadHistory(config.historyURL).then(() => {
+  const list = storiesFor(campus.name), state_ = inventorsFor(campus);
+  if (!list.length && !state_) {
+    Promise.all([loadHistory(config.historyURL), loadInventors(config.inventorsURL)]).then(() => {
       const slot = document.getElementById("history-slot");
-      if (slot && !slot.childElementCount && state.campus?.name === campus.name && storiesFor(campus.name).length) slot.innerHTML = historyCard(campus);
+      if (slot && !slot.childElementCount && state.campus?.name === campus.name && (storiesFor(campus.name).length || inventorsFor(campus))) slot.innerHTML = historyCard(campus);
     });
     return "";
   }
+  const trim = text => (text.length > 150 ? `${text.slice(0, text.lastIndexOf(" ", 147))}…` : text);
+  const eyebrow = `<span class="eyebrow gold">Black American History at ${h(campus.initials || campus.name)}</span>`;
+  if (!list.length) {
+    const person = storyOfTheDay(state_.items);
+    return `<a class="card glass history-card" href="#/history?inventor=${encodeURIComponent(inventorId(person))}">
+      ${eyebrow}
+      <span class="history-card-title">${h(person.name)}</span>
+      <span class="history-meta">${h(person.year)} · Inventor from ${h(state_.name)}</span>
+      <span class="muted history-card-text">${h(trim(person.text))}</span>
+      <span class="history-more">See ${state_.items.length > 1 ? `all ${state_.items.length} inventors` : "the inventor"} from ${h(state_.name)} ${icon("chevronRight")}</span>
+    </a>`;
+  }
   const story = storyOfTheDay(featuredStories(list));
-  const short = story.text.length > 150 ? `${story.text.slice(0, story.text.lastIndexOf(" ", 147))}…` : story.text;
   return `<a class="card glass history-card" href="#/history?story=${encodeURIComponent(story.id)}">
-    <span class="eyebrow gold">Black American History at ${h(campus.initials || campus.name)}</span>
+    ${eyebrow}
     <span class="history-card-title">${h(story.title)}</span>
     <span class="history-meta">${h(story.year)} · ${h(story.kind)}</span>
-    <span class="muted history-card-text">${h(short)}</span>
+    <span class="muted history-card-text">${h(trim(story.text))}</span>
     <span class="history-more">Read all ${list.length} stories ${icon("chevronRight")}</span>
   </a>`;
 }
 
+const inventorId = person => person.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** The "Black American inventors from {State}" section at the bottom of #/history. */
+function inventorsSection(campus) {
+  const found = inventorsFor(campus);
+  if (!found) return "";
+  return `<section class="inventors" aria-labelledby="inventors-title">
+    <p class="eyebrow gold">${h(found.name)}</p>
+    <h2 class="inventors-title" id="inventors-title">Black American inventors from ${h(found.name)}</h2>
+    <p class="muted">Black inventors' work has often gone uncredited, and some were refused patents outright. These people were born, raised or did their work in ${h(found.name)}.</p>
+    <div class="history-list">
+      ${found.items.map(p => `<article class="card glass history-story inventor" id="inventor-${h(inventorId(p))}">
+        <p class="history-meta"><span class="history-year">${h(p.year)}</span> ${h(p.invention)}</p>
+        <h3 class="history-title">${h(p.name)}</h3>
+        ${p.tie ? `<p class="inventor-tie">${icon("pin")} ${h(p.tie)}</p>` : ""}
+        <p class="history-text">${h(p.text)}</p>
+        <div class="history-actions"><a class="history-source" href="${h(p.source.url)}" target="_blank" rel="noopener">Source: ${h(p.source.title)} ↗</a></div>
+      </article>`).join("")}
+    </div>
+  </section>`;
+}
+
 function renderHistory() {
   const campus = state.campus;
-  const list = storiesFor(campus.name);
-  if (!list.length) {
-    view.innerHTML = `<header class="page-header"><a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a><div><p class="eyebrow gold">${h(campus.name)}</p><h1 class="page-title">Black American History</h1></div></header>
-      <p class="muted" id="history-wait">Loading…</p>${footer()}`;
-    loadHistory(config.historyURL).then(() => {
+  const list = storiesFor(campus.name), found = inventorsFor(campus);
+  const header = `<header class="page-header"><a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a><div><p class="eyebrow gold">${h(campus.name)}</p><h1 class="page-title">Black American History</h1></div></header>`;
+  if (!list.length && !found) {
+    view.innerHTML = `${header}<p class="muted" id="history-wait">Loading…</p>${footer()}`;
+    Promise.all([loadHistory(config.historyURL), loadInventors(config.inventorsURL)]).then(() => {
       if (routeName() !== "history") return;
-      if (storiesFor(campus.name).length) renderHistory();
+      if (storiesFor(campus.name).length || inventorsFor(campus)) renderHistory();
       else { const w = $("#history-wait"); if (w) w.textContent = `GradWay doesn't have Black American History stories for ${campus.name} yet. They're coming to more campuses soon.`; }
     });
     return;
   }
-  const wanted = parseRoute().params?.get?.("story");
+  // One file may have loaded before the other; fill in the rest when it arrives.
+  if (!list.length || !found) Promise.all([loadHistory(config.historyURL), loadInventors(config.inventorsURL)]).then(() => {
+    if (routeName() === "history" && state.campus?.name === campus.name && (storiesFor(campus.name).length !== list.length || !!inventorsFor(campus) !== !!found)) renderHistory();
+  });
+  const params = parseRoute().params;
+  const wanted = params?.get?.("story"), wantedInventor = params?.get?.("inventor");
   view.innerHTML = `
-    <header class="page-header">
-      <a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a>
-      <div><p class="eyebrow gold">${h(campus.name)}</p><h1 class="page-title">Black American History</h1></div>
-    </header>
-    <p class="lead">People and moments that shaped ${h(campus.name)}. Each story links to where you can read more.</p>
+    ${header}
+    ${list.length ? `<p class="lead">People and moments that shaped ${h(campus.name)}. Each story links to where you can read more.</p>
     <div class="history-list">
       ${list.map(s => `<article class="card glass history-story" id="story-${h(s.id)}">
         <p class="history-meta"><span class="history-year">${h(s.year)}</span> ${h(s.kind)}</p>
@@ -2876,10 +2912,12 @@ function renderHistory() {
           <a class="history-source" href="${h(s.source.url)}" target="_blank" rel="noopener">Source: ${h(s.source.title)} ↗</a>
         </div>
       </article>`).join("")}
-    </div>
-    <p class="muted small center">Know a story that belongs here, or see something to correct? <a href="${h(config.feedbackURL || "#/")}" target="_blank" rel="noopener">Tell us</a>.</p>
+    </div>` : `<p class="lead" id="history-wait">Stories from ${h(campus.name)}'s own history are coming soon. Meanwhile, meet Black American inventors from ${h(found.name)}.</p>`}
+    ${inventorsSection(campus)}
+    <p class="muted small center">Know a story or an inventor that belongs here, or see something to correct? <a href="${h(config.feedbackURL || "#/")}" target="_blank" rel="noopener">Tell us</a>.</p>
     ${footer()}`;
   if (wanted) document.getElementById(`story-${wanted}`)?.scrollIntoView({ block: "start" });
+  else if (wantedInventor) document.getElementById(`inventor-${wantedInventor}`)?.scrollIntoView({ block: "start" });
   trackEvent("history-open", campus.name);
 }
 

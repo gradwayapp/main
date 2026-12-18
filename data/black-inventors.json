@@ -1,0 +1,563 @@
+{
+ "about": "Notable Black American inventors and innovators connected to each state, shown at the bottom of #/history for every campus in that state. Each entry links to its source.",
+ "states": {
+  "MS": {
+   "name": "Mississippi",
+   "items": [
+    {
+     "name": "Benjamin Montgomery",
+     "invention": "Steamboat propeller",
+     "year": "1850s",
+     "text": "Enslaved at Davis Bend, Mississippi, Benjamin Montgomery designed a propeller for steamboats working in shallow water. His patent application was rejected because he was enslaved. After the Civil War he became one of the wealthiest planters in Mississippi.",
+     "source": {
+      "title": "Smithsonian: With patents or without, Black inventors reshaped American industry",
+      "url": "https://www.smithsonianmag.com/innovation/with-patents-or-without-black-inventors-reshaped-american-industry-180962201/"
+     },
+     "tie": "Worked in Mississippi"
+    },
+    {
+     "name": "Ned",
+     "invention": "Cotton scraper",
+     "year": "1850s",
+     "text": "Ned, an enslaved mechanic in Pike County, Mississippi, built a new kind of cotton scraper. His enslaver tried to patent it and was refused because he was not the inventor, and Ned, as an enslaved man, was not allowed a patent at all.",
+     "source": {
+      "title": "MIT Press Reader: 300 Years of African-American Invention",
+      "url": "https://thereader.mitpress.mit.edu/300-years-of-african-american-invention-and-innovation"
+     },
+     "tie": "Worked in Mississippi"
+    },
+    {
+     "name": "Henry T. Sampson",
+     "invention": "Gamma-electric cell",
+     "year": "1971",
+     "text": "Born in Jackson in 1934, Henry Sampson became the first African American to earn a PhD in nuclear engineering. In 1971 he co-patented the gamma-electric cell, which turns gamma radiation into electricity, and he later patented improvements to solid rocket fuel.",
+     "source": {
+      "title": "Purdue Engineering: Henry T. Sampson Jr.",
+      "url": "https://engineering.purdue.edu/150/Consequential-Stories/150th-henry-sampson"
+     },
+     "tie": "Born in Jackson"
+    }
+   ]
+  },
+  "AL": {
+   "name": "Alabama",
+   "items": [
+    {
+     "name": "Andrew Jackson Beard",
+     "invention": "Jenny automatic railroad car coupler",
+     "year": "1897",
+     "text": "Born enslaved in Jefferson County in 1849, Andrew Beard became a farmer, carpenter and railroad worker. After losing a leg coupling rail cars by hand, he patented the Jenny coupler in 1897, which let cars hook together automatically when bumped and saved countless railroad workers.",
+     "source": {
+      "title": "National Inventors Hall of Fame: Andrew J. Beard",
+      "url": "https://invent.org/inductees/andrew-j-beard"
+     },
+     "tie": "Born in Jefferson County"
+    },
+    {
+     "name": "Lonnie Johnson",
+     "invention": "Super Soaker",
+     "year": "1986",
+     "text": "Mobile native Lonnie Johnson studied engineering at Tuskegee, then worked at NASA's Jet Propulsion Laboratory. He invented the Super Soaker, whose sales have approached a billion dollars, and he holds more than 100 patents.",
+     "source": {
+      "title": "Encyclopedia of Alabama: Lonnie Johnson",
+      "url": "https://encyclopediaofalabama.org/article/lonnie-johnson/"
+     },
+     "tie": "Born in Mobile"
+    },
+    {
+     "name": "George Washington Carver",
+     "invention": "Peanut and sweet potato products",
+     "year": "1925",
+     "text": "At Tuskegee, George Washington Carver developed new products from crops like peanuts. He received patents for a peanut-based cream and for a paint or stain in 1925.",
+     "source": {
+      "title": "National Geographic: African-American Inventors II",
+      "url": "https://www.nationalgeographic.org/article/african-american-inventors-19th-century/"
+     },
+     "tie": "Worked at Tuskegee"
+    }
+   ]
+  },
+  "TN": {
+   "name": "Tennessee",
+   "items": [
+    {
+     "name": "Mark Dean",
+     "invention": "IBM PC and the ISA bus",
+     "year": "1981",
+     "text": "Jefferson City native Mark Dean holds three of the nine original patents on the IBM personal computer, including the ISA bus that let computers connect add-ons like printers and drives. He later led the team that built the first one-gigahertz processor chip and became IBM's first Black Fellow.",
+     "source": {
+      "title": "IBM: Mark Dean",
+      "url": "https://www.ibm.com/history/mark-dean"
+     },
+     "tie": "Born in Jefferson City"
+    },
+    {
+     "name": "Jesse Russell",
+     "invention": "Digital cellular technology",
+     "year": "1988",
+     "text": "Born in Nashville, Jesse Russell earned his electrical engineering degree at Tennessee State and became the first person hired by Bell Labs straight from an HBCU. In 1988 he led the Bell Labs team that introduced digital cellular technology to the United States.",
+     "source": {
+      "title": "Wireless History Foundation: Jesse Russell",
+      "url": "https://wirelesshistoryfoundation.org/jesse-russell/"
+     },
+     "tie": "Born in Nashville"
+    },
+    {
+     "name": "David Crosthwait",
+     "invention": "Heating and ventilation systems",
+     "year": "1920s",
+     "text": "Nashville-born engineer David Crosthwait earned 39 U.S. patents for heating, ventilation and air conditioning. He designed the heating system for New York's Radio City Music Hall.",
+     "source": {
+      "title": "National Inventors Hall of Fame: David Crosthwait",
+      "url": "https://www.invent.org/inductees/david-crosthwait"
+     },
+     "tie": "Born in Nashville"
+    }
+   ]
+  },
+  "LA": {
+   "name": "Louisiana",
+   "items": [
+    {
+     "name": "Norbert Rillieux",
+     "invention": "Multiple-effect sugar evaporator",
+     "year": "1846",
+     "text": "Born free in New Orleans in 1806, Norbert Rillieux invented the multiple-effect evaporator, which purified cane juice with far less fuel and waste. He patented it in 1843 and 1846. One application was first rejected because officials assumed he was enslaved.",
+     "source": {
+      "title": "The Historic New Orleans Collection: Norbert Rillieux",
+      "url": "https://www.hnoc.org/node/1972"
+     },
+     "tie": "Born in New Orleans"
+    },
+    {
+     "name": "Madam C. J. Walker",
+     "invention": "Walker hair care system",
+     "year": "1900s",
+     "text": "Born near Delta, Louisiana, in 1867, Madam C. J. Walker developed the Walker system of hair care products for Black women and built a national business around it. She is recorded as America's first self-made female millionaire.",
+     "source": {
+      "title": "Lemelson-MIT: Madam Walker",
+      "url": "https://lemelson.mit.edu/resources/madam-walker"
+     },
+     "tie": "Born in Delta"
+    }
+   ]
+  },
+  "TX": {
+   "name": "Texas",
+   "items": [
+    {
+     "name": "Otis Boykin",
+     "invention": "Precision resistor and pacemaker control unit",
+     "year": "1959",
+     "text": "Dallas native Otis Boykin earned more than 25 patents. His improved resistors were used in guided missiles and IBM computers, and he invented a control unit for the heart pacemaker.",
+     "source": {
+      "title": "Lemelson-MIT: Otis Boykin",
+      "url": "https://lemelson.mit.edu/resources/otis-boykin"
+     },
+     "tie": "Born in Dallas"
+    },
+    {
+     "name": "Richard Spikes",
+     "invention": "Beer tapper and automatic gear shift",
+     "year": "1907",
+     "text": "Born in Dallas in 1878, Richard Spikes earned eight patents between 1907 and 1946, including a beer tapper and an automatic gear shift.",
+     "source": {
+      "title": "BlackPast: Richard Spikes",
+      "url": "https://new.blackpast.org/?p=36652"
+     },
+     "tie": "Born in Dallas"
+    }
+   ]
+  },
+  "GA": {
+   "name": "Georgia",
+   "items": [
+    {
+     "name": "Louis T. Wright",
+     "invention": "Intradermal smallpox vaccination",
+     "year": "1910s",
+     "text": "Born in LaGrange in 1891, surgeon Louis T. Wright developed the first intradermal injection for smallpox while serving in the military.",
+     "source": {
+      "title": "Atlanta History Center: African American Innovators from Georgia",
+      "url": "https://www.atlantahistorycenter.com/blog/african-american-innovators-from-georgia/"
+     },
+     "tie": "Born in LaGrange"
+    },
+    {
+     "name": "Charles W. Chappelle",
+     "invention": "His own airplane",
+     "year": "1911",
+     "text": "Eatonton-born engineer Charles W. Chappelle designed and built his own airplane and showed it at the First Industrial Aeroplane Show in January 1911.",
+     "source": {
+      "title": "Atlanta History Center: African American Innovators from Georgia",
+      "url": "https://www.atlantahistorycenter.com/blog/african-american-innovators-from-georgia/"
+     },
+     "tie": "Born in Eatonton"
+    },
+    {
+     "name": "Reatha Clark King",
+     "invention": "Coiled cooling tube for rocket fuel",
+     "year": "1960s",
+     "text": "Chemist Reatha Clark King, born in Pavo, invented a coiled tube that cooled rocket fuel.",
+     "source": {
+      "title": "Atlanta History Center: African American Innovators from Georgia",
+      "url": "https://www.atlantahistorycenter.com/blog/african-american-innovators-from-georgia/"
+     },
+     "tie": "Born in Pavo"
+    },
+    {
+     "name": "Roderic Pettigrew",
+     "invention": "4D MRI of the heart",
+     "year": "1983",
+     "text": "Waynesboro-born physician and engineer Roderic Pettigrew developed four-dimensional MRI imaging of the heart.",
+     "source": {
+      "title": "Atlanta History Center: African American Innovators from Georgia",
+      "url": "https://www.atlantahistorycenter.com/blog/african-american-innovators-from-georgia/"
+     },
+     "tie": "Born in Waynesboro"
+    }
+   ]
+  },
+  "MO": {
+   "name": "Missouri",
+   "items": [
+    {
+     "name": "George Washington Carver",
+     "invention": "Peanut and sweet potato products",
+     "year": "1925",
+     "text": "George Washington Carver was born enslaved around 1864 on a farm near Diamond, Missouri, now a national monument. He became famous for his work with peanuts, sweet potatoes and other crops that Southern farmers could grow instead of cotton.",
+     "source": {
+      "title": "National Park Service: George Washington Carver National Monument",
+      "url": "https://www.nps.gov/articles/gwcarver.htm"
+     },
+     "tie": "Born near Diamond"
+    },
+    {
+     "name": "Annie Turnbo Malone",
+     "invention": "Poro hair care products",
+     "year": "1902",
+     "text": "Annie Turnbo Malone moved her hair care business to St. Louis in 1902 and built it into a national company. By 1918 she had opened Poro College there, a cosmetology school and training center for Black women.",
+     "source": {
+      "title": "State Historical Society of Missouri: Annie Turnbo Malone",
+      "url": "https://historicmissourians.shsmo.org/?p=7773"
+     },
+     "tie": "Built her business in St. Louis"
+    },
+    {
+     "name": "David Crosthwait",
+     "invention": "Heating and ventilation systems",
+     "year": "1920s",
+     "text": "Raised in Kansas City, David Crosthwait became an expert in heating and air conditioning, earning 39 U.S. and 80 foreign patents and designing the heating system for Radio City Music Hall.",
+     "source": {
+      "title": "National Inventors Hall of Fame: David Crosthwait",
+      "url": "https://www.invent.org/inductees/david-crosthwait"
+     },
+     "tie": "Grew up in Kansas City"
+    }
+   ]
+  },
+  "IL": {
+   "name": "Illinois",
+   "items": [
+    {
+     "name": "Lloyd Augustus Hall",
+     "invention": "Modern food preservation",
+     "year": "1925",
+     "text": "Elgin-born chemist Lloyd Hall became chief chemist at Chicago's Griffith Laboratories in 1925 and earned more than 100 U.S. and foreign patents in food chemistry, pioneering methods that keep food safe and fresh.",
+     "source": {
+      "title": "National Inventors Hall of Fame: Lloyd Augustus Hall",
+      "url": "https://www.invent.org/inductees/lloyd-augustus-hall"
+     },
+     "tie": "Born in Elgin"
+    },
+    {
+     "name": "Annie Turnbo Malone",
+     "invention": "Poro hair care products",
+     "year": "1900",
+     "text": "Born in Metropolis, Illinois, in 1869, Annie Turnbo Malone developed her own hair care products for Black women and grew them into the Poro company.",
+     "source": {
+      "title": "State Historical Society of Missouri: Annie Turnbo Malone",
+      "url": "https://historicmissourians.shsmo.org/?p=7773"
+     },
+     "tie": "Born in Metropolis"
+    },
+    {
+     "name": "Marjorie Joyner",
+     "invention": "Permanent wave machine",
+     "year": "1928",
+     "text": "Working as a beautician in Chicago, Marjorie Joyner invented a permanent wave machine and applied for its patent in 1928.",
+     "source": {
+      "title": "National Archives: Marjorie S. Joyner",
+      "url": "https://prologue.blogs.archives.gov/2023/02/01/marjorie-s-joyner-more-than-an-inventor-2"
+     },
+     "tie": "Worked in Chicago"
+    }
+   ]
+  },
+  "VA": {
+   "name": "Virginia",
+   "items": [
+    {
+     "name": "Gladys West",
+     "invention": "Earth model behind GPS",
+     "year": "1970s",
+     "text": "Born in Dinwiddie County, mathematician Gladys West spent 42 years at the Navy base in Dahlgren, where she programmed an IBM computer to build an extremely accurate model of Earth's shape. Her model became a foundation for the GPS system.",
+     "source": {
+      "title": "NPR: Gladys West, mathematician whose work paved the way for GPS",
+      "url": "https://www.npr.org/2026/01/23/nx-s1-5685027/gladys-west-gps-mathematician"
+     },
+     "tie": "Born in Dinwiddie County"
+    },
+    {
+     "name": "James E. West",
+     "invention": "Electret microphone",
+     "year": "1962",
+     "text": "Born in Farmville, James West co-invented the foil electret microphone at Bell Labs in 1962. About 90% of microphones made today are based on it, and he holds more than 250 patents.",
+     "source": {
+      "title": "Lemelson-MIT: Gerhard Sessler and James West",
+      "url": "https://lemelson.mit.edu/resources/gerhard-sessler-and-james-west"
+     },
+     "tie": "Born in Farmville"
+    },
+    {
+     "name": "Bessie Blount Griffin",
+     "invention": "Self-feeding device for amputees",
+     "year": "1951",
+     "text": "Born in Hickory, Virginia, physical therapist Bessie Blount invented a device that let World War II amputees feed themselves and patented a portable version in 1951. When the U.S. Veterans Administration showed no interest, she gave the rights to the French government.",
+     "source": {
+      "title": "Library of Virginia: Bessie Blount Griffin",
+      "url": "https://www.lva.virginia.gov/collections/educator-resources/changemakers/items/show/169"
+     },
+     "tie": "Born in Hickory"
+    },
+    {
+     "name": "Marjorie Joyner",
+     "invention": "Permanent wave machine",
+     "year": "1928",
+     "text": "Born in Monterey, Virginia, Marjorie Joyner became the first African American graduate of Chicago's A.B. Molar Beauty School in 1916 and in 1928 applied to patent a permanent wave machine.",
+     "source": {
+      "title": "National Archives: Marjorie S. Joyner",
+      "url": "https://prologue.blogs.archives.gov/2023/02/01/marjorie-s-joyner-more-than-an-inventor-2"
+     },
+     "tie": "Born in Monterey"
+    }
+   ]
+  },
+  "NC": {
+   "name": "North Carolina",
+   "items": [
+    {
+     "name": "Mary Beatrice Davidson Kenner",
+     "invention": "Sanitary belt and household inventions",
+     "year": "1957",
+     "text": "Born in Monroe in 1912, Mary Kenner earned five patents, the most held by an African American woman, starting with a sanitary belt in 1957.",
+     "source": {
+      "title": "Lemelson-MIT: Mary Beatrice Davidson Kenner",
+      "url": "https://lemelson.mit.edu/resources/mary-beatrice-davidson-kenner"
+     },
+     "tie": "Born in Monroe"
+    },
+    {
+     "name": "Sarah Boone",
+     "invention": "Improved ironing board",
+     "year": "1892",
+     "text": "Born enslaved in Craven County in 1832, Sarah Boone later moved to Connecticut, where in 1892 she patented an improved ironing board. She was the first Black woman in Connecticut to receive a patent.",
+     "source": {
+      "title": "Connecticut History: Sarah Boone",
+      "url": "https://connecticuthistory.org/sarah-boone-first-connecticut-black-woman-to-receive-patent/"
+     },
+     "tie": "Born in Craven County"
+    }
+   ]
+  },
+  "SC": {
+   "name": "South Carolina",
+   "items": [
+    {
+     "name": "George Washington Murray",
+     "invention": "Multi-use farm machinery",
+     "year": "1894",
+     "text": "Born enslaved in Sumter County in 1853, George Washington Murray earned eight patents for farm machinery in 1894. That year, as a congressman, he read a list of 92 Black-held patents into the Congressional Record.",
+     "source": {
+      "title": "National Inventors Hall of Fame: George Washington Murray",
+      "url": "https://www.invent.org/inductees/george-washington-murray"
+     },
+     "tie": "Born in Sumter County"
+    },
+    {
+     "name": "Miriam Benjamin",
+     "invention": "Gong and signal chair",
+     "year": "1888",
+     "text": "Born free in Charleston in 1861, Miriam Benjamin patented a gong and signal chair in 1888 that let a seated person call for service, becoming the second African American woman to receive a patent. A version was used in the U.S. House of Representatives.",
+     "source": {
+      "title": "BlackPast: Miriam E. Benjamin",
+      "url": "https://blackpast.org/aah/benjamin-miriam-e-1861-1947"
+     },
+     "tie": "Born in Charleston"
+    }
+   ]
+  },
+  "DC": {
+   "name": "Washington, D.C.",
+   "items": [
+    {
+     "name": "Charles R. Drew",
+     "invention": "Large-scale blood banking",
+     "year": "1941",
+     "text": "Born in Washington in 1904, surgeon Charles Drew organized America's first large-scale blood bank and trained a generation of Black physicians at Howard University.",
+     "source": {
+      "title": "National Library of Medicine: Charles R. Drew",
+      "url": "https://profiles.nlm.nih.gov/spotlight/bg/feature/biographical"
+     },
+     "tie": "Born in Washington"
+    },
+    {
+     "name": "Ellen Eglin",
+     "invention": "Clothes wringer",
+     "year": "1888",
+     "text": "Washington-born housekeeper Ellen Eglin invented a clothes wringer in 1888. She sold the rights for just $18.",
+     "source": {
+      "title": "Smithsonian: Four Black women inventors reimagined the home",
+      "url": "https://www.smithsonianmag.com/science-nature/these-four-black-women-inventors-reimagined-technology-home-180962060/"
+     },
+     "tie": "Born in Washington"
+    },
+    {
+     "name": "Miriam Benjamin",
+     "invention": "Gong and signal chair",
+     "year": "1888",
+     "text": "While working as a teacher in Washington, D.C., Miriam Benjamin patented her gong and signal chair in 1888 and lobbied for its use in the House of Representatives.",
+     "source": {
+      "title": "USPTO: District determination",
+      "url": "https://www.uspto.gov/learning-and-resources/journeys-innovation/historical-stories/district-determination"
+     },
+     "tie": "Worked in Washington"
+    },
+    {
+     "name": "Mary Beatrice Davidson Kenner",
+     "invention": "Sanitary belt and household inventions",
+     "year": "1957",
+     "text": "Mary Kenner moved to Washington, where she lived and earned her patents, five in all.",
+     "source": {
+      "title": "Lemelson-MIT: Mary Beatrice Davidson Kenner",
+      "url": "https://lemelson.mit.edu/resources/mary-beatrice-davidson-kenner"
+     },
+     "tie": "Lived in Washington"
+    }
+   ]
+  },
+  "MD": {
+   "name": "Maryland",
+   "items": [
+    {
+     "name": "Benjamin Banneker",
+     "invention": "Wooden striking clock",
+     "year": "1753",
+     "text": "Born free in Baltimore County in 1731, Benjamin Banneker built a wooden striking clock around 1753. He later published a series of almanacs.",
+     "source": {
+      "title": "Lemelson-MIT: Benjamin Banneker",
+      "url": "https://lemelson.mit.edu/resources/benjamin-banneker"
+     },
+     "tie": "Born in Baltimore County"
+    },
+    {
+     "name": "Henry Blair",
+     "invention": "Corn and cotton seed planters",
+     "year": "1834",
+     "text": "Maryland farmer Henry Blair patented a corn seed planter in 1834 and a cotton planter in 1836, becoming the second Black American to receive a U.S. patent. He signed his patents with an X.",
+     "source": {
+      "title": "Hagley Museum: Henry Blair",
+      "url": "https://www.hagley.org/node/3369"
+     },
+     "tie": "Lived in Glen Ross"
+    },
+    {
+     "name": "Valerie Thomas",
+     "invention": "Illusion transmitter",
+     "year": "1980",
+     "text": "Baltimore native Valerie Thomas earned a physics degree at Morgan State in 1964, joined NASA, and helped manage image processing for the Landsat satellite program. In 1980 she patented the illusion transmitter, which uses concave mirrors to create 3D images.",
+     "source": {
+      "title": "Lemelson-MIT: Valerie Thomas",
+      "url": "https://lemelson.mit.edu/resources/valerie-thomas"
+     },
+     "tie": "Born in Baltimore"
+    }
+   ]
+  },
+  "CA": {
+   "name": "California",
+   "items": [
+    {
+     "name": "Patricia Bath",
+     "invention": "Laserphaco cataract surgery",
+     "year": "1988",
+     "text": "Working at UCLA in Los Angeles, ophthalmologist Patricia Bath invented the Laserphaco Probe, a laser tool for removing cataracts. Her 1988 patent made her the first Black woman physician to patent a medical invention.",
+     "source": {
+      "title": "Lemelson-MIT: Patricia Bath",
+      "url": "https://lemelson.mit.edu/resources/patricia-bath"
+     },
+     "tie": "Worked in Los Angeles"
+    },
+    {
+     "name": "Jerry Lawson",
+     "invention": "Video game cartridge",
+     "year": "1976",
+     "text": "Working in Silicon Valley, Jerry Lawson led the team at Fairchild Semiconductor that built the Channel F, the first home console to let players swap games using cartridges.",
+     "source": {
+      "title": "Smithsonian: The unsung Black developer behind the game cartridge",
+      "url": "https://www.smithsonianmag.com/innovation/unsung-black-developer-unlocked-code-turning-video-game-consolo-into-virtual-living-room-arcade-180988819/"
+     },
+     "tie": "Worked in Silicon Valley"
+    }
+   ]
+  },
+  "AZ": {
+   "name": "Arizona",
+   "items": [
+    {
+     "name": "Emmett Chappelle",
+     "invention": "Bioluminescence detection",
+     "year": "1960s",
+     "text": "Born in Phoenix in 1925, biochemist Emmett Chappelle found that the chemicals that make fireflies glow could detect living cells. He did much of this work at NASA and earned 14 U.S. patents.",
+     "source": {
+      "title": "National Inventors Hall of Fame: Emmett W. Chappelle",
+      "url": "https://www.invent.org/inductees/emmett-w-chappelle"
+     },
+     "tie": "Born in Phoenix"
+    }
+   ]
+  },
+  "FL": {
+   "name": "Florida",
+   "items": [
+    {
+     "name": "Miriam Benjamin",
+     "invention": "Gong and signal chair",
+     "year": "1888",
+     "text": "Born free in South Carolina, Miriam Benjamin taught school in Florida and in Washington, D.C. In 1888 she patented a gong and signal chair that let a seated person press a button to call for service.",
+     "source": {
+      "title": "Lemelson Center, Smithsonian: Miriam Benjamin",
+      "url": "https://www.lemelson.org/?p=16630"
+     },
+     "tie": "Taught in Florida"
+    }
+   ]
+  },
+  "AR": {
+   "name": "Arkansas",
+   "items": [
+    {
+     "name": "Cornelius Coffey",
+     "invention": "Carburetor heater for aircraft",
+     "year": "1930s",
+     "text": "Born in Newport in 1903, aviator and mechanic Cornelius Coffey designed a carburetor heater that kept engines from icing so planes could fly in all weather. In 1938 he founded the Coffey School of Aeronautics, the first Black-owned flight school, which trained future Tuskegee Airmen.",
+     "source": {
+      "title": "Encyclopedia of Arkansas: Cornelius Robinson Coffey",
+      "url": "https://encyclopediaofarkansas.net/entries/cornelius-robinson-coffey-6940/"
+     },
+     "tie": "Born in Newport"
+    }
+   ]
+  }
+ }
+}
