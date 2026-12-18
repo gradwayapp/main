@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T00:24:49.869Z",
+ "updated": "2026-12-18T00:29:10.949Z",
  "campuses": {
   "texas-southern-university": {
    "name": "Texas Southern University",
@@ -225,6 +225,11 @@
    "name": "Tennessee State University",
    "built": "2026-12-18T00:24:49.435Z",
    "places": 80
+  },
+  "morgan-state-university": {
+   "name": "Morgan State University",
+   "built": "2026-12-18T00:29:10.580Z",
+   "places": 59
   }
  }
 }
