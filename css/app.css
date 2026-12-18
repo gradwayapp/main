@@ -1663,6 +1663,15 @@ html[data-theme="light"] .map-notice.is-danger { background: linear-gradient(160
 }
 .nav-recenter .icon { color: var(--sky); }
 
+/* The road or path the person is on, just above the bottom bar (Re-center, a toast or the steps list take its place). */
+.nav-street {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-bottom) + 112px); max-width: calc(100% - 140px);
+  margin: 0; padding: 7px 16px; border-radius: 999px; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: var(--surface); color: var(--paper); border: 1px solid var(--line); box-shadow: 0 6px 16px rgb(0 0 0 / 0.25);
+}
+.nav-recenter:not([hidden]) ~ .nav-street, .nav-toast:not([hidden]) ~ .nav-street, .nav-steps:not([hidden]) ~ .nav-street { display: none; }
+.nav-arrived-side { margin: -4px 0 0; font-weight: 600; color: var(--gold); }
+
 .nav-bar {
   position: absolute; left: var(--gutter-l); right: var(--gutter-r); bottom: calc(var(--safe-bottom) + 12px); max-width: 520px;
   display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 18px; border-radius: 22px;
@@ -1735,7 +1744,7 @@ html[data-theme="light"] .map-notice.is-danger { background: linear-gradient(160
 }
 html[data-theme="light"] .nav-banner { box-shadow: 0 12px 28px rgb(15 23 41 / 0.28); }
 html[data-theme="light"] .nav-toast { background: rgb(15 23 41 / 0.88); }
-.nav-ui[data-state="arrived"] > :is(.nav-banner, .nav-then, .nav-pill, .nav-side, .nav-recenter, .nav-bar, .nav-steps, .nav-toast) { display: none; }
+.nav-ui[data-state="arrived"] > :is(.nav-banner, .nav-then, .nav-pill, .nav-side, .nav-recenter, .nav-bar, .nav-steps, .nav-toast, .nav-street) { display: none; }
 .nav-arrived-stats { align-items: baseline; }
 /* With Start offered, Directions joins Street View and Share as one row of secondary buttons right under it. */
 .start-nav ~ .detail-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }

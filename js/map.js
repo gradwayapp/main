@@ -899,6 +899,7 @@ export class CampusMap {
     this.routeHead = null;
     if (!this.map) return;
     try {
+      this.setNavArrow(null);
       for (const id of ["gw-route-line", "gw-route-casing", "gw-route-tail"]) if (this.map.getLayer(id)) this.map.removeLayer(id);
       for (const id of ["gw-route", "gw-route-tail"]) if (this.map.getSource(id)) this.map.removeSource(id);
     } catch { /* style reloading */ }
@@ -1019,8 +1020,34 @@ export class CampusMap {
     this.map.easeTo({ ...camera, duration: 800 });
   }
 
+  /**
+   * The white turn arrow on the map during navigation (a FeatureCollection with a "shaft" line and a
+   * "head" polygon), or null to remove it. Drawn above the route line.
+   */
+  setNavArrow(data) {
+    if (!this.map) return;
+    const ids = ["gw-nav-arrow-casing", "gw-nav-arrow-head-casing", "gw-nav-arrow-head", "gw-nav-arrow"];
+    try {
+      if (!data) {
+        for (const id of ids) if (this.map.getLayer(id)) this.map.removeLayer(id);
+        if (this.map.getSource("gw-nav-arrow")) this.map.removeSource("gw-nav-arrow");
+        return;
+      }
+      const source = this.map.getSource("gw-nav-arrow");
+      if (source) { source.setData(data); return; }
+      this.map.addSource("gw-nav-arrow", { type: "geojson", data });
+      const shaft = ["==", ["get", "part"], "shaft"], head = ["==", ["get", "part"], "head"];
+      const dark = "#14203a";
+      this.map.addLayer({ id: "gw-nav-arrow-casing", type: "line", source: "gw-nav-arrow", filter: shaft, layout: { "line-cap": "butt", "line-join": "round" }, paint: { "line-color": dark, "line-width": 11 } });
+      this.map.addLayer({ id: "gw-nav-arrow-head-casing", type: "line", source: "gw-nav-arrow", filter: head, layout: { "line-join": "round" }, paint: { "line-color": dark, "line-width": 4 } });
+      this.map.addLayer({ id: "gw-nav-arrow-head", type: "fill", source: "gw-nav-arrow", filter: head, paint: { "fill-color": "#ffffff" } });
+      this.map.addLayer({ id: "gw-nav-arrow", type: "line", source: "gw-nav-arrow", filter: shaft, layout: { "line-cap": "butt", "line-join": "round" }, paint: { "line-color": "#ffffff", "line-width": 7 } });
+    } catch { /* style reloading: the next update draws it again */ }
+  }
+
   stopNav() {
     if (!this.map) return;
+    this.setNavArrow(null);
     for (const type of ["dragstart", "zoomstart", "rotatestart", "pitchstart"]) if (this.navMoveHandler) this.map.off(type, this.navMoveHandler);
     this.navMoveHandler = null;
     if (this.navFrame) cancelAnimationFrame(this.navFrame);

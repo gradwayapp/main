@@ -209,7 +209,8 @@ export function createNavigation(deps) {
       <ol class="nav-steps-list"></ol>
     </div>
     <div class="nav-arrived" hidden role="dialog" aria-modal="true" aria-labelledby="nav-arrived-title"></div>
-    <p class="nav-toast" hidden role="status"></p>`;
+    <p class="nav-toast" hidden role="status"></p>
+    <p class="nav-street" hidden></p>`;
   deps.pane.append(ui);
 
   const $ = s => ui.querySelector(s);
@@ -341,7 +342,7 @@ export function createNavigation(deps) {
     const map = deps.getMap();
     const prepared = prepareRoute(route);
     session = {
-      route, prepared, destination, mode, stepFree,
+      route, prepared, destination, mode, stepFree, side: arrivalSide(prepared, destination), arrowKey: "",
       startedAt: performance.now(), startedClock: Date.now(),
       along: 0, offCount: 0, lastFixAt: performance.now(), lastRerouteAt: -Infinity, rerouting: null,
       spoken: new Set(), stepIndex: 1, lastPosition: from, heading: null, compass: null, walked: 0,
@@ -359,9 +360,10 @@ export function createNavigation(deps) {
     renderSteps();
     showEta(prepared.total);
     const firstTurn = prepared.steps[1];
-    showBanner({ dist: navDistance(firstTurn?.along ?? prepared.total), text: firstTurn ? (firstTurn.type === "arrive" ? `Arrive at ${destination.name}` : firstTurn.text) : prepared.steps[0].text, step: firstTurn || prepared.steps[0] });
+    showBanner({ dist: navDistance(firstTurn?.along ?? prepared.total), text: firstTurn ? (firstTurn.type === "arrive" ? arriveWords(session) : firstTurn.text) : prepared.steps[0].text, step: firstTurn || prepared.steps[0] });
     $(".nav-then").hidden = true;
     $(".nav-pill").hidden = true;
+    $(".nav-street").hidden = true;
     // The directions show even if the map can't follow along (an older map file still cached, say).
     mapCall("startNav", route.coordinates, { mode, onUserMove: () => { $(".nav-recenter").hidden = false; } });
     holdScreen();
@@ -375,7 +377,7 @@ export function createNavigation(deps) {
 
     const first = prepared.steps[0];
     const next = prepared.steps[1];
-    const opening = `Starting route to ${destination.name}. ${first.text}${next && next.type !== "arrive" ? `, then ${lowerFirst(next.text)}` : ""}.`;
+    const opening = `Starting route to ${destination.name}. ${first.text}${next && next.type !== "arrive" ? `, then ${lowerFirst(next.text)}` : `. ${session.side ? arriveWords(session) : `${destination.name} is ahead`}`}.`;
     if (deps.store.navVoice) voice.say(opening);
     toast(navigator.wakeLock ? "Your screen will stay on. Keep GradWay open while you go." : "Keep your screen on and GradWay open while you go.");
     deps.track?.("nav-start", mode, destination.name);
@@ -388,6 +390,7 @@ export function createNavigation(deps) {
   function stop({ arrived = false, quiet = false } = {}) {
     if (!session) return;
     const s = session;
+    clearGuides();
     if (s.watch != null) navigator.geolocation?.clearWatch(s.watch);
     clearInterval(s.stallTimer);
     s.rerouting?.abort();
@@ -464,6 +467,7 @@ export function createNavigation(deps) {
     if (hit.off > offLimit && !weak) {
       s.offCount++;
       if (s.offCount >= 2) reroute(fix);
+      clearGuides();
       if (!s.rerouting) showBanner({ dist: "Off route", text: "Head back to the route, or keep going for a new one", arrow: ARROWS.uturn, tone: "warn" });
       const facing = facingNow(s.bearing ?? null);
       if (facing != null) s.bearing = facing;
@@ -495,8 +499,21 @@ export function createNavigation(deps) {
     const toStep = Math.max(0, step.along - s.along);
     if (i !== s.stepIndex) { s.stepIndex = i; markCurrentStep(); }
 
-    const text = step.type === "arrive" ? `Arrive at ${s.destination.name}` : step.text;
+    const text = step.type === "arrive" ? arriveWords(s) : step.text;
     showBanner({ dist: navDistance(toStep), text, arrow: null, step });
+
+    // The road or path the person is on now: the name the last step turned onto.
+    const street = $(".nav-street"), road = (steps[i - 1]?.name || "").trim();
+    street.textContent = road;
+    street.hidden = !road;
+
+    // A white arrow drawn on the map at the turn itself, once it's close.
+    const showAt = s.mode === "bike" ? 160 : s.mode === "drive" ? 400 : 75;
+    const arrowKey = toStep <= showAt && TURNS_WITH_ARROW(step) ? `${i}` : "";
+    if (arrowKey !== s.arrowKey) {
+      s.arrowKey = arrowKey;
+      mapCall("setNavArrow", arrowKey ? turnArrow(s.prepared, step.along, s.mode) : null);
+    }
 
     const then = steps[i + 1];
     const thenEl = $(".nav-then");
@@ -520,7 +537,7 @@ export function createNavigation(deps) {
       }
     } else if (toStep <= (s.mode === "bike" ? 120 : 60) && !s.spoken.has("arrive:far") && legLength > 40) {
       s.spoken.add("arrive:far");
-      say(`${s.destination.name} is ahead in ${spokenDistance(toStep)}`);
+      say(arriveSoon(s, spokenDistance(toStep)));
     }
   }
 
@@ -555,6 +572,7 @@ export function createNavigation(deps) {
     s.rerouting = controller;
     showBanner({ dist: "Rerouting…", text: `Finding a new way to ${s.destination.name}`, arrow: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/>', tone: "warn" });
     $(".nav-then").hidden = true;
+    clearGuides();
     say("Rerouting");
     deps.track?.("nav-reroute", s.mode);
     try {
@@ -562,6 +580,7 @@ export function createNavigation(deps) {
       if (session !== s || controller.signal.aborted) return;
       s.route = route;
       s.prepared = prepareRoute(route);
+      s.side = arrivalSide(s.prepared, s.destination);
       s.along = 0; s.offCount = 0; s.spoken = new Set(); s.stepIndex = 1;
       s.rerouteCount = (s.rerouteCount || 0) + 1;
       mapCall("setNavRoute", route.coordinates);
@@ -572,7 +591,7 @@ export function createNavigation(deps) {
       if (next) {
         const toNext = Math.max(0, next.along - s.along);
         s.spoken.add(`${i}:far`);
-        say(next.type === "arrive" ? `New route. ${s.destination.name} is ahead in ${spokenDistance(toNext)}` : `New route. In ${spokenDistance(toNext)}, ${lowerFirst(next.text)}`);
+        say(next.type === "arrive" ? `New route. ${arriveSoon(s, spokenDistance(toNext))}` : `New route. In ${spokenDistance(toNext)}, ${lowerFirst(next.text)}`);
       }
     } catch {
       if (session !== s) return;
@@ -586,6 +605,7 @@ export function createNavigation(deps) {
   function arrive(lngLat) {
     const s = session;
     s.arrived = true;
+    clearGuides();
     mapCall("updateNav", { lngLat, bearing: s.bearing, heading: s.bearing, padding: cameraPadding() });
     const minutes = Math.max(1, Math.round((performance.now() - s.startedAt) / 60000));
     const meters = Math.max(s.walked, s.prepared.total);
@@ -596,6 +616,7 @@ export function createNavigation(deps) {
         <div class="nav-arrived-badge">${ARROW_SVG(ARROWS.arrive)}</div>
         <p class="eyebrow gold">You've arrived</p>
         <h2 id="nav-arrived-title" class="nav-arrived-name">${escape(s.destination.name)}</h2>
+        ${s.side ? `<p class="nav-arrived-side">On your ${s.side}</p>` : ""}
         <p class="nav-arrived-stats"><span><b>${minutes}</b> min</span><span><b>${navDistance(meters).replace(/ (ft|mi)$/, "</b> $1")}</span><span>${s.mode === "bike" ? "by bike" : "on foot"}</span></p>
         ${classes.length ? `<p class="nav-arrived-class">${icon("calendar")} <span>${classes.map(c => `<b>${escape(c.name)}</b> at ${escape(c.when)}`).join(" · ")}</span></p>` : ""}
         <div class="nav-arrived-reward" hidden aria-live="polite"></div>
@@ -604,7 +625,7 @@ export function createNavigation(deps) {
     box.hidden = false;
     ui.dataset.state = "arrived";
     $(".nav-steps").hidden = true;
-    say(`You've arrived at ${s.destination.name}`);
+    say(`You've arrived. ${s.side ? `${s.destination.name} is on your ${s.side}` : s.destination.name}`);
     deps.track?.("nav-arrive", s.mode, s.destination.name);
     if (s.watch != null) { navigator.geolocation?.clearWatch(s.watch); s.watch = null; }
     clearInterval(s.stallTimer);
@@ -620,7 +641,7 @@ export function createNavigation(deps) {
     $(".nav-steps-list").innerHTML = s.prepared.steps.map((step, i) => {
       const next = s.prepared.steps[i + 1];
       const leg = next ? next.along - step.along : 0;
-      return `<li data-i="${i}">${arrowFor(step)}<div><p>${escape(step.type === "arrive" ? `Arrive at ${s.destination.name}` : step.text)}</p>${leg > 0 ? `<p class="muted small">${navDistance(leg)}</p>` : ""}</div></li>`;
+      return `<li data-i="${i}">${arrowFor(step)}<div><p>${escape(step.type === "arrive" ? arriveWords(s) : step.text)}</p>${leg > 0 ? `<p class="muted small">${navDistance(leg)}</p>` : ""}</div></li>`;
     }).join("");
     markCurrentStep();
   }
@@ -675,6 +696,12 @@ export function createNavigation(deps) {
 
   function say(text) { if (deps.store.navVoice) voice.say(text); }
 
+  /** Hides the street chip and the arrow on the map (off route, rerouting, arrived, ended). */
+  function clearGuides() {
+    $(".nav-street").hidden = true;
+    if (session?.arrowKey) { session.arrowKey = ""; mapCall("setNavArrow", null); }
+  }
+
   return {
     start, stop,
     get active() { return Boolean(session); },
@@ -685,6 +712,60 @@ export function createNavigation(deps) {
 }
 
 // MARK: - Small helpers
+
+/** "Lee Hall will be on your right", or "Arrive at Lee Hall" when the side isn't clear. */
+const arriveWords = s => (s.side ? `${s.destination.name} will be on your ${s.side}` : `Arrive at ${s.destination.name}`);
+/** Spoken before arriving: "In 200 feet, Lee Hall will be on your right" or "Lee Hall is ahead in 200 feet". */
+const arriveSoon = (s, distance) => (s.side ? `In ${distance}, ${s.destination.name} will be on your ${s.side}` : `${s.destination.name} is ahead in ${distance}`);
+
+/**
+ * Which side the destination is on as the person reaches the end of the route: "left", "right",
+ * or "" when it's straight ahead, right at the end, or the last stretch is too short to tell.
+ */
+export function arrivalSide(prepared, destination) {
+  if (!destination || !(prepared.total > 12)) return "";
+  const end = prepared.toXY(pointAlong(prepared, prepared.total));
+  const back = prepared.toXY(pointAlong(prepared, Math.max(0, prepared.total - 15)));
+  const place = prepared.toXY([destination.lng, destination.lat]);
+  const dx = end[0] - back[0], dy = end[1] - back[1], len = Math.hypot(dx, dy);
+  const px = place[0] - end[0], py = place[1] - end[1], away = Math.hypot(px, py);
+  if (len < 5 || away < 6) return "";
+  // Cross product: how far the place sits to one side of the way the person is heading.
+  const sideways = (dx * py - dy * px) / (len * away);
+  if (Math.abs(sideways) < 0.5) return ""; // within about 30° of straight ahead or behind
+  return sideways > 0 ? "left" : "right";
+}
+
+const TURNS_WITH_ARROW = step => ["turn", "keep", "uturn", "roundabout"].includes(step.type) && step.modifier !== "straight";
+
+/**
+ * The arrow drawn on the map at a turn: the route from a little before the turn to a little
+ * after it, plus a head at the end. Sized in meters so it reads at each mode's zoom.
+ */
+export function turnArrow(prepared, at, mode = "walk") {
+  const k = mode === "bike" ? 1.7 : mode === "drive" ? 3 : 1;
+  const before = 16 * k, after = 15 * k, headLength = 7 * k, headWidth = 11 * k;
+  const startAt = Math.max(0, at - before), endAt = Math.min(prepared.total, at + after);
+  if (endAt - startAt < headLength * 2) return null;
+  const shaft = [];
+  for (let d = startAt; d < endAt - headLength * 0.6; d += 1.5 * k) shaft.push(pointAlong(prepared, d));
+  const base = pointAlong(prepared, endAt - headLength * 0.6);
+  shaft.push(base);
+  // The head points along the last stretch of route.
+  const tip = pointAlong(prepared, endAt), from = pointAlong(prepared, endAt - headLength);
+  const cos = Math.cos(tip[1] * RAD), mx = 111320 * cos, my = 111320;
+  const ux = (tip[0] - from[0]) * mx, uy = (tip[1] - from[1]) * my, ul = Math.hypot(ux, uy) || 1;
+  const fx = ux / ul, fy = uy / ul;
+  const back = [tip[0] - (fx * headLength) / mx, tip[1] - (fy * headLength) / my];
+  const wing = side => [back[0] + (side * -fy * headWidth) / 2 / mx, back[1] + (side * fx * headWidth) / 2 / my];
+  return {
+    type: "FeatureCollection",
+    features: [
+      { type: "Feature", properties: { part: "shaft" }, geometry: { type: "LineString", coordinates: shaft } },
+      { type: "Feature", properties: { part: "head" }, geometry: { type: "Polygon", coordinates: [[tip, wing(1), wing(-1), tip]] } }
+    ]
+  };
+}
 
 /** The fastest stretch of about a minute, from good GPS fixes (m/s): a car ride shows up here even if the average looks slow. */
 function trackBurst(s, fix, now) {
