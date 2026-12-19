@@ -2678,7 +2678,7 @@ html[data-theme="light"] .future-card:hover { background: #fff; }
 .from-row .link-btn { flex: none; font-weight: 600; }
 .from-picker { margin: 6px 0 4px; padding: 10px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
 .from-filter { width: 100%; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; }
-.from-options { display: flex; flex-direction: column; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; }
+.from-options { display: flex; flex-direction: column; max-height: 260px; overflow-y: auto; } /* scrolls on into the card at its ends */
 .from-option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .from-option:hover, .from-option:focus-visible { background: var(--line); }
 .from-option[hidden] { display: none; }

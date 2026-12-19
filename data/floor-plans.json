@@ -2,32 +2,6 @@
  "about": "Official floor plans and floor maps published by each university, linked from building cards. Only public pages from the university itself.",
  "campuses": {
   "Mississippi State University": {
-   "Old Main Academic Center": {
-    "source": "MSU Libraries",
-    "links": [
-     {
-      "label": "1st floor",
-      "url": "https://www.library.msstate.edu/floor-plans/old-main-academic-center-1st-floor"
-     },
-     {
-      "label": "2nd floor",
-      "url": "https://www.library.msstate.edu/floor-plans/old-main-academic-center-2nd-floor"
-     },
-     {
-      "label": "3rd floor",
-      "url": "https://www.library.msstate.edu/floor-plans/old-main-academic-center-3rd-floor"
-     }
-    ]
-   },
-   "Mitchell Memorial Library": {
-    "source": "MSU Libraries",
-    "links": [
-     {
-      "label": "2nd floor",
-      "url": "https://www.library.msstate.edu/floor-plans/mitchell-memorial-library-2nd-floor"
-     }
-    ]
-   },
    "Sessums Hall": {
     "source": "MSU Housing",
     "links": [

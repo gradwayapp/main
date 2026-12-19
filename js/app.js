@@ -3848,6 +3848,14 @@ async function ensureMap() {
       event.stopPropagation();
       expandSheet();
     }, true);
+    // A minimized card also opens with a swipe up or a scroll, not only a tap: it can't scroll while it's small.
+    let swipeY = null;
+    sheet.addEventListener("touchstart", event => { swipeY = sheet.classList.contains("is-collapsed") && event.touches.length === 1 ? event.touches[0].clientY : null; }, { passive: true });
+    sheet.addEventListener("touchmove", event => {
+      if (swipeY === null || !sheet.classList.contains("is-collapsed")) return;
+      if (swipeY - event.touches[0].clientY > 12) { swipeY = null; expandSheet(); }
+    }, { passive: true });
+    sheet.addEventListener("wheel", event => { if (event.deltaY > 0 && sheet.classList.contains("is-collapsed")) expandSheet(); }, { passive: true });
   } else {
     await state.map.ready;
   }
@@ -5210,6 +5218,9 @@ const markSheetToggles = expanded => sheet.querySelectorAll('[data-action="toggl
 
 function collapseSheet() {
   if (sheet.hidden || sheet.classList.contains("is-collapsed")) return;
+  // An open "Start from…" list closes with the card, so it isn't left holding the card's scroll when it opens again.
+  const picker = $("#from-picker");
+  if (picker && !picker.hidden) { picker.hidden = true; $('[data-action="from-change"]')?.setAttribute("aria-expanded", "false"); }
   sheet.classList.add("is-collapsed");
   sheet.scrollTop = 0;
   markSheetToggles(false);
@@ -5242,13 +5253,16 @@ function setPreviewButton(show) {
   queueRouteTips();
 }
 
-/** Route tools, once a route is on the card: step-free routes (walking) and the route preview, top to bottom. */
+/**
+ * Route tools, once a route is on the card: step-free routes (walking) and the route preview, top to bottom.
+ * Each is its own tip, so finding one feature on your own still leaves the other tip to show.
+ */
 function queueRouteTips() {
-  const steps = [
-    { target: ".step-free", title: "Step-free routes", pad: 5, body: "Using a wheelchair, stroller or crutches, or carrying something heavy? Turn this on and GradWay avoids stairs where the map knows them, and ends at an <b>accessible entrance</b> when one is mapped." },
-    { target: ".preview-route", title: "Preview your route", pad: 5, body: "Not sure where you're going? Tap here and the map flies along the route so you can see the turns and what's at the other end before you leave." }
-  ].filter(step => { const el = document.querySelector(step.target); return el && !el.hidden; });
-  if (steps.length) queueTips("route-tools", steps);
+  [
+    { id: "step-free", target: ".step-free", title: "Step-free routes", pad: 5, body: "Using a wheelchair, stroller or crutches, or carrying something heavy? Turn this on and GradWay avoids stairs where the map knows them, and ends at an <b>accessible entrance</b> when one is mapped." },
+    { id: "route-preview", target: ".preview-route", title: "Preview your route", pad: 5, body: "Not sure where you're going? Tap here and the map flies along the route so you can see the turns and what's at the other end before you leave." }
+  ].filter(step => { const el = document.querySelector(step.target); return el && !el.hidden; })
+    .forEach(({ id, ...step }) => queueTips(id, [step]));
 }
 
 /** The Start button: GradWay's own turn-by-turn directions, for walking and biking routes. */
@@ -5329,7 +5343,8 @@ function cancelRoute() {
   if (!navigation?.active) state.navPlan = null;
   state.routeAbort?.abort();
   state.routeAbort = null;
-  sheet.classList.remove("is-routing");
+  // A route stopped while loading (a new start picked, travel mode changed) gives the card back, open.
+  if (sheet.classList.contains("is-routing")) { sheet.classList.remove("is-routing"); expandSheet(); }
   state.map?.clearRoute();
 }
 
@@ -5709,7 +5724,7 @@ function onClick(event) {
     case "story": startStory(); break;
     case "step-free": {
       store.stepFree = !store.stepFree;
-      dismissTip("route-tools");
+      dismissTip("step-free");
       target.classList.toggle("is-on", store.stepFree);
       target.setAttribute("aria-pressed", String(store.stepFree));
       target.querySelector(".step-free-state").textContent = store.stepFree ? "On" : "Off";
@@ -5772,7 +5787,7 @@ function onClick(event) {
     case "route-me": routeFromMyLocation(); break;
     case "start-nav": startNavigation(); break;
     case "close-selection": closeSelection(); break;
-    case "preview-route": dismissTip("route-tools"); previewRoute(); break;
+    case "preview-route": dismissTip("route-preview"); previewRoute(); break;
     case "share-place": sharePlace(); break;
     case "from-change": openFromPicker(target); break;
     case "from-pick": pickFrom(target); break;
