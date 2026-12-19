@@ -1655,6 +1655,11 @@ html[data-theme="light"] .map-notice.is-danger { background: linear-gradient(160
 .nav-round { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--paper); border: 1px solid var(--line); box-shadow: 0 8px 20px rgb(0 0 0 / 0.28); }
 .nav-round .icon { width: 22px; height: 22px; }
 .nav-round[aria-pressed="false"] { color: var(--muted); }
+/* Zoom during navigation: one pill, + over −, the width of the round buttons. */
+.nav-zoom { display: grid; width: 48px; border-radius: 24px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 8px 20px rgb(0 0 0 / 0.28); }
+.nav-zoom .icon-btn { width: 48px; height: 46px; border-radius: 0; display: grid; place-items: center; color: var(--paper); background: transparent; }
+.nav-zoom .icon-btn + .icon-btn { border-top: 1px solid var(--line); }
+.nav-zoom .icon { width: 20px; height: 20px; }
 
 .nav-recenter {
   position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-bottom) + 112px);

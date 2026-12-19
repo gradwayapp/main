@@ -960,13 +960,57 @@ export class CampusMap {
       el.innerHTML = '<span class="nav-puck-cone"></span><span class="nav-puck-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 18.5 19 12 15.5 5.5 19z" fill="currentColor"/></svg></span>';
       this.navPuck = new window.maplibregl.Marker({ element: el, rotationAlignment: "map", pitchAlignment: "map" }).setLngLat(coordinates[0]).addTo(this.map);
     }
-    // Any drag, pinch or turn by the person stops following until they tap Re-center.
+    // A drag or tilt by the person stops following until they tap Re-center. Zooming (pinch, double-tap,
+    // the + and − buttons) keeps following at the new zoom; the map turns itself, so pinches don't rotate it.
     this.navMoveHandler = event => {
       if (!event.originalEvent || !this.navFollowing) return;
       this.navFollowing = false;
       onUserMove?.();
     };
-    for (const type of ["dragstart", "zoomstart", "rotatestart", "pitchstart"]) this.map.on(type, this.navMoveHandler);
+    for (const type of ["dragstart", "rotatestart", "pitchstart"]) this.map.on(type, this.navMoveHandler);
+    this.navZoomStart = event => { if (event.originalEvent && this.navFollowing) this.navPinching = true; };
+    this.navZoomEnd = () => {
+      if (!this.navPinching) return;
+      this.navPinching = false;
+      this.#setNavZoomOffset(this.map.getZoom() - this.#navBaseZoom());
+      this.#runNavCamera(false); // glide back onto the person at the new zoom
+    };
+    this.map.on("zoomstart", this.navZoomStart);
+    this.map.on("zoomend", this.navZoomEnd);
+    // The camera re-aims every frame while following, and each move cancels a gesture that's just starting:
+    // hold it while a finger (or the mouse) is down on the map, so drags and pinches can begin.
+    this.navHold = () => { this.navTouching = true; };
+    this.navRelease = () => { if (!this.navTouching) return; this.navTouching = false; this.#runNavCamera(false); };
+    for (const t of ["touchstart", "mousedown"]) this.map.on(t, this.navHold);
+    for (const t of ["touchend", "touchcancel", "mouseup"]) this.map.on(t, this.navRelease);
+    this.map.touchZoomRotate?.disableRotation?.();
+  }
+
+  // Zoom during navigation: the mode's usual zoom plus however far the person zoomed, kept per mode
+  // (driving may stay zoomed out while walking stays close) for the rest of the trip and later trips.
+  #navBaseZoom() { return this.navMode === "drive" ? 16.4 : this.navMode === "bike" ? 17.4 : 18.2; }
+  #navZoomOffset() {
+    if (this.navZoomFallback != null) return this.navZoomFallback;
+    try { return Number(JSON.parse(localStorage.getItem("gradway.navZoom") || "{}")[this.navMode]) || 0; } catch { return 0; }
+  }
+  #setNavZoomOffset(offset) {
+    const base = this.#navBaseZoom(), max = Math.min(20, this.map.getMaxZoom?.() ?? 20);
+    const clamped = Math.max(-4, Math.min(max - base, offset));
+    try {
+      const all = JSON.parse(localStorage.getItem("gradway.navZoom") || "{}");
+      all[this.navMode] = Math.round(clamped * 100) / 100;
+      localStorage.setItem("gradway.navZoom", JSON.stringify(all));
+    } catch { /* private mode: this trip only */ this.navZoomFallback = clamped; }
+    if (this.navTarget) this.navTarget.zoom = base + clamped;
+    return clamped;
+  }
+
+  /** The + and − buttons during navigation: one zoom level in or out, still following. */
+  zoomNav(delta) {
+    if (!this.map || !this.navMode) return;
+    const offset = this.#setNavZoomOffset(this.#navZoomOffset() + delta);
+    if (this.navFollowing && this.navTarget) this.#runNavCamera(false);
+    else this.map.easeTo({ zoom: this.#navBaseZoom() + offset, duration: 300 });
   }
 
   /** Replaces the route line (after a reroute) without leaving navigation. */
@@ -995,7 +1039,7 @@ export class CampusMap {
     this.navPuck.getElement().classList.toggle("has-heading", heading != null);
     this.navTarget = {
       center: lngLat, bearing: bearing ?? this.navTarget?.bearing ?? this.map.getBearing(),
-      zoom: this.navMode === "drive" ? 16.4 : this.navMode === "bike" ? 17.4 : 18.2, pitch: Math.min(52, this.map.getMaxPitch?.() ?? 52),
+      zoom: this.#navBaseZoom() + this.#navZoomOffset(), pitch: Math.min(52, this.map.getMaxPitch?.() ?? 52),
       padding: { top: 0, bottom: 0, left: 0, right: 0, ...padding }
     };
     this.#runNavCamera(instant);
@@ -1015,7 +1059,7 @@ export class CampusMap {
   // from interrupting each other.
   #runNavCamera(instant) {
     const t = this.navTarget;
-    if (!t || !this.navFollowing) return;
+    if (!t || !this.navFollowing || this.navPinching || this.navTouching) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (instant || reduce) { this.map.jumpTo(t); return; }
     if (this.navFrame) return;
@@ -1023,7 +1067,7 @@ export class CampusMap {
     const step = now => {
       this.navFrame = null;
       const target = this.navTarget;
-      if (!target || !this.navFollowing || !this.map) return;
+      if (!target || !this.navFollowing || this.navPinching || this.navTouching || !this.map) return;
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       const c = this.map.getCenter(), b = this.map.getBearing();
@@ -1085,8 +1129,15 @@ export class CampusMap {
   stopNav() {
     if (!this.map) return;
     this.setNavArrow(null);
-    for (const type of ["dragstart", "zoomstart", "rotatestart", "pitchstart"]) if (this.navMoveHandler) this.map.off(type, this.navMoveHandler);
-    this.navMoveHandler = null;
+    for (const type of ["dragstart", "rotatestart", "pitchstart"]) if (this.navMoveHandler) this.map.off(type, this.navMoveHandler);
+    if (this.navZoomStart) { this.map.off("zoomstart", this.navZoomStart); this.map.off("zoomend", this.navZoomEnd); }
+    if (this.navHold) {
+      for (const t of ["touchstart", "mousedown"]) this.map.off(t, this.navHold);
+      for (const t of ["touchend", "touchcancel", "mouseup"]) this.map.off(t, this.navRelease);
+    }
+    this.navMoveHandler = this.navZoomStart = this.navZoomEnd = this.navHold = this.navRelease = null;
+    this.navPinching = this.navTouching = false;
+    this.map.touchZoomRotate?.enableRotation?.();
     if (this.navFrame) cancelAnimationFrame(this.navFrame);
     this.navFrame = null;
     this.navTarget = null;

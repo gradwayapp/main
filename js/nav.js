@@ -211,6 +211,10 @@ export function createNavigation(deps) {
     <div class="nav-side">
       <button class="icon-btn nav-round" type="button" data-nav="overview" aria-label="Show the whole route"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h7.5a3.25 3.25 0 0 0 0-6.5h-7a3.25 3.25 0 0 1 0-6.5H16"/></svg></button>
       <button class="icon-btn nav-round" type="button" data-nav="voice" aria-label="Spoken directions" aria-pressed="true"></button>
+      <div class="nav-zoom" role="group" aria-label="Zoom">
+        <button class="icon-btn" type="button" data-nav="zoom-in" aria-label="Zoom in">${icon("plus")}</button>
+        <button class="icon-btn" type="button" data-nav="zoom-out" aria-label="Zoom out"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      </div>
     </div>
     <button class="nav-recenter" type="button" data-nav="recenter" hidden>${icon("locate")} Re-center</button>
     <div class="nav-bar">
@@ -697,6 +701,8 @@ export function createNavigation(deps) {
     } else if (action === "overview") {
       mapCall("overviewNav", remainingLine(session.prepared, session.along), overviewPadding());
       $(".nav-recenter").hidden = false;
+    } else if (action === "zoom-in" || action === "zoom-out") {
+      mapCall("zoomNav", action === "zoom-in" ? 1 : -1);
     } else if (action === "voice") {
       deps.store.navVoice = !deps.store.navVoice;
       if (!deps.store.navVoice) voice.stop(); else voice.say("Spoken directions on");
