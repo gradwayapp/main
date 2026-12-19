@@ -2833,3 +2833,10 @@ html[data-theme="light"] .history-source, html[data-theme="light"] .history-more
 
 /* Arrival after driving to a lot: "Walk to McCool Hall" above Done. */
 .nav-arrived-card [data-nav="next"] { margin-bottom: 10px; }
+
+/* Building card: links to the university's own floor plans. */
+.floor-plans { display: grid; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.floor-plans-title { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; font-weight: 700; }
+.floor-plans-title .icon { width: 18px; height: 18px; color: var(--gold); }
+.floor-plan-links { display: flex; flex-wrap: wrap; gap: 8px; }
+html[data-theme="light"] .floor-plans-title .icon { color: #8a5a12; }

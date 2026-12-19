@@ -1,0 +1,139 @@
+{
+ "about": "Official floor plans and floor maps published by each university, linked from building cards. Only public pages from the university itself.",
+ "campuses": {
+  "Mississippi State University": {
+   "Old Main Academic Center": {
+    "source": "MSU Libraries",
+    "links": [
+     {
+      "label": "1st floor",
+      "url": "https://www.library.msstate.edu/floor-plans/old-main-academic-center-1st-floor"
+     },
+     {
+      "label": "2nd floor",
+      "url": "https://www.library.msstate.edu/floor-plans/old-main-academic-center-2nd-floor"
+     },
+     {
+      "label": "3rd floor",
+      "url": "https://www.library.msstate.edu/floor-plans/old-main-academic-center-3rd-floor"
+     }
+    ]
+   },
+   "Mitchell Memorial Library": {
+    "source": "MSU Libraries",
+    "links": [
+     {
+      "label": "2nd floor",
+      "url": "https://www.library.msstate.edu/floor-plans/mitchell-memorial-library-2nd-floor"
+     }
+    ]
+   },
+   "Sessums Hall": {
+    "source": "MSU Housing",
+    "links": [
+     {
+      "label": "Room sizes and floor plans",
+      "url": "https://www.housing.msstate.edu/residence-halls/sessums-hall"
+     }
+    ]
+   },
+   "Hurst Hall": {
+    "source": "MSU Housing",
+    "links": [
+     {
+      "label": "Room sizes and floor plans",
+      "url": "https://www.housing.msstate.edu/residence-halls/hurst-hall"
+     }
+    ]
+   },
+   "Moseley Hall": {
+    "source": "MSU Housing",
+    "links": [
+     {
+      "label": "Room sizes and floor plans",
+      "url": "https://www.housing.msstate.edu/residence-halls/moseley-hall"
+     }
+    ]
+   },
+   "Magnolia Hall": {
+    "source": "MSU Housing",
+    "links": [
+     {
+      "label": "Room sizes and floor plans",
+      "url": "https://www.housing.msstate.edu/residence-halls/magnolia-hall"
+     }
+    ]
+   },
+   "McKee Hall": {
+    "source": "MSU Housing",
+    "links": [
+     {
+      "label": "Room sizes and floor plans",
+      "url": "https://www.housing.msstate.edu/residence-halls/mckee-hall"
+     }
+    ]
+   },
+   "Hathorn Hall": {
+    "source": "MSU Housing",
+    "links": [
+     {
+      "label": "Room sizes and floor plans",
+      "url": "https://www.housing.msstate.edu/residence-halls/hathorn-hall"
+     }
+    ]
+   },
+   "Dogwood Hall": {
+    "source": "MSU Housing",
+    "links": [
+     {
+      "label": "Room sizes and floor plans",
+      "url": "https://www.housing.msstate.edu/residence-halls/dogwood-hall"
+     }
+    ]
+   },
+   "Critz Hall": {
+    "source": "MSU Housing",
+    "links": [
+     {
+      "label": "Room sizes and floor plans",
+      "url": "https://www.housing.msstate.edu/residence-halls/critz-hall"
+     }
+    ]
+   },
+   "Hull Hall": {
+    "source": "MSU Housing",
+    "links": [
+     {
+      "label": "Room sizes and floor plans",
+      "url": "https://www.housing.msstate.edu/residence-halls/hull-hall"
+     }
+    ]
+   }
+  },
+  "University of Mississippi": {
+   "J.D. Williams Library": {
+    "source": "UM Libraries",
+    "links": [
+     {
+      "label": "Floor maps",
+      "url": "https://libraries.olemiss.edu/about/spaces/"
+     }
+    ],
+    "aliases": [
+     "John Davis Williams Library"
+    ]
+   }
+  },
+  "Mississippi University for Women": {
+   "Fant Memorial Library": {
+    "source": "MUW Library",
+    "links": [
+     {
+      "label": "Floor plans",
+      "url": "https://www.muw.edu/library/about/floorplans/"
+     }
+    ]
+   }
+  }
+ }
+}

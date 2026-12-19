@@ -87,6 +87,8 @@ window.GRADWAY_CONFIG = {
   historyURL: "data/black-history.json",
   // Black American inventors by state, listed under the stories (js/history.js).
   inventorsURL: "data/black-inventors.json",
+  // Official floor plans per building, linked from building cards.
+  floorPlansURL: "data/floor-plans.json",
   // Where partners.html sends messages if insightsEndpoint isn't set: a form service that takes JSON,
   // such as Formspree ("https://formspree.io/f/your-id"). null = the person emails contactEmail instead.
   partnerFormURL: null,

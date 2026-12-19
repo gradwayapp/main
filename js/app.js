@@ -5007,6 +5007,7 @@ function selectItem(item, { zoomMeters } = {}) {
         ? `<button class="btn btn-glass btn-block" data-action="tour-add-place" disabled>${icon("checkmark")} In ${h(findTour(state.addingToTour).name)}</button>`
         : `<button class="btn btn-gold btn-block" data-action="tour-add-place">${icon("plus")} Add to ${h(findTour(state.addingToTour).name)}</button>`) : ""}
       ${parkingNote(item)}
+      <div id="floor-plans-slot">${floorPlansSection(item)}</div>
       <div class="place-info" id="place-info" hidden></div>
       ${config.picksURL && !item.unnamed && !item.sponsor ? `<p class="report-row"><button class="link-btn muted small" type="button" data-action="report-place">${icon("flag")} Something wrong here?</button></p>` : ""}
     </div>`;
@@ -5020,6 +5021,43 @@ function selectItem(item, { zoomMeters } = {}) {
   if (nearCampus() || state.linkStart?.item === item) requestRoute(item);
   else requestAnimationFrame(() => state.map?.setRegion(region, sheetPadding()));
   aimMapsAtParking(item);
+}
+
+// MARK: - Floor plans
+// The university's own published floor plans (data/floor-plans.json), linked from the building's card.
+
+let floorPlans = null, floorPlansLoading = null;
+function loadFloorPlans() {
+  floorPlansLoading ||= fetch(config.floorPlansURL || "data/floor-plans.json", { cache: "no-cache" })
+    .then(r => (r.ok ? r.json() : {})).catch(() => ({}))
+    .then(d => (floorPlans = d.campuses || {}));
+  return floorPlansLoading;
+}
+function floorPlansFor(item) {
+  const campus = floorPlans?.[state.campus?.name];
+  if (!campus || !item?.name) return null;
+  // Exact names only: "library" or "Hall" must never pick up a building's plans.
+  const mine = normalizeName(item.name);
+  const key = Object.keys(campus).find(name => [name, ...(campus[name]?.aliases || [])].some(n => normalizeName(n) === mine));
+  const entry = key && campus[key];
+  const links = (entry?.links || []).filter(l => l?.label && /^https:\/\//.test(l.url || ""));
+  return links.length ? { ...entry, links } : null;
+}
+/** The card's "Floor plans" section, or "" (and a fill-in once the file has loaded). */
+function floorPlansSection(item) {
+  if (!floorPlans) {
+    loadFloorPlans().then(() => {
+      const slot = document.getElementById("floor-plans-slot");
+      if (slot && state.selected === item && !slot.childElementCount) slot.innerHTML = floorPlansSection(item);
+    });
+    return "";
+  }
+  const plans = floorPlansFor(item);
+  if (!plans) return "";
+  return `<section class="floor-plans" aria-label="Floor plans">
+    <p class="floor-plans-title">${icon("building")} Floor plans ${plans.source ? `<span class="muted small">from ${h(plans.source)}</span>` : ""}</p>
+    <div class="floor-plan-links">${plans.links.map(l => `<a class="btn btn-glass btn-small" href="${h(l.url)}" target="_blank" rel="noopener" data-floor-plan="${h(item.name)}">${h(l.label)} ↗</a>`).join("")}</div>
+  </section>`;
 }
 
 // MARK: - "Is this right?" reports
