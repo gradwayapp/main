@@ -1252,6 +1252,167 @@
         "lat": 32.254213,
         "lng": -90.410461
       }
+    ],
+    "Mississippi State University": [
+      {
+        "name": "McCain Hall",
+        "category": "academic",
+        "kind": "Building",
+        "lat": 33.454254,
+        "lng": -88.788251,
+        "aliases": [
+          "McCain Engineering"
+        ],
+        "note": "Campus list name differs from the map's name"
+      },
+      {
+        "name": "Simrall Hall",
+        "category": "academic",
+        "kind": "Building",
+        "lat": 33.4526,
+        "lng": -88.787575,
+        "aliases": [
+          "Simrall Engineering"
+        ],
+        "note": "Campus list name differs from the map's name"
+      },
+      {
+        "name": "Walker Hall",
+        "category": "academic",
+        "kind": "Building",
+        "lat": 33.454186,
+        "lng": -88.787817,
+        "aliases": [
+          "Walker Engineering"
+        ],
+        "note": "Campus list name differs from the map's name"
+      },
+      {
+        "name": "MSU Police Station",
+        "kind": "Campus police",
+        "lat": 33.455776,
+        "lng": -88.792142,
+        "aliases": [
+          "Police Department"
+        ],
+        "note": "Campus list name differs from the map's name"
+      },
+      {
+        "name": "JUVA",
+        "category": "food",
+        "kind": "Campus dining",
+        "lat": 33.454058,
+        "lng": -88.809719,
+        "aliases": [
+          "Juva Juice"
+        ],
+        "note": "Campus list name differs from the map's name"
+      },
+      {
+        "name": "McArthur Hall",
+        "category": "academic",
+        "kind": "Building",
+        "lat": 33.458483,
+        "lng": -88.794607,
+        "aliases": [
+          "McArthur Cafe Express"
+        ],
+        "note": "Campus list name differs from the map's name"
+      },
+      {
+        "name": "Academic Computer Laboratory",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 33.453688,
+        "lng": -88.786886,
+        "aliases": [
+          "Academic Computer Lab"
+        ],
+        "note": "Campus list name differs from the map's name"
+      }
+    ],
+    "Jackson State University": [
+      {
+        "name": "I.D. Center",
+        "category": "academic",
+        "kind": "Building",
+        "lat": 32.298393,
+        "lng": -90.208134,
+        "aliases": [
+          "University ID Center"
+        ],
+        "note": "Campus list name differs from the map's name"
+      },
+      {
+        "name": "Walter Payton Health & Recreation Center",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.294713,
+        "lng": -90.204106,
+        "aliases": [
+          "Walter Payton Recreation & Wellness Center"
+        ],
+        "note": "Campus list name differs from the map's name"
+      },
+      {
+        "name": "Transitional Residence Hall",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 32.299976,
+        "lng": -90.210223,
+        "aliases": [
+          "Transitional Hall Laundry"
+        ],
+        "note": "Campus list name differs from the map's name"
+      }
+    ],
+    "University of Mississippi": [
+      {
+        "name": "John Davis Williams Library",
+        "category": "academic",
+        "kind": "Library",
+        "lat": 34.365396,
+        "lng": -89.537391,
+        "aliases": [
+          "J.D. Williams Library"
+        ],
+        "note": "Campus list name differs from the map's name"
+      },
+      {
+        "name": "Martindale-Cole Student Services Center",
+        "category": "academic",
+        "kind": "Building",
+        "lat": 34.364639,
+        "lng": -89.537576,
+        "aliases": [
+          "Career Center (Martindale Hall)",
+          "Office of Admissions (Martindale Hall)",
+          "Financial Aid Office (Martindale Hall)"
+        ],
+        "note": "Campus list name differs from the map's name"
+      },
+      {
+        "name": "Ole Miss Track and Field Facility",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 34.359764,
+        "lng": -89.537984,
+        "aliases": [
+          "Ole Miss Track & Field Complex"
+        ],
+        "note": "Campus list name differs from the map's name"
+      },
+      {
+        "name": "V. B. Harrison Student Health Center",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 34.367513,
+        "lng": -89.537262,
+        "aliases": [
+          "Student Health Services"
+        ],
+        "note": "Campus list name differs from the map's name"
+      }
     ]
   }
 }

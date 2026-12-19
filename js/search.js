@@ -1033,9 +1033,14 @@ export async function runSearch(config, { query, categoryKey, campusRegion, isEx
     const named = item => nameMatchScore(item.name || "", query) === 1;
     const onCampus = local.filter(item => named(item) && isInside(item, campusRegion));
     if (onCampus.length) return finish(onCampus, null);
+    // The map's whole name inside the list's longer one ("Garner Hall - Financial Aid" → Garner Hall,
+    // "Joe Frank Sanderson Center" → Sanderson Center), on campus. nameMatchScore only gives 0.8 for whole words
+    // that include a real name, so "I.D. Center" or "Building A" never stand in.
+    const inside = local.filter(item => nameMatchScore(item.name || "", query) === 0.8 && isInside(item, campusRegion));
+    if (inside.length) return finish(inside, null);
     const found = (await nameSearch(config, { query, region: campusRegion, signal }).catch(error => { if (signal?.aborted) throw error; return []; })).filter(named);
-    const inside = finish(found, null);
-    if (inside.items.length) return inside;
+    const live = finish(found, null);
+    if (live.items.length) return live;
     // Some listed buildings sit just off the main campus (a stadium across the highway, a research park).
     // Look within a few miles, keeping only places whose name has every word of the building's name.
     const near = regionAround(campusRegion.center, EXACT_NEARBY_MILES * METERS_PER_MILE * 2);
@@ -1129,15 +1134,30 @@ const wordIn = (w, list) => list.some(n => n === w || (w.length >= 4 && n.starts
  * "barnes and noble cafe"), as long as the name is more than one short word.
  */
 export function nameMatchScore(name, query) {
+  // "Parking · near Herzer Dairy Science Building" is a parking lot, not the building: it only answers a search
+  // that asks for what it is ("parking near herzer").
+  const near = String(name || "").split(" · near ");
+  if (near.length > 1 && !nameWords(near[0]).some(w => wordIn(w, nameWords(query)))) return 0;
   const typed = nameWords(query), own = nameWords(name);
   if (!typed.length || !own.length) return 0;
   const hits = typed.filter(w => wordIn(w, own)).length;
   if (hits === typed.length) return 1;
-  const nameInside = own.every(w => wordIn(w, typed)) && (own.length > 1 || own[0].length >= 5);
+  // Greek letters spell different houses with the same few words (Delta Chi, Delta Delta Delta): all or nothing.
+  if (typed.every(w => GREEK.has(w))) return 0;
+  // The whole place name inside a longer search ("Garner Hall - Financial Aid" → Garner Hall): whole words only,
+  // and at least one that names it ("I.D. Center" or "Building A" never stands in for another building's center or building).
+  const exactIn = w => typed.some(t => t === w || t === `${w}s` || `${t}s` === w);
+  const nameInside = own.every(exactIn) && own.some(w => !GENERIC_NAME_WORDS.has(w) && !GREEK.has(w)) && (own.length > 1 || own[0].length >= 5);
   if (nameInside) return 0.8;
-  if (hits >= 2 && hits / typed.length >= 0.6) return 0.5 + hits / typed.length / 10;
+  const named = typed.filter(w => wordIn(w, own) && !GENERIC_NAME_WORDS.has(w)).length;
+  if (hits >= 2 && named >= 1 && hits / typed.length >= 0.6) return 0.5 + hits / typed.length / 10;
   return 0;
 }
+// Words that say what kind of place it is, not which one.
+const GENERIC_NAME_WORDS = new Set(["center", "centre", "building", "bldg", "hall", "halls", "residence", "residential", "college", "campus", "park", "parking",
+  "university", "complex", "facility", "lab", "laboratory", "office", "offices", "field", "house", "services", "student", "students", "suites", "tower",
+  "annex", "room", "main", "north", "south", "east", "west", "new", "old", "dining", "library", "stadium", "school", "department", "science", "sciences"]);
+const GREEK = new Set(["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa", "lambda", "mu", "nu", "xi", "omicron", "pi", "rho", "sigma", "tau", "upsilon", "phi", "chi", "psi", "omega"]);
 
 /**
  * Saved campus buildings and places for a name search ("lee hall", "crump"). Every typed word first;

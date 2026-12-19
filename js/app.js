@@ -1589,6 +1589,9 @@ async function spotFor(building) {
   if (!building || !campus?.region) return null;
   const known = store.spotsFor(campus.name)[building];
   if (known) return known;
+  // The campus list sometimes names a building differently from the map ("J.D. Williams Library"): a campus pick links them.
+  const pick = curatedMatches(campus, null, building, { exact: true })[0];
+  if (pick) return { lat: pick.lat, lng: pick.lng };
   state.spotLookups ||= new Map();
   const key = `${campus.name}|${building}`;
   if (!state.spotLookups.has(key)) {
@@ -3568,7 +3571,7 @@ function setupNavigation() {
     reroute: (from, signal) => {
       const plan = state.navPlan;
       state.userPosition = from;
-      return travelRoute(config, plan.mode, from, plan.target || plan.item, signal, { stepFree: plan.stepFree });
+      return travelRoute(config, plan.mode, from, plan.target || plan.item, signal, { stepFree: plan.stepFree, moving: true });
     },
     onStart: info => tripStarted({ ...info, campusName: state.campus?.name }),
     onArrive: info => tripArrived({ ...info, campusName: state.campus?.name }),
@@ -4458,7 +4461,9 @@ async function performSearch({ query, categoryKey, exact }) {
     state.map?.setPins(sorted, selectItem);
 
     if (exact) {
-      if (sorted.length) { showStatus(""); selectItem(bestNameMatch(sorted, query), { zoomMeters: 1000 }); }
+      // A campus pick that lists this name (or alias) is the building, whatever else the search turned up.
+      const pick = sorted.find(i => i.curated);
+      if (sorted.length) { showStatus(""); selectItem(pick || bestNameMatch(sorted, query), { zoomMeters: 1000 }); }
       else if (!partial) {
         // A building GradWay lists but the map can't place: same help as any empty search.
         showStatus("");

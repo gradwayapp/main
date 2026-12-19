@@ -190,14 +190,74 @@ export function clearStoredRoutes() { routeMemory = new Map(); try { localStorag
  * `stepFree: false` so the card can say so.
  * Returns { coordinates: [[lng, lat], ...], meters, seconds, steps, stepFree }, or throws when no server can route.
  */
-export async function travelRoute(config, mode, from, to, signal, { stepFree = false, fresh = false } = {}) {
+export async function travelRoute(config, mode, from, to, signal, { stepFree = false, fresh = false, moving = false } = {}) {
   const key = routeKey(mode, stepFree, from, to);
+  // A drive that starts parked (no heading yet) never opens with "Turn around": see trimStartUturns.
+  const tidy = route => (mode === "drive" && !moving ? trimStartUturns(route) : route);
   const kept = !fresh && storedRoute(key);
-  if (kept) return { ...kept, stored: true };
+  if (kept) return { ...tidy(kept), stored: true };
   const route = await findRoute(config, mode, from, to, signal, stepFree);
   // A step-free request that fell back to the standard route isn't kept, so it's tried again next time.
   if (!(stepFree && !route.stepFree)) storeRoute(key, route);
-  return route;
+  return tidy(route);
+}
+
+// MARK: - Starting a drive from a parking space
+// The routing servers don't know which way a parked car faces, so a start in a parking lot often snaps to the
+// wrong side of an aisle or road: the route drives a few yards the wrong way, says "Turn around" (sometimes twice),
+// and comes back. From a standstill the driver can simply pull out the other way, so those out-and-back legs near
+// the start are cut. Reroutes while moving keep them: a car already rolling does have a direction.
+
+const START_UTURN_METERS = 250;
+const meterDist = (a, b) => {
+  const k = Math.cos(((a[1] + b[1]) / 2) * Math.PI / 180);
+  return Math.hypot((a[0] - b[0]) * 111320 * k, (a[1] - b[1]) * 111320);
+};
+
+/** Returns the route without out-and-back "Turn around" legs in its first 250 m (or the route itself). */
+export function trimStartUturns(route) {
+  let { coordinates, steps } = route;
+  if (!coordinates?.length || !steps?.length) return route;
+  let trimmed = false;
+  for (let guard = 0; guard < 3; guard++) {
+    // How far along the line each step starts.
+    const along = [0];
+    for (let i = 1; i < coordinates.length; i++) along.push(along[i - 1] + meterDist(coordinates[i - 1], coordinates[i]));
+    const turnIndex = steps.findIndex(st => st.type === "uturn");
+    if (turnIndex < 1) break;
+    const turn = steps[turnIndex];
+    if (!turn.location) break;
+    // The point on the line where the U-turn happens.
+    let u = 0, best = Infinity;
+    coordinates.forEach((c, i) => { const d = meterDist(c, turn.location); if (d < best) { best = d; u = i; } });
+    if (best > 25 || along[u] > START_UTURN_METERS) break;
+    // After the U-turn, the line comes back past the start: pick up from where it's closest to it.
+    const start = coordinates[0];
+    let back = -1, near = Infinity;
+    for (let i = u + 1; i < coordinates.length && along[i] - along[u] <= along[u] * 1.6 + 40; i++) {
+      const d = meterDist(coordinates[i], start);
+      if (d < near) { near = d; back = i; }
+    }
+    if (back < 0 || near > 40) break;
+    const cut = along[back];
+    const rest = coordinates.slice(back);
+    // Steps between the U-turn and the pick-up point fall away with the leg they belonged to.
+    const indexOf = loc => { let k = u, bd = Infinity; for (let i = u; i < coordinates.length; i++) { const d = meterDist(coordinates[i], loc); if (d < bd) { bd = d; k = i; } } return k; };
+    const restSteps = steps.slice(turnIndex + 1).filter(st => !st.location || indexOf(st.location) >= back - 1);
+    // The new first step: pull out toward where the route goes next.
+    const ahead = rest.find(c => meterDist(c, rest[0]) > 12) || rest[rest.length - 1];
+    const heading = (Math.atan2((ahead[0] - rest[0][0]) * Math.cos(rest[0][1] * Math.PI / 180), ahead[1] - rest[0][1]) * 180 / Math.PI + 360) % 360;
+    const CARD = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round(heading / 45) % 8];
+    const first = restSteps[0];
+    const road = turn.name || ""; // the road the U-turn came back along is the one you pull out on
+    const depart = { type: "depart", modifier: null, name: road, location: rest[0], meters: first ? Math.max(0, meterDist(rest[0], first.location || rest[0])) : 0, text: `Head ${CARD}${road ? ` on ${road}` : ""}` };
+    const total = along[along.length - 1] || 1;
+    const share = Math.max(0, total - cut) / total;
+    route = { ...route, coordinates: rest, steps: [depart, ...restSteps], meters: route.meters * share, seconds: route.seconds * share };
+    ({ coordinates, steps } = route);
+    trimmed = true;
+  }
+  return trimmed ? { ...route, trimmedStart: true } : route;
 }
 
 async function findRoute(config, mode, from, to, signal, stepFree) {
