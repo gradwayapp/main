@@ -1,0 +1,8 @@
+node_modules/
+dist/
+shots/
+undefined/
+.DS_Store
+.env
+.dev.vars
+tips-real/

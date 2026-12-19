@@ -42,6 +42,38 @@ function distancePill(head) {
   return m => { const text = distanceLeftText(m); if (pill.textContent !== text) pill.textContent = text; };
 }
 
+// MARK: - Loading the map library
+// MapLibre (about 275 KB compressed) is only needed once a map opens, so the dashboard doesn't wait
+// for it. The first map loads it; after the first visit the offline cache serves it instantly.
+let mapLibrary = null;
+export function loadMapLibrary() {
+  if (window.maplibregl) return Promise.resolve(window.maplibregl);
+  mapLibrary ||= new Promise(resolve => {
+    if (!document.querySelector('link[href$="maplibre-gl.css"]')) {
+      const css = document.createElement("link");
+      css.rel = "stylesheet"; css.href = "vendor/maplibre-gl.css";
+      document.head.append(css);
+    }
+    const script = document.createElement("script");
+    script.src = "vendor/maplibre-gl.js";
+    script.onload = () => resolve(window.maplibregl || null);
+    script.onerror = () => { mapLibrary = null; script.remove(); resolve(null); };
+    document.head.append(script);
+  });
+  return mapLibrary;
+}
+
+/**
+ * Loads the map library in the background once the dashboard has drawn, so the first map opens
+ * without waiting, while the dashboard itself never waits for it.
+ */
+export function prefetchMapLibrary() {
+  if (window.maplibregl || mapLibrary) return;
+  const start = () => loadMapLibrary();
+  if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 1500 });
+  else setTimeout(start, 800);
+}
+
 export class CampusMap {
   constructor(container, config, { look = "dark" } = {}) {
     this.initialLook = MAP_STYLES.includes(look) ? look : "dark";
@@ -256,7 +288,7 @@ export class CampusMap {
   }
 
   async #create() {
-    const gl = window.maplibregl;
+    const gl = await loadMapLibrary();
     if (!gl || (gl.supported && !gl.supported())) return this.#fail();
     try {
       // Open straight in the saved look when it's a style URL (Streets, Navy, Light, Dark),

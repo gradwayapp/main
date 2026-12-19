@@ -51,8 +51,9 @@ export default {
       if (url.pathname.startsWith("/ambassadors/")) return await ambassadors(request, env, url, cors, ctx);
       if (url.pathname.startsWith("/places/")) return await places(request, env, url, cors);
       if (url.pathname.startsWith("/push/") || url.pathname === "/push") return await push(request, env, url, cors);
-      if (url.pathname.startsWith("/osrm/") && request.method === "GET") return await osrm(url, env, ctx, cors);
-      if (url.pathname === "/place-info" && request.method === "GET") return await placeInfo(url, env, ctx, cors);
+      if (url.pathname.startsWith("/osrm/") && request.method === "GET") return await osrm(url, env, ctx, cors, request);
+      if (url.pathname === "/place-info" && request.method === "GET") return await placeInfo(url, env, ctx, cors, request);
+      if (url.pathname === "/csp-report" && request.method === "POST") return await cspReport(request, env);
       if (url.pathname === "/entrances" && request.method === "GET") return await entrances(url, env, ctx, cors);
       if (url.pathname === "/overpass" && request.method === "GET") return await overpassProxy(request, url, env, ctx, cors);
       if (url.pathname.startsWith("/shuttles/") && request.method === "GET") return await shuttles(url, env, ctx, cors);
@@ -104,9 +105,41 @@ function corsHeaders(request, env) {
   };
 }
 
+/** Compares two secrets in constant time, so response timing can't reveal how much of a guess was right. */
+function sameSecret(given, expected) {
+  if (typeof given !== "string" || typeof expected !== "string" || !given || !expected) return false;
+  const a = new TextEncoder().encode(given), b = new TextEncoder().encode(expected);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a[i % a.length] ?? 0) ^ (b[i % b.length] ?? 0);
+  return diff === 0;
+}
+/** True if the request carries the admin key ("*") or, with a campus, that campus's key. */
+function hasKey(request, env, campus) {
+  let keys = {};
+  try { keys = JSON.parse(env.KEYS || "{}"); } catch {}
+  const given = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  return sameSecret(given, keys["*"]) || (campus != null && Object.hasOwn(keys, campus) && sameSecret(given, keys[campus]));
+}
+
 const json = (data, status, headers) => new Response(JSON.stringify(data), { status, headers: { ...headers, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const str = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 const int = (v, min, max) => (Number.isFinite(+v) && v !== null && v !== "" ? Math.min(max, Math.max(min, Math.round(+v))) : null);
+
+// MARK: - Content Security Policy reports
+// Browsers POST here when the site's policy (Content-Security-Policy-Report-Only in _headers) would have
+// blocked something. Each report goes to the Worker's logs (Cloudflare › Workers › gradway-insights › Logs,
+// or "npx wrangler tail"), trimmed to what's needed to fix the policy. Nothing is stored.
+async function cspReport(request, env) {
+  const text = await request.text();
+  if (text.length > 8000 || !(await softLimit(request, env, "csp", 200))) return new Response(null, { status: 204 });
+  try {
+    const r = JSON.parse(text)?.["csp-report"] || {};
+    const page = String(r["document-uri"] || "").split(/[?#]/)[0].slice(0, 120);
+    const blocked = String(r["blocked-uri"] || "").split(/[?#]/)[0].slice(0, 160);
+    console.log(`CSP report: ${String(r["violated-directive"] || r["effective-directive"] || "?").slice(0, 60)} blocked ${blocked} on ${page}`);
+  } catch { /* not a report */ }
+  return new Response(null, { status: 204 });
+}
 
 // MARK: - Collect
 
@@ -119,6 +152,8 @@ async function collect(request, env, cors) {
   if (e.type === "action" && !ACTIONS.has(e.name)) return new Response(null, { status: 400, headers: cors });
   // Only accept the visitor's date if it's within a day of now (no back-filling).
   if (Math.abs(Date.parse(`${e.day}T12:00:00Z`) - Date.now()) > 2 * 86_400_000) return new Response(null, { status: 400, headers: cors });
+  // A real visitor sends a few dozen events a day; this stops one connection from flooding the counts.
+  if (!(await softLimit(request, env, "collect", 1500))) return new Response(null, { status: 429, headers: cors });
   await env.DB.prepare(`INSERT INTO events (day, hour, dow, campus, type, role, mode, meters, minutes, dest, kind, cell, on_campus, category, results, query, name, detail, is_returning, arrived, rerouted)
     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)`).bind(
     e.day, int(e.hour, 0, 23) ?? 0, int(e.dow, 0, 6) ?? 0, str(e.campus, 120), e.type,
@@ -139,10 +174,7 @@ async function collect(request, env, cors) {
 // MARK: - Insights
 
 function authorized(request, env, campus) {
-  let keys = {};
-  try { keys = JSON.parse(env.KEYS || "{}"); } catch {}
-  const given = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-  return Boolean(given) && (given === keys["*"] || given === keys[campus]);
+  return hasKey(request, env, campus);
 }
 
 async function insights(request, env, url, cors) {
@@ -253,6 +285,7 @@ async function lead(request, env, cors) {
   let e;
   try { e = JSON.parse(text); } catch { return json({ error: "Bad request." }, 400, cors); }
   if (e?.website) return new Response(null, { status: 204, headers: cors }); // the hidden field only bots fill in
+  if (!(await softLimit(request, env, "lead", 10))) return json({ error: "Thanks! We've got your messages. Please try again tomorrow." }, 429, cors);
   const name = str(e?.name, 100), email = str(e?.email, 160), org = str(e?.organization, 160), message = str(e?.message, 3000);
   if (!name || !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Name and a valid email are required." }, 400, cors);
   await env.DB.prepare(`INSERT INTO leads (created, kind, name, email, organization, role, campus, students, message) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`).bind(
@@ -262,10 +295,7 @@ async function lead(request, env, cors) {
 }
 
 async function leads(request, env, cors) {
-  let keys = {};
-  try { keys = JSON.parse(env.KEYS || "{}"); } catch {}
-  const given = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!given || given !== keys["*"]) return json({ error: "Not authorized." }, 401, cors);
+  if (!hasKey(request, env)) return json({ error: "Not authorized." }, 401, cors);
   const rows = await env.DB.prepare("SELECT * FROM leads ORDER BY created DESC LIMIT 500").all();
   return json({ leads: rows.results }, 200, cors);
 }
@@ -309,6 +339,7 @@ async function readSchedule(request) {
 async function createCalendar(request, env, cors) {
   const schedule = await readSchedule(request);
   if (!schedule) return json({ error: "That isn't a class schedule GradWay can use." }, 400, cors);
+  if (!(await softLimit(request, env, "calendar", 20))) return json({ error: "Too many calendars today from this connection. Try again tomorrow." }, 429, cors);
   const id = randomHex(16), token = randomHex(24), now = new Date().toISOString();
   await env.DB.prepare("INSERT INTO calendars (id, token, campus, data, created, updated) VALUES (?1, ?2, ?3, ?4, ?5, ?5)")
     .bind(id, await sha256(token), schedule.campus, JSON.stringify({ tz: schedule.tz, entries: schedule.entries }), now).run();
@@ -319,7 +350,7 @@ async function owns(id, request, env) {
   const given = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   const row = await env.DB.prepare("SELECT token FROM calendars WHERE id = ?1").bind(id).first();
   if (!row) return "missing";
-  return given && row.token === (await sha256(given)) ? "yes" : "no";
+  return given && sameSecret(await sha256(given), row.token) ? "yes" : "no";
 }
 
 async function updateCalendar(id, request, env, cors) {
@@ -358,7 +389,7 @@ async function serveCalendar(id, env, cors) {
 const OSRM_DEFAULTS = { foot: "https://routing.openstreetmap.de/routed-foot", bike: "https://routing.openstreetmap.de/routed-bike", car: "https://routing.openstreetmap.de/routed-car" };
 const ROUTE_TTL = 7 * 86_400;
 
-async function osrm(url, env, ctx, cors) {
+async function osrm(url, env, ctx, cors, request) {
   const m = /^\/osrm\/(foot|bike|car)\/(route|nearest)\/v1\/driving\/(-?\d{1,3}\.\d+,-?\d{1,2}\.\d+(?:;-?\d{1,3}\.\d+,-?\d{1,2}\.\d+)?)$/.exec(url.pathname);
   if (!m) return json({ code: "InvalidUrl" }, 400, cors);
   const [, profile, service, raw] = m;
@@ -374,6 +405,8 @@ async function osrm(url, env, ctx, cors) {
   const key = new Request(upstream);
   const hit = cache && await cache.match(key);
   if (hit) return new Response(hit.body, { headers: { ...headers, "X-GradWay-Route": "stored" } });
+  // Fresh routes reach the free public routing servers: cap them per connection so one client can't get GradWay blocked.
+  if (request && !(await softLimit(request, env, "osrm", 2000))) return json({ code: "TooBig", message: "Too many routes today from this connection." }, 429, cors);
 
   const response = await fetch(upstream, { headers: { "User-Agent": env.ROUTE_USER_AGENT || "GradWay campus navigation (gradwayapp.com)" } });
   const body = await response.text();
@@ -399,7 +432,7 @@ async function osrm(url, env, ctx, cors) {
 const OVERPASS_DEFAULTS = ["https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
 const INFO_TAGS = ["phone", "contact:phone", "opening_hours", "website", "contact:website", "url", "cuisine", "wheelchair", "internet_access", "fee", "brand", "addr:housenumber", "addr:street", "addr:city"];
 
-async function placeInfo(url, env, ctx, cors) {
+async function placeInfo(url, env, ctx, cors, request) {
   let query, keyPart;
   const osm = /^(node|way|relation)\/(\d{1,15})$/.exec(url.searchParams.get("osm") || "");
   if (osm) {
@@ -418,6 +451,7 @@ async function placeInfo(url, env, ctx, cors) {
   const key = new Request(`https://place-info.gradway.invalid/v1?${keyPart}`);
   const hit = cache && await cache.match(key);
   if (hit) return new Response(hit.body, { headers: { ...headers, "X-GradWay-Info": "stored" } });
+  if (request && !(await softLimit(request, env, "place-info", 800))) return json({ error: "Too many lookups today from this connection." }, 429, cors);
 
   const data = await overpassAsk(env, query);
   if (!data) return json({ error: "OpenStreetMap didn't answer." }, 502, cors);
@@ -842,10 +876,7 @@ function rwCatalog(s) {
 const changes = r => r?.meta?.changes ?? r?.changes ?? 0;
 const bearer = request => (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
 function rwAdmin(request, env) {
-  let keys = {};
-  try { keys = JSON.parse(env.KEYS || "{}"); } catch {}
-  const given = bearer(request);
-  return Boolean(given && keys["*"] && given === keys["*"]);
+  return hasKey(request, env);
 }
 async function rwBody(request, max = 4000) {
   const text = await request.text();
@@ -946,6 +977,8 @@ async function rwJoin(request, env, cors) {
   }
   const live = Boolean(env.RESEND_API_KEY && env.REWARDS_FROM), test = env.REWARDS_DEV === "1";
   if (!live && !test) return json({ error: "Sign-in email isn't turned on yet. Please try again soon." }, 503, cors);
+  // Per email there are 3 codes an hour; per connection, a daily cap so no one can mail codes to a whole list.
+  if (!(await softLimit(request, env, "rw-join", 25))) return json({ error: "Too many sign-in emails from here today. Try again tomorrow." }, 429, cors);
   const key = await emailHash(env, email), now = Date.now();
   const prior = await env.DB.prepare("SELECT sent, window FROM rw_codes WHERE email_hash = ?1").bind(key).first();
   const inWindow = prior && now - prior.window < 3_600_000;
@@ -1262,7 +1295,7 @@ async function rwRegister(path, request, env, cors) {
   const campus = str(e?.campus, 160);
   const s = await rwSettings(env, campus);
   const key = bearer(request);
-  const okKey = rwAdmin(request, env) || (key && s?.registerKeyHash && (await sha256(key)) === s.registerKeyHash);
+  const okKey = rwAdmin(request, env) || (key && s?.registerKeyHash && sameSecret(await sha256(key), s.registerKeyHash));
   if (!okKey) return json({ error: "That register key isn't right." }, 401, cors);
   if (path === "/register/hello") return json({ ok: true, store: s?.store || "campus bookstore" }, 200, cors);
   const code = String(e?.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^GW/, "");
@@ -1493,6 +1526,11 @@ async function places(request, env, url, cors) {
 }
 
 /** A few suggestions a day from one connection; the address is only kept as a one-day hash. */
+/** underLimit, but if the limits table isn't set up yet the request goes through instead of failing. */
+async function softLimit(request, env, what, max) {
+  try { return await underLimit(request, env, what, max); } catch { return true; }
+}
+
 async function underLimit(request, env, what, max) {
   const day = new Date().toISOString().slice(0, 10);
   const key = await sha256(`${what}|${request.headers.get("CF-Connecting-IP") || "?"}|${day}|${env.REWARDS_PEPPER || "gradway"}`);
@@ -1722,7 +1760,7 @@ async function push(request, env, url, cors) {
   const row = await env.DB.prepare("SELECT * FROM push_subs WHERE id = ?1").bind(m[1]).first();
   const given = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!row) return method === "DELETE" ? new Response(null, { status: 204, headers: cors }) : json({ error: "Not found." }, 404, cors);
-  if (!given || row.token !== (await sha256(given))) return json({ error: "Not authorized." }, 401, cors);
+  if (!given || !sameSecret(await sha256(given), row.token)) return json({ error: "Not authorized." }, 401, cors);
   if (method === "DELETE" && !m[2]) {
     await env.DB.prepare("DELETE FROM push_subs WHERE id = ?1").bind(row.id).run();
     return new Response(null, { status: 204, headers: cors });
@@ -1948,10 +1986,7 @@ async function ambassadors(request, env, url, cors, ctx) {
   const up = /^\/video\/([a-f0-9]{32})$/.exec(path);
   if (up && method === "PUT") return ambUpload(request, env, url, up[1], cors);
   if (path.startsWith("/admin")) {
-    let keys = {};
-    try { keys = JSON.parse(env.KEYS || "{}"); } catch {}
-    const given = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-    if (!given || given !== keys["*"]) return json({ error: "Not authorized." }, 401, cors);
+    if (!hasKey(request, env)) return json({ error: "Not authorized." }, 401, cors);
     return ambAdmin(request, env, path.slice("/admin".length) || "/", cors);
   }
   return json({ error: "Not found." }, 404, cors);
@@ -2020,7 +2055,7 @@ async function ambApply(request, env, cors, ctx) {
 
 async function ambUpload(request, env, url, id, cors) {
   if (!env.AMB_VIDEOS) return json({ error: "Video uploads aren't turned on. Share a link instead." }, 503, cors);
-  if (url.searchParams.get("t") !== await ambUploadToken(env, id)) return json({ error: "Not authorized." }, 401, cors);
+  if (!sameSecret(url.searchParams.get("t") || "", await ambUploadToken(env, id))) return json({ error: "Not authorized." }, 401, cors);
   const row = await env.DB.prepare("SELECT updated, video_key FROM amb_apps WHERE id = ?1").bind(id).first();
   if (!row || row.video_key !== "pending" || Date.now() - Date.parse(row.updated) > 3_600_000) return json({ error: "This upload link has expired. Send the form again." }, 400, cors);
   const type = (request.headers.get("Content-Type") || "").split(";")[0];

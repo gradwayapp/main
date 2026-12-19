@@ -43,3 +43,7 @@ Disallow: /
 User-agent: *
 Disallow: /alerts-editor.html
 Disallow: /insights.html
+Disallow: /places-admin.html
+Disallow: /rewards-admin.html
+Disallow: /ambassadors-admin.html
+Disallow: /campus-editor.html

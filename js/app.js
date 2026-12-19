@@ -17,7 +17,7 @@ function trackEvent(name, ...rest) {
   countEvent(name, ...rest);
   if (INSIGHT_ACTIONS.has(name)) record("action", { name });
 }
-import { CampusMap, MAP_STYLES, escapeHTML as h } from "./map.js";
+import { CampusMap, MAP_STYLES, escapeHTML as h, prefetchMapLibrary } from "./map.js";
 import { currentWeather } from "./weather.js";
 import { travelRoute, nearestStreet } from "./route.js";
 import { createNavigation } from "./nav.js";
@@ -111,6 +111,8 @@ async function boot() {
     if (routeName() === "dashboard") render();
   });
   render();
+  // The map library loads when a map first opens; meanwhile, fetch it quietly so that's instant.
+  prefetchMapLibrary();
   startReminderLoop();
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -2205,7 +2207,7 @@ function renderTour(id) {
         </div>
       </div>
       <p class="muted small tour-order-note" id="tour-order-note" aria-live="polite" hidden></p>
-      <form class="dash-search glass" role="search" onsubmit="return false">
+      <form class="dash-search glass" role="search">
         ${icon("search")}
         <input id="tour-filter" type="search" autocomplete="off" placeholder="Filter ${state.campus.buildings.length} buildings" aria-label="Filter buildings">
       </form>
@@ -2585,7 +2587,7 @@ function renderCampuses() {
       </div>
     </header>
     ${current ? "" : `<p class="lead">Pick your school to see its buildings, dining, parking and campus links.</p>`}
-    <form class="dash-search glass" role="search" onsubmit="return false">
+    <form class="dash-search glass" role="search">
       ${icon("search")}
       <input id="campus-filter" type="search" autocomplete="off" placeholder="Search ${state.campuses.length || ""} campuses" aria-label="Search campuses">
     </form>
@@ -3435,7 +3437,7 @@ function renderBuildings() {
       <div><p class="eyebrow accent">${h(campus.name)}</p><h1 class="page-title">Find Buildings</h1></div>
       <a class="pill" href="#/tours">${icon("flyover")} Make a tour</a>
     </header>
-    <form class="dash-search glass" role="search" onsubmit="return false">
+    <form class="dash-search glass" role="search">
       ${icon("search")}
       <input id="building-filter" type="search" autocomplete="off" placeholder="Filter ${campus.buildings.length} buildings" aria-label="Filter buildings" value="${h(state.buildingFilter || "")}">
     </form>
@@ -5719,6 +5721,8 @@ document.addEventListener("input", event => {
 
 document.addEventListener("submit", event => {
   const form = event.target;
+  // The other pages' search boxes (no data-form) open the map search on tap; Enter never reloads the page.
+  if (form.classList.contains("dash-search") && !form.dataset.form) { event.preventDefault(); return; }
   if (form.dataset.form === "greet-name") {
     event.preventDefault();
     const input = form.elements.name;

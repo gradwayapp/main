@@ -1,11 +1,17 @@
 # Cloudflare Pages response headers (ignored by GitHub Pages).
+# HSTS: browsers always use HTTPS for this domain and its subdomains (for a year, renewed on each visit).
+# Content-Security-Policy-Report-Only: which scripts, styles, images and connections the site may use.
+# Browsers report anything it would block to the Worker (/csp-report) without blocking it. Once the
+# reports are quiet, rename it to Content-Security-Policy and merge in frame-ancestors 'none'.
 /*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Content-Security-Policy: frame-ancestors 'none'
   X-Frame-Options: DENY
   Permissions-Policy: camera=(self), microphone=(), payment=(), geolocation=(self)
   X-Robots-Tag: noai, noimageai
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https: wss:; frame-src https://www.facebook.com https://www.tiktok.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests; report-uri https://gradway-insights.techwithterence.workers.dev/csp-report
 
 # The embeddable map (Share › Put this map on a website): the only page other sites may frame.
 /embed

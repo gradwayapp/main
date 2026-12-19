@@ -5,6 +5,16 @@
 import { icon } from "./icons.js";
 
 const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Feed images that fail to load are removed (and, with a class name, that class comes off the parent).
+// One capturing listener instead of inline onerror, which the Content Security Policy blocks.
+document.addEventListener("error", e => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.hasAttribute("data-drop-on-error")) return;
+  const cls = img.getAttribute("data-drop-on-error");
+  if (cls) img.parentNode?.classList.remove(cls);
+  img.remove();
+}, true);
+
 const safeURL = url => (/^https:\/\//i.test(String(url || "")) ? String(url) : "");
 const FRESH_MS = 15 * 60_000;
 const cache = new Map(); // slug -> { at, feed (null = none), promise }
@@ -121,7 +131,7 @@ function storyRow(item, pos, source) {
   if (!link) return "";
   const image = safeURL(item.image);
   return `<a class="row feed-row row-${pos}" href="${h(link)}" target="_blank" rel="noopener">
-    ${image ? `<img class="feed-thumb" src="${h(image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : `<span class="row-icon">${icon(source === "athletics" ? "sports" : source === "press" ? "news" : "events")}</span>`}
+    ${image ? `<img class="feed-thumb" src="${h(image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-drop-on-error>` : `<span class="row-icon">${icon(source === "athletics" ? "sports" : source === "press" ? "news" : "events")}</span>`}
     <span class="row-text"><span class="row-title feed-title">${h(item.title)}</span><span class="row-sub">${source === "press" ? `<span class="press-tag">${h(sourceLabel({ ...item, source }))}</span> · ${h(timeAgo(item.date))}` : h([sourceLabel({ ...item, source }), timeAgo(item.date)].filter(Boolean).join(" · "))}</span></span>
   </a>`;
 }
@@ -201,7 +211,7 @@ export function feedCardHTML(campus, feed, teams = []) {
     ${games.length ? `<div class="game-strip scroller" role="list" aria-label="Scores and games">${games.map(([kind, g]) => `<div role="listitem">${gameCard(g, kind)}</div>`).join("")}</div>
       ${sportsIn(feed).length > 1 ? `<a class="teams-link" href="#/feed?tab=athletics">${icon("star")}${teams.length ? `Your teams: ${h(teams.slice(0, 2).join(", "))}${teams.length > 2 ? ` +${teams.length - 2}` : ""} · Edit` : "Pick your teams"}</a>` : ""}` : ""}
     ${top ? `<a class="card news-card feed-top ${topImage ? "has-image" : ""}" href="${h(top.link)}" target="_blank" rel="noopener">
-      ${topImage ? `<img class="feed-top-img" src="${h(topImage)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('has-image');this.remove()">` : ""}
+      ${topImage ? `<img class="feed-top-img" src="${h(topImage)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-drop-on-error="has-image">` : ""}
       <span class="feed-top-text">
         <span class="eyebrow accent">${h(top.source === "news" ? "Campus News" : sourceLabel(top))} · ${h(timeAgo(top.date))}</span>
         <span class="news-headline">${h(top.title)}</span>
