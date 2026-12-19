@@ -20,15 +20,19 @@ const STYLE_URLS = {
   streets: config => config.streetsStyleURL
 };
 
-// Route colors per look. The dark look inverts the canvas, so its colors are
-// the inverse of what shows (navy casing, sky-blue walking, gold driving).
+// Route colors per look. Driving is a bold solid blue (the one color the maps don't use for roads, and
+// what drivers know from other map apps); walking is dotted and biking dashed, so the pattern tells them apart.
+// The dark look inverts and softens the canvas (see .map.is-dark in app.css), so its colors are stored as
+// what turns into the intended color: #0090f0 is the most vivid blue that filter can show (#4282ad).
 const ROUTE_COLORS = {
-  dark:      { casing: "#e9e1d0", walk: "#004f99", drive: "#704a00", bike: "#0d5f33", straight: "#3d5a73" },
-  light:     { casing: "#ffffff", walk: "#1a73d9", drive: "#c27c0e", bike: "#13893f", straight: "#6b7a8c" },
-  satellite: { casing: "#0d1322", walk: "#4fb3ff", drive: "#e4b463", bike: "#4ade80", straight: "#c9d3de" },
-  navy:      { casing: "#0d1322", walk: "#4fb3ff", drive: "#e4b463", bike: "#4ade80", straight: "#c9d3de" },
-  streets:   { casing: "#ffffff", walk: "#1a73d9", drive: "#c27c0e", bike: "#13893f", straight: "#6b7a8c" }
+  dark:      { casing: "#e9e1d0", walk: "#004f99", drive: "#0090f0", bike: "#0d5f33", straight: "#3d5a73", tour: "#704a00" },
+  light:     { casing: "#ffffff", walk: "#1a73d9", drive: "#1458d0", bike: "#13893f", straight: "#6b7a8c", tour: "#c27c0e" },
+  satellite: { casing: "#0d1322", walk: "#4fb3ff", drive: "#5aa9ff", bike: "#4ade80", straight: "#c9d3de", tour: "#e4b463" },
+  navy:      { casing: "#0d1322", walk: "#4fb3ff", drive: "#5aa9ff", bike: "#4ade80", straight: "#c9d3de", tour: "#e4b463" },
+  streets:   { casing: "#ffffff", walk: "#1a73d9", drive: "#1458d0", bike: "#13893f", straight: "#6b7a8c", tour: "#c27c0e" }
 };
+// Driving is seen zoomed out, among roads about as wide as a thin line: its line is thicker, with a full edge.
+const ROUTE_WIDTH = { drive: { line: 9, casing: 15, edge: 1 }, other: { line: 6.5, casing: 11, edge: 0.85 } };
 
 
 /** Distance left beside a moving walker (route preview, campus tours): "0.8 mi" … "250 ft" … "Arrived". */
@@ -514,12 +518,12 @@ export class CampusMap {
         if (!this.map.getLayer("gw-route-casing")) this.map.addLayer({
           id: "gw-route-casing", type: "line", source: "gw-route",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": colors.casing, "line-width": mode === "drive" ? 12 : 11, "line-opacity": 0.85 }
+          paint: { "line-color": colors.casing, "line-width": (ROUTE_WIDTH[mode] || ROUTE_WIDTH.other).casing, "line-opacity": (ROUTE_WIDTH[mode] || ROUTE_WIDTH.other).edge }
         });
         if (!this.map.getLayer("gw-route-line")) this.map.addLayer({
           id: "gw-route-line", type: "line", source: "gw-route",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": lineColor, "line-width": mode === "drive" ? 6 : 6.5, ...(dash ? { "line-dasharray": dash } : {}) }
+          paint: { "line-color": lineColor, "line-width": (ROUTE_WIDTH[mode] || ROUTE_WIDTH.other).line, ...(dash ? { "line-dasharray": dash } : {}) }
         });
         return true;
       } catch (error) {
@@ -622,7 +626,7 @@ export class CampusMap {
       this.map.addSource("gw-tour-done", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       this.map.addLayer({ id: "gw-tour-casing", type: "line", source: "gw-tour", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.casing, "line-width": 10, "line-opacity": 0.85 } });
       this.map.addLayer({ id: "gw-tour-line", type: "line", source: "gw-tour", layout: { "line-cap": "round", "line-join": "round" }, paint: this.#tourLinePaint(colors) });
-      this.map.addLayer({ id: "gw-tour-done", type: "line", source: "gw-tour-done", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.drive, "line-width": 6 } });
+      this.map.addLayer({ id: "gw-tour-done", type: "line", source: "gw-tour-done", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.tour, "line-width": 6 } });
     } catch (error) {
       console.warn("GradWay: couldn't redraw tour", error);
     }
@@ -636,8 +640,8 @@ export class CampusMap {
     const dash = last.straight ? [1.2, 1.2] : last.mode === "drive" ? null : last.mode === "bike" ? [1.6, 1] : [0.1, 1.8];
     try {
       this.map.addSource("gw-route", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: last.coordinates } } });
-      this.map.addLayer({ id: "gw-route-casing", type: "line", source: "gw-route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.casing, "line-width": last.mode === "drive" ? 12 : 11, "line-opacity": 0.85 } });
-      this.map.addLayer({ id: "gw-route-line", type: "line", source: "gw-route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": last.straight ? colors.straight : colors[last.mode] || colors.walk, "line-width": 6.5, ...(dash ? { "line-dasharray": dash } : {}) } });
+      this.map.addLayer({ id: "gw-route-casing", type: "line", source: "gw-route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.casing, "line-width": (ROUTE_WIDTH[last.mode] || ROUTE_WIDTH.other).casing, "line-opacity": (ROUTE_WIDTH[last.mode] || ROUTE_WIDTH.other).edge } });
+      this.map.addLayer({ id: "gw-route-line", type: "line", source: "gw-route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": last.straight ? colors.straight : colors[last.mode] || colors.walk, "line-width": (ROUTE_WIDTH[last.mode] || ROUTE_WIDTH.other).line, ...(dash ? { "line-dasharray": dash } : {}) } });
       if (last.tail?.length) this.#drawTail(last.tail);
     } catch (error) {
       console.warn("GradWay: couldn't redraw route", error);
@@ -1180,7 +1184,7 @@ export class CampusMap {
         if (!this.map.getSource("gw-tour-done")) this.map.addSource("gw-tour-done", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         if (!this.map.getLayer("gw-tour-casing")) this.map.addLayer({ id: "gw-tour-casing", type: "line", source: "gw-tour", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.casing, "line-width": 10, "line-opacity": 0.85 } });
         if (!this.map.getLayer("gw-tour-line")) this.map.addLayer({ id: "gw-tour-line", type: "line", source: "gw-tour", layout: { "line-cap": "round", "line-join": "round" }, paint: this.#tourLinePaint(colors) });
-        if (!this.map.getLayer("gw-tour-done")) this.map.addLayer({ id: "gw-tour-done", type: "line", source: "gw-tour-done", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.drive, "line-width": 6 } });
+        if (!this.map.getLayer("gw-tour-done")) this.map.addLayer({ id: "gw-tour-done", type: "line", source: "gw-tour-done", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": colors.tour, "line-width": 6 } });
         return true;
       } catch { return false; }
     };
@@ -1188,10 +1192,10 @@ export class CampusMap {
     if (fit) this.fitTour(padding);
   }
 
-  /** Walking tours: a dotted blue line. Driving tours: a solid line in the driving color. */
+  /** Walking tours: a dotted blue line. Driving tours: a solid line in GradWay gold. */
   #tourLinePaint(colors) {
     return this.tourMode === "drive"
-      ? { "line-color": colors.drive, "line-width": 6, "line-opacity": 0.55 }
+      ? { "line-color": colors.tour, "line-width": 6, "line-opacity": 0.55 }
       : { "line-color": colors.walk, "line-width": 6, "line-dasharray": [0.1, 1.8] };
   }
 

@@ -724,7 +724,7 @@ body:not([data-route="map"]) .map-pane:not([hidden]) { display: none; }
   box-shadow: 0 3px 12px rgb(0 0 0 / 0.45), 0 0 0 6px rgb(79 179 255 / 0.25);
   pointer-events: none;
 }
-.route-head.is-drive { background: var(--gold); color: #1a1420; box-shadow: 0 3px 12px rgb(0 0 0 / 0.45), 0 0 0 6px rgb(228 180 99 / 0.25); }
+.route-head.is-drive { background: #1458d0; color: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / 0.45), 0 0 0 6px rgb(20 88 208 / 0.25); }
 .route-head svg { width: 17px; height: 17px; }
 .pin.arrived .pin-dot { animation: arrive 0.9s ease-out; }
 @keyframes arrive {
@@ -1432,8 +1432,7 @@ html[data-theme="light"] .day-toggles input:checked + span,
 html[data-theme="light"] .import-days button.is-on,
 html[data-theme="light"] .segmented button.is-on,
 html[data-theme="light"] .import-num,
-html[data-theme="light"] .layers-btn[aria-expanded="true"],
-html[data-theme="light"] .route-head.is-drive { background: #e4b463; color: #1a1420; border-color: #e4b463; }
+html[data-theme="light"] .layers-btn[aria-expanded="true"] { background: #e4b463; color: #1a1420; border-color: #e4b463; }
 html[data-theme="light"] .btn-glass { background: #fff; border: 1px solid var(--line); }
 html[data-theme="light"] .gold-icon, html[data-theme="light"] .match-guess { background: rgb(228 180 99 / 0.22); }
 html[data-theme="light"] .tile-icon { background: rgb(var(--campus-rgb) / 0.12); }
