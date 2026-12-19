@@ -2392,6 +2392,7 @@ function showGoogleLinks(tour) {
 function showTourOnMap(tour, { fit = true, play = false } = {}) {
   if (!state.map || !tour) return;
   state.tourView = tour.id;
+  mapPane.classList.add("is-touring"); // the tour is the page: no search bar or category chips
   const legs = tourLegs(tour);
   const stops = tour.stops.map(s => ({ ...s, visited: tour.visited?.includes(s.name) }));
   // The card first, so the map fits the stops into the space above it.
@@ -4002,6 +4003,7 @@ async function showMap(route) {
     return;
   }
   if (state.tourView) { state.tourView = null; state.map?.clearTour(); $("#tour-caption")?.remove(); }
+  mapPane.classList.remove("is-touring");
   const linkAt = parseLatLng(route.params.get("at"));
   if (linkAt) {
     const linkKey = `link|${state.campus.name}|${route.params}`;

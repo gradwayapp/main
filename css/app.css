@@ -2840,3 +2840,8 @@ html[data-theme="light"] .history-source, html[data-theme="light"] .history-more
 .floor-plans-title .icon { width: 18px; height: 18px; color: var(--gold); }
 .floor-plan-links { display: flex; flex-wrap: wrap; gap: 8px; }
 html[data-theme="light"] .floor-plans-title .icon { color: #8a5a12; }
+
+/* Tour mode: the tour card and stops are the page, so the search bar and category chips step aside.
+   The back button stays. */
+.map-pane.is-touring > .map-top .map-search,
+.map-pane.is-touring > .map-chips { display: none !important; }
