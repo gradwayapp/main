@@ -5360,6 +5360,8 @@ async function doorFor(item, from, stepFree, signal) {
 }
 
 /** Start and End pins, only when the route starts somewhere the person picked (not where they are). */
+// The "Park here" pin sits where the drive line ends, which is where the walking dots begin.
+const parkSpot = (drive, lot) => { const end = drive?.coordinates?.at(-1); return end ? { lng: end[0], lat: end[1], name: lot.name } : lot; };
 const routeEnds = (fixed, item) => fixed ? { from: fixed, to: { lat: item.lat, lng: item.lng, name: item.name } } : null;
 
 async function requestRoute(item) {
@@ -5418,7 +5420,7 @@ async function requestRoute(item) {
       const walkSeconds = walk ? walk.seconds : walkMinutes(distanceMeters(lot, walkTo)) * 60;
       const walkMins = Math.max(1, Math.round(walkSeconds / 60));
       setRouteLine(`${fixed ? `From ${fixed.name} · ` : ""}${formatDuration(drive.seconds)} drive · ${walkMins} min walk · arrive ${arrivalTime(drive.seconds + walkSeconds)}`, "drive");
-      state.map?.showRoute(drive.coordinates, { mode: "drive", padding, tail: walk?.coordinates?.length > 1 ? walk.coordinates : [[lot.lng, lot.lat], [walkTo.lng, walkTo.lat]], ends: routeEnds(fixed, item) });
+      state.map?.showRoute(drive.coordinates, { mode: "drive", padding, tail: walk?.coordinates?.length > 1 ? walk.coordinates : [[lot.lng, lot.lat], [walkTo.lng, walkTo.lat]], ends: routeEnds(fixed, item), park: parkSpot(drive, lot) });
       finish();
       state.parkingPlan = { item, lot, spot: parking };
       setMapsButton(true);

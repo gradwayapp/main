@@ -488,10 +488,11 @@ export class CampusMap {
    * The map canvas is darkened with a CSS invert filter, so the colors here are
    * the inverse of what shows: navy casing, sky-blue walking, gold driving.
    */
-  showRoute(coordinates, { mode = "walk", straight = false, padding = {}, tail = null, ends = null } = {}) {
+  showRoute(coordinates, { mode = "walk", straight = false, padding = {}, tail = null, ends = null, park = null } = {}) {
     if (!this.map || !coordinates?.length) return;
     this.clearRoute();
     this.#drawEnds(ends);
+    this.#drawPark(park);
     const token = (this.routeToken = (this.routeToken || 0) + 1);
 
     // A "tail" is the walk after a drive (from the parking to the door), drawn as walking dots.
@@ -927,7 +928,46 @@ export class CampusMap {
     this.map.getContainer().classList.add("has-end-pins"); // the End pin stands in for the selected place's dot
   }
 
+  /** Where a drive ends and the walk begins: a "Park here" pin at the garage or lot. park: { lat, lng, name } */
+  #drawPark(park) {
+    if (this.parkSide) { this.map?.off("moveend", this.parkSide); this.parkSide = null; }
+    this.parkPin?.remove();
+    this.parkPin = null;
+    if (!park || !Number.isFinite(park.lat) || !Number.isFinite(park.lng) || !this.map) return;
+    const el = document.createElement("div");
+    el.className = "park-pin";
+    el.setAttribute("role", "img");
+    const garage = /garage|deck|structure|ramp/i.test(park.name || "");
+    const word = garage ? "Park in garage" : "Park here";
+    el.setAttribute("aria-label", `${word}: ${park.name || ""}`);
+    const label = document.createElement("span");
+    label.className = "park-pin-label";
+    label.innerHTML = `<b>${word}</b>`;
+    if (park.name) { const name = document.createElement("span"); name.className = "park-pin-name"; name.textContent = String(park.name).slice(0, 40); label.append(name); }
+    const head = document.createElement("span");
+    head.className = "park-pin-head";
+    head.textContent = "P";
+    el.append(head, label);
+    // The P sits on the spot and the label reads off to its side, clear of the building's own label above its dot.
+    this.parkPin = new window.maplibregl.Marker({ element: el, anchor: "left", offset: [-15, 0] }).setLngLat([park.lng, park.lat]).addTo(this.map);
+    // Near the right edge (under the map buttons), the label reads to the left of the P instead.
+    const side = () => {
+      if (!this.parkPin || !this.map) return;
+      const x = this.map.project([park.lng, park.lat]).x;
+      const flip = x > this.map.getContainer().clientWidth - 260;
+      if (flip === el.classList.contains("is-flipped")) return;
+      el.classList.toggle("is-flipped", flip);
+      this.parkPin.remove(); this.parkPin = new window.maplibregl.Marker({ element: el, anchor: flip ? "right" : "left", offset: flip ? [15, 0] : [-15, 0] }).setLngLat([park.lng, park.lat]).addTo(this.map);
+    };
+    this.parkSide = side;
+    this.map.on("moveend", side);
+    side();
+  }
+
   clearRoute() {
+    if (this.parkSide) { this.map?.off("moveend", this.parkSide); this.parkSide = null; }
+    this.parkPin?.remove();
+    this.parkPin = null;
     this.endPins?.forEach(m => m.remove());
     this.endPins = [];
     this.map?.getContainer().classList.remove("has-end-pins");
