@@ -98,7 +98,21 @@ export const CATEGORIES = {
   vet:      { label: "Vets", icon: "health", query: "veterinary", tags: [["amenity", "veterinary"]] },
   tailor:   { label: "Tailors and shoe repair", icon: "building", query: "tailor", tags: [["shop", "tailor"], ["craft", "tailor"], ["shop", "shoe_repair"], ["craft", "shoemaker"]] },
   hospital: { label: "Hospitals and emergency rooms", icon: "health", query: "hospital", tags: [["amenity", "hospital"], ["healthcare", "hospital"], ["emergency", "yes"]] },
-  supplies: { label: "School supplies", icon: "book", query: "office supplies", tags: [["shop", "stationery"], ["shop", "books"], ["shop", "variety_store"], ["shop", "department_store"]] }
+  supplies: { label: "School supplies", icon: "book", query: "office supplies", tags: [["shop", "stationery"], ["shop", "books"], ["shop", "variety_store"], ["shop", "department_store"]] },
+  // Going out ("movie theater", "bowling", "things to do"):
+  movies:   { label: "Movie theaters", icon: "play", query: "cinema", tags: [["amenity", "cinema"]] },
+  theater:  { label: "Theaters", icon: "star", query: "theatre", tags: [["amenity", "theatre"], ["amenity", "cinema"], ["amenity", "arts_centre"]] },
+  fun:      { label: "Things to do", icon: "sparkle", query: "entertainment", tags: [["amenity", "cinema"], ["leisure", "bowling_alley"], ["leisure", "amusement_arcade"], ["leisure", "escape_game"],
+              ["leisure", "trampoline_park"], ["leisure", "miniature_golf"], ["leisure", "water_park"], ["tourism", "theme_park"], ["sport", "karting"], ["leisure", "ice_rink"]] },
+  bowling:  { label: "Bowling", icon: "sports", query: "bowling alley", tags: [["leisure", "bowling_alley"], ["sport", "10pin"]] },
+  arcade:   { label: "Arcades and games", icon: "sports", query: "arcade", tags: [["leisure", "amusement_arcade"], ["leisure", "escape_game"], ["leisure", "trampoline_park"], ["sport", "karting"]] },
+  golf:     { label: "Golf", icon: "sports", query: "golf", tags: [["leisure", "golf_course"], ["leisure", "miniature_golf"], ["golf", "driving_range"]] },
+  museum:   { label: "Museums and galleries", icon: "building", query: "museum", tags: [["tourism", "museum"], ["tourism", "gallery"], ["amenity", "arts_centre"]] },
+  mall:     { label: "Shopping", icon: "tag", query: "mall", tags: [["shop", "mall"], ["shop", "department_store"]] },
+  outdoors: { label: "Parks and trails", icon: "sun", query: "park", tags: [["leisure", "park"], ["leisure", "nature_reserve"], ["leisure", "dog_park"], ["highway", "trailhead"]] },
+  music:    { label: "Live music and clubs", icon: "events", query: "music venue", tags: [["amenity", "music_venue"], ["amenity", "nightclub"]] },
+  stadium:  { label: "Stadiums and arenas", icon: "trophy", query: "stadium", tags: [["leisure", "stadium"], ["building", "stadium"]] },
+  worship:  { label: "Places of worship", icon: "building", query: "church", tags: [["amenity", "place_of_worship"]] }
 };
 
 /**
@@ -138,7 +152,19 @@ const INTENTS = [
   ["print", "print printing printer printers copy copies print shop"],
   ["post", "post office mail mailbox shipping package packages"],
   ["laundry", "laundry laundromat dry cleaning dry cleaner"],
-  ["bar", "bar bars pub pubs drinks nightlife brewery"]
+  ["bar", "bar bars pub pubs drinks nightlife brewery"],
+  ["movies", "movie movies cinema cinemas movie theater movie theaters movie theatre movie theatres imax"],
+  ["theater", "theater theaters theatre theatres playhouse plays musicals"],
+  ["fun", "fun entertainment activities things to do"],
+  ["bowling", "bowling bowling alley"],
+  ["arcade", "arcade arcades escape room escape rooms trampoline park go karts gokarts laser tag"],
+  ["golf", "golf mini golf putt putt driving range"],
+  ["museum", "museum museums gallery galleries art art museum exhibit exhibits"],
+  ["mall", "mall malls shopping outlet outlets shopping center"],
+  ["outdoors", "parks trail trails hiking hike nature dog park playground picnic"],
+  ["music", "live music concert concerts nightclub nightclubs dancing music venue"],
+  ["stadium", "stadium stadiums arena arenas"],
+  ["worship", "church churches mosque mosques synagogue synagogues temple temples worship chapel place of worship"]
 ];
 const FILLER = new Set("a an the near me nearby nearest closest close around on off in at by campus best good great cheap open now find where wheres where's is are some any place places spot spots i want need get to for of can go somewhere".split(" "));
 const singular = w => (w.length > 4 && w.endsWith("ies") ? w.slice(0, -3) + "y" : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
@@ -147,7 +173,7 @@ const INTENT_PHRASES = new Map();
 const NOT_ALONE = new Set(("court drive thru through take out hall tim horton dutch bro shop room work lot garage deck where to park store station stop center " +
   "student office fast ice cream frozen bubble place stay care urgent emergency public safety campus corner convenience bottle filler drinking fil a raising " +
   "jersey jimmy papa little five guy mike john caesar house rental share rack repair dry cleaning cleaner weight tex quiet spot visitor caribou peet " +
-  "chick wendy sonic subway target walmart kroger ups er").split(" "));
+  "chick wendy sonic subway target walmart kroger ups er live go kart laser tag escape trampoline mini putt driving range thing activity dog outlet exhibit").split(" "));
 for (const [key, list] of INTENTS) {
   for (const word of list.split(" ").map(singular)) if (!NOT_ALONE.has(word)) INTENT_PHRASES.set(word, key);
 }
@@ -159,7 +185,11 @@ for (const [key, phrases] of Object.entries({
   health: ["urgent care", "health center", "student health", "emergency room"], police: ["campus police", "public safety"],
   grocery: ["grocery store", "convenience store", "corner store"], gas: ["gas station"], charging: ["ev charging", "charging station"], hotel: ["place to stay"],
   water: ["water fountain", "drinking water", "bottle filler"], bus: ["bus stop"], bikes: ["bike rack", "bike rental", "bike share", "bike shop"],
-  print: ["print shop"], post: ["post office"], laundry: ["dry cleaning", "dry cleaner"]
+  print: ["print shop"], post: ["post office"], laundry: ["dry cleaning", "dry cleaner"],
+  movies: ["movie theater", "movie theatre", "movie house"], bowling: ["bowling alley"], arcade: ["escape room", "trampoline park", "go kart", "go cart", "laser tag"],
+  fun: ["thing to do", "fun thing to do", "something to do", "something fun", "hang out", "date night", "date idea"], golf: ["mini golf", "putt putt", "driving range"],
+  museum: ["art museum", "art gallery"], mall: ["shopping center", "shopping mall"], outdoors: ["dog park", "hiking trail", "nature trail", "walking trail", "city park"],
+  music: ["live music", "music venue", "night club"], worship: ["place of worship"]
 })) for (const p of phrases) INTENT_PHRASES.set(p.split(" ").map(singular).join(" "), key);
 
 /**
@@ -386,7 +416,12 @@ const KIND_LABELS = {
   hotel: "Hotel", motel: "Motel", guest_house: "Guest house", copyshop: "Print shop", printer: "Printer", post_office: "Post office",
   parcel_locker: "Parcel locker", laundry: "Laundry", dry_cleaning: "Dry cleaner", bar: "Bar", pub: "Pub", ice_cream: "Ice cream",
   bakery: "Bakery", confectionery: "Sweets", pastry: "Pastry", coffee: "Coffee", chemist: "Drugstore", gym: "Gym",
-  bicycle_rental: "Bike rental", bicycle: "Bike shop", bicycle_repair_station: "Bike repair", platform: "Bus stop"
+  bicycle_rental: "Bike rental", bicycle: "Bike shop", bicycle_repair_station: "Bike repair", platform: "Bus stop",
+  cinema: "Movie theater", theatre: "Theater", arts_centre: "Arts center", bowling_alley: "Bowling", amusement_arcade: "Arcade",
+  escape_game: "Escape room", trampoline_park: "Trampoline park", miniature_golf: "Mini golf", golf_course: "Golf course",
+  driving_range: "Driving range", water_park: "Water park", theme_park: "Theme park", ice_rink: "Ice rink", karting: "Go-karts",
+  museum: "Museum", gallery: "Gallery", mall: "Mall", department_store: "Department store", park: "Park", nature_reserve: "Nature area",
+  dog_park: "Dog park", trailhead: "Trailhead", music_venue: "Music venue", nightclub: "Nightclub", stadium: "Stadium", place_of_worship: "Place of worship"
 };
 
 /** An AbortSignal that fires on the caller's abort or after `ms`, whichever comes first. */
