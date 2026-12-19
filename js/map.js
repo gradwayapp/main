@@ -49,10 +49,13 @@ let mapLibrary = null;
 export function loadMapLibrary() {
   if (window.maplibregl) return Promise.resolve(window.maplibregl);
   mapLibrary ||= new Promise(resolve => {
-    if (!document.querySelector('link[href$="maplibre-gl.css"]')) {
+    if (!document.querySelector('link[rel="stylesheet"][href$="maplibre-gl.css"]')) {
+      // Before the app's own styles, as it used to load: the app's rules (like .map's full-screen
+      // position) must win over the library's defaults, which have the same specificity.
       const css = document.createElement("link");
       css.rel = "stylesheet"; css.href = "vendor/maplibre-gl.css";
-      document.head.append(css);
+      const appStyles = document.querySelector('link[rel="stylesheet"][href$="css/app.css"]');
+      appStyles ? appStyles.before(css) : document.head.prepend(css);
     }
     const script = document.createElement("script");
     script.src = "vendor/maplibre-gl.js";
@@ -64,14 +67,16 @@ export function loadMapLibrary() {
 }
 
 /**
- * Loads the map library in the background once the dashboard has drawn, so the first map opens
- * without waiting, while the dashboard itself never waits for it.
+ * Starts loading the map library as soon as the dashboard has drawn (two frames later), and right
+ * away if a finger touches the search box or a map link first, so a map opened early isn't kept
+ * waiting while the dashboard itself never waits for it.
  */
 export function prefetchMapLibrary() {
   if (window.maplibregl || mapLibrary) return;
-  const start = () => loadMapLibrary();
-  if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 1500 });
-  else setTimeout(start, 800);
+  const start = () => { loadMapLibrary(); document.removeEventListener("pointerdown", early, true); };
+  const early = event => { if (event.target.closest?.('.dash-search, a[href^="#/map"], [data-action*="map"]')) start(); };
+  document.addEventListener("pointerdown", early, true);
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(start, 0)));
 }
 
 export class CampusMap {
