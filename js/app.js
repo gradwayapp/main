@@ -2831,6 +2831,8 @@ function welcomeArt() {
 /** Dashboard card: one story a day, opening the full list. A campus without stories yet features
  * an inventor from its state instead; empty until either file has loaded. */
 function historyCard(campus) {
+  // For now the Legacy section shows on HBCU dashboards only; other campuses get it back later.
+  if (!campus?.hbcu) return "";
   const list = storiesFor(campus.name), state_ = inventorsFor(campus);
   if (!list.length && !state_) {
     Promise.all([loadHistory(config.historyURL), loadInventors(config.inventorsURL)]).then(() => {
