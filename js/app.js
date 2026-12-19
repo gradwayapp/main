@@ -5239,6 +5239,16 @@ function setPreviewButton(show) {
   button.dataset.action = "preview-route";
   button.innerHTML = previewLabel();
   (document.querySelector(".maps-links") || document.querySelector("#route-line"))?.after(button);
+  queueRouteTips();
+}
+
+/** Route tools, once a route is on the card: step-free routes (walking) and the route preview, top to bottom. */
+function queueRouteTips() {
+  const steps = [
+    { target: ".step-free", title: "Step-free routes", pad: 5, body: "Using a wheelchair, stroller or crutches, or carrying something heavy? Turn this on and GradWay avoids stairs where the map knows them, and ends at an <b>accessible entrance</b> when one is mapped." },
+    { target: ".preview-route", title: "Preview your route", pad: 5, body: "Not sure where you're going? Tap here and the map flies along the route so you can see the turns and what's at the other end before you leave." }
+  ].filter(step => { const el = document.querySelector(step.target); return el && !el.hidden; });
+  if (steps.length) queueTips("route-tools", steps);
 }
 
 /** The Start button: GradWay's own turn-by-turn directions, for walking and biking routes. */
@@ -5699,6 +5709,7 @@ function onClick(event) {
     case "story": startStory(); break;
     case "step-free": {
       store.stepFree = !store.stepFree;
+      dismissTip("route-tools");
       target.classList.toggle("is-on", store.stepFree);
       target.setAttribute("aria-pressed", String(store.stepFree));
       target.querySelector(".step-free-state").textContent = store.stepFree ? "On" : "Off";
@@ -5761,7 +5772,7 @@ function onClick(event) {
     case "route-me": routeFromMyLocation(); break;
     case "start-nav": startNavigation(); break;
     case "close-selection": closeSelection(); break;
-    case "preview-route": previewRoute(); break;
+    case "preview-route": dismissTip("route-tools"); previewRoute(); break;
     case "share-place": sharePlace(); break;
     case "from-change": openFromPicker(target); break;
     case "from-pick": pickFrom(target); break;

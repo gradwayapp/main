@@ -499,6 +499,7 @@ const TIPS = [
   ["moon", "Light or dark", "Tap the sun or moon at the top of the dashboard to switch."],
   ["parking", "Visiting? Start with Parking", "Visitor mode puts parking first, then the building you need."],
   ["wheelchair", "Step-free routes", "Avoids stairs when there's another way. Turn it on in any walking route."],
+  ["flyover", "Preview your route", "On a short route, tap Preview route and the map flies along it before you go."],
   ["shield", "Private by design", "No account, no sign-up. Your classes stay in your browser."]
 ];
 
