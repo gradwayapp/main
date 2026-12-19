@@ -2826,3 +2826,6 @@ body.is-demo .footer { padding-bottom: 76px; }
 .inventor-tie { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
 .inventor-tie .icon { width: 15px; height: 15px; color: var(--gold); }
 html[data-theme="light"] .history-source, html[data-theme="light"] .history-more, html[data-theme="light"] .history-year, html[data-theme="light"] .inventor-tie .icon { color: #8a5a12; }
+
+/* Arrival after driving to a lot: "Walk to McCool Hall" above Done. */
+.nav-arrived-card [data-nav="next"] { margin-bottom: 10px; }

@@ -7,6 +7,20 @@
 import { icon } from "./icons.js";
 
 const R = 6371000, RAD = Math.PI / 180;
+
+/**
+ * Distances (meters) and speeds (m/s) that differ by how the person travels. Driving speaks earlier,
+ * allows more drift from the line (lanes, GPS at speed) and arrives from farther out (a parking lot).
+ *  moving: faster than this, trust the GPS course; off: off-route margin; end/place: arrival radius from the
+ *  route's end / the place itself; early/far/near: when turns are spoken; then: show "Then" when the next turn is
+ *  this close; thenSay: say both turns together; arriveFar: "will be on your left" warning.
+ */
+const TUNE = {
+  walk:  { moving: 0.8, off: 28, end: 18, place: 22, early: 0,   far: 55,  near: 14, then: 60,  thenSay: 40,  arriveFar: 60 },
+  bike:  { moving: 1.5, off: 35, end: 25, place: 30, early: 0,   far: 110, near: 25, then: 60,  thenSay: 40,  arriveFar: 120 },
+  drive: { moving: 3,   off: 45, end: 40, place: 45, early: 800, far: 320, near: 60, then: 200, thenSay: 140, arriveFar: 320 }
+};
+const tune = mode => TUNE[mode] || TUNE.walk;
 const FEET_PER_METER = 3.28084;
 
 // MARK: - Geometry (meters on a flat local grid, accurate enough for a campus)
@@ -334,15 +348,16 @@ export function createNavigation(deps) {
   // MARK: Starting and ending
 
   /**
-   * route: { coordinates, meters, seconds, steps }, destination: { name, lat, lng }, mode: "walk" | "bike",
+   * route: { coordinates, meters, seconds, steps }, destination: { name, lat, lng }, mode: "walk" | "bike" | "drive",
+   * next (optional): { label, run() } — a button on the arrival card for what comes next ("Walk to McCool Hall").
    * from: the person's last known position.
    */
-  function start({ route, destination, mode, from, stepFree = false }) {
+  function start({ route, destination, mode, from, stepFree = false, next: afterArrive = null }) {
     if (session) stop({ quiet: true });
     const map = deps.getMap();
     const prepared = prepareRoute(route);
     session = {
-      route, prepared, destination, mode, stepFree, side: arrivalSide(prepared, destination), arrowKey: "",
+      route, prepared, destination, mode, stepFree, next: afterArrive, side: arrivalSide(prepared, destination), arrowKey: "",
       startedAt: performance.now(), startedClock: Date.now(),
       along: 0, offCount: 0, lastFixAt: performance.now(), lastRerouteAt: -Infinity, rerouting: null,
       spoken: new Set(), stepIndex: 1, lastPosition: from, heading: null, compass: null, walked: 0,
@@ -440,7 +455,8 @@ export function createNavigation(deps) {
     s.lastFixAt = now;
     const lngLat = [fix.lng, fix.lat];
     // While moving, the GPS course is the steadiest sign of which way the person is going.
-    const moving = (fix.speed ?? 0) > (s.mode === "bike" ? 1.5 : 0.8);
+    const t = tune(s.mode);
+    const moving = (fix.speed ?? 0) > t.moving;
     if (moving && fix.heading != null && !Number.isNaN(fix.heading)) { s.course = fix.heading; s.courseAt = now; }
     if (s.lastPosition) s.walked += Math.min(200, distance(s.lastPosition, fix));
     s.lastPosition = { lat: fix.lat, lng: fix.lng };
@@ -454,12 +470,12 @@ export function createNavigation(deps) {
     else if (now - s.lastFixAt < 12000) pill.hidden = true;
 
     const hit = snap(s.prepared, lngLat, { from: s.along });
-    const offLimit = Math.max(s.mode === "bike" ? 35 : 28, Math.min(60, fix.accuracy * 1.2));
+    const offLimit = Math.max(t.off, Math.min(60, fix.accuracy * 1.2));
 
     // Arrived: close to the end of the route, or to the building itself.
     const toEnd = s.prepared.total - hit.along;
     const toPlace = distance(fix, s.destination);
-    if ((toEnd < (s.mode === "bike" ? 25 : 18) && hit.off < offLimit) || toPlace < (s.mode === "bike" ? 30 : 22)) {
+    if ((toEnd < t.end && hit.off < offLimit) || toPlace < t.place) {
       arrive(lngLat);
       return;
     }
@@ -517,7 +533,8 @@ export function createNavigation(deps) {
 
     const then = steps[i + 1];
     const thenEl = $(".nav-then");
-    if (then && then.along - step.along < 60 && step.type !== "arrive") {
+    const t = tune(s.mode);
+    if (then && then.along - step.along < t.then && step.type !== "arrive") {
       thenEl.innerHTML = `<span>Then</span>${arrowFor(then)}<span class="nav-then-text">${escape(then.type === "arrive" ? "Arrive" : shortTurn(then))}</span>`;
       thenEl.hidden = false;
     } else thenEl.hidden = true;
@@ -525,17 +542,21 @@ export function createNavigation(deps) {
     showEta(Math.max(0, s.prepared.total - s.along));
 
     // Speak twice per turn: once with warning, once at the turn.
-    const far = s.mode === "bike" ? 110 : 55, near = s.mode === "bike" ? 25 : 14;
+    const { far, near, early } = t;
     const legLength = step.along - (steps[i - 1]?.along ?? 0);
     if (step.type !== "arrive") {
       if (toStep <= near && !s.spoken.has(`${i}:now`)) {
-        s.spoken.add(`${i}:now`); s.spoken.add(`${i}:far`);
-        say(then && then.along - step.along < 40 && then.type !== "arrive" ? `${step.text}, then ${lowerFirst(shortTurn(then))}` : step.text);
+        s.spoken.add(`${i}:now`); s.spoken.add(`${i}:far`); s.spoken.add(`${i}:early`);
+        say(then && then.along - step.along < t.thenSay && then.type !== "arrive" ? `${step.text}, then ${lowerFirst(shortTurn(then))}` : step.text);
       } else if (toStep <= far && toStep > near + 12 && legLength > far * 0.8 && !s.spoken.has(`${i}:far`)) {
-        s.spoken.add(`${i}:far`);
+        s.spoken.add(`${i}:far`); s.spoken.add(`${i}:early`);
+        say(`In ${spokenDistance(toStep)}, ${lowerFirst(step.text)}`);
+      } else if (early && toStep <= early && toStep > far + 150 && legLength > early * 1.2 && !s.spoken.has(`${i}:early`)) {
+        // Driving: a heads-up about half a mile out on long stretches.
+        s.spoken.add(`${i}:early`);
         say(`In ${spokenDistance(toStep)}, ${lowerFirst(step.text)}`);
       }
-    } else if (toStep <= (s.mode === "bike" ? 120 : 60) && !s.spoken.has("arrive:far") && legLength > 40) {
+    } else if (toStep <= t.arriveFar && !s.spoken.has("arrive:far") && legLength > 40) {
       s.spoken.add("arrive:far");
       say(arriveSoon(s, spokenDistance(toStep)));
     }
@@ -617,10 +638,11 @@ export function createNavigation(deps) {
         <p class="eyebrow gold">You've arrived</p>
         <h2 id="nav-arrived-title" class="nav-arrived-name">${escape(s.destination.name)}</h2>
         ${s.side ? `<p class="nav-arrived-side">On your ${s.side}</p>` : ""}
-        <p class="nav-arrived-stats"><span><b>${minutes}</b> min</span><span><b>${navDistance(meters).replace(/ (ft|mi)$/, "</b> $1")}</span><span>${s.mode === "bike" ? "by bike" : "on foot"}</span></p>
+        <p class="nav-arrived-stats"><span><b>${minutes}</b> min</span><span><b>${navDistance(meters).replace(/ (ft|mi)$/, "</b> $1")}</span><span>${{ bike: "by bike", drive: "by car" }[s.mode] || "on foot"}</span></p>
         ${classes.length ? `<p class="nav-arrived-class">${icon("calendar")} <span>${classes.map(c => `<b>${escape(c.name)}</b> at ${escape(c.when)}`).join(" · ")}</span></p>` : ""}
         <div class="nav-arrived-reward" hidden aria-live="polite"></div>
-        <button class="btn btn-gold btn-block" type="button" data-nav="done">Done</button>
+        ${s.next ? `<button class="btn btn-gold btn-block" type="button" data-nav="next">${icon("walk")} ${escape(s.next.label)}</button>` : ""}
+        <button class="btn ${s.next ? "btn-glass" : "btn-gold"} btn-block" type="button" data-nav="done">Done</button>
       </div>`;
     box.hidden = false;
     ui.dataset.state = "arrived";
@@ -629,7 +651,7 @@ export function createNavigation(deps) {
     deps.track?.("nav-arrive", s.mode, s.destination.name);
     if (s.watch != null) { navigator.geolocation?.clearWatch(s.watch); s.watch = null; }
     clearInterval(s.stallTimer);
-    box.querySelector('[data-nav="done"]').focus({ preventScroll: true });
+    box.querySelector(s.next ? '[data-nav="next"]' : '[data-nav="done"]').focus({ preventScroll: true });
     try { deps.onArrive?.({ destination: s.destination, mode: s.mode, position: { lat: lngLat[1], lng: lngLat[0] }, burst: s.burst, slot: box.querySelector(".nav-arrived-reward") }); }
     catch (error) { console.warn("GradWay: rewards arrive", error); }
   }
@@ -661,6 +683,12 @@ export function createNavigation(deps) {
     const action = target.dataset.nav;
     if (action === "end") stop();
     else if (action === "done") stop({ arrived: true });
+    else if (action === "next") {
+      // What comes next (the walk from the parking lot): ends this trip quietly and hands over.
+      const { next, lastPosition } = session;
+      stop({ arrived: true, quiet: true });
+      next?.run(lastPosition);
+    }
     else if (action === "recenter") {
       mapCall("recenterNav");
       $(".nav-recenter").hidden = true;
@@ -706,6 +734,7 @@ export function createNavigation(deps) {
     start, stop,
     get active() { return Boolean(session); },
     get route() { return session?.route || null; },
+    get mode() { return session?.mode || null; },
     /** For tests and the demo: feed a position as if the GPS sent it. */
     _feed: fix => update({ accuracy: 10, heading: null, speed: null, ...fix })
   };

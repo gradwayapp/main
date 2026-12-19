@@ -5215,12 +5215,44 @@ function setStartButton(show) {
   queueTips("start", [{ target: ".start-nav", eyebrow: "New here?", title: "Tap Start to go", body: `GradWay gives you turn-by-turn directions right in your browser. Prefer ${isIOS ? "Apple Maps" : "Google Maps"}? It's one tap below.`, pad: 5 }]);
 }
 
+/** Longest drive GradWay guides itself; past this, the maps apps (traffic, highways) do it better. */
+const DRIVE_GUIDE_MAX_METERS = 15 * 1609.34;
+
+/**
+ * Whether GradWay can give its own turn-by-turn directions for this route. They follow the phone, so a
+ * fixed start only gets them when the person is standing at it.
+ */
+function canGuide(route, mode, fixed) {
+  const atStart = !fixed || (state.userPosition && distanceMeters(state.userPosition, fixed) < 150);
+  return Boolean(atStart && route?.coordinates?.length > 1 && (mode !== "drive" || route.meters <= DRIVE_GUIDE_MAX_METERS));
+}
+
 function startNavigation() {
   const plan = state.navPlan;
   if (!plan || !navigation || state.selected !== plan.item) return;
   state.map?.stopPreview();
   collapseSheet();
-  navigation.start({ route: plan.route, destination: plan.target || plan.item, mode: plan.mode, from: state.userPosition, stepFree: plan.stepFree });
+  const next = plan.parking
+    ? { label: `Walk to ${plan.item.name} · ${plan.parking.walkMins} min`, run: position => walkFromParking(plan, position) }
+    : null;
+  navigation.start({ route: plan.route, destination: plan.target || plan.item, mode: plan.mode, from: state.userPosition, stepFree: plan.stepFree, next });
+}
+
+/** After driving to the lot: walking directions from where the car is to the building's door. */
+async function walkFromParking(plan, position) {
+  const from = position || plan.target;
+  state.userPosition = from; state.userPositionAt = Date.now();
+  const stepFree = store.stepFree;
+  try {
+    const route = await travelRoute(config, "walk", from, plan.parking.walkTo, undefined, { stepFree });
+    state.navPlan = { route, item: plan.item, target: plan.parking.walkTo, mode: "walk", stepFree: Boolean(stepFree && route.stepFree) };
+    navigation.start({ route, destination: plan.parking.walkTo, mode: "walk", from, stepFree: state.navPlan.stepFree });
+    trackEvent("nav-park-walk", state.campus?.name, plan.item.name);
+  } catch {
+    state.navPlan = null;
+    expandSheet();
+    showStatus(`Couldn't get walking directions just now. ${plan.item.name} is about ${plan.parking.walkMins} min from ${plan.parking.name}.`);
+  }
 }
 
 function previewRoute() {
@@ -5355,6 +5387,11 @@ async function requestRoute(item) {
       const alt = document.querySelector(".maps-links");
       if (alt) alt.innerHTML = altMapsLinks(lot);
       showParkingPlan(item, parking, walkMins);
+      // Short drives get GradWay's own directions to the lot; arriving offers the walk to the door.
+      if (canGuide(drive, "drive", fixed)) {
+        state.navPlan = { route: drive, item, target: lot, mode: "drive", parking: { walkTo, walkMins, name: parking.name } };
+        setStartButton(true);
+      }
       trackEvent("route-parking", state.campus.name, parking.name);
       record("route", { mode: "drive", meters: Math.round(drive.meters / 50) * 50, minutes: Math.round((drive.seconds + walkSeconds) / 60), dest: String(item.name).slice(0, 80), kind: "parking-then-walk", cell: cellOf(item), onCampus: 1 });
       return;
@@ -5372,10 +5409,9 @@ async function requestRoute(item) {
     state.map?.showRoute(route.coordinates, { mode, padding, ends: routeEnds(fixed, item) });
     finish();
     setPreviewButton(route.meters <= PREVIEW_MAX_METERS && route.coordinates.length > 1);
-    // Walking and biking get GradWay's own directions; driving keeps Apple Maps, Google Maps and Waze.
-    // Guided directions follow the phone, so a fixed start only gets them when the person is standing at it.
-    const atStart = !fixed || (state.userPosition && distanceMeters(state.userPosition, fixed) < 150);
-    if (mode !== "drive" && !tooFarToWalk && route.coordinates.length > 1 && atStart) {
+    // GradWay's own directions for walks, rides and drives under 15 miles; longer drives go to Apple Maps,
+    // Google Maps or Waze. A walk or ride that's too far is shown as a drive.
+    if (canGuide(route, mode, fixed) && (mode === "drive" || !tooFarToWalk)) {
       state.navPlan = { route, item, target, mode, stepFree: Boolean(stepFree && route.stepFree) };
       setStartButton(true);
     } else setMapsButton(true);

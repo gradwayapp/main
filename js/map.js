@@ -995,7 +995,7 @@ export class CampusMap {
     this.navPuck.getElement().classList.toggle("has-heading", heading != null);
     this.navTarget = {
       center: lngLat, bearing: bearing ?? this.navTarget?.bearing ?? this.map.getBearing(),
-      zoom: this.navMode === "bike" ? 17.4 : 18.2, pitch: Math.min(52, this.map.getMaxPitch?.() ?? 52),
+      zoom: this.navMode === "drive" ? 16.4 : this.navMode === "bike" ? 17.4 : 18.2, pitch: Math.min(52, this.map.getMaxPitch?.() ?? 52),
       padding: { top: 0, bottom: 0, left: 0, right: 0, ...padding }
     };
     this.#runNavCamera(instant);
