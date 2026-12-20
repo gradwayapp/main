@@ -551,6 +551,10 @@ function queueHomeTips() {
     // The last tip sits at the bottom of the dashboard: take them back to the top when the tips close.
     onEnd: () => (document.querySelector(".dash-hero") || document.querySelector("#view"))?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
   });
+  // Its own tip, so people who already saw the dashboard tour still get it once.
+  queueTips("theme", [
+    { target: ".theme-btn", title: "Light or dark", pad: 2, body: "GradWay turns dark at sunset and light again at sunrise. Tap here to switch now; it goes back to automatic at the next sunrise or sunset." }
+  ]);
 }
 
 function queueMapTips() {
@@ -5745,6 +5749,7 @@ function onClick(event) {
       break;
     }
     case "theme": {
+      dismissTip("theme");
       const now = window.gradwayTheme ? window.gradwayTheme.toggle() : { mode: "dark", auto: true };
       applyTheme(now.mode, true);
       announce(now.auto ? `${now.mode === "light" ? "Light" : "Dark"} theme. Automatic: it changes at ${now.nextName}.` : `${now.mode === "light" ? "Light" : "Dark"} theme until ${now.nextName}.`);
