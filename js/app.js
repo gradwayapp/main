@@ -444,7 +444,11 @@ function rerender() {
 }
 
 function render() {
+  // On phones the building list lives on the Map tab; laptops keep it beside the map.
+  if (parseRoute().name === "buildings" && !desktop.matches) history.replaceState(null, "", "#/map?list=buildings");
   const route = parseRoute();
+  trackTrail();
+  if (route.name !== "map") closeBuildingList();
 
   // Leaving the map while picking tour stops (back button, swipe, anything but Done) finishes
   // the same way Done does, so the "Adding to … tour" bar doesn't linger.
@@ -560,7 +564,7 @@ function render() {
 
 // MARK: - Tab bar (phones): Home · Map · Campus
 
-const TAB_OF = { dashboard: "home", deals: "home", schedule: "home", import: "home", buildings: "home", parking: "home", rewards: "home", visit: "home", day: "home",
+const TAB_OF = { dashboard: "home", deals: "home", schedule: "home", import: "home", buildings: "map", parking: "home", rewards: "home", visit: "home", day: "home",
   map: "map", campus: "campus", feed: "campus", tours: "campus", tour: "campus", history: "campus" };
 const TAB_ROOT = { home: "#/", map: "#/map", campus: "#/campus" };
 const tabbar = $("#tabbar");
@@ -606,6 +610,89 @@ desktop.addEventListener?.("change", updateTabbar);
 document.addEventListener("focusin", event => {
   if (event.target.matches?.("input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select") && !desktop.matches) { document.body.classList.add("is-typing"); updateTabbar(); }
 });
+// MARK: - Back buttons go back to where you came from (Tours opened from the Campus tab goes back to Campus)
+
+/** The pages visited in this session, as the browser's own history holds them. */
+function trackTrail() {
+  const here = location.hash || "#/";
+  const trail = (state.trail ||= []);
+  if (trail.at(-2) === here) trail.pop();
+  else if (trail.at(-1) !== here) trail.push(here);
+}
+document.addEventListener("click", event => {
+  const back = event.target.closest('#view .page-header a.icon-btn[aria-label^="Back"]');
+  if (!back || event.defaultPrevented || event.metaKey || event.ctrlKey) return;
+  // Opened from somewhere in GradWay: go back there. Opened from a link: the button's own page (its tab's parent).
+  if ((state.trail?.length || 0) >= 2) { event.preventDefault(); history.back(); }
+}, true);
+
+// MARK: - The building list on the map (phones: the Map tab; laptops: also beside the map at #/buildings)
+
+const buildingPanel = $("#map-buildings");
+
+function setupBuildingList() {
+  buildingPanel.addEventListener("click", event => {
+    if (event.target.closest("[data-mb-close]")) { closeBuildingList(); return; }
+    const row = event.target.closest("[data-building]");
+    if (!row) return;
+    const name = row.dataset.building;
+    closeBuildingList();
+    searchInput.blur();
+    trackEvent("building-list-pick", state.campus?.name, "map");
+    go(`#/map?q=${encodeURIComponent(name)}&exact=1`);
+  });
+  $("#map-chips").addEventListener("click", event => {
+    if (!event.target.closest('[data-action="building-list"]')) return;
+    openBuildingList();
+    searchInput.focus({ preventScroll: true });
+  });
+  searchInput.addEventListener("focus", () => { if (!searchInput.value.trim()) openBuildingList(); });
+  searchInput.addEventListener("input", () => { if (state.buildingListOpen) filterBuildingList(); else if (!searchInput.value.trim()) openBuildingList(); });
+  $("#map-search").addEventListener("submit", () => closeBuildingList());
+  $("#map").addEventListener("pointerdown", () => closeBuildingList());
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && !buildingPanel.hidden) closeBuildingList(); });
+}
+
+/** Shows the chip only where there's a list to open. */
+function updateBuildingChip() {
+  const chip = document.querySelector('#map-chips [data-action="building-list"]');
+  if (chip) chip.hidden = !state.campus?.buildings?.length;
+}
+
+function openBuildingList() {
+  const campus = state.campus, names = campus?.buildings || [];
+  if (!names.length) return;
+  if (buildingPanel.dataset.mbCampus !== campus.name) {
+    buildingPanel.dataset.mbCampus = campus.name;
+    buildingPanel.innerHTML = `
+      <div class="mb-head"><p class="sheet-title">Buildings</p><span class="muted small" id="mb-count"></span>
+        <button class="icon-btn subtle" type="button" data-mb-close aria-label="Close the building list">${icon("close")}</button></div>
+      <div class="mb-list" id="mb-list">${names.map(name => `<button class="mb-row" type="button" data-building="${h(name)}" data-search="${h(name.toLowerCase())}">${icon("building")}<span>${h(name)}</span></button>`).join("")}</div>
+`;
+  }
+  state.buildingListOpen = true;
+  searchInput.placeholder = "Type a building, or search anything";
+  filterBuildingList();
+}
+
+function closeBuildingList() {
+  state.buildingListOpen = false;
+  buildingPanel.hidden = true;
+  document.body.classList.remove("building-list-open");
+}
+
+function filterBuildingList() {
+  const term = searchInput.value.trim().toLowerCase();
+  let shown = 0;
+  for (const row of buildingPanel.querySelectorAll(".mb-row")) { row.hidden = Boolean(term) && !row.dataset.search.includes(term); if (!row.hidden) shown++; }
+  const total = state.campus?.buildings?.length || 0;
+  $("#mb-count").textContent = term ? `${shown} of ${total}` : `${total} on campus`;
+  // A search that isn't a building ("coffee", "printer") steps the list aside instead of saying "no match".
+  const show = shown > 0 || !term;
+  buildingPanel.hidden = !show;
+  document.body.classList.toggle("building-list-open", show);
+}
+
 document.addEventListener("focusout", () => setTimeout(() => {
   if (!document.activeElement?.matches?.("input, textarea, select")) { document.body.classList.remove("is-typing"); updateTabbar(); }
 }, 50));
@@ -2229,7 +2316,7 @@ function renderTours() {
   const tours = toursHere();
   view.innerHTML = `
     <header class="page-header">
-      <a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a>
+      <a class="icon-btn" href="#/campus" aria-label="Back">${icon("chevronLeft")}</a>
       <div><p class="eyebrow accent">${h(state.campus.name)}</p><h1 class="page-title">Your tours</h1></div>
     </header>
     <section class="card glass tour-intro">
@@ -2971,7 +3058,7 @@ function inventorsSection(campus) {
 function renderHistory() {
   const campus = state.campus;
   const list = storiesFor(campus.name), found = inventorsFor(campus);
-  const header = `<header class="page-header"><a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a><div><p class="eyebrow gold">${h(campus.name)}</p><h1 class="page-title">Black American History</h1></div></header>`;
+  const header = `<header class="page-header"><a class="icon-btn" href="#/campus" aria-label="Back">${icon("chevronLeft")}</a><div><p class="eyebrow gold">${h(campus.name)}</p><h1 class="page-title">Black American History</h1></div></header>`;
   if (!list.length && !found) {
     view.innerHTML = `${header}<p class="muted" id="history-wait">Loading…</p>${footer()}`;
     Promise.all([loadHistory(config.historyURL), loadInventors(config.inventorsURL)]).then(() => {
@@ -3677,8 +3764,9 @@ function setupNavigation() {
 
 function buildMapChrome() {
   setupNavigation();
-  $("#map-chips").innerHTML = QUICK_CATEGORIES.map(key =>
+  $("#map-chips").innerHTML = `<button class="chip" type="button" data-action="building-list" hidden>${icon("building")}Buildings</button>` + QUICK_CATEGORIES.map(key =>
     `<a class="chip" href="#/map?cat=${key}" data-cat="${key}">${icon(CATEGORIES[key].icon)}${CATEGORIES[key].label}</a>`).join("");
+  setupBuildingList();
   $("#map-search-icon").innerHTML = icon("search");
   $("#map-back").innerHTML = icon("chevronLeft");
   $("#map-clear").innerHTML = icon("close");
@@ -3755,7 +3843,7 @@ function animatePlaceholder() {
   if (reducedMotion.matches) return;
   let index = 0, char = 0, deleting = false;
   const tick = () => {
-    if (document.activeElement !== searchInput && !searchInput.value) {
+    if (document.activeElement !== searchInput && !searchInput.value && !state.buildingListOpen) {
       const word = PLACEHOLDERS[index];
       char += deleting ? -1 : 1;
       searchInput.placeholder = word.slice(0, char) || "Search buildings, ATMs, coffee…";
@@ -4067,7 +4155,13 @@ async function showMap(route) {
   // Back goes to the exact page the map was opened from (a tour's own page, not just "#/tour").
   $("#map-back").setAttribute("href", !state.leftRoute || state.leftRoute === "dashboard" ? "#/" : state.leftHash || `#/${state.leftRoute}`);
   await ensureMap();
+  updateBuildingChip();
   locateIfAllowed();
+  if (route.params.get("list") === "buildings") {
+    history.replaceState(null, "", "#/map");
+    openBuildingList();
+    return;
+  }
   const query = route.params.get("q");
   const categoryKey = route.params.get("cat");
   const exact = route.params.get("exact") === "1";
