@@ -2921,3 +2921,11 @@ html[data-theme="light"] .map-buildings { background: rgb(255 255 255 / 0.97); b
 @media (min-width: 1000px) {
   .map-buildings { left: 16px; right: auto; width: 380px; bottom: auto; max-height: min(60dvh, 560px); }
 }
+
+/* Bars and pop-ups pinned to the bottom sit above the tab bar (about 60 px plus the phone's gesture area). */
+body.has-tabbar .import-actions,
+body.has-tabbar .tour-done-bar,
+body.has-tabbar .demo-float { bottom: calc(var(--safe-bottom) + 80px); }
+body.has-tabbar .tips-toast,
+body.has-tabbar .suggest-picker-bar,
+body.has-tabbar .tour-adding { bottom: calc(var(--safe-bottom) + 82px); }
