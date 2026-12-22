@@ -4513,6 +4513,17 @@ async function performSearch({ query, categoryKey, exact }) {
     else state.map?.setRegion(regionAround(focus[0] || campus.region.center, 2200), sheetPadding());
   };
 
+  // Campus picks are already on the phone: show them now instead of after the live map search (which can take a while).
+  const empty = { items: [], onCampus: 0 };
+  if (query && !categoryKey && curatedMatches(campus, null, query, { exact: true }).length) {
+    // A pick with exactly this name (or alias) is the building, so there's nothing to wait for.
+    controller.abort();
+    present(empty);
+    if (!exact) record("search", { kind: "name", category: null, results: 1, query: null });
+    return;
+  }
+  if (curatedMatches(campus, categoryKey, query, { exact }).length) present(empty, { partial: true });
+
   try {
     const result = await runSearch(config, {
       query, categoryKey, campusRegion: campus.region, isExactLookup: exact, signal: controller.signal,
