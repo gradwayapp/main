@@ -59,6 +59,8 @@ function judge(found, name, isInside) {
   if (NOT_A_BUILDING.test(found.kind || "")) return "reject";
   if (STREET.test(found.name) && !STREET.test(name)) return "reject";
   if (!isInside && !same(found.name, name)) return "review";
+  // A different kind of place that borrows the building's name ("RBD Library" → "RBD Library Park").
+  if (!same(found.name, name) && /park|golf|childcare|doctors|apartments/i.test(found.kind || "") && !/park|golf|child|clinic|apartment/i.test(name)) return "review";
   return "keep";
 }
 
