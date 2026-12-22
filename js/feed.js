@@ -199,7 +199,7 @@ export function feedCardHTML(campus, feed, teams = []) {
       <span class="news-headline">Read the latest from ${h(campus.name)}</span>
       <span class="muted">${h(hostOf(newsLink))}</span></a>` : "";
   const socials = socialList(campus);
-  const socialChips = socials.length ? `<div class="chips feed-social-chips">${socials.map(s => `<a class="chip" href="#/feed?tab=social">${icon(s.icon)}${s.label}</a>`).join("")}</div>` : "";
+  const socialChips = socials.length ? `<div class="chips feed-social-chips">${socials.map(s => `<a class="chip" href="#/campus?tab=social">${icon(s.icon)}${s.label}</a>`).join("")}</div>` : "";
   if (!feed) return feed === undefined ? `<div class="feed-loading card glass" aria-busy="true"><span class="skeleton-line"></span><span class="skeleton-line short"></span></div>` : (fallback || socialChips ? `${fallback}${socialChips}` : "");
 
   const stories = mergedStories(feed, 3);
@@ -209,7 +209,7 @@ export function feedCardHTML(campus, feed, teams = []) {
   const topImage = safeURL(top?.image);
   return `
     ${games.length ? `<div class="game-strip scroller" role="list" aria-label="Scores and games">${games.map(([kind, g]) => `<div role="listitem">${gameCard(g, kind)}</div>`).join("")}</div>
-      ${sportsIn(feed).length > 1 ? `<a class="teams-link" href="#/feed?tab=athletics">${icon("star")}${teams.length ? `Your teams: ${h(teams.slice(0, 2).join(", "))}${teams.length > 2 ? ` +${teams.length - 2}` : ""} · Edit` : "Pick your teams"}</a>` : ""}` : ""}
+      ${sportsIn(feed).length > 1 ? `<a class="teams-link" href="#/campus?tab=athletics">${icon("star")}${teams.length ? `Your teams: ${h(teams.slice(0, 2).join(", "))}${teams.length > 2 ? ` +${teams.length - 2}` : ""} · Edit` : "Pick your teams"}</a>` : ""}` : ""}
     ${top ? `<a class="card news-card feed-top ${topImage ? "has-image" : ""}" href="${h(top.link)}" target="_blank" rel="noopener">
       ${topImage ? `<img class="feed-top-img" src="${h(topImage)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-drop-on-error="has-image">` : ""}
       <span class="feed-top-text">
@@ -217,7 +217,7 @@ export function feedCardHTML(campus, feed, teams = []) {
         <span class="news-headline">${h(top.title)}</span>
       </span></a>` : ""}
     ${rest.length ? `<div class="rows feed-rows">${rest.map((s, i) => storyRow(s, position(i, rest.length), s.source)).join("")}</div>` : ""}
-    <a class="feed-more" href="#/feed">${socials.length ? "All news, scores and social" : "All news and scores"}${icon("chevronRight")}</a>`;
+    <a class="feed-more" href="#/campus">${socials.length ? "All news, scores and social" : "All news and scores"}${icon("chevronRight")}</a>`;
 }
 
 // MARK: - Feed page
@@ -234,15 +234,27 @@ export function socialList(campus) {
 
 export const FEED_TABS = [["all", "All"], ["news", "News"], ["athletics", "Athletics"], ["events", "Events"], ["social", "Social"]];
 
+/** The Campus page: ways in to tours, history and GradWay University, then the campus feed. */
+function exploreHTML(campus) {
+  const card = (href, ic, title, sub) => `<a class="card glass explore-card" href="${href}">${icon(ic)}<b>${title}</b><span>${sub}</span></a>`;
+  return `<div class="explore">
+    ${card("#/tours", "flyover", "Campus tours", "Self-guided tours, stop by stop")}
+    ${campus?.hbcu ? card("#/history", "book", "Black American history", "Stories and inventors tied to campus") : ""}
+    ${card("university.html", "student", "GradWay University", "Quick lessons for getting around")}
+  </div>`;
+}
+
 export function feedPageHTML({ campus, feed, tab, allowEmbeds, privacyURL, teams = [] }) {
   const socials = socialList(campus);
   const tabs = FEED_TABS.filter(([key]) => (key !== "social" || socials.length) && (key !== "events" || feed === undefined || upcomingEvents(feed).length));
   if (!tabs.some(([key]) => key === tab)) tab = "all";
   const header = `<header class="page-header">
-      <a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a>
-      <div><p class="eyebrow accent">${h(campus.name)}</p><h1 class="page-title">Campus feed</h1></div>
+      <a class="icon-btn hub-back" href="#/" aria-label="Back">${icon("chevronLeft")}</a>
+      <div><p class="eyebrow accent">${h(campus.name)}</p><h1 class="page-title">Campus</h1></div>
     </header>
-    <div class="segmented feed-tabs" role="tablist" aria-label="Show">${tabs.map(([key, label]) => `<a role="tab" class="seg ${key === tab ? "is-on" : ""}" aria-selected="${key === tab}" href="#/feed?tab=${key}">${label}</a>`).join("")}</div>`;
+    ${tab === "all" ? exploreHTML(campus) : ""}
+    <h2 class="section-title feed-heading">Campus feed</h2>
+    <div class="segmented feed-tabs" role="tablist" aria-label="Show">${tabs.map(([key, label]) => `<a role="tab" class="seg ${key === tab ? "is-on" : ""}" aria-selected="${key === tab}" href="#/campus?tab=${key}">${label}</a>`).join("")}</div>`;
   if (feed === undefined && tab !== "social") return `${header}<div class="feed-loading card glass" aria-busy="true"><span class="skeleton-line"></span><span class="skeleton-line short"></span></div>`;
 
   const parts = [];
@@ -259,7 +271,7 @@ export function feedPageHTML({ campus, feed, tab, allowEmbeds, privacyURL, teams
   if (tab === "all") {
     parts.push(games("Scores"));
     parts.push(list("Latest", mergedStories(feed, 12)));
-    if (socials.length) parts.push(`<a class="card glass feed-social-teaser" href="#/feed?tab=social"><span class="feed-social-icons">${socials.map(s => icon(s.icon)).join("")}</span><span><span class="card-title">${h(campus.name)} on social</span><span class="muted small">Latest ${socials.map(s => s.label).join(", ").replace(/, ([^,]*)$/, " and $1")} posts</span></span>${icon("chevronRight", "row-chevron")}</a>`);
+    if (socials.length) parts.push(`<a class="card glass feed-social-teaser" href="#/campus?tab=social"><span class="feed-social-icons">${socials.map(s => icon(s.icon)).join("")}</span><span><span class="card-title">${h(campus.name)} on social</span><span class="muted small">Latest ${socials.map(s => s.label).join(", ").replace(/, ([^,]*)$/, " and $1")} posts</span></span>${icon("chevronRight", "row-chevron")}</a>`);
   } else if (tab === "events") {
     parts.push(eventsByDay(feed));
   } else if (tab === "news") {
@@ -361,7 +373,7 @@ export function eventsStripHTML(feed) {
   const list = upcomingEvents(feed).slice(0, 8);
   if (!list.length) return "";
   return `<div class="event-strip scroller" role="list" aria-label="Events this week">${list.map(e => `<div role="listitem">${eventCard(e)}</div>`).join("")}</div>
-    <a class="feed-more" href="#/feed?tab=events">All events this week${icon("chevronRight")}</a>`;
+    <a class="feed-more" href="#/campus?tab=events">All events this week${icon("chevronRight")}</a>`;
 }
 
 function eventsByDay(feed) {

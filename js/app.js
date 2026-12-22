@@ -524,7 +524,7 @@ function render() {
 
   // The list the person came from (dashboard, buildings, classes) stays where it was:
   // beside the map on a wide screen, and one tap back on a phone.
-  const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, feed: renderFeed, tour: () => renderTour(route.name === "tour" ? route.arg : parseRoute(state.leftHash || "").arg), parking: renderParking,
+  const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, feed: renderFeed, campus: renderFeed, tour: () => renderTour(route.name === "tour" ? route.arg : parseRoute(state.leftHash || "").arg), parking: renderParking,
     visit: () => renderVisitRoute(route.params), day: () => dayPage(futureCtx()),
     demo: renderDemo,
     history: renderHistory,
@@ -554,7 +554,61 @@ function render() {
   if (state.campus && leftRoute === "dashboard") queueHomeTips();
   if (state.campus && showsMap) queueMapTips();
   if (showsMap && state.pendingSuggest) { const ask = state.pendingSuggest; state.pendingSuggest = null; setTimeout(() => showSuggestForm(ask), 500); }
+  rememberTab(route);
+  updateTabbar();
 }
+
+// MARK: - Tab bar (phones): Home · Map · Campus
+
+const TAB_OF = { dashboard: "home", deals: "home", schedule: "home", import: "home", buildings: "home", parking: "home", rewards: "home", visit: "home", day: "home",
+  map: "map", campus: "campus", feed: "campus", tours: "campus", tour: "campus", history: "campus" };
+const TAB_ROOT = { home: "#/", map: "#/map", campus: "#/campus" };
+const tabbar = $("#tabbar");
+tabbar.querySelector('[data-tab="home"]').innerHTML = `${icon("home")}<span>Home</span>`;
+tabbar.querySelector('[data-tab="map"]').innerHTML = `${icon("map")}<span>Map</span>`;
+tabbar.querySelector('[data-tab="campus"]').innerHTML = `${icon("university")}<span>Campus</span>`;
+
+/** Each tab comes back to where you left it (a page under Home, a feed tab). The map keeps its own place. */
+function rememberTab(route) {
+  const tab = TAB_OF[route.name];
+  if (tab && tab !== "map") (state.tabHash ||= {})[tab] = location.hash || TAB_ROOT[tab];
+}
+
+function updateTabbar() {
+  const name = routeName(), tab = TAB_OF[name];
+  const busyMap = name === "map" && (!sheet.hidden || mapPane.matches(".is-navigating, .is-touring") || state.addingToTour);
+  const off = !state.campus || !tab || desktop.matches || busyMap || document.body.classList.contains("is-typing");
+  tabbar.hidden = off;
+  document.body.classList.toggle("has-tabbar", !off);
+  for (const a of tabbar.querySelectorAll(".tab")) {
+    const on = a.dataset.tab === tab;
+    a.classList.toggle("is-on", on);
+    if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    a.href = on ? TAB_ROOT[a.dataset.tab] : state.tabHash?.[a.dataset.tab] || TAB_ROOT[a.dataset.tab];
+  }
+}
+
+tabbar.addEventListener("click", event => {
+  const a = event.target.closest(".tab");
+  if (!a) return;
+  const tab = a.dataset.tab;
+  trackEvent("tab", state.campus?.name, tab);
+  // Tapping the tab you're on goes to its first page, back at the top.
+  if (TAB_OF[routeName()] === tab) {
+    event.preventDefault();
+    if (tab !== "map") { if (location.hash !== TAB_ROOT[tab] && !(tab === "home" && !location.hash)) go(TAB_ROOT[tab]); else scrollPage(0, true); }
+  }
+});
+// The bar steps aside while a building card, directions, navigation or a tour has the screen, and while typing.
+new MutationObserver(updateTabbar).observe(sheet, { attributes: true, attributeFilter: ["hidden"] });
+new MutationObserver(updateTabbar).observe(mapPane, { attributes: true, attributeFilter: ["class"] });
+desktop.addEventListener?.("change", updateTabbar);
+document.addEventListener("focusin", event => {
+  if (event.target.matches?.("input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select") && !desktop.matches) { document.body.classList.add("is-typing"); updateTabbar(); }
+});
+document.addEventListener("focusout", () => setTimeout(() => {
+  if (!document.activeElement?.matches?.("input, textarea, select")) { document.body.classList.remove("is-typing"); updateTabbar(); }
+}, 50));
 
 // MARK: - First-time tips (js/tips.js)
 
@@ -1347,7 +1401,7 @@ function openMapSearch() {
 function campusFeedSection(campus) {
   if (!config.feedsURL) return section("News", feedCardHTML(campus, null));
   const events = eventsStripHTML(feedNow(campus));
-  return `<section class="section"><div class="section-head"><h2 class="section-title">Campus feed</h2><a class="section-link" href="#/feed">See all</a></div>
+  return `<section class="section"><div class="section-head"><h2 class="section-title">Campus feed</h2><a class="section-link" href="#/campus">See all</a></div>
     <div id="feed-slot" class="feed-slot">${feedCardHTML(campus, feedNow(campus), teamsHere(campus))}</div></section>
     <section class="section" id="events-section" ${events ? "" : "hidden"}><h2 class="section-title">This week on campus</h2>
     <div id="events-slot" class="feed-slot">${events}</div></section>`;
@@ -1599,7 +1653,7 @@ function renderFeed() {
   };
   draw(feedNow(campus));
   if (feedNow(campus) === undefined || tab !== "social") loadFeed(config, campus).then(feed => {
-    if (parseRoute().name === "feed" && state.campus?.name === campus.name && (parseRoute().params.get("tab") || "all") === tab && state.renderedLeft === "feed") draw(feed);
+    if (["feed", "campus"].includes(parseRoute().name) && state.campus?.name === campus.name && (parseRoute().params.get("tab") || "all") === tab && ["feed", "campus"].includes(state.renderedLeft)) draw(feed);
   });
   trackEvent("feed-view", campus.name, tab);
 }
