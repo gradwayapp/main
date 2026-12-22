@@ -1,6 +1,7 @@
 # Every Tuesday (after Monday's campus map details), look up every listed building the places files and
 # campus picks don't already place, and save the answers in data/building-spots.json so phones open those
-# buildings instantly. Also runs when the builder changes. Run it by hand: GitHub → Actions → "Building spots".
+# buildings instantly. Six jobs split the campuses; a last job merges them and saves the file. Also runs
+# when the builder changes. Run it by hand: GitHub → Actions → "Building spots".
 name: Building spots
 
 on:
@@ -10,41 +11,71 @@ on:
     branches: [main]
     paths: [tools/building-spots.mjs]
   workflow_dispatch:
-    inputs:
-      only:
-        description: "Just one campus (its slug, e.g. mississippi-state-university). Leave empty for all."
-        required: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: building-spots
+  group: building-spots-v2
   cancel-in-progress: false
 
 jobs:
-  build:
+  lookup:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Look up this share of the campuses
+        timeout-minutes: 110
+        run: node tools/building-spots.mjs --shard ${{ matrix.shard }}/6 --out shard.json
+      - name: Keep what finished
+        # Also after a timeout: the file is saved after every campus.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spots-${{ matrix.shard }}
+          path: shard.json
+          if-no-files-found: ignore
 
-      - name: Look up the buildings
-        timeout-minutes: 170
-        run: node tools/building-spots.mjs ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
-
-      - name: Save them to the site
+  save:
+    needs: lookup
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: shards
+          pattern: spots-*
+      - name: Merge and save to the site
         run: |
           git config user.name "GradWay bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp data/building-spots.json /tmp/spots.json
           for attempt in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
-            cp /tmp/spots.json data/building-spots.json
+            node -e '
+              const fs = require("fs"), path = require("path");
+              const file = "data/building-spots.json";
+              const all = JSON.parse(fs.readFileSync(file, "utf8"));
+              let n = 0;
+              for (const dir of fs.existsSync("shards") ? fs.readdirSync("shards") : []) {
+                const f = path.join("shards", dir, "shard.json");
+                if (!fs.existsSync(f)) continue;
+                const part = JSON.parse(fs.readFileSync(f, "utf8"));
+                for (const [name, entry] of Object.entries(part.campuses || {})) { all.campuses[name] = entry; n++; }
+                all.about = part.about; all.source = part.source;
+              }
+              all.built = new Date().toISOString();
+              fs.writeFileSync(file, JSON.stringify(all, null, 1) + "\n");
+              console.log(n + " campuses merged");
+            '
             git add data/building-spots.json
             git diff --cached --quiet && { echo "Nothing changed."; exit 0; }
             git commit -q -m "Update building spots"

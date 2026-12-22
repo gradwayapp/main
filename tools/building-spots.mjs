@@ -6,6 +6,7 @@
 //
 // Run weekly by .github/workflows/building-spots.yml, or by hand:  node tools/building-spots.mjs
 // Options:  --only <campus-slug>   --campuses <file or URL>   --pause <ms>
+//           --shard k/n (every nth campus, for parallel jobs)   --out <file> (with --shard: just this run's campuses)
 //
 // Safe by design: a campus where any lookup failed keeps its previous entries for the names that failed,
 // and a name is only called "missing" when every map server answered.
@@ -34,7 +35,8 @@ const config = sandbox.window.GRADWAY_CONFIG;
 const pauseMs = Number(args.pause ?? 1200);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const norm = s => String(s || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
-const outFile = path.join(root, "data/building-spots.json");
+const outFile = path.resolve(root, args.out || "data/building-spots.json");
+const [shardK, shardN] = String(args.shard || "0/1").split("/").map(Number);
 
 // Count every map request that fails, so a name is never called missing because a server was down.
 let failures = 0;
@@ -51,13 +53,19 @@ globalThis.fetch = async (url, options = {}) => {
 const source = args.campuses || config.campusDataURL;
 const text = /^https?:\/\//.test(source) ? await (await realFetch(source)).text() : fs.readFileSync(path.resolve(root, source), "utf8");
 const json = JSON.parse(text);
-const campuses = (json.Campuses || json.campuses || []).map(normalizeCampus).filter(c => c?.region && c.buildings?.length && (!args.only || c.slug === args.only));
+const campuses = (json.Campuses || json.campuses || []).map(normalizeCampus).filter(c => c?.region && c.buildings?.length && (!args.only || c.slug === args.only))
+  .filter((c, i) => i % shardN === shardK);
 const curated = JSON.parse(fs.readFileSync(path.join(root, "data/curated.json"), "utf8")).campuses || {};
 let previous = { campuses: {} };
-try { previous = JSON.parse(fs.readFileSync(outFile, "utf8")); } catch { /* first build */ }
+try { previous = JSON.parse(fs.readFileSync(path.join(root, "data/building-spots.json"), "utf8")); } catch { /* first build */ }
 
 const inside = (item, r) => Math.abs(item.lat - r.center.lat) <= r.latDelta / 2 && Math.abs(item.lng - r.center.lng) <= r.lngDelta / 2;
-const out = { ...previous.campuses };
+const out = args.shard ? {} : { ...previous.campuses };
+// Saved after every campus, so a run that's stopped partway keeps what it finished.
+const save = () => fs.writeFileSync(outFile, JSON.stringify({
+  about: "Built weekly by tools/building-spots.mjs: where listed buildings are, for the ones the places files and campus picks don't place, and the names the map search can't find. Edit data/curated.json instead to place a building by hand; a campus pick always wins.",
+  v: 1, built: new Date().toISOString(), source: "© OpenStreetMap contributors (ODbL), via Photon and Overpass", campuses: out
+}, null, 1) + "\n");;
 let placed = 0, missingTotal = 0, skipped = 0;
 
 for (const campus of campuses) {
@@ -92,12 +100,10 @@ for (const campus of campuses) {
   out[campus.name] = { spots, missing, built: new Date().toISOString(), ...(errors ? { errors } : {}) };
   placed += Object.keys(spots).length; missingTotal += missing.length; skipped += errors;
   console.log(`${Object.keys(spots).length} placed, ${missing.length} not on the map${errors ? `, ${errors} lookups failed` : ""}`);
+  save();
 }
 
 // Campuses no longer listed drop out (unless this was an --only run).
-if (!args.only) for (const name of Object.keys(out)) if (!campuses.some(c => c.name === name)) delete out[name];
-fs.writeFileSync(outFile, JSON.stringify({
-  about: "Built weekly by tools/building-spots.mjs: where listed buildings are, for the ones the places files and campus picks don't place, and the names the map search can't find. Edit data/curated.json instead to place a building by hand; a campus pick always wins.",
-  v: 1, built: new Date().toISOString(), source: "© OpenStreetMap contributors (ODbL), via Photon and Overpass", campuses: out
-}, null, 1) + "\n");
+if (!args.only && !args.shard) for (const name of Object.keys(out)) if (!campuses.some(c => c.name === name)) delete out[name];
+save();
 console.log(`\n${placed} buildings placed, ${missingTotal} not on the map${skipped ? `, ${skipped} lookups failed (kept last week's answers)` : ""}.`);
