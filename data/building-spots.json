@@ -2,7 +2,7 @@
  "about": "Built weekly by tools/building-spots.mjs: where listed buildings are, for the ones the places files and campus picks don't place, and the names the map search can't find. Edit data/curated.json instead to place a building by hand; a campus pick always wins.",
  "v": 1,
  "built": "2026-12-22T05:44:18.854Z",
- "source": "© OpenStreetMap contributors (ODbL), via Photon and Overpass",
+ "source": "\u00a9 OpenStreetMap contributors (ODbL), via Photon and Overpass",
  "campuses": {
   "Texas Southern University": {
    "spots": {},
@@ -79,12 +79,6 @@
      "lng": -88.785753,
      "found": "Eckie's Pond",
      "kind": "pond"
-    },
-    "Wise Center": {
-     "lat": 33.446755,
-     "lng": -88.794991,
-     "found": "Wise Center Disc Golf Course",
-     "kind": "disc golf course"
     }
    },
    "missing": [
@@ -117,7 +111,15 @@
     "Thad Cochran Research Park"
    ],
    "built": "2026-12-22T04:55:13.486Z",
-   "errors": 13
+   "errors": 13,
+   "review": {
+    "Wise Center": {
+     "lat": 33.446755,
+     "lng": -88.794991,
+     "found": "Wise Center Disc Golf Course",
+     "kind": "disc golf course"
+    }
+   }
   },
   "University of Alabama": {
    "spots": {
@@ -426,12 +428,6 @@
      "lng": -89.332889,
      "found": "Thad Cochran Center",
      "kind": "yes"
-    },
-    "The Village Apartments": {
-     "lat": 31.336014,
-     "lng": -89.330425,
-     "found": "Village Crossing Apartments",
-     "kind": "residential"
     }
    },
    "missing": [
@@ -452,6 +448,12 @@
      "lng": -89.322956,
      "found": "Southern Mississippi Track & Field and Soccer Complex",
      "kind": "sports centre"
+    },
+    "The Village Apartments": {
+     "lat": 31.336014,
+     "lng": -89.330425,
+     "found": "Village Crossing Apartments",
+     "kind": "residential"
     }
    },
    "built": "2026-12-22T05:11:48.503Z",
@@ -477,10 +479,10 @@
      "found": "Oakland Memorial Chapel",
      "kind": "place of worship"
     },
-    "Willie E. “Rat” McGowan Sr. Baseball Stadium": {
+    "Willie E. \u201cRat\u201d McGowan Sr. Baseball Stadium": {
      "lat": 31.875064,
      "lng": -91.137154,
-     "found": "Willie E. “Rat” McGowan Sr. Baseball Stadium",
+     "found": "Willie E. \u201cRat\u201d McGowan Sr. Baseball Stadium",
      "kind": "pitch"
     },
     "Willie May Latham-Taylor Recreation Park": {
@@ -543,12 +545,6 @@
      "found": "Pine Hill Cemetery",
      "kind": "cemetery"
     },
-    "RBD Library": {
-     "lat": 32.602045,
-     "lng": -85.482218,
-     "found": "RBD Library Park",
-     "kind": "park"
-    },
     "Samford Hall": {
      "lat": 32.60476,
      "lng": -85.482791,
@@ -589,7 +585,15 @@
     "West Campus Residence Halls"
    ],
    "built": "2026-12-22T05:14:40.541Z",
-   "errors": 16
+   "errors": 16,
+   "review": {
+    "RBD Library": {
+     "lat": 32.602045,
+     "lng": -85.482218,
+     "found": "RBD Library Park",
+     "kind": "park"
+    }
+   }
   },
   "Jackson State University": {
    "spots": {
@@ -613,7 +617,7 @@
     "JSU Downtown /101 Capitol Centre",
     "MS Veterans Memorial Stadium",
     "Plant Science Building/Garden House",
-    "President’s House",
+    "President\u2019s House",
     "ROTC",
     "Sally Barksdale/MLI",
     "Sheppard Warehouse/Central Receiving",
@@ -1172,12 +1176,6 @@
      "found": "Hospital Towers",
      "kind": "hospital"
     },
-    "Howard University Hospital": {
-     "lat": 38.9186,
-     "lng": -77.0201,
-     "found": "Howard University Hospital Family Health Center",
-     "kind": "doctors"
-    },
     "Howard University Service Center": {
      "lat": 38.920075,
      "lng": -77.026494,
@@ -1190,7 +1188,15 @@
     "Numa Adams Building"
    ],
    "built": "2026-12-22T05:27:25.011Z",
-   "errors": 10
+   "errors": 10,
+   "review": {
+    "Howard University Hospital": {
+     "lat": 38.9186,
+     "lng": -77.0201,
+     "found": "Howard University Hospital Family Health Center",
+     "kind": "doctors"
+    }
+   }
   },
   "University of Missouri": {
    "spots": {
@@ -2121,12 +2127,6 @@
      "found": "Computational Resource Building",
      "kind": "university"
     },
-    "Development Center": {
-     "lat": 30.277918,
-     "lng": -97.738756,
-     "found": "Capitol Complex Child Development Center",
-     "kind": "childcare"
-    },
     "DKR Memorial Stadium": {
      "lat": 30.283841,
      "lng": -97.733353,
@@ -2233,7 +2233,15 @@
    "missing": [
     "Lyndon Baines Johnson Presidential Library and Museum"
    ],
-   "built": "2026-12-22T05:43:21.098Z"
+   "built": "2026-12-22T05:43:21.098Z",
+   "review": {
+    "Development Center": {
+     "lat": 30.277918,
+     "lng": -97.738756,
+     "found": "Capitol Complex Child Development Center",
+     "kind": "childcare"
+    }
+   }
   },
   "University of Houston": {
    "spots": {

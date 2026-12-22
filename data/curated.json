@@ -2154,6 +2154,16 @@
           "Transitional Hall Laundry"
         ],
         "note": "Campus list name differs from the map's name"
+      },
+      {
+        "name": "Athletic Support Facility",
+        "category": "gym",
+        "kind": "Athletics",
+        "lat": 32.295445,
+        "lng": -90.2014,
+        "aliases": [
+          "Athletics Support Facility - 1"
+        ]
       }
     ],
     "University of Mississippi": [
@@ -2202,6 +2212,152 @@
           "Student Health Services"
         ],
         "note": "Campus list name differs from the map's name"
+      }
+    ],
+    "The University of Arizona": [
+      {
+        "name": "Health Sciences Library",
+        "category": "library",
+        "kind": "Library",
+        "lat": 32.240007,
+        "lng": -110.946783,
+        "aliases": [
+          "Arizona Health Sciences Library"
+        ]
+      }
+    ],
+    "University of Southern Mississippi": [
+      {
+        "name": "Track and Field Complex",
+        "category": "gym",
+        "kind": "Athletics",
+        "lat": 31.333561,
+        "lng": -89.322956,
+        "aliases": [
+          "Southern Mississippi Track & Field and Soccer Complex"
+        ]
+      }
+    ],
+    "University of Memphis": [
+      {
+        "name": "Murphy Athletic Complex",
+        "category": "gym",
+        "kind": "Athletics",
+        "lat": 35.100539,
+        "lng": -89.925311,
+        "aliases": [
+          "Billy J Murphy Athletic Complex"
+        ]
+      }
+    ],
+    "University of Arkansas": [
+      {
+        "name": "Northwest Quad",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 36.072007,
+        "lng": -94.176132,
+        "aliases": [
+          "Northwest Quad B"
+        ]
+      }
+    ],
+    "The University of Chicago": [
+      {
+        "name": "Facilities Services",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 41.800018,
+        "lng": -87.605793,
+        "aliases": [
+          "UChicago Facilities Services"
+        ]
+      },
+      {
+        "name": "Keller Center",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 41.785675,
+        "lng": -87.593891,
+        "aliases": [
+          "Harris School of Public Policy Keller Center"
+        ]
+      },
+      {
+        "name": "Lillie House",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 41.789512,
+        "lng": -87.592798,
+        "aliases": [
+          "Frank R. Lillie House"
+        ]
+      },
+      {
+        "name": "Orthogenic School",
+        "category": "academic",
+        "kind": "School",
+        "lat": 41.780933,
+        "lng": -87.60243,
+        "aliases": [
+          "Sonia Shankman Orthogenic School"
+        ]
+      },
+      {
+        "name": "Stony Island Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 41.791213,
+        "lng": -87.587014,
+        "aliases": [
+          "5700 Stony Island Residence Hall"
+        ]
+      },
+      {
+        "name": "UChicago Charter Woodlawn Campus",
+        "category": "academic",
+        "kind": "School",
+        "lat": 41.779864,
+        "lng": -87.598206,
+        "aliases": [
+          "UChicago Charter School Woodlawn Campus"
+        ]
+      }
+    ],
+    "Texas Woman's University": [
+      {
+        "name": "Intramural Field",
+        "category": "gym",
+        "kind": "Athletic field",
+        "lat": 33.209608,
+        "lng": -97.160511,
+        "aliases": [
+          "Intramural Fields"
+        ]
+      }
+    ],
+    "East Carolina University": [
+      {
+        "name": "Scott Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 35.599857,
+        "lng": -77.362683,
+        "aliases": [
+          "Scott Residence Hall"
+        ]
+      }
+    ],
+    "Grambling State University": [
+      {
+        "name": "Fredrick C. Hobdy Assembly Center",
+        "category": "gym",
+        "kind": "Athletics",
+        "lat": 32.520387,
+        "lng": -92.723741,
+        "aliases": [
+          "Fred Hobdy Assembly Center"
+        ]
       }
     ]
   }
