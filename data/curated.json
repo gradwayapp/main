@@ -29,6 +29,796 @@
         "aliases": [
           "tate"
         ]
+      },
+      {
+        "name": "Benton Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 34.623418,
+        "lng": -89.969032,
+        "aliases": [
+          "benton",
+          "benton hall a",
+          "benton hall b",
+          "benton hall c"
+        ]
+      },
+      {
+        "name": "Bobo Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 34.624377,
+        "lng": -89.97264,
+        "aliases": [
+          "bobo"
+        ]
+      },
+      {
+        "name": "DeSoto Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 34.626519,
+        "lng": -89.9726,
+        "aliases": [
+          "desoto",
+          "de soto hall",
+          "desoto hall a",
+          "desoto hall b",
+          "desoto hall c",
+          "desoto hall d"
+        ]
+      },
+      {
+        "name": "Gainey Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 34.622643,
+        "lng": -89.972543,
+        "aliases": [
+          "gainey"
+        ]
+      },
+      {
+        "name": "Quitman Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 34.622365,
+        "lng": -89.97313,
+        "aliases": [
+          "quitman"
+        ]
+      },
+      {
+        "name": "Panola Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 34.622342,
+        "lng": -89.975242,
+        "aliases": [
+          "panola"
+        ]
+      },
+      {
+        "name": "Taylor Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 34.624564,
+        "lng": -89.972922,
+        "aliases": [
+          "taylor"
+        ]
+      },
+      {
+        "name": "Marshall Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 34.62152,
+        "lng": -89.975473,
+        "aliases": [
+          "marshall",
+          "marshall hall a",
+          "marshall hall b",
+          "marshall hall c",
+          "marshall hall d"
+        ]
+      },
+      {
+        "name": "Tallahatchie Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 34.621439,
+        "lng": -89.977332,
+        "aliases": [
+          "tallahatchie",
+          "tallahatchie hall a",
+          "tallahatchie hall b",
+          "tallahatchie hall c"
+        ]
+      },
+      {
+        "name": "Calhoun Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 34.622957,
+        "lng": -89.974192,
+        "aliases": [
+          "calhoun"
+        ]
+      },
+      {
+        "name": "Lamar Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 34.62394,
+        "lng": -89.978413,
+        "aliases": [
+          "lamar"
+        ]
+      },
+      {
+        "name": "Lafayette Humanities Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 34.626577,
+        "lng": -89.968689,
+        "aliases": [
+          "lafayette",
+          "humanities building",
+          "lafayette building"
+        ]
+      },
+      {
+        "name": "Tunica Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 34.624956,
+        "lng": -89.970445,
+        "aliases": [
+          "tunica"
+        ]
+      },
+      {
+        "name": "Academic Nursing Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "where": "Gary Lee Spears Center for Nursing and Health Sciences",
+        "lat": 34.624432,
+        "lng": -89.969474,
+        "aliases": [
+          "nursing building",
+          "spears nursing"
+        ]
+      },
+      {
+        "name": "Health Sciences Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "where": "Gary Lee Spears Center for Nursing and Health Sciences",
+        "lat": 34.624293,
+        "lng": -89.97015,
+        "aliases": [
+          "health sciences"
+        ]
+      },
+      {
+        "name": "Gary Lee Spears Center for Nursing and Health Sciences",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 34.624363,
+        "lng": -89.969812,
+        "aliases": [
+          "spears center",
+          "gary lee spears center",
+          "nursing",
+          "nursing and health sciences"
+        ]
+      },
+      {
+        "name": "Art Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 34.624944,
+        "lng": -89.971063,
+        "aliases": [
+          "art",
+          "fine arts building",
+          "fine arts"
+        ]
+      },
+      {
+        "name": "Theater Arts Auditorium",
+        "category": "academic",
+        "kind": "Academic building",
+        "where": "Theater Arts Complex",
+        "lat": 34.624641,
+        "lng": -89.97143,
+        "aliases": [
+          "auditorium",
+          "theatre arts auditorium"
+        ]
+      },
+      {
+        "name": "Theater Arts Instructional Wing",
+        "category": "academic",
+        "kind": "Academic building",
+        "where": "Theater Arts Complex",
+        "lat": 34.62427,
+        "lng": -89.97141,
+        "aliases": [
+          "instructional wing"
+        ]
+      },
+      {
+        "name": "Theater Arts Complex",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 34.624455,
+        "lng": -89.97142,
+        "aliases": [
+          "theater arts",
+          "theatre arts complex",
+          "theater",
+          "theatre"
+        ]
+      },
+      {
+        "name": "Physical Science Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "where": "Physical Science Complex",
+        "lat": 34.626497,
+        "lng": -89.971554,
+        "aliases": [
+          "physical science"
+        ]
+      },
+      {
+        "name": "Math & Science Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "where": "Physical Science Complex",
+        "lat": 34.626533,
+        "lng": -89.971155,
+        "aliases": [
+          "math and science building",
+          "math building",
+          "science building"
+        ]
+      },
+      {
+        "name": "Physical Science Complex",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 34.626515,
+        "lng": -89.971355,
+        "aliases": [
+          "science complex"
+        ]
+      },
+      {
+        "name": "Education Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 34.627261,
+        "lng": -89.972503,
+        "aliases": [
+          "education"
+        ]
+      },
+      {
+        "name": "McGhee Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 34.625635,
+        "lng": -89.970252,
+        "aliases": [
+          "mcghee"
+        ]
+      },
+      {
+        "name": "Berry Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 34.623661,
+        "lng": -89.970905,
+        "aliases": [
+          "berry"
+        ]
+      },
+      {
+        "name": "Technical Education #1",
+        "category": "academic",
+        "kind": "Career-tech building",
+        "where": "Thomas D. Coats Career Technical Complex",
+        "lat": 34.62365,
+        "lng": -89.971508,
+        "aliases": [
+          "technical education 1",
+          "tech ed 1"
+        ]
+      },
+      {
+        "name": "Technical Education #2",
+        "category": "academic",
+        "kind": "Career-tech building",
+        "where": "Thomas D. Coats Career Technical Complex",
+        "lat": 34.623314,
+        "lng": -89.971485,
+        "aliases": [
+          "technical education 2",
+          "tech ed 2"
+        ]
+      },
+      {
+        "name": "Technical Education #3",
+        "category": "academic",
+        "kind": "Career-tech building",
+        "where": "Thomas D. Coats Career Technical Complex",
+        "lat": 34.622794,
+        "lng": -89.97158,
+        "aliases": [
+          "technical education 3",
+          "tech ed 3"
+        ]
+      },
+      {
+        "name": "Thomas D. Coats Career Technical Complex",
+        "category": "academic",
+        "kind": "Career-tech building",
+        "lat": 34.623253,
+        "lng": -89.971524,
+        "aliases": [
+          "coats complex",
+          "career technical complex",
+          "career tech",
+          "thomas d coats"
+        ]
+      },
+      {
+        "name": "Mechanical Technology Building",
+        "category": "academic",
+        "kind": "Career-tech building",
+        "lat": 34.62293,
+        "lng": -89.976428,
+        "aliases": [
+          "mechanical technology"
+        ]
+      },
+      {
+        "name": "Marilyn R. Spears Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 34.622493,
+        "lng": -89.970278,
+        "aliases": [
+          "marilyn spears building",
+          "spears building"
+        ]
+      },
+      {
+        "name": "Agricultural Technology Building",
+        "category": "academic",
+        "kind": "Career-tech building",
+        "lat": 34.622979,
+        "lng": -89.977351,
+        "aliases": [
+          "ag tech",
+          "agricultural technology",
+          "agriculture building"
+        ]
+      },
+      {
+        "name": "Howard Coliseum",
+        "category": "gym",
+        "kind": "Athletics",
+        "lat": 34.625972,
+        "lng": -89.975093,
+        "aliases": [
+          "athletic hall of honor",
+          "coliseum",
+          "howard coliseum and athletic hall of honor"
+        ]
+      },
+      {
+        "name": "Bobby Franklin Field",
+        "category": "gym",
+        "kind": "Stadium",
+        "lat": 34.62423,
+        "lng": -89.97709,
+        "aliases": [
+          "ranger stadium",
+          "football stadium",
+          "football field"
+        ]
+      },
+      {
+        "name": "Jim Miles Field",
+        "category": "gym",
+        "kind": "Athletic field",
+        "lat": 34.624541,
+        "lng": -89.975263,
+        "aliases": [
+          "baseball field"
+        ]
+      },
+      {
+        "name": "Donny Castle Baseball Complex",
+        "category": "gym",
+        "kind": "Athletic field",
+        "lat": 34.624113,
+        "lng": -89.974152,
+        "aliases": [
+          "baseball complex",
+          "donny castle"
+        ]
+      },
+      {
+        "name": "The ROC",
+        "category": "gym",
+        "kind": "Athletics",
+        "lat": 34.623262,
+        "lng": -89.974887,
+        "aliases": [
+          "roc",
+          "ranger outdoor complex"
+        ]
+      },
+      {
+        "name": "Softball and Soccer Complex",
+        "category": "gym",
+        "kind": "Athletic field",
+        "lat": 34.621014,
+        "lng": -89.979092,
+        "aliases": [
+          "softball field",
+          "soccer field",
+          "softball complex",
+          "soccer complex"
+        ]
+      },
+      {
+        "name": "Band Practice Field",
+        "category": "gym",
+        "kind": "Athletic field",
+        "lat": 34.627494,
+        "lng": -89.97485,
+        "aliases": [
+          "band field"
+        ]
+      },
+      {
+        "name": "Ranger Football Complex",
+        "category": "gym",
+        "kind": "Athletics",
+        "lat": 34.625257,
+        "lng": -89.97705,
+        "aliases": [
+          "football complex",
+          "football fieldhouse"
+        ]
+      },
+      {
+        "name": "Golf Practice Facility",
+        "category": "gym",
+        "kind": "Athletic field",
+        "lat": 34.62766,
+        "lng": -89.972099,
+        "aliases": [
+          "golf"
+        ]
+      },
+      {
+        "name": "Athletic Performance Facility",
+        "category": "gym",
+        "kind": "Athletics",
+        "lat": 34.62223,
+        "lng": -89.978702,
+        "aliases": [
+          "weight room",
+          "performance facility"
+        ]
+      },
+      {
+        "name": "Heindl Center for the Performing Arts",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 34.627157,
+        "lng": -89.97421,
+        "aliases": [
+          "heindl center",
+          "heindl",
+          "performing arts center"
+        ]
+      },
+      {
+        "name": "Yalobusha Hall",
+        "category": "academic",
+        "kind": "Administrative building",
+        "lat": 34.626524,
+        "lng": -89.969197,
+        "aliases": [
+          "ranger central",
+          "one-stop enrollment center",
+          "enrollment center",
+          "admissions",
+          "financial aid"
+        ]
+      },
+      {
+        "name": "James P. McCormick Administration Building",
+        "category": "academic",
+        "kind": "Administrative building",
+        "lat": 34.625684,
+        "lng": -89.969724,
+        "aliases": [
+          "j. p. mccormick administration building",
+          "mccormick administration building",
+          "administration building",
+          "mccormick"
+        ]
+      },
+      {
+        "name": "R. C. Pugh Library",
+        "category": "library",
+        "kind": "Library",
+        "lat": 34.624927,
+        "lng": -89.969819,
+        "aliases": [
+          "r.c. pugh library",
+          "pugh library",
+          "library"
+        ]
+      },
+      {
+        "name": "McLendon Center",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 34.623556,
+        "lng": -89.97257,
+        "aliases": [
+          "student union",
+          "union",
+          "mclendon"
+        ]
+      },
+      {
+        "name": "David M. Haraway Center",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 34.62559,
+        "lng": -89.972765,
+        "aliases": [
+          "haraway center",
+          "haraway"
+        ]
+      },
+      {
+        "name": "Foundation and Alumni Offices",
+        "category": "academic",
+        "kind": "Administrative building",
+        "lat": 34.62712,
+        "lng": -89.972206,
+        "aliases": [
+          "foundation",
+          "alumni office",
+          "alumni"
+        ]
+      },
+      {
+        "name": "Strategic Communications",
+        "category": "academic",
+        "kind": "Administrative building",
+        "lat": 34.626297,
+        "lng": -89.969564,
+        "aliases": [
+          "communications office",
+          "public relations"
+        ]
+      },
+      {
+        "name": "Physical Plant",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 34.625651,
+        "lng": -89.97856,
+        "aliases": [
+          "maintenance"
+        ]
+      },
+      {
+        "name": "Taylor Fore Transportation Center",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 34.623946,
+        "lng": -89.979853,
+        "aliases": [
+          "transportation center"
+        ]
+      },
+      {
+        "name": "Warehouse #2",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 34.625486,
+        "lng": -89.979575,
+        "aliases": [
+          "warehouse"
+        ]
+      },
+      {
+        "name": "Ranger Bookstore",
+        "category": "books",
+        "kind": "Campus bookstore",
+        "lat": 34.623616,
+        "lng": -89.973377,
+        "aliases": [
+          "bookstore",
+          "book store"
+        ]
+      },
+      {
+        "name": "Centennial Clock Tower",
+        "category": "academic",
+        "kind": "Campus landmark",
+        "lat": 34.625875,
+        "lng": -89.971088,
+        "aliases": [
+          "clock tower"
+        ]
+      },
+      {
+        "name": "Baptist Student Union",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 34.626861,
+        "lng": -89.975175,
+        "aliases": [
+          "bsu",
+          "baptist student ministry"
+        ]
+      },
+      {
+        "name": "North Physical Science Lot",
+        "category": "parking",
+        "kind": "Parking lot",
+        "lat": 34.627066,
+        "lng": -89.971352,
+        "aliases": [
+          "north physical science parking",
+          "lot 70"
+        ]
+      },
+      {
+        "name": "Education Lot",
+        "category": "parking",
+        "kind": "Parking lot",
+        "lat": 34.627235,
+        "lng": -89.972834,
+        "aliases": [
+          "education parking",
+          "lot 71"
+        ]
+      },
+      {
+        "name": "East Coliseum Lot",
+        "category": "parking",
+        "kind": "Parking lot",
+        "lat": 34.626166,
+        "lng": -89.974232,
+        "aliases": [
+          "east coliseum parking",
+          "lot 72"
+        ]
+      },
+      {
+        "name": "West Coliseum Lot",
+        "category": "parking",
+        "kind": "Parking lot",
+        "lat": 34.626093,
+        "lng": -89.976203,
+        "aliases": [
+          "west coliseum parking",
+          "lot 73"
+        ]
+      },
+      {
+        "name": "The ROC Fields Lot",
+        "category": "parking",
+        "kind": "Parking lot",
+        "lat": 34.623339,
+        "lng": -89.97522,
+        "aliases": [
+          "the roc fields parking",
+          "lot 74"
+        ]
+      },
+      {
+        "name": "Union Commons Lot",
+        "category": "parking",
+        "kind": "Parking lot",
+        "lat": 34.623894,
+        "lng": -89.973462,
+        "aliases": [
+          "union commons parking",
+          "lot 75"
+        ]
+      },
+      {
+        "name": "Berry Building Lot",
+        "category": "parking",
+        "kind": "Parking lot",
+        "lat": 34.623028,
+        "lng": -89.970767,
+        "aliases": [
+          "berry building parking",
+          "lot 76"
+        ]
+      },
+      {
+        "name": "Fine Arts Lot",
+        "category": "parking",
+        "kind": "Parking lot",
+        "lat": 34.624447,
+        "lng": -89.970744,
+        "aliases": [
+          "fine arts parking",
+          "lot 77"
+        ]
+      },
+      {
+        "name": "Commuter Lot",
+        "category": "parking",
+        "kind": "Parking lot",
+        "lat": 34.625619,
+        "lng": -89.971221,
+        "aliases": [
+          "commuter lot parking",
+          "lot 78"
+        ]
+      },
+      {
+        "name": "Yalobusha Lot",
+        "category": "parking",
+        "kind": "Parking lot",
+        "lat": 34.626562,
+        "lng": -89.969571,
+        "aliases": [
+          "yalobusha parking",
+          "lot 79"
+        ]
+      },
+      {
+        "name": "Highway 51 Lot",
+        "category": "parking",
+        "kind": "Parking lot",
+        "lat": 34.625122,
+        "lng": -89.968118,
+        "aliases": [
+          "highway 51 parking",
+          "lot 80"
+        ]
+      },
+      {
+        "name": "Humanities Lot",
+        "category": "parking",
+        "kind": "Parking lot",
+        "lat": 34.627108,
+        "lng": -89.969072,
+        "aliases": [
+          "humanities parking",
+          "lot 81"
+        ]
+      },
+      {
+        "name": "Alumni Dr. Parking",
+        "category": "parking",
+        "kind": "Parking lot",
+        "lat": 34.623802,
+        "lng": -89.974099,
+        "aliases": [
+          "alumni dr. parking parking",
+          "lot 82"
+        ]
       }
     ],
     "Tuskegee University": [
