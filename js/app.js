@@ -3134,7 +3134,7 @@ function renderSchedule() {
       </div>`}
     ${dayFirst ? remindersCard() : ""}
     <p class="muted small center">Classes are saved in this browser only.</p>
-  `;
+  ` + footer();
 }
 
 // MARK: - Import a schedule
@@ -3506,7 +3506,7 @@ function renderDeals() {
     ${shown.length ? `<div class="deal-grid">${shown.map(card).join("")}</div>` : `<div class="empty card glass"><p class="card-title">No deals here yet</p><p class="muted">Check back next month, or pick another category.</p></div>`}
     ${!deals.some(d => d.local) ? `<a class="card glass deals-local-cta" href="${h(config.advertiseURL || "advertise.html")}" target="_blank" rel="noopener"><span class="row-icon">${icon("pin")}</span><span><span class="card-title">Own a business near ${h(campus.name)}?</span><span class="muted">Offer a student deal on GradWay.</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
     <p class="muted small center deals-fine">${checked ? `Checked ${h(checked)}. ` : ""}Prices and terms change, and most offers need student verification. Confirm on the brand's site before you buy. GradWay isn't affiliated with these brands unless a deal is marked Sponsored.</p>
-  `;
+  ` + footer();
   trackEvent("deals-view", campus.name, filter);
 }
 
@@ -3533,7 +3533,7 @@ function renderBuildings() {
     <p class="muted building-empty" id="building-empty" role="status" hidden></p>
     ${config.picksURL ? `<div class="suggest-cta buildings-suggest"><p class="muted small">Missing a building? Tell us where it is and we'll add it for everyone.</p>
       <button class="btn btn-glass btn-small" type="button" data-action="suggest-place" data-category="academic" id="building-suggest">${icon("plus")} Suggest a building</button></div>` : ""}
-  `;
+  ` + footer();
   const applyFilter = value => {
     state.buildingFilter = value;
     const term = value.trim().toLowerCase();
