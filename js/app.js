@@ -623,7 +623,10 @@ document.addEventListener("click", event => {
   const back = event.target.closest('#view .page-header a.icon-btn[aria-label^="Back"]');
   if (!back || event.defaultPrevented || event.metaKey || event.ctrlKey) return;
   // Opened from somewhere in GradWay: go back there. Opened from a link: the button's own page (its tab's parent).
-  if ((state.trail?.length || 0) >= 2) { event.preventDefault(); history.back(); }
+  // Only between pages: on a laptop the page beside the map stays put while you pick places on the map, and
+  // going back through those picks would look like nothing happens, so the button's own page (Home) wins there.
+  const prev = state.trail?.at(-2);
+  if (prev && routeName() !== "map" && parseRoute(prev).name !== "map") { event.preventDefault(); history.back(); }
 }, true);
 
 // MARK: - The building list on the map (phones: the Map tab; laptops: also beside the map at #/buildings)
