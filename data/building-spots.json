@@ -1,8 +1,8 @@
 {
  "about": "Built weekly by tools/building-spots.mjs: where listed buildings are, for the ones the places files and campus picks don't place, and the names the map search can't find. Edit data/curated.json instead to place a building by hand; a campus pick always wins.",
  "v": 1,
- "built": "2026-12-22T05:44:18.854Z",
- "source": "\u00a9 OpenStreetMap contributors (ODbL), via Photon and Overpass",
+ "built": "2026-12-22T06:52:57.722Z",
+ "source": "© OpenStreetMap contributors (ODbL), via Photon and Overpass",
  "campuses": {
   "Texas Southern University": {
    "spots": {},
@@ -39,7 +39,7 @@
      "kind": "yes"
     }
    },
-   "built": "2026-12-22T04:51:00.250Z",
+   "built": "2026-12-22T06:01:52.831Z",
    "errors": 9
   },
   "Mississippi State University": {
@@ -79,6 +79,12 @@
      "lng": -88.785753,
      "found": "Eckie's Pond",
      "kind": "pond"
+    },
+    "Wise Center": {
+     "lat": 33.445445,
+     "lng": -88.799291,
+     "found": "WISE Center / Vet School",
+     "kind": "college"
     }
    },
    "missing": [
@@ -110,16 +116,8 @@
     "Templeton Dining Hall",
     "Thad Cochran Research Park"
    ],
-   "built": "2026-12-22T04:55:13.486Z",
-   "errors": 13,
-   "review": {
-    "Wise Center": {
-     "lat": 33.446755,
-     "lng": -88.794991,
-     "found": "Wise Center Disc Golf Course",
-     "kind": "disc golf course"
-    }
-   }
+   "built": "2026-12-22T06:07:06.010Z",
+   "errors": 13
   },
   "University of Alabama": {
    "spots": {
@@ -134,6 +132,12 @@
      "lng": -87.542083,
      "found": "Natatorium",
      "kind": "yes"
+    },
+    "Osband": {
+     "lat": 33.207571,
+     "lng": -87.544802,
+     "found": "Osband Hall",
+     "kind": "Place"
     },
     "Rhoads Stadium (Softball)": {
      "lat": 33.213837,
@@ -158,14 +162,13 @@
     "Dauphin Island",
     "H.M. Comer (Mineral Industries Building)",
     "Martha Parham Hall (Continuing Education)",
-    "Osband",
     "Scientific Collections Facility",
     "Speech and Hearing Building",
     "Tennis Courts",
     "To Be Announced",
     "Wilson Hall"
    ],
-   "built": "2026-12-22T04:50:11.772Z",
+   "built": "2026-12-22T06:01:17.079Z",
    "errors": 7
   },
   "The University of Arizona": {
@@ -222,15 +225,7 @@
     "Student Union Memorial Center (SUMC) Dining",
     "University Bookstore"
    ],
-   "review": {
-    "Health Sciences Library": {
-     "lat": 32.240007,
-     "lng": -110.946783,
-     "found": "Arizona Health Sciences Library",
-     "kind": "library"
-    }
-   },
-   "built": "2026-12-22T04:57:43.052Z",
+   "built": "2026-12-22T06:07:43.241Z",
    "errors": 9
   },
   "Arkansas State University": {
@@ -294,7 +289,7 @@
     "Technology Center",
     "The Edge"
    ],
-   "built": "2026-12-22T05:07:15.895Z",
+   "built": "2026-12-22T06:17:24.119Z",
    "errors": 15
   },
   "Alabama A&M University": {
@@ -319,7 +314,7 @@
     "Patton Hall",
     "Writing Skills Center"
    ],
-   "built": "2026-12-22T04:53:10.183Z",
+   "built": "2026-12-22T06:03:52.554Z",
    "errors": 7
   },
   "University of Mississippi": {
@@ -388,7 +383,7 @@
      "kind": "psychotherapist"
     }
    },
-   "built": "2026-12-22T05:02:30.732Z",
+   "built": "2026-12-22T06:11:35.670Z",
    "errors": 3
   },
   "University of Southern Mississippi": {
@@ -428,6 +423,12 @@
      "lng": -89.332889,
      "found": "Thad Cochran Center",
      "kind": "yes"
+    },
+    "The Village Apartments": {
+     "lat": 31.336014,
+     "lng": -89.330425,
+     "found": "Village Crossing Apartments",
+     "kind": "residential"
     }
    },
    "missing": [
@@ -442,21 +443,7 @@
     "Tennis Courts",
     "Volleyball Gymnasium"
    ],
-   "review": {
-    "Track and Field Complex": {
-     "lat": 31.333561,
-     "lng": -89.322956,
-     "found": "Southern Mississippi Track & Field and Soccer Complex",
-     "kind": "sports centre"
-    },
-    "The Village Apartments": {
-     "lat": 31.336014,
-     "lng": -89.330425,
-     "found": "Village Crossing Apartments",
-     "kind": "residential"
-    }
-   },
-   "built": "2026-12-22T05:11:48.503Z",
+   "built": "2026-12-22T06:21:39.506Z",
    "errors": 6
   },
   "Alcorn State University": {
@@ -479,10 +466,10 @@
      "found": "Oakland Memorial Chapel",
      "kind": "place of worship"
     },
-    "Willie E. \u201cRat\u201d McGowan Sr. Baseball Stadium": {
+    "Willie E. “Rat” McGowan Sr. Baseball Stadium": {
      "lat": 31.875064,
      "lng": -91.137154,
-     "found": "Willie E. \u201cRat\u201d McGowan Sr. Baseball Stadium",
+     "found": "Willie E. “Rat” McGowan Sr. Baseball Stadium",
      "kind": "pitch"
     },
     "Willie May Latham-Taylor Recreation Park": {
@@ -504,7 +491,7 @@
     "Water Treatment Plant",
     "Welcome Center"
    ],
-   "built": "2026-12-22T04:56:40.326Z",
+   "built": "2026-12-22T06:06:34.148Z",
    "errors": 1
   },
   "Auburn University": {
@@ -584,8 +571,6 @@
     "Veterinary Education Center",
     "West Campus Residence Halls"
    ],
-   "built": "2026-12-22T05:14:40.541Z",
-   "errors": 16,
    "review": {
     "RBD Library": {
      "lat": 32.602045,
@@ -593,7 +578,9 @@
      "found": "RBD Library Park",
      "kind": "park"
     }
-   }
+   },
+   "built": "2026-12-22T06:21:51.605Z",
+   "errors": 16
   },
   "Jackson State University": {
    "spots": {
@@ -617,7 +604,7 @@
     "JSU Downtown /101 Capitol Centre",
     "MS Veterans Memorial Stadium",
     "Plant Science Building/Garden House",
-    "President\u2019s House",
+    "President’s House",
     "ROTC",
     "Sally Barksdale/MLI",
     "Sheppard Warehouse/Central Receiving",
@@ -626,15 +613,7 @@
     "Thrash R&D/Universities Center",
     "Transportation & Mobility Center"
    ],
-   "review": {
-    "Athletic Support Facility": {
-     "lat": 32.295445,
-     "lng": -90.2014,
-     "found": "Athletics Support Facility - 1",
-     "kind": "yes"
-    }
-   },
-   "built": "2026-12-22T05:18:53.754Z",
+   "built": "2026-12-22T06:27:55.610Z",
    "errors": 4
   },
   "University of Memphis": {
@@ -689,15 +668,7 @@
     "Tiger Den",
     "Tigrett Hall"
    ],
-   "review": {
-    "Murphy Athletic Complex": {
-     "lat": 35.100539,
-     "lng": -89.925311,
-     "found": "Billy J Murphy Athletic Complex",
-     "kind": "sports centre"
-    }
-   },
-   "built": "2026-12-22T05:00:58.387Z",
+   "built": "2026-12-22T06:09:11.853Z",
    "errors": 2
   },
   "Louisiana State University": {
@@ -735,7 +706,6 @@
    },
    "missing": [
     "Atkinson Hall",
-    "Business Education Complex",
     "Clarence L. Barney, Jr. African American Cultural Center",
     "Dairy Store",
     "Global Community Center",
@@ -752,8 +722,8 @@
     "Shaw Center for the Arts",
     "Various halls within Residential College One"
    ],
-   "built": "2026-12-22T05:22:36.810Z",
-   "errors": 12
+   "built": "2026-12-22T06:28:36.983Z",
+   "errors": 13
   },
   "University of Georgia": {
    "spots": {
@@ -872,7 +842,7 @@
     "William Russell Pullen Library",
     "Wilson Hall"
    ],
-   "built": "2026-12-22T05:24:51.968Z",
+   "built": "2026-12-22T06:34:11.251Z",
    "errors": 6
   },
   "University of Arkansas": {
@@ -968,15 +938,7 @@
     "Walton College of Business",
     "Willard J. Walker Hall"
    ],
-   "review": {
-    "Northwest Quad": {
-     "lat": 36.072007,
-     "lng": -94.176132,
-     "found": "Northwest Quad B",
-     "kind": "university"
-    }
-   },
-   "built": "2026-12-22T05:05:39.240Z"
+   "built": "2026-12-22T06:12:10.485Z"
   },
   "The University of Chicago": {
    "spots": {
@@ -1121,45 +1083,7 @@
     "Unitarian Campus Ministry",
     "Woodlawn Residential Commons (2020)"
    ],
-   "review": {
-    "Facilities Services": {
-     "lat": 41.800018,
-     "lng": -87.605793,
-     "found": "UChicago Facilities Services",
-     "kind": "university"
-    },
-    "Keller Center": {
-     "lat": 41.785675,
-     "lng": -87.593891,
-     "found": "Harris School of Public Policy Keller Center",
-     "kind": "university"
-    },
-    "Lillie House": {
-     "lat": 41.789512,
-     "lng": -87.592798,
-     "found": "Frank R. Lillie House",
-     "kind": "house"
-    },
-    "Orthogenic School": {
-     "lat": 41.780933,
-     "lng": -87.60243,
-     "found": "Sonia Shankman Orthogenic School",
-     "kind": "school"
-    },
-    "Stony Island Hall": {
-     "lat": 41.791213,
-     "lng": -87.587014,
-     "found": "5700 Stony Island Residence Hall",
-     "kind": "dormitory"
-    },
-    "UChicago Charter Woodlawn Campus": {
-     "lat": 41.779864,
-     "lng": -87.598206,
-     "found": "UChicago Charter School Woodlawn Campus",
-     "kind": "school"
-    }
-   },
-   "built": "2026-12-22T05:31:29.326Z",
+   "built": "2026-12-22T06:35:35.963Z",
    "errors": 7
   },
   "Howard University": {
@@ -1187,8 +1111,6 @@
     "Harriett Tubman Quadrangle",
     "Numa Adams Building"
    ],
-   "built": "2026-12-22T05:27:25.011Z",
-   "errors": 10,
    "review": {
     "Howard University Hospital": {
      "lat": 38.9186,
@@ -1196,7 +1118,9 @@
      "found": "Howard University Hospital Family Health Center",
      "kind": "doctors"
     }
-   }
+   },
+   "built": "2026-12-22T06:36:47.404Z",
+   "errors": 10
   },
   "University of Missouri": {
    "spots": {
@@ -1321,11 +1245,10 @@
     "Tennis Building",
     "Tiger Team Store",
     "Varsity Soccer Field",
-    "Veterinary Medical Building",
     "Veterinary Medicine Ambulatory Teaching Facility"
    ],
-   "built": "2026-12-22T05:16:11.177Z",
-   "errors": 12
+   "built": "2026-12-22T06:20:34.879Z",
+   "errors": 13
   },
   "Washington University in St. Louis": {
    "spots": {
@@ -1430,7 +1353,7 @@
     "Sigma Nu",
     "Tau Kappa Epsilon"
    ],
-   "built": "2026-12-22T05:35:07.364Z",
+   "built": "2026-12-22T06:38:49.374Z",
    "errors": 3
   },
   "Hampton University": {
@@ -1501,7 +1424,7 @@
     "Soccer Field",
     "University College & Bookstore"
    ],
-   "built": "2026-12-22T05:32:18.295Z",
+   "built": "2026-12-22T06:41:21.173Z",
    "errors": 5
   },
   "University of North Texas": {
@@ -1538,7 +1461,7 @@
      "kind": "residential"
     }
    },
-   "built": "2026-12-22T05:19:11.275Z",
+   "built": "2026-12-22T06:23:24.808Z",
    "errors": 7
   },
   "Southern Illinois University Edwardsville": {
@@ -1553,7 +1476,7 @@
     "Shaw Sky Lab",
     "Telecommunications Building"
    ],
-   "built": "2026-12-22T05:37:58.242Z",
+   "built": "2026-12-22T06:41:02.632Z",
    "errors": 2
   },
   "Lindenwood University": {
@@ -1583,23 +1506,23 @@
     "Sports Science Center",
     "Tennis Courts"
    ],
-   "built": "2026-12-22T05:35:50.207Z",
+   "built": "2026-12-22T06:44:17.045Z",
    "errors": 1
   },
   "Mississippi University for Women": {
    "spots": {},
    "missing": [],
-   "built": "2026-12-22T05:19:11.277Z"
+   "built": "2026-12-22T06:23:24.810Z"
   },
   "Northwest Mississippi Community College": {
    "spots": {},
    "missing": [],
-   "built": "2026-12-22T05:37:58.244Z"
+   "built": "2026-12-22T06:41:02.633Z"
   },
   "Hinds Community College": {
    "spots": {},
    "missing": [],
-   "built": "2026-12-22T05:35:50.208Z"
+   "built": "2026-12-22T06:44:17.046Z"
   },
   "Tougaloo College": {
    "spots": {
@@ -1615,12 +1538,12 @@
     "Robert O. Wilder Building",
     "Sarah A. Dickey Memorial Health Center"
    ],
-   "built": "2026-12-22T05:20:20.125Z"
+   "built": "2026-12-22T06:24:18.675Z"
   },
   "Tuskegee University": {
    "spots": {},
    "missing": [],
-   "built": "2026-12-22T05:37:58.265Z"
+   "built": "2026-12-22T06:41:02.649Z"
   },
   "Florida A&M University": {
    "spots": {
@@ -1662,7 +1585,7 @@
     }
    },
    "missing": [],
-   "built": "2026-12-22T05:36:36.446Z",
+   "built": "2026-12-22T06:45:12.567Z",
    "errors": 2
   },
   "Texas Woman's University": {
@@ -1706,15 +1629,7 @@
     "Patio Building",
     "South Hall"
    ],
-   "review": {
-    "Intramural Field": {
-     "lat": 33.209608,
-     "lng": -97.160511,
-     "found": "Intramural Fields",
-     "kind": "pitch"
-    }
-   },
-   "built": "2026-12-22T05:22:17.391Z",
+   "built": "2026-12-22T06:26:21.703Z",
    "errors": 3
   },
   "Mississippi Valley State University": {
@@ -1729,7 +1644,7 @@
    "missing": [
     "New Men's Residence Hall"
    ],
-   "built": "2026-12-22T05:38:48.183Z",
+   "built": "2026-12-22T06:41:35.145Z",
    "errors": 2
   },
   "University of North Carolina Greensboro": {
@@ -1741,7 +1656,7 @@
     "McIver Building",
     "Moran Commons"
    ],
-   "built": "2026-12-22T05:37:58.767Z",
+   "built": "2026-12-22T06:46:44.449Z",
    "errors": 1
   },
   "Kennesaw State University": {
@@ -1754,7 +1669,7 @@
     }
    },
    "missing": [],
-   "built": "2026-12-22T05:23:04.833Z",
+   "built": "2026-12-22T06:27:03.588Z",
    "errors": 3
   },
   "Texas Tech University": {
@@ -1771,12 +1686,6 @@
      "found": "Hulen/Clement Residence Hall",
      "kind": "dormitory"
     },
-    "Jones AT&T Stadium": {
-     "lat": 33.591176,
-     "lng": -101.872991,
-     "found": "Jones AT&T Stadium",
-     "kind": "Stadium"
-    },
     "Rip Griffin Park": {
      "lat": 33.588725,
      "lng": -101.876871,
@@ -1785,9 +1694,10 @@
     }
    },
    "missing": [
+    "Jones AT&T Stadium",
     "Physics & Geosciences"
    ],
-   "built": "2026-12-22T05:39:17.940Z"
+   "built": "2026-12-22T06:42:05.327Z"
   },
   "East Carolina University": {
    "spots": {
@@ -1822,12 +1732,6 @@
     "Minges Coliseum"
    ],
    "review": {
-    "Scott Hall": {
-     "lat": 35.599857,
-     "lng": -77.362683,
-     "found": "Scott Residence Hall",
-     "kind": "dormitory"
-    },
     "Student Health Center": {
      "lat": 35.611049,
      "lng": -77.406192,
@@ -1835,7 +1739,7 @@
      "kind": "university"
     }
    },
-   "built": "2026-12-22T05:39:11.212Z",
+   "built": "2026-12-22T06:48:30.220Z",
    "errors": 3
   },
   "University of South Alabama": {
@@ -1874,7 +1778,7 @@
    "missing": [
     "Visual Arts Complex"
    ],
-   "built": "2026-12-22T05:24:12.889Z"
+   "built": "2026-12-22T06:27:50.498Z"
   },
   "Clark Atlanta University": {
    "spots": {
@@ -1891,7 +1795,7 @@
     "Park Street Music and Art Complex",
     "Vivian W. Henderson Center"
    ],
-   "built": "2026-12-22T05:40:28.265Z"
+   "built": "2026-12-22T06:42:52.504Z"
   },
   "North Carolina A&T State University": {
    "spots": {
@@ -1927,7 +1831,7 @@
     "Smith Hall",
     "Williams Dining Hall"
    ],
-   "built": "2026-12-22T05:41:25.305Z",
+   "built": "2026-12-22T06:50:23.441Z",
    "errors": 3
   },
   "Fisk University": {
@@ -1939,7 +1843,7 @@
     "Fisk Memorial Chapel",
     "Henderson A. Johnson Gymnasium"
    ],
-   "built": "2026-12-22T05:26:11.956Z",
+   "built": "2026-12-22T06:29:21.036Z",
    "errors": 2
   },
   "Grambling State University": {
@@ -1947,15 +1851,7 @@
    "missing": [
     "Tiger Express"
    ],
-   "review": {
-    "Fredrick C. Hobdy Assembly Center": {
-     "lat": 32.520387,
-     "lng": -92.723741,
-     "found": "Fred Hobdy Assembly Center",
-     "kind": "sports centre"
-    }
-   },
-   "built": "2026-12-22T05:41:09.479Z",
+   "built": "2026-12-22T06:43:31.109Z",
    "errors": 2
   },
   "Prairie View A&M University": {
@@ -1978,7 +1874,7 @@
     "Holley Hall",
     "Panther Stadium at Blackshear Field"
    ],
-   "built": "2026-12-22T05:42:47.133Z",
+   "built": "2026-12-22T06:51:32.630Z",
    "errors": 1
   },
   "Texas A&M University": {
@@ -2069,7 +1965,7 @@
     }
    },
    "missing": [],
-   "built": "2026-12-22T05:26:45.615Z"
+   "built": "2026-12-22T06:30:06.681Z"
   },
   "The University of Texas at Austin": {
    "spots": {
@@ -2233,7 +2129,6 @@
    "missing": [
     "Lyndon Baines Johnson Presidential Library and Museum"
    ],
-   "built": "2026-12-22T05:43:21.098Z",
    "review": {
     "Development Center": {
      "lat": 30.277918,
@@ -2241,7 +2136,8 @@
      "found": "Capitol Complex Child Development Center",
      "kind": "childcare"
     }
-   }
+   },
+   "built": "2026-12-22T06:45:40.808Z"
   },
   "University of Houston": {
    "spots": {
@@ -2307,7 +2203,7 @@
     }
    },
    "missing": [],
-   "built": "2026-12-22T05:43:11.024Z"
+   "built": "2026-12-22T06:51:47.712Z"
   },
   "University of South Carolina": {
    "spots": {
@@ -2391,7 +2287,7 @@
     }
    },
    "missing": [],
-   "built": "2026-12-22T05:27:34.303Z"
+   "built": "2026-12-22T06:30:40.802Z"
   },
   "San Francisco State University": {
    "spots": {
@@ -2433,7 +2329,7 @@
     }
    },
    "missing": [],
-   "built": "2026-12-22T05:43:29.280Z"
+   "built": "2026-12-22T06:45:49.222Z"
   },
   "Morehouse College": {
    "spots": {
@@ -2457,7 +2353,7 @@
     }
    },
    "missing": [],
-   "built": "2026-12-22T05:43:44.964Z"
+   "built": "2026-12-22T06:52:24.836Z"
   },
   "Spelman College": {
    "spots": {
@@ -2469,13 +2365,13 @@
     }
    },
    "missing": [],
-   "built": "2026-12-22T05:27:59.855Z",
+   "built": "2026-12-22T06:31:07.391Z",
    "errors": 2
   },
   "Southern University and A&M College": {
    "spots": {},
    "missing": [],
-   "built": "2026-12-22T05:43:29.295Z"
+   "built": "2026-12-22T06:45:49.232Z"
   },
   "Tennessee State University": {
    "spots": {
@@ -2553,7 +2449,7 @@
     }
    },
    "missing": [],
-   "built": "2026-12-22T05:44:01.021Z"
+   "built": "2026-12-22T06:52:41.307Z"
   },
   "Morgan State University": {
    "spots": {
@@ -2571,7 +2467,7 @@
     }
    },
    "missing": [],
-   "built": "2026-12-22T05:28:12.820Z"
+   "built": "2026-12-22T06:31:12.795Z"
   }
  }
 }
