@@ -606,7 +606,7 @@ tabbar.addEventListener("click", event => {
 // The bar steps aside while a building card, directions, navigation or a tour has the screen, and while typing.
 new MutationObserver(updateTabbar).observe(sheet, { attributes: true, attributeFilter: ["hidden"] });
 new MutationObserver(updateTabbar).observe(mapPane, { attributes: true, attributeFilter: ["class"] });
-desktop.addEventListener?.("change", updateTabbar);
+desktop.addEventListener?.("change", () => { if (desktop.matches) closeBuildingList(); updateTabbar(); });
 document.addEventListener("focusin", event => {
   if (event.target.matches?.("input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select") && !desktop.matches) { document.body.classList.add("is-typing"); updateTabbar(); }
 });
@@ -643,6 +643,7 @@ function setupBuildingList() {
   });
   $("#map-chips").addEventListener("click", event => {
     if (!event.target.closest('[data-action="building-list"]')) return;
+    if (desktop.matches) { go("#/buildings"); return; }
     openBuildingList();
     searchInput.focus({ preventScroll: true });
   });
@@ -661,7 +662,8 @@ function updateBuildingChip() {
 
 function openBuildingList() {
   const campus = state.campus, names = campus?.buildings || [];
-  if (!names.length) return;
+  // Laptops already list buildings in the card beside the search and on the left, so no pop-up there.
+  if (!names.length || desktop.matches) return;
   if (buildingPanel.dataset.mbCampus !== campus.name) {
     buildingPanel.dataset.mbCampus = campus.name;
     buildingPanel.innerHTML = `
