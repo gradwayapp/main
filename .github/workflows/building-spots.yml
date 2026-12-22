@@ -1,6 +1,6 @@
 # Every Tuesday (after Monday's campus map details), look up every listed building the places files and
 # campus picks don't already place, and save the answers in data/building-spots.json so phones open those
-# buildings instantly. Six jobs split the campuses; a last job merges them and saves the file. Also runs
+# buildings instantly. Three jobs split the campuses; a last job merges them and saves the file. Also runs
 # when the builder changes. Run it by hand: GitHub → Actions → "Building spots".
 name: Building spots
 
@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,7 +34,7 @@ jobs:
           node-version: 20
       - name: Look up this share of the campuses
         timeout-minutes: 110
-        run: node tools/building-spots.mjs --shard ${{ matrix.shard }}/6 --out shard.json
+        run: node tools/building-spots.mjs --shard ${{ matrix.shard }}/3 --out shard.json
       - name: Keep what finished
         # Also after a timeout: the file is saved after every campus.
         if: always()

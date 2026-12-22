@@ -38,17 +38,29 @@ const norm = s => String(s || "").toLowerCase().replace(/&/g, " and ").replace(/
 const outFile = path.resolve(root, args.out || "data/building-spots.json");
 const [shardK, shardN] = String(args.shard || "0/1").split("/").map(Number);
 
-// Count every map request that fails, so a name is never called missing because a server was down.
-let failures = 0;
+// Note which map services answered for each name: a name is only called missing when both kinds of search
+// (Photon by name, and Overpass) answered and found nothing. A deliberately cancelled backup request is not a failure.
+let answered = new Set();
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url, options = {}) => {
   const headers = { "User-Agent": "GradWay building spots (+https://campus.gradwayapp.com/)", ...(options.headers || {}) };
-  try {
-    const response = await realFetch(url, { ...options, headers });
-    if (!response.ok) failures++;
-    return response;
-  } catch (error) { failures++; throw error; }
+  const response = await realFetch(url, { ...options, headers });
+  if (response.ok) answered.add(/photon/i.test(String(url)) ? "photon" : /overpass|interpreter/i.test(String(url)) ? "overpass" : "other");
+  return response;
 };
+const bothAnswered = () => answered.has("photon") && answered.has("overpass");
+
+// A result is only kept when it's clearly the building: never a road, a bus stop or a bench, and off the campus
+// map area only under the very same name ("Career Center" must not become a career center across town).
+const STREET = /\b(drive|dr|street|st|road|rd|avenue|ave|boulevard|blvd|lane|ln|way|circle|parkway|pkwy|highway|hwy)\.?$/i;
+const NOT_A_BUILDING = /bus stop|bench|platform|crossing|parking entrance/i;
+const same = (a, b) => norm(a).replace(/^the /, "") === norm(b).replace(/^the /, "");
+function judge(found, name, isInside) {
+  if (NOT_A_BUILDING.test(found.kind || "")) return "reject";
+  if (STREET.test(found.name) && !STREET.test(name)) return "reject";
+  if (!isInside && !same(found.name, name)) return "review";
+  return "keep";
+}
 
 const source = args.campuses || config.campusDataURL;
 const text = /^https?:\/\//.test(source) ? await (await realFetch(source)).text() : fs.readFileSync(path.resolve(root, source), "utf8");
@@ -74,30 +86,36 @@ for (const campus of campuses) {
   try { file = JSON.parse(fs.readFileSync(path.join(root, config.placesURL || "data/places", `${campus.slug}.json`), "utf8")); } catch { /* none yet */ }
   const pool = file && file.key === placesFileKey(campus.region) ? Object.values(file.byKey || {}).flat().filter(i => i?.name) : [];
   const before = previous.campuses?.[campus.name] || { spots: {}, missing: [] };
-  const spots = {}, missing = [];
+  const spots = {}, missing = [], review = {};
   let errors = 0;
   process.stdout.write(`${campus.name} … `);
   for (const name of campus.buildings) {
     if (picks.has(norm(name))) continue; // a campus pick already places it
     // The phone answers these from the places file without searching (same rule as runSearch).
     if (pool.some(i => inside(i, campus.region) && [1, 0.8].includes(nameMatchScore(i.name, name)))) continue;
-    failures = 0;
-    let items = [];
-    try {
-      const result = await runSearch(config, { query: name, categoryKey: null, campusRegion: campus.region, isExactLookup: true, signal: AbortSignal.timeout(60_000) });
-      items = result.items || [];
-    } catch { failures++; }
-    if (items.length) {
-      const best = [...items].sort((a, b) => nameMatchScore(b.name, name) - nameMatchScore(a.name, name) || (inside(b, campus.region) - inside(a, campus.region)))[0];
-      spots[name] = { lat: +best.lat.toFixed(6), lng: +best.lng.toFixed(6), found: best.name, ...(best.kind ? { kind: best.kind } : {}) };
-    } else if (!failures) missing.push(name);
+    let items = [], ok = false;
+    for (let attempt = 0; attempt < 2 && !ok; attempt++) {
+      if (attempt) await sleep(10_000); // one retry after a pause, for a busy server
+      answered = new Set();
+      try {
+        const result = await runSearch(config, { query: name, categoryKey: null, campusRegion: campus.region, isExactLookup: true, signal: AbortSignal.timeout(60_000) });
+        items = result.items || [];
+      } catch { items = []; }
+      ok = items.length > 0 || bothAnswered();
+    }
+    const best = [...items].map(i => ({ i, verdict: judge(i, name, inside(i, campus.region)) })).filter(x => x.verdict !== "reject")
+      .sort((a, b) => (a.verdict === "keep" ? 0 : 1) - (b.verdict === "keep" ? 0 : 1) || nameMatchScore(b.i.name, name) - nameMatchScore(a.i.name, name) || (inside(b.i, campus.region) - inside(a.i, campus.region)))[0];
+    const entry = best && { lat: +best.i.lat.toFixed(6), lng: +best.i.lng.toFixed(6), found: best.i.name, ...(best.i.kind ? { kind: best.i.kind } : {}) };
+    if (best?.verdict === "keep") spots[name] = entry;
+    else if (best) review[name] = entry; // phones don't use these: a person checks them (and adds a campus pick if right)
+    else if (ok) missing.push(name);
     else {
       errors++;
       if (before.spots?.[name]) spots[name] = before.spots[name]; // keep last week's answer
     }
     await sleep(pauseMs); // the map servers are shared: be polite
   }
-  out[campus.name] = { spots, missing, built: new Date().toISOString(), ...(errors ? { errors } : {}) };
+  out[campus.name] = { spots, missing, ...(Object.keys(review).length ? { review } : {}), built: new Date().toISOString(), ...(errors ? { errors } : {}) };
   placed += Object.keys(spots).length; missingTotal += missing.length; skipped += errors;
   console.log(`${Object.keys(spots).length} placed, ${missing.length} not on the map${errors ? `, ${errors} lookups failed` : ""}`);
   save();
