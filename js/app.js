@@ -135,11 +135,28 @@ async function loadSponsors() {
  * for what the map is missing (a cafeteria inside a building, the coffee counter in the student center). */
 async function loadCurated() {
   state.curated = {};
-  if (!config.curatedURL) return;
-  try {
-    const response = await fetch(config.curatedURL, { cache: "no-cache" });
-    if (response.ok) state.curated = (await response.json()).campuses || {};
-  } catch { /* none */ }
+  state.buildingSpots = {};
+  const load = async (url, apply) => {
+    if (!url) return;
+    try {
+      const response = await fetch(url, { cache: "no-cache" });
+      if (response.ok) apply((await response.json()).campuses || {});
+    } catch { /* none */ }
+  };
+  await Promise.all([load(config.curatedURL, c => { state.curated = c; }), load(config.buildingSpotsURL, c => { state.buildingSpots = c; })]);
+}
+/** Listed buildings the weekly lookup placed (data/building-spots.json), as picks. A hand-made campus pick always wins. */
+function buildingSpotsFor(campus, taken) {
+  const spots = state.buildingSpots?.[campus?.name]?.spots || {};
+  return Object.entries(spots).filter(([name]) => !taken.has(normalizeName(name))).map(([name, s]) => ({
+    name, lat: s.lat, lng: s.lng, category: "academic", kind: s.kind && s.kind !== "Place" ? s.kind : "Campus building",
+    aliases: s.found && normalizeName(s.found) !== normalizeName(name) ? [s.found] : [], auto: true
+  }));
+}
+/** A listed building the weekly lookup couldn't find on the map: no point making someone wait on a search. */
+function knownMissing(campus, name) {
+  const q = normalizeName(name);
+  return (state.buildingSpots?.[campus?.name]?.missing || []).some(n => normalizeName(n) === q);
 }
 /** Places the GradWay team approved on places-admin.html (often from students' suggestions), served by the Worker. */
 const picksLoading = {};
@@ -172,7 +189,9 @@ function taughtMeaning(campus, query) {
   return means && CATEGORIES[means] ? { key: means, reason: CATEGORIES[means].reason || null, alert: null, taught: true } : null;
 }
 function curatedFor(campus) {
-  return [...(state.curated?.[campus?.name] || []), ...(state.serverPicks?.[campus?.name] || [])].filter(c => c.name && Number.isFinite(c.lat) && Number.isFinite(c.lng));
+  const hand = [...(state.curated?.[campus?.name] || []), ...(state.serverPicks?.[campus?.name] || [])];
+  const taken = new Set(hand.flatMap(c => [c.name, ...(c.aliases || [])]).map(normalizeName));
+  return [...hand, ...buildingSpotsFor(campus, taken)].filter(c => c.name && Number.isFinite(c.lat) && Number.isFinite(c.lng));
 }
 /** Campus picks for a quick search (by category) or a typed search (by name, alias or category word). */
 function curatedMatches(campus, categoryKey, query, { exact = false } = {}) {
@@ -187,7 +206,7 @@ function curatedMatches(campus, categoryKey, query, { exact = false } = {}) {
     kind: c.kind || CATEGORIES[c.category]?.label || (c.category === "academic" ? "Academic building" : "Campus place"),
     address: c.where || null,
     info: (c.hours || c.phone || c.url) ? { phone: c.phone || null, hours: c.hours || null, website: c.url || null } : null,
-    curated: true
+    curated: true, ...(c.auto ? { auto: true } : {})
   }));
 }
 
@@ -4522,6 +4541,7 @@ async function performSearch({ query, categoryKey, exact }) {
     if (!exact) record("search", { kind: "name", category: null, results: 1, query: null });
     return;
   }
+  if (exact && !categoryKey && knownMissing(campus, query)) { controller.abort(); present(empty); return; } // straight to "not on the map yet"
   if (curatedMatches(campus, categoryKey, query, { exact }).length) present(empty, { partial: true });
 
   try {
@@ -4895,7 +4915,7 @@ function showResultsList() {
       <li><button class="result" data-result="${h(item.id)}">
         <span class="result-pin" aria-hidden="true"></span>
         <span class="result-text"><span class="result-name">${h(item.name)}</span>
-        <span class="muted small">${item.sponsored ? `<span class="sponsored-tag">Sponsored</span> ` : item.curated ? `<span class="pick-tag">Campus pick</span> ` : ""}${h([item.sponsored ? item.offer : item.kind, formatDistance(item.distance)].filter(Boolean).join(" · "))}</span>
+        <span class="muted small">${item.sponsored ? `<span class="sponsored-tag">Sponsored</span> ` : item.curated && !item.auto ? `<span class="pick-tag">Campus pick</span> ` : ""}${h([item.sponsored ? item.offer : item.kind, formatDistance(item.distance)].filter(Boolean).join(" · "))}</span>
         ${permitBadge(statuses.get(item))}</span>
         ${icon("chevronRight", "row-chevron")}
       </button></li>`).join("")}</ol>

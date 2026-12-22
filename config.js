@@ -68,6 +68,8 @@ window.GRADWAY_CONFIG = {
   sponsorsURL: "data/sponsors.json",
   // Campus picks: places added by hand for what the map is missing (see data/curated.json).
   curatedURL: "data/curated.json",
+  // Where listed buildings are when the map search is slow to find them; rebuilt weekly (tools/building-spots.mjs).
+  buildingSpotsURL: "data/building-spots.json",
   // Deals of the Month: national student discounts and campus-only ones. Update monthly.
   dealsURL: "data/deals.json",
   // "Partner with GradWay" (universities, businesses, investors). null hides the footer link.

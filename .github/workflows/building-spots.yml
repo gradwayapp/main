@@ -1,0 +1,54 @@
+# Every Tuesday (after Monday's campus map details), look up every listed building the places files and
+# campus picks don't already place, and save the answers in data/building-spots.json so phones open those
+# buildings instantly. Also runs when the builder changes. Run it by hand: GitHub → Actions → "Building spots".
+name: Building spots
+
+on:
+  schedule:
+    - cron: "41 9 * * 2" # Tuesdays at 9:41 UTC (3:41 AM Central)
+  push:
+    branches: [main]
+    paths: [tools/building-spots.mjs]
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Just one campus (its slug, e.g. mississippi-state-university). Leave empty for all."
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: building-spots
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Look up the buildings
+        timeout-minutes: 170
+        run: node tools/building-spots.mjs ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
+
+      - name: Save them to the site
+        run: |
+          git config user.name "GradWay bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp data/building-spots.json /tmp/spots.json
+          for attempt in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp /tmp/spots.json data/building-spots.json
+            git add data/building-spots.json
+            git diff --cached --quiet && { echo "Nothing changed."; exit 0; }
+            git commit -q -m "Update building spots"
+            git push -q origin HEAD:main && exit 0
+            echo "Push raced another commit; trying again."; sleep 5
+          done
+          exit 1
