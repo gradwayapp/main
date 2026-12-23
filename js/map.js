@@ -2,19 +2,19 @@
 // Mirrors the app's region handling: start on the campus box, keep the
 // camera within about 4x the campus, relax that when results are farther out.
 //
-// Three looks: dark (the light style darkened with a CSS filter, to match the
-// app), light, and satellite (USGS aerial imagery, public domain, with the
-// street and place labels from the light style on top).
+// Looks: dark (the Streets map redrawn in dark colors, with every place name and icon), light,
+// satellite (USGS aerial imagery, public domain, with the light style's labels on top), navy and streets.
 
 import { bboxOf } from "./data.js";
 
 export const MAP_STYLES = ["dark", "light", "satellite", "navy", "streets"];
 
-// Vector styles from OpenFreeMap. "dark" is the light style darkened with a CSS
-// filter (to match the app); "navy" is OpenFreeMap's Fiord; "streets" is its
-// colorful Liberty style, with 3D buildings when zoomed in.
+// Vector styles from OpenFreeMap. "dark" is its Liberty style (Streets) recolored on the phone by
+// darkStreets() below; "navy" is OpenFreeMap's Fiord; "streets" is Liberty as published, with 3D buildings
+// when zoomed in. The "#dark" marks the recolored copy (browsers never send it to the server).
+const DARK_MARK = "#dark";
 const STYLE_URLS = {
-  dark: config => config.mapStyleURL,
+  dark: config => config.streetsStyleURL && config.streetsStyleURL + DARK_MARK,
   light: config => config.mapStyleURL,
   navy: config => config.navyStyleURL,
   streets: config => config.streetsStyleURL
@@ -22,10 +22,8 @@ const STYLE_URLS = {
 
 // Route colors per look. Driving is a bold solid blue (the one color the maps don't use for roads, and
 // what drivers know from other map apps); walking is dotted and biking dashed, so the pattern tells them apart.
-// The dark look inverts and softens the canvas (see .map.is-dark in app.css), so its colors are stored as
-// what turns into the intended color: #0090f0 is the most vivid blue that filter can show (#4282ad).
 const ROUTE_COLORS = {
-  dark:      { casing: "#e9e1d0", walk: "#004f99", drive: "#0090f0", bike: "#0d5f33", straight: "#3d5a73", tour: "#704a00" },
+  dark:      { casing: "#0a101c", walk: "#5cb8ff", drive: "#3d8bff", bike: "#4ade80", straight: "#c9d3de", tour: "#e4b463" },
   light:     { casing: "#ffffff", walk: "#1a73d9", drive: "#1458d0", bike: "#13893f", straight: "#6b7a8c", tour: "#c27c0e" },
   satellite: { casing: "#0d1322", walk: "#4fb3ff", drive: "#5aa9ff", bike: "#4ade80", straight: "#c9d3de", tour: "#e4b463" },
   navy:      { casing: "#0d1322", walk: "#4fb3ff", drive: "#5aa9ff", bike: "#4ade80", straight: "#c9d3de", tour: "#e4b463" },
@@ -44,6 +42,81 @@ function distancePill(head) {
   pill.className = "preview-left";
   head.append(pill);
   return m => { const text = distanceLeftText(m); if (pill.textContent !== text) pill.textContent = text; };
+}
+
+// MARK: - Dark Streets
+// Liberty's layers, recolored for night like the big map apps: navy ground, darker water, muted parks,
+// buildings a step lighter than the ground, gray roads (brighter as they get bigger), light words with a
+// dark outline. Place icons keep their colors. Matched by layer id, first rule wins; anything not listed
+// keeps a neutral dark color for its kind, so a layer OpenFreeMap adds later never shows up bright.
+const NIGHT = { ground: "#0f1626", halo: "#0f1626" };
+const DARK_RULES = [
+  // Words first: label layers share names with line layers ("waterway_line_label", "highway-name-minor").
+  [/^(waterway_line_label|water_name)/, { "text-color": "#6ea8d8" }],
+  [/^poi_transit$/, { "text-color": "#8fbbe9" }],
+  [/^poi_/, { "text-color": "#c6cfe0" }],
+  [/^highway-name-path$/, { "text-color": "#98a2b4" }],
+  [/^highway-name/, { "text-color": "#b6c0d2" }],
+  [/^airport$/, { "text-color": "#c6cfe0" }],
+  [/^label_(other|state)$/, { "text-color": "#a9b5cb" }],
+  [/^label_/, { "text-color": "#e8eef8" }],
+  [/^background$/, { "background-color": NIGHT.ground }],
+  [/^natural_earth$/, { "raster-brightness-max": 0.32, "raster-saturation": -0.6 }],
+  [/^park$/, { "fill-color": "#15281f", "fill-opacity": 0.9, "fill-outline-color": "#1d3829" }],
+  [/^park_outline$/, { "line-color": "#1d3829" }],
+  [/^landuse_residential$/, { "fill-color": "#131c2d" }],
+  [/^landcover_(wood|grass)$/, { "fill-color": "#16301f", "fill-opacity": 0.55 }],
+  [/^landcover_wetland$/, { "fill-color": "#132a2c" }],
+  [/^landcover_ice$/, { "fill-color": "#1c2a3a" }],
+  [/^landcover_sand$/, { "fill-color": "#26261f" }],
+  [/^landuse_(pitch|track)$/, { "fill-color": "#17301f" }],
+  [/^landuse_cemetery$/, { "fill-color": "#162a20" }],
+  [/^landuse_hospital$/, { "fill-color": "#2a1a26" }],
+  [/^landuse_school$/, { "fill-color": "#171f34" }],
+  [/^waterway/, { "line-color": "#1b4a6b" }],
+  [/^water$/, { "fill-color": "#0e3352" }],
+  [/^aeroway_fill$/, { "fill-color": "#19212f" }],
+  [/^aeroway_/, { "line-color": "#283245" }],
+  [/casing$/, { "line-color": "#090e18" }],
+  [/(^|_)motorway(_link)?$/, { "line-color": "#6c7a96" }],
+  [/trunk_primary$/, { "line-color": "#58657e" }],
+  [/(secondary_tertiary|_link)$/, { "line-color": "#4a566d" }],
+  [/(minor|street)$/, { "line-color": "#3a4559" }],
+  [/service_track$/, { "line-color": "#313b4e" }],
+  [/path_pedestrian$/, { "line-color": "#3f4c63" }],
+  [/rail(_hatching)?$/, { "line-color": "#4a5469" }],
+  [/^road_area_pattern$/, { "fill-opacity": 0.25 }],
+  [/^building$/, { "fill-color": "#1e293f", "fill-outline-color": "#2a3651" }],
+  [/^building-3d$/, { "fill-extrusion-color": "#212c44", "fill-extrusion-opacity": 0.85 }],
+  [/^boundary/, { "line-color": "#4d5b78" }]
+];
+const DARK_DEFAULTS = { fill: { "fill-color": "#141d30" }, line: { "line-color": "#2e3a52" }, "fill-extrusion": { "fill-extrusion-color": "#212c44" } };
+
+/** A copy of the Streets (Liberty) style in dark colors. Exported for tests. */
+export function darkStreets(style) {
+  const copy = JSON.parse(JSON.stringify(style));
+  for (const layer of copy.layers || []) {
+    const rule = DARK_RULES.find(([match]) => match.test(layer.id));
+    const paint = rule ? rule[1] : DARK_DEFAULTS[layer.type];
+    // Only the properties this kind of layer has (a "…_link" label layer must not get a line color).
+    const prefix = layer.type === "symbol" ? "text-" : `${layer.type}-`;
+    const fits = paint && Object.fromEntries(Object.entries(paint).filter(([key]) => key.startsWith(prefix) && (layer.type !== "fill" || !key.startsWith("fill-extrusion"))));
+    if (fits && Object.keys(fits).length) layer.paint = { ...(layer.paint || {}), ...fits };
+    // Highway shields keep their dark numbers on the white shield icon.
+    if (layer.type === "symbol" && layer.layout?.["text-field"] && !/shield/.test(layer.id)) {
+      layer.paint = { ...(layer.paint || {}), "text-halo-color": NIGHT.halo, "text-halo-width": Math.max(1.2, typeof layer.paint?.["text-halo-width"] === "number" ? layer.paint["text-halo-width"] : 0) };
+      if (!layer.paint["text-color"]) layer.paint["text-color"] = "#c6cfe0";
+    }
+  }
+  return copy;
+}
+
+/** Fetches a style URL; the dark look gets the recolored copy. */
+async function fetchStyle(url, options) {
+  const response = await fetch(url.replace(DARK_MARK, ""), options);
+  if (!response.ok) throw new Error(`Style ${response.status}`);
+  const style = await response.json();
+  return url.endsWith(DARK_MARK) ? darkStreets(style) : style;
 }
 
 // MARK: - Loading the map library
@@ -121,9 +194,7 @@ export class CampusMap {
           style = await this.#satelliteStyle();
         } else {
           // Load the style first, so a missing one never leaves a blank map.
-          const response = await fetch(target);
-          if (!response.ok) throw new Error(`Style ${response.status}`);
-          style = await response.json();
+          style = await fetchStyle(target);
         }
       } catch (error) {
         console.warn("GradWay: map style unavailable", error);
@@ -308,10 +379,10 @@ export class CampusMap {
         try {
           const controller = new AbortController();
           const timer = setTimeout(() => controller.abort(), 8000); // slow phone connections need longer
-          const response = await fetch(STYLE_URLS[look](this.config), { signal: controller.signal });
+          style = await fetchStyle(STYLE_URLS[look](this.config), { signal: controller.signal });
           clearTimeout(timer);
-          if (response.ok) { style = await response.json(); this.loadedStyle = STYLE_URLS[look](this.config); this.styleName = look; }
-        } catch { /* default style */ }
+          this.loadedStyle = STYLE_URLS[look](this.config); this.styleName = look;
+        } catch { if (look === "dark") this.styleName = "light"; /* the default (light) style is what shows */ }
       } else if (look !== "satellite") {
         this.styleName = look;
       }

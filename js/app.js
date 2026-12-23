@@ -18,7 +18,7 @@ function trackEvent(name, ...rest) {
   if (INSIGHT_ACTIONS.has(name)) record("action", { name });
 }
 import { CampusMap, MAP_STYLES, escapeHTML as h, prefetchMapLibrary } from "./map.js";
-import { currentWeather } from "./weather.js";
+import { currentWeather, weatherDetails } from "./weather.js";
 import { travelRoute, nearestStreet } from "./route.js";
 import { createNavigation } from "./nav.js";
 import { store } from "./store.js";
@@ -1384,7 +1384,7 @@ function renderDashboard() {
       </header>
       <div class="header-actions">
         <button class="pill" data-action="mode">${icon(future ? "star" : visitor ? "visitor" : "student")} ${future ? "Future student" : visitor ? "Visiting" : "Student"}</button>
-        <span class="pill weather-pill" id="weather-pill" hidden></span>
+        <button type="button" class="pill weather-pill" id="weather-pill" data-action="weather" aria-haspopup="dialog" hidden></button>
       </div>
     </div>
 
@@ -2208,7 +2208,7 @@ async function showWeather() {
     const range = w.high != null && w.low != null ? ` · H ${w.high}° L ${w.low}°` : w.low != null ? ` · Low ${w.low}°` : "";
     pill.innerHTML = `${icon(w.icon)} <strong>${w.temp}°</strong> ${h(w.text)}<span class="weather-range">${range}</span>`;
     pill.title = `${w.text}${w.rainChance != null ? ` · ${w.rainChance}% chance of rain` : ""} · National Weather Service`;
-    pill.setAttribute("aria-label", `Weather: ${w.temp} degrees, ${w.text}${range.replace(/·/g, ",")}`);
+    pill.setAttribute("aria-label", `Weather: ${w.temp} degrees, ${w.text}${range.replace(/·/g, ",")}. Tap for the full forecast.`);
     pill.hidden = false;
     fillGreetingWeather(w);
   };
@@ -2217,6 +2217,51 @@ async function showWeather() {
   if (state.campus !== campus) return;
   state.weather = { campus: campus.name, value };
   fill(value);
+}
+
+// MARK: - Weather details (tap the weather pill)
+
+async function openWeather() {
+  const campus = state.campus;
+  if (!campus?.region) return;
+  let dialog = document.getElementById("weather-dialog");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "weather-dialog";
+    dialog.className = "sheet-dialog weather-dialog";
+    dialog.setAttribute("aria-labelledby", "weather-title");
+    document.body.append(dialog);
+    dialog.addEventListener("click", event => { if (event.target === dialog || event.target.closest("[data-weather-close]")) dialog.close(); });
+  }
+  const head = `<div class="dialog-head"><div><p class="eyebrow accent">${h(campus.name)}</p><h2 class="dialog-title" id="weather-title">Weather on campus</h2></div>
+    <button class="icon-btn subtle" type="button" data-weather-close aria-label="Close">${icon("close")}</button></div>`;
+  dialog.innerHTML = `${head}<p class="muted">Getting the forecast…</p>`;
+  if (!dialog.open) dialog.showModal();
+  trackEvent("weather-details", campus.name);
+  const w = await weatherDetails(config, campus.region.center);
+  if (!dialog.open || state.campus !== campus) return;
+  if (!w) { dialog.innerHTML = `${head}<p class="muted">The forecast isn't available right now. Try again in a few minutes.</p>`; return; }
+  const today = w.days[0];
+  const facts = [
+    today?.high != null ? `High ${today.high}°` : null, today?.low != null ? `Low ${today.low}°` : null,
+    w.now.wind ? `Wind ${w.now.wind}` : null, w.now.humidity != null ? `Humidity ${w.now.humidity}%` : null,
+    w.now.rain ? `${w.now.rain}% chance of rain` : null
+  ].filter(Boolean);
+  const until = iso => { if (!iso) return ""; const hr = Number(iso.slice(11, 13)), min = iso.slice(14, 16); return ` · until ${hr % 12 || 12}${min !== "00" ? `:${min}` : ""} ${hr < 12 ? "AM" : "PM"}`; };
+  const temps = w.days.flatMap(d => [d.high, d.low]).filter(t => t != null);
+  const lo = Math.min(...temps), hi = Math.max(...temps), span = Math.max(1, hi - lo);
+  const bar = d => { const a = d.low ?? d.high, b = d.high ?? d.low; return `<span class="wx-bar" aria-hidden="true"><span style="left:${((a - lo) / span) * 100}%;width:${Math.max(6, ((b - a) / span) * 100)}%"></span></span>`; };
+  const updated = new Date(w.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const { lat, lng } = campus.region.center;
+  dialog.innerHTML = `${head}
+    <div class="wx-now">${icon(w.now.icon)}<div><p class="wx-temp">${w.now.temp}°</p><p class="wx-text">${h(w.now.text)}</p></div></div>
+    ${facts.length ? `<p class="wx-facts">${facts.map(f => `<span>${h(f)}</span>`).join("")}</p>` : ""}
+    ${w.alerts.map(a => `<div class="wx-alert" role="alert">${icon("bell")}<div><b>${h(a.event)}</b><span>${h(a.headline || "")}${h(until(a.ends))}</span></div></div>`).join("")}
+    ${w.summary ? `<p class="wx-summary"><b>${h(w.summary.name)}:</b> ${h(w.summary.text)}</p>` : ""}
+    <h3 class="section-title">Next 12 hours</h3>
+    <div class="wx-hours" role="list">${w.hours.map(x => `<div class="wx-hour" role="listitem"><span class="muted small">${h(x.label)}</span>${icon(x.icon)}<b>${x.temp}°</b><span class="wx-rain">${x.rain >= 20 ? `${x.rain}%` : ""}</span></div>`).join("")}</div>
+    ${w.days.length ? `<h3 class="section-title">This week</h3><div class="wx-days">${w.days.map(d => `<div class="wx-day"><span class="wx-day-name">${h(d.name)}</span>${icon(d.icon)}<span class="wx-day-text">${h(d.text)}${d.rain >= 20 ? ` <span class="wx-rain">${d.rain}%</span>` : ""}</span><span class="wx-day-temps"><span class="muted">${d.low != null ? `${d.low}°` : ""}</span>${bar(d)}<b>${d.high != null ? `${d.high}°` : ""}</b></span></div>`).join("")}</div>` : ""}
+    <p class="muted small wx-source">From the National Weather Service · updated ${h(updated)} · <a href="https://forecast.weather.gov/MapClick.php?lat=${lat.toFixed(4)}&lon=${lng.toFixed(4)}" target="_blank" rel="noopener">Full forecast</a></p>`;
 }
 
 function dealsSection(campus) {
@@ -5910,6 +5955,7 @@ function onClick(event) {
     case "pin-dismiss": state.map?.dropPin(null); state.pressedSpot = null; sheet.hidden = true; break;
     case "calendar-feed": startCalendarFeed(target); break;
     case "reset-data": $("#reset-dialog").showModal(); break;
+    case "weather": openWeather(); break;
     case "tour-add-place": if (state.selected) addPlaceToTour(state.selected); break;
     case "tour-adding-done": state.addingToTour = null; state.bestOrderTipPending = true; break;
     case "tour-create": case "tour-save-shared": case "tour-toggle": case "tour-remove": case "tour-up": case "tour-down": case "tour-best":
