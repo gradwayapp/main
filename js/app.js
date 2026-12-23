@@ -3854,7 +3854,7 @@ function animatePlaceholder() {
     if (document.activeElement !== searchInput && !searchInput.value && !state.buildingListOpen) {
       const word = PLACEHOLDERS[index];
       char += deleting ? -1 : 1;
-      searchInput.placeholder = word.slice(0, char) || "Search buildings, ATMs, coffee…";
+      searchInput.placeholder = word.slice(0, char); // empty between words, not the long placeholder flashing in
       if (!deleting && char >= word.length) { deleting = true; return setTimeout(tick, 1400); }
       if (deleting && char <= 0) { deleting = false; index = (index + 1) % PLACEHOLDERS.length; }
     }
