@@ -193,7 +193,7 @@ export function clearStoredRoutes() { routeMemory = new Map(); try { localStorag
 export async function travelRoute(config, mode, from, to, signal, { stepFree = false, fresh = false, moving = false } = {}) {
   const key = routeKey(mode, stepFree, from, to);
   // A drive that starts parked (no heading yet) never opens with "Turn around": see trimStartUturns.
-  const tidy = route => (mode === "drive" && !moving ? trimStartUturns(route) : route);
+  const tidy = route => (mode === "drive" && !moving ? trimStartSpurs(trimStartUturns(route)) : route);
   const kept = !fresh && storedRoute(key);
   if (kept) return { ...tidy(kept), stored: true };
   const route = await findRoute(config, mode, from, to, signal, stepFree);
@@ -254,6 +254,56 @@ export function trimStartUturns(route) {
     const total = along[along.length - 1] || 1;
     const share = Math.max(0, total - cut) / total;
     route = { ...route, coordinates: rest, steps: [depart, ...restSteps], meters: route.meters * share, seconds: route.seconds * share };
+    ({ coordinates, steps } = route);
+    trimmed = true;
+  }
+  return trimmed ? { ...route, trimmedStart: true } : route;
+}
+
+/**
+ * The same clean-up by shape, for detours the routing service doesn't call a U-turn: near the start of a
+ * drive, the line runs out a parking aisle or side street and comes straight back (or around a small block)
+ * to where it was. Those spurs are cut, so the route leaves the lot the way a driver would. Only short
+ * out-and-back shapes count (never a highway loop ramp), within the first 250 m.
+ */
+export function trimStartSpurs(route) {
+  let { coordinates, steps } = route;
+  if (!coordinates?.length || coordinates.length < 4) return route;
+  let trimmed = false;
+  for (let guard = 0; guard < 3; guard++) {
+    const along = [0];
+    for (let i = 1; i < coordinates.length; i++) along.push(along[i - 1] + meterDist(coordinates[i - 1], coordinates[i]));
+    let from = -1, to = -1;
+    for (let j = 2; j < coordinates.length && along[j] <= 700; j++) {
+      for (let i = 0; i < j - 1 && along[i] <= START_UTURN_METERS; i++) {
+        const loop = along[j] - along[i];
+        if (loop < 70) break;
+        if (meterDist(coordinates[i], coordinates[j]) > 15) continue;
+        let reach = 0;
+        for (let k = i + 1; k < j; k++) reach = Math.max(reach, meterDist(coordinates[i], coordinates[k]));
+        if (reach <= 160 && loop <= reach * 2.6 + 40) { from = i; to = j; }
+        break;
+      }
+    }
+    if (to < 0) break;
+    const atStart = along[from] < 30;
+    const kept = atStart ? coordinates.slice(to) : [...coordinates.slice(0, from + 1), ...coordinates.slice(to)];
+    const indexOf = loc => { let best = 0, bd = Infinity; coordinates.forEach((c, i) => { const d = meterDist(c, loc); if (d < bd) { bd = d; best = i; } }); return best; };
+    let rest = steps.filter((st, n) => n === 0 || !st.location || (() => { const k = indexOf(st.location); return k <= from || k >= to - 1; })());
+    if (atStart) {
+      const ahead = kept.find(c => meterDist(c, kept[0]) > 12) || kept[kept.length - 1];
+      const heading = (Math.atan2((ahead[0] - kept[0][0]) * Math.cos(kept[0][1] * Math.PI / 180), ahead[1] - kept[0][1]) * 180 / Math.PI + 360) % 360;
+      const card = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][Math.round(heading / 45) % 8];
+      let later = rest.slice(1).filter(st => st.type !== "uturn" || indexOf(st.location) >= to);
+      // A turn right where the trimmed route now starts is just the way you pull out: fold it into "Head …".
+      let road = rest[0]?.name || "";
+      if (later[0] && later[0].type !== "arrive" && later[0].location && meterDist(later[0].location, kept[0]) < 20) { road = later[0].name || road; later = later.slice(1); }
+      rest = [{ type: "depart", modifier: null, name: road, location: kept[0], meters: later[0]?.location ? meterDist(kept[0], later[0].location) : 0, text: `Head ${card}${road ? ` on ${road}` : ""}` }, ...later];
+    } else {
+      rest = rest.filter(st => st.type !== "uturn" || !st.location || indexOf(st.location) <= from || indexOf(st.location) >= to);
+    }
+    const total = along[along.length - 1] || 1, cut = along[to] - along[from];
+    route = { ...route, coordinates: kept, steps: rest, meters: route.meters * Math.max(0, total - cut) / total, seconds: route.seconds * Math.max(0, total - cut) / total };
     ({ coordinates, steps } = route);
     trimmed = true;
   }
