@@ -1141,6 +1141,9 @@ function showParkingPlan(item, spot, walkMinutes) {
       <button type="button" class="link-btn" data-action="drive-to-door">Drive to the door instead</button>
     </span>
   </div>`);
+  // The first time GradWay plans parking, point out the other way to go.
+  queueTips("drive-to-door", [{ target: '.parking-plan [data-action="drive-to-door"]', title: "Parking, or the door", pad: 4,
+    body: "When you drive, GradWay picks a lot or garage near the building and walks you the rest of the way. Dropping someone off or making a quick stop? Tap here for a route that drives right to the building." }]);
 }
 
 // MARK: - Building codes ("MCCL 214"): js/building-codes.js
@@ -5998,6 +6001,7 @@ function onClick(event) {
       break;
     }
     case "drive-to-door": {
+      dismissTip("drive-to-door");
       const item = state.selected;
       if (!item) break;
       state.driveToDoor = item;
