@@ -41,6 +41,8 @@ import { qrSVG, qrPNG, qrCardPNG, stickerPNG } from "./qr.js";
 import { warmParking, parkingNow, peakNow, garageFor, isParkingPlace } from "./parking.js";
 import { lotStatus, teamLots, COMMON_PERMITS, VISITOR } from "./permits.js";
 import { shuttleSystemFor, shuttleVehicles, reportedAgo } from "./shuttles.js";
+import { watchConnection, onConnectionChange, connectionStatus } from "./connection.js";
+import { saveCampusMap, savedCampusMap, removeCampusMap } from "./offline-map.js";
 import { renderMove, leaveMove } from "./transfer.js";
 import { setupRewards, warmRewards, rewardsNow, rewardsCard, renderRewards, refreshMe, tripStarted, tripArrived, signedIn as rewardsSignedIn } from "./rewards.js";
 
@@ -2219,6 +2221,82 @@ async function showWeather() {
   fill(value);
 }
 
+// MARK: - Offline campus map (js/offline-map.js) and the connection banner (js/connection.js)
+
+const VECTOR_STYLES = () => [config.streetsStyleURL, config.mapStyleURL, config.navyStyleURL];
+const mb = bytes => bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`;
+
+function offlineMapHTML() {
+  const campus = state.campus;
+  if (!campus) return "";
+  if (state.offlineSaving?.campus === campus.name) {
+    const { done, total } = state.offlineSaving;
+    return `<div class="offline-row">${icon("download")}<div><b>Saving the campus map…</b><span class="muted small">${total ? Math.round((done / total) * 100) : 0}%</span></div></div>`;
+  }
+  const saved = savedCampusMap(campus.name);
+  if (saved) {
+    const when = new Date(saved.at).toLocaleDateString([], { month: "short", day: "numeric" });
+    return `<div class="offline-row">${icon("checkmark")}<div><b>Saved for offline use</b><span class="muted small">${mb(saved.bytes)} · updated ${h(when)}. The map works with no signal.</span></div></div>
+      <div class="offline-actions"><button type="button" class="link-btn" data-offline="update">Update</button><button type="button" class="link-btn" data-offline="remove">Remove</button></div>`;
+  }
+  return `<button type="button" class="btn btn-glass btn-small" data-offline="save">${icon("download")} Save campus map for offline</button>
+    <p class="muted small">A few MB. The map of campus and the area around it then works with no signal.</p>`;
+}
+function refreshOfflineMap() { const slot = $("#offline-map"); if (slot) slot.innerHTML = offlineMapHTML(); }
+
+async function saveCampusMapNow({ quiet }) {
+  const campus = state.campus;
+  if (!campus?.region || state.offlineSaving || connectionStatus() === "offline") { if (!quiet) refreshOfflineMap(); return; }
+  state.offlineSaving = { campus: campus.name, done: 0, total: 0 };
+  refreshOfflineMap();
+  try {
+    const result = await saveCampusMap(campus, VECTOR_STYLES(), { onProgress: (done, total) => { state.offlineSaving = { campus: campus.name, done, total }; if (done % 5 === 0 || done === total) refreshOfflineMap(); } });
+    trackEvent("offline-map-save", campus.name, quiet ? "auto" : "manual");
+    state.offlineSaving = null;
+    refreshOfflineMap();
+    if (!quiet) showStatus(`Campus map saved for offline use (${mb(result.bytes)})`);
+  } catch (error) {
+    state.offlineSaving = null;
+    refreshOfflineMap();
+    if (!quiet) showStatus(error?.message || "The map couldn't be saved. Try again on a better connection.");
+  }
+}
+
+/** The first time a campus map opens (and every 30 days after), save it quietly, unless the phone asks to save data. */
+function autoSaveCampusMap() {
+  const campus = state.campus;
+  if (!campus || navigator.connection?.saveData || connectionStatus() !== "online") return;
+  const saved = savedCampusMap(campus.name);
+  if (saved && !saved.stale) return;
+  (state.autoSaved ||= new Set());
+  if (state.autoSaved.has(campus.name)) return;
+  state.autoSaved.add(campus.name);
+  setTimeout(() => saveCampusMapNow({ quiet: true }), 4000); // after the map itself has loaded
+}
+
+const netBanner = $("#net-banner");
+function showNetBanner(now, before) {
+  clearTimeout(showNetBanner.timer);
+  if (now === "online") {
+    if (before !== "online" && !netBanner.hidden) {
+      netBanner.className = "net-banner is-ok";
+      netBanner.innerHTML = `${icon("checkmark")}<span><b>Back online.</b></span>`;
+      showNetBanner.timer = setTimeout(() => { netBanner.hidden = true; }, 2500);
+    } else netBanner.hidden = true;
+    return;
+  }
+  const saved = state.campus && savedCampusMap(state.campus.name);
+  netBanner.className = `net-banner is-${now}`;
+  netBanner.innerHTML = now === "offline"
+    ? `${icon("globe")}<span><b>You're offline.</b> ${saved ? "The saved campus map and your classes still work." : "Showing what's saved on this phone."}</span><button type="button" class="icon-btn subtle" data-net-close aria-label="Hide">${icon("close")}</button>`
+    : `${icon("globe")}<span><b>Weak connection.</b> Searches and directions may be slow.</span><button type="button" class="icon-btn subtle" data-net-close aria-label="Hide">${icon("close")}</button>`;
+  netBanner.hidden = false;
+}
+netBanner.addEventListener("click", event => { if (event.target.closest("[data-net-close]")) netBanner.hidden = true; });
+onConnectionChange((now, before) => { showNetBanner(now, before); if (now === "online" && state.campus && !savedCampusMap(state.campus.name) && routeName() === "map") autoSaveCampusMap(); });
+watchConnection();
+if (connectionStatus() !== "online") showNetBanner(connectionStatus(), "online");
+
 // MARK: - Weather details (tap the weather pill)
 
 async function openWeather() {
@@ -3921,6 +3999,7 @@ function buildLayersPanel() {
     <div class="look-toggle" role="radiogroup" aria-label="Map style">
       ${MAP_STYLES.map(name => `<button role="radio" aria-checked="${name === look}" class="look-${name} ${name === look ? "is-on" : ""}" data-look="${name}"><span class="look-swatch"></span>${LOOK_LABELS[name]}</button>`).join("")}
     </div>
+    ${state.campus ? `<p class="eyebrow">Offline map</p><div class="offline-map" id="offline-map">${offlineMapHTML()}</div>` : ""}
     <p class="eyebrow">Show on map</p>
     <div class="detail-toggles">
       ${!state.campus || isVisitor() ? "" : `
@@ -3947,6 +4026,11 @@ function buildLayersPanel() {
   for (const [key, text] of Object.entries(counts)) { const el = panel.querySelector(`[data-count="${key}"]`); if (el && key !== "classes" && key !== "spots" && key !== "shuttles") el.textContent = text; } // those two are worked out fresh
   if (panel.dataset.wired) return;
   panel.dataset.wired = "1";
+  panel.addEventListener("click", event => {
+    const act = event.target.closest("[data-offline]")?.dataset.offline;
+    if (act === "save" || act === "update") saveCampusMapNow({ quiet: false });
+    if (act === "remove") removeCampusMap(state.campus.name).then(() => { refreshOfflineMap(); trackEvent("offline-map-remove", state.campus.name); });
+  });
   panel.addEventListener("change", event => {
     if (event.target.dataset.traffic) {
       store.traffic = event.target.checked;
@@ -4209,6 +4293,7 @@ async function showMap(route) {
   $("#map-back").setAttribute("href", !state.leftRoute || state.leftRoute === "dashboard" ? "#/" : state.leftHash || `#/${state.leftRoute}`);
   await ensureMap();
   updateBuildingChip();
+  autoSaveCampusMap();
   locateIfAllowed();
   if (route.params.get("list") === "buildings") {
     history.replaceState(null, "", "#/map");
@@ -5737,7 +5822,9 @@ async function requestRoute(item) {
       ? `about ${Math.max(1, Math.round(straight * 1.3 / 11 / 60))} min drive`
       : mode === "bike" ? `about ${Math.max(1, Math.round(straight * 1.3 / 4.5 / 60))} min by bike`
       : `about ${walkMinutes(straight)} min walk`;
-    setRouteLine(`Route servers didn't answer · ${formatDistance(straight)} straight line, ${estimate}`, mode);
+    setRouteLine(connectionStatus() === "offline"
+      ? `You're offline · ${formatDistance(straight)} straight line, ${estimate}. Turn-by-turn directions come back when you're connected.`
+      : `Route servers didn't answer · ${formatDistance(straight)} straight line, ${estimate}`, mode);
     state.map?.showRoute([[from.lng, from.lat], [item.lng, item.lat]], { mode, straight: true, padding, ends: routeEnds(fixed, item) });
     finish();
     setMapsButton(true);

@@ -2,7 +2,7 @@
 // online (like the iPhone app) and falls back to the last copy offline.
 // Map tiles and searches are never cached here.
 
-const VERSION = "gradway-web-v202";
+const VERSION = "gradway-web-v203";
 const SHELL = [
   "./",
   "index.html",
@@ -20,6 +20,8 @@ const SHELL = [
   "js/future.js",
   "js/future-pages.js",
   "js/map.js",
+  "js/offline-map.js",
+  "js/connection.js",
   "js/route.js",
   "js/nav.js",
   "js/rewards.js",
@@ -111,7 +113,8 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== VERSION).map(key => caches.delete(key))))
+      // Saved campus maps (gradway-map*) are the student's, not a version of the app: they stay.
+      .then(keys => Promise.all(keys.filter(key => key !== VERSION && !key.startsWith("gradway-map")).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });

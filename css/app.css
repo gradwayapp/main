@@ -2968,3 +2968,29 @@ button.weather-pill { font: inherit; font-size: 13.5px; cursor: pointer; }
   .wx-day { grid-template-columns: 62px 22px minmax(0, 1fr) auto; gap: 8px; }
   .wx-bar { width: 44px; }
 }
+
+/* MARK: Connection banner and offline map */
+.net-banner {
+  position: fixed; z-index: 1200; left: 50%; transform: translateX(-50%);
+  top: calc(var(--safe-top) + 8px); width: min(calc(100% - 24px), 560px);
+  display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px;
+  border-radius: 16px; border: 1px solid var(--line);
+  background: rgb(16 22 38 / 0.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.35); font-size: 13.5px; line-height: 1.35; color: var(--paper);
+  animation: rise 0.2s ease-out;
+}
+.net-banner[hidden] { display: none; }
+.net-banner > .icon { flex: none; width: 18px; height: 18px; color: var(--gold); }
+.net-banner span { flex: 1; min-width: 0; }
+.net-banner .icon-btn { flex: none; width: 34px; height: 34px; }
+.net-banner.is-offline > .icon { color: #ff8a65; }
+.net-banner.is-ok { padding: 10px 14px; width: auto; }
+.net-banner.is-ok > .icon { color: #4ade80; }
+html[data-theme="light"] .net-banner { background: rgb(255 255 255 / 0.97); box-shadow: 0 10px 26px rgb(27 34 56 / 0.15); }
+.offline-map { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+.offline-map p { margin: 0; }
+.offline-row { display: flex; gap: 10px; align-items: flex-start; }
+.offline-row > .icon { flex: none; width: 20px; height: 20px; color: #4ade80; margin-top: 2px; }
+.offline-row div { display: flex; flex-direction: column; gap: 2px; }
+.offline-actions { display: flex; gap: 18px; padding-left: 30px; }
+@media (max-width: 999.98px) { body:not(.no-map) .net-banner { top: calc(var(--safe-top) + 126px); left: var(--gutter-l); right: 88px; width: auto; transform: none; } } /* below the map search and chips, clear of the map buttons */

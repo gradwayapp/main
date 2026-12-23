@@ -6,6 +6,7 @@
 // satellite (USGS aerial imagery, public domain, with the light style's labels on top), navy and streets.
 
 import { bboxOf } from "./data.js";
+import { registerOfflineProtocol, offlineStyle, fetchMapJSON } from "./offline-map.js";
 
 export const MAP_STYLES = ["dark", "light", "satellite", "navy", "streets"];
 
@@ -111,12 +112,13 @@ export function darkStreets(style) {
   return copy;
 }
 
-/** Fetches a style URL; the dark look gets the recolored copy. */
+/**
+ * Fetches a style URL (the saved copy when offline); the dark look gets the recolored copy. Its tiles,
+ * icons and fonts are pointed at gwmap:// so a saved campus map can answer them (js/offline-map.js).
+ */
 async function fetchStyle(url, options) {
-  const response = await fetch(url.replace(DARK_MARK, ""), options);
-  if (!response.ok) throw new Error(`Style ${response.status}`);
-  const style = await response.json();
-  return url.endsWith(DARK_MARK) ? darkStreets(style) : style;
+  const style = await fetchMapJSON(url.replace(DARK_MARK, ""), options);
+  return offlineStyle(url.endsWith(DARK_MARK) ? darkStreets(style) : style);
 }
 
 // MARK: - Loading the map library
@@ -223,10 +225,7 @@ export class CampusMap {
     };
     const style = { version: 8, sources: { imagery }, layers: [{ id: "imagery", type: "raster", source: "imagery" }] };
     try {
-      if (!this.labelStyle) {
-        const response = await fetch(this.config.mapStyleURL);
-        this.labelStyle = await response.json();
-      }
+      if (!this.labelStyle) this.labelStyle = offlineStyle(await fetchMapJSON(this.config.mapStyleURL));
       const base = this.labelStyle;
       const labels = (base.layers || []).filter(layer => layer.type === "symbol").map(layer => ({
         ...layer,
@@ -370,21 +369,22 @@ export class CampusMap {
   async #create() {
     const gl = await loadMapLibrary();
     if (!gl || (gl.supported && !gl.supported())) return this.#fail();
+    registerOfflineProtocol(gl);
     try {
       // Open straight in the saved look when it's a style URL (Streets, Navy, Light, Dark),
       // so the map doesn't draw one style and then swap. Falls back to the default style.
       let style = this.config.mapStyleURL;
       const look = this.initialLook;
-      if (look !== "satellite" && STYLE_URLS[look]?.(this.config) && STYLE_URLS[look](this.config) !== style) {
+      if (look !== "satellite" && STYLE_URLS[look]?.(this.config)) {
         try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 8000); // slow phone connections need longer
-          style = await fetchStyle(STYLE_URLS[look](this.config), { signal: controller.signal });
-          clearTimeout(timer);
+          style = await fetchStyle(STYLE_URLS[look](this.config)); // network, or the saved copy offline
           this.loadedStyle = STYLE_URLS[look](this.config); this.styleName = look;
-        } catch { if (look === "dark") this.styleName = "light"; /* the default (light) style is what shows */ }
-      } else if (look !== "satellite") {
-        this.styleName = look;
+        } catch {
+          if (look === "dark") this.styleName = "light"; // the default (light) style is what shows
+          try { style = await fetchStyle(this.config.mapStyleURL); } catch { /* MapLibre tries the address itself */ }
+        }
+      } else {
+        try { style = await fetchStyle(this.config.mapStyleURL); } catch { /* MapLibre tries the address itself */ }
       }
       this.container.dataset.look = this.styleName;
       this.map = new gl.Map({
