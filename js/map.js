@@ -83,7 +83,7 @@ const DARK_RULES = [
   [/(secondary_tertiary|_link)$/, { "line-color": "#4a566d" }],
   [/(minor|street)$/, { "line-color": "#3a4559" }],
   [/service_track$/, { "line-color": "#313b4e" }],
-  [/path_pedestrian$/, { "line-color": "#3f4c63" }],
+  [/path_pedestrian$/, { "line-color": "#334056" }],
   [/rail(_hatching)?$/, { "line-color": "#4a5469" }],
   [/^road_area_pattern$/, { "fill-opacity": 0.25 }],
   [/^building$/, { "fill-color": "#1e293f", "fill-outline-color": "#2a3651" }],
