@@ -614,21 +614,42 @@ document.addEventListener("focusin", event => {
 });
 // MARK: - Back buttons go back to where you came from (Tours opened from the Campus tab goes back to Campus)
 
-/** The pages visited in this session, as the browser's own history holds them. */
+/**
+ * The pages visited in this session, by their place in the browser's own history: each history entry is
+ * numbered (history.state.gw), so state.trail[n] is the page n steps in, and going back and forward keeps
+ * the trail true. replaceState/pushState keep the number on the entry.
+ */
+let navIndex = history.state?.gw ?? 0;
+const rawReplace = history.replaceState.bind(history), rawPush = history.pushState.bind(history);
+history.replaceState = (st, title, url) => rawReplace(st ?? { gw: navIndex }, title, url);
+history.pushState = (st, title, url) => { navIndex++; rawPush(st ?? { gw: navIndex }, title, url); };
 function trackTrail() {
-  const here = location.hash || "#/";
   const trail = (state.trail ||= []);
-  if (trail.at(-2) === here) trail.pop();
-  else if (trail.at(-1) !== here) trail.push(here);
+  const n = history.state?.gw;
+  if (n == null) { if (trail.length) navIndex++; rawReplace({ gw: navIndex }, "", location.href); } // a new page
+  else navIndex = n; // back, forward, or a page already numbered
+  trail.length = navIndex;
+  trail[navIndex] = location.hash || "#/";
 }
+
+// Back always goes up a level, to the page you came down from: Tours → wherever you opened Tours from
+// (Home or Campus), never back down into a tour you just left. Pages by level; the map isn't a level.
+const PAGE_LEVEL = { dashboard: 0, campus: 0, feed: 0, tours: 1, history: 1, schedule: 1, deals: 1, buildings: 1, parking: 1, rewards: 1, visit: 1, day: 1, tour: 2, import: 2 };
 document.addEventListener("click", event => {
   const back = event.target.closest('#view .page-header a.icon-btn[aria-label^="Back"]');
   if (!back || event.defaultPrevented || event.metaKey || event.ctrlKey) return;
-  // Opened from somewhere in GradWay: go back there. Opened from a link: the button's own page (its tab's parent).
-  // Only between pages: on a laptop the page beside the map stays put while you pick places on the map, and
-  // going back through those picks would look like nothing happens, so the button's own page (Home) wins there.
-  const prev = state.trail?.at(-2);
-  if (prev && routeName() !== "map" && parseRoute(prev).name !== "map") { event.preventDefault(); history.back(); }
+  const here = PAGE_LEVEL[routeName()];
+  if (here == null) return; // laptop with the map in front: the button's own page
+  const trail = state.trail || [];
+  for (let i = navIndex - 1; i >= 0; i--) {
+    if (!trail[i]) break; // before this visit (or a reload): the button's own page
+    const name = parseRoute(trail[i]).name;
+    if (name === "map" || PAGE_LEVEL[name] == null || PAGE_LEVEL[name] >= here) continue;
+    event.preventDefault();
+    history.go(i - navIndex); // real back steps, so the browser's back button agrees
+    return;
+  }
+  // Nothing above it in this visit (opened from a link): the button's own page.
 }, true);
 
 // MARK: - The building list on the map (phones: the Map tab; laptops: also beside the map at #/buildings)
