@@ -2882,7 +2882,7 @@ html[data-theme="light"] .floor-plans-title .icon { color: #8a5a12; }
 html[data-theme="light"] .tabbar { background: rgb(255 255 255 / 0.94); box-shadow: 0 -6px 18px rgb(27 34 56 / 0.08); }
 body.has-tabbar .view { padding-bottom: calc(var(--safe-bottom) + 96px); }
 body.has-tabbar .map .maplibregl-ctrl-bottom-right { bottom: calc(var(--safe-bottom) + 66px); }
-body.has-tabbar #map-back { display: none; }
+@media (max-width: 999.98px) { body:not(.no-map) #map-back { display: none; } } /* phones: Home is in the tab bar */
 @media (min-width: 1000px) { .tabbar { display: none !important; } }
 /* The Campus page's back arrow is for laptops, where there's no tab bar. */
 @media (max-width: 999.98px) { .hub-back { display: none; } }
