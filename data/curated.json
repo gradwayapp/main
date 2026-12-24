@@ -2359,6 +2359,89 @@
           "Fred Hobdy Assembly Center"
         ]
       }
+    ],
+    "Texas State University": [
+      {
+        "name": "J.C. Kellam Administration Building",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 29.88874,
+        "lng": -97.93733,
+        "aliases": [
+          "jc kellam",
+          "jck",
+          "kellam"
+        ]
+      },
+      {
+        "name": "Roy F. Mitte Building",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 29.88882,
+        "lng": -97.94697,
+        "aliases": [
+          "roy f mitte",
+          "rfm",
+          "mitte"
+        ]
+      },
+      {
+        "name": "Lampasas Hall",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 29.88914,
+        "lng": -97.93939,
+        "aliases": [
+          "lampasas building",
+          "lampasas"
+        ]
+      },
+      {
+        "name": "Department of Housing and Residential Life",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 29.88671,
+        "lng": -97.94485,
+        "aliases": [
+          "housing and residential life",
+          "dhrl",
+          "housing office"
+        ]
+      },
+      {
+        "name": "Child Development Center",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 29.887754,
+        "lng": -97.949678,
+        "aliases": [
+          "cdc",
+          "child care"
+        ]
+      },
+      {
+        "name": "Pecan Building",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 29.891201,
+        "lng": -97.953668,
+        "aliases": [
+          "pecn",
+          "pecan"
+        ]
+      },
+      {
+        "name": "Student Recreation Center",
+        "category": "gym",
+        "kind": "Campus recreation",
+        "lat": 29.888669,
+        "lng": -97.950718,
+        "aliases": [
+          "src",
+          "rec center",
+          "gym"
+        ]
+      }
     ]
   }
 }
