@@ -5865,8 +5865,12 @@ function formatDuration(seconds) {
   return `${hours} hr ${minutes % 60} min`;
 }
 
+/** "10:41 PM", or "8:28 AM tomorrow" / "9:05 AM Fri" when the trip ends on a later day. */
 function arrivalTime(seconds) {
-  return new Date(Date.now() + seconds * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const at = new Date(Date.now() + seconds * 1000);
+  const time = at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const days = Math.round((new Date(at).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+  return days <= 0 ? time : days === 1 ? `${time} tomorrow` : `${time} ${at.toLocaleDateString([], { weekday: "short" })}`;
 }
 
 /**
