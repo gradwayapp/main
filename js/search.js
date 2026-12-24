@@ -67,7 +67,7 @@ export const CATEGORIES = {
   health:   { label: "Health",   icon: "health",   query: "clinic",   tags: [["amenity", "hospital"], ["amenity", "clinic"], ["amenity", "doctors"], ["healthcare", "~clinic|centre|hospital|doctor"]] },
   // Found by typing, not by a quick button:
   grocery:  { label: "Groceries", icon: "food",    query: "grocery",  tags: [["shop", "supermarket"], ["shop", "convenience"], ["shop", "greengrocer"]] },
-  gas:      { label: "Gas",      icon: "car",      query: "gas station", tags: [["amenity", "fuel"]] },
+  gas:      { label: "Fuel",     icon: "fuel",     query: "gas station", tags: [["amenity", "fuel"]] },
   charging: { label: "EV charging", icon: "car",   query: "charging station", tags: [["amenity", "charging_station"]] },
   hotel:    { label: "Hotels",   icon: "building", query: "hotel",    tags: [["tourism", "hotel"], ["tourism", "motel"], ["tourism", "guest_house"]] },
   restroom: { label: "Restrooms", icon: "restroom", query: "restroom", tags: [["amenity", "toilets"]] },
@@ -183,7 +183,7 @@ for (const [key, phrases] of Object.entries({
   gym: ["fitness center", "work out", "weight room", "rec center", "recreation center", "wellness center"], library: ["study spot", "quiet place", "study room"],
   parking: ["parking lot", "parking garage", "parking deck", "where to park", "visitor parking"], books: ["book store"], pharmacy: ["drug store"],
   health: ["urgent care", "health center", "student health", "emergency room"], police: ["campus police", "public safety"],
-  grocery: ["grocery store", "convenience store", "corner store"], gas: ["gas station"], charging: ["ev charging", "charging station"], hotel: ["place to stay"],
+  grocery: ["grocery store", "convenience store", "corner store"], gas: ["gas station", "fuel", "gas", "petrol"], charging: ["ev charging", "charging station"], hotel: ["place to stay"],
   water: ["water fountain", "drinking water", "bottle filler"], bus: ["bus stop"], bikes: ["bike rack", "bike rental", "bike share", "bike shop"],
   print: ["print shop"], post: ["post office"], laundry: ["dry cleaning", "dry cleaner"],
   movies: ["movie theater", "movie theatre", "movie house"], bowling: ["bowling alley"], arcade: ["escape room", "trampoline park", "go kart", "go cart", "laser tag"],
@@ -355,7 +355,7 @@ export function intentFor(query) {
   return null;
 }
 
-export const QUICK_CATEGORIES = ["library", "coffee", "food", "parking", "atm", "books", "pharmacy", "gym"];
+export const QUICK_CATEGORIES = ["library", "coffee", "food", "parking", "gas", "atm", "books", "pharmacy", "gym"];
 
 // MARK: - Providers
 

@@ -4940,6 +4940,7 @@ async function performSearch({ query, categoryKey, exact }) {
     // Keep what the person has open if more results arrive.
     const keepSelection = state.selected && sorted.some(i => i.id === state.selected.id);
     state.results = sorted;
+    state.resultsCategory = categoryKey || null;
     state.map?.setPins(sorted, selectItem);
 
     if (exact) {
@@ -5362,7 +5363,9 @@ function showResultsList() {
   let items = state.results;
   // "Open now": offered when enough places in the list say when they're open.
   const withHours = state.results.filter(item => placeStatus(item)).length;
-  const canFilterOpen = withHours >= 3 && !state.results.some(isParkingPlace);
+  // Food and drink lists always offer it: "is it open?" is the first question for those.
+  const foodList = FOOD_CATEGORIES.has(state.resultsCategory);
+  const canFilterOpen = (foodList || withHours >= 3) && !state.results.some(isParkingPlace);
   const openOnly = canFilterOpen && state.openNowOnly;
   if (openOnly) items = items.filter(item => placeStatus(item)?.open);
   if (canFilterOpen && (openOnly || state.pinsFiltered)) { state.map?.setPins(items, selectItem); state.pinsFiltered = openOnly; }
@@ -5410,6 +5413,8 @@ function showResultsList() {
   state.selected = null;
   state.map?.select(null);
 }
+
+const FOOD_CATEGORIES = new Set(["food", "coffee", "dessert", "bakery", "pizza", "burgers", "chicken", "mexican", "sandwich", "asian", "bbq", "breakfast", "drinks", "bar", "grocery"]);
 
 /** The open status and up to two diet tags under a place's name in the list. */
 function resultExtras(item) {
