@@ -184,7 +184,7 @@ body.gu-page { min-height: 100dvh; background: var(--bg); color: var(--paper); f
 .m-page-head > div { flex: 1; min-width: 0; }
 .m-page-head .m-title { font-size: 16px; }
 
-.m-confirm { display: flex; }
+.m-confirm { display: flex; flex-direction: column; } /* status bar on top, the welcome centered below (side by side pushed it off screen in Safari) */
 .m-confirm-inner { margin: auto 0; width: 100%; padding: 0 20px 40px; display: flex; flex-direction: column; align-items: stretch; gap: 10px; text-align: center; }
 .m-confirm-inner .m-btn { min-height: 38px; }
 

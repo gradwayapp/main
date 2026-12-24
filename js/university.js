@@ -87,7 +87,7 @@ function campuses(o = {}) {
     <div class="m-page">
       <p class="m-eyebrow">GradWay</p>
       <p class="m-title">Choose your campus</p>
-      <div class="m-search" data-t="filter">${I("search")}<span class="m-input" data-type>${h(o.query || "")}</span><span class="m-ph">${o.query ? "" : "Search 23 campuses"}</span></div>
+      <div class="m-search" data-t="filter">${I("search")}<span class="m-input" data-type>${h(o.query || "")}</span><span class="m-ph">${o.query ? "" : "Search 50+ campuses"}</span></div>
       <div class="m-states">${["AL", "AR", "AZ", "GA", "LA", "MS", "TX"].map(s => `<span class="m-state ${o.state === s ? "is-on" : ""}" data-t="state-${s}">${s}</span>`).join("")}</div>
       <div class="m-rows">${list.slice(0, 6).map(([st, name, ini]) => `
         <div class="m-row" data-t="campus-${ini}"><span class="m-seal sm">${ini}</span><span><b>${h(name)}</b><small>${st === "AL" ? "Alabama" : st === "LA" ? "Louisiana" : "Mississippi"}</small></span>${I("chevronRight", "m-chev")}</div>`).join("")}
@@ -384,7 +384,7 @@ const LESSONS = [
     try: "./#/campuses",
     steps: [
       { screen: () => campuses(), type: ["filter", "miss"], caption: "Open GradWay and search for your school by name." },
-      { screen: () => campuses({ query: "miss" }), tap: "campus-MS", caption: "Tap your campus. GradWay covers 23 campuses and counting." },
+      { screen: () => campuses({ query: "miss" }), tap: "campus-MS", caption: "Tap your campus. GradWay covers more than 50 campuses and counting." },
       { screen: () => confirmCampus(CAMPUS, "MS"), tap: "use", caption: "Check it's the right school, then tap Use this campus." },
       { screen: () => dash({ sheet: modeSheet() }), tap: "student", caption: "Tell GradWay who you are. Students see classes and the student portal. Parents and guests: choose I'm visiting." },
       { screen: () => dash(), caption: "This is your campus dashboard: weather, your next class, search, and everything nearby. You're ready to go.", hold: 4200 }
@@ -509,7 +509,7 @@ const FAQ = [
   ["Is my location tracked?", "GradWay uses your location only on your phone, to show where you are and find routes. It never stores where you've been. Campus reports count trips anonymously, in totals only."],
   ["Does it work on iPhone and Android?", "Yes. GradWay works in any modern browser on iPhone, iPad, Android and computers. To keep it on your home screen, watch the lesson Put GradWay on your home screen and pick your browser."],
   ["Is it official for my university?", "GradWay is independent and isn't affiliated with any university. It uses public campus information and maps. Universities can partner with us for checked building data and campus alerts."],
-  ["Which campuses does it cover?", "23 campuses across Mississippi, Alabama, Louisiana, Georgia, Texas and more. You can see the full list when you choose your campus."],
+  ["Which campuses does it cover?", "More than 50 campuses across Mississippi, Alabama, Louisiana, Georgia, Texas and more. You can see the full list when you choose your campus."],
   ["What if something looks wrong?", "Tap Tell us what to improve on the dashboard, and we'll fix it."]
 ];
 
@@ -526,10 +526,13 @@ let audience = "all";
 $("#gu-year").textContent = new Date().getFullYear();
 $("#gu-crest").innerHTML = crest();
 $("[data-player=close]").innerHTML = I("close");
+// Narration is switched off for now, while better voice options are researched. Set NARRATION_ON to
+// true to bring back the "Read aloud" control and the speed choice.
+const NARRATION_ON = false;
 // Narration needs the browser's speech voices. Some browsers (DuckDuckGo and in-app browsers on Android)
 // have none, so say so instead of leaving the control missing.
-document.getElementById("gu-narration").hidden = false;
-if (typeof speechSynthesis === "undefined" || typeof SpeechSynthesisUtterance === "undefined") {
+document.getElementById("gu-narration").hidden = !NARRATION_ON;
+if (NARRATION_ON && (typeof speechSynthesis === "undefined" || typeof SpeechSynthesisUtterance === "undefined")) {
   document.getElementById("gu-narration").classList.add("is-unavailable");
   $("#gu-narrate-note").textContent = "Narration isn't available in this browser. Open GradWay University in Chrome, Safari, Samsung Internet, Edge or Firefox to have lessons read aloud.";
 }
@@ -582,7 +585,7 @@ renderGrid();
 // MARK: - Narration: the device's own voice reads each caption (off until someone turns it on)
 
 const NARRATION_KEY = "gradway.guNarration";
-const synth = typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined" ? speechSynthesis : null;
+const synth = NARRATION_ON && typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined" ? speechSynthesis : null;
 let narrating = false;
 try { narrating = Boolean(synth) && localStorage.getItem(NARRATION_KEY) === "1"; } catch { /* storage unavailable */ }
 // One standard narrator for every lesson: the device's natural American English voice (a recorded
