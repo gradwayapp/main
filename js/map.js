@@ -12,6 +12,8 @@ export const MAP_STYLES = ["dark", "light", "satellite", "navy", "streets"];
 // The free aerial photos are about a metre per pixel in most college towns, so zooming past this only
 // stretches them into a blur. The drawn styles keep MapLibre's usual limit.
 export const SATELLITE_MAX_ZOOM = 18;
+// Esri's photos are sharper (often 30 cm or better), so they can go a step closer.
+export const ESRI_MAX_ZOOM = 19.5;
 const MAX_ZOOM = 22;
 
 // Vector styles from OpenFreeMap. "dark" is its Liberty style (Streets) recolored on the phone by
@@ -215,20 +217,61 @@ export class CampusMap {
     this.container.classList.toggle("is-dark", name === "dark");
     this.container.dataset.look = name;
     // Zooms out gently if the person was closer than satellite photos can show.
-    this.map.setMaxZoom(name === "satellite" ? SATELLITE_MAX_ZOOM : MAX_ZOOM);
+    this.map.setMaxZoom(name === "satellite" ? (this.satelliteMaxZoom || SATELLITE_MAX_ZOOM) : MAX_ZOOM);
     this.#recolorRoute();
     return true;
   }
 
-  /** USGS aerial imagery with the light style's labels on top (labels only if that style loads). */
-  async #satelliteStyle() {
-    const imagery = {
-      type: "raster",
-      tiles: [this.config.satelliteTilesURL],
-      tileSize: 256,
-      maxzoom: 19,
-      attribution: '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USGS The National Map</a>'
+  /**
+   * Esri's World Imagery when GradWay has an ArcGIS key (config.esriImageryKey), checked once per visit;
+   * otherwise, or if Esri doesn't answer, USGS aerial photos. Returns the raster source.
+   */
+  async #imagerySource() {
+    const key = this.config.esriImageryKey;
+    if (key && this.esriOK !== false) {
+      const base = "https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/static";
+      if (this.esriOK === undefined) {
+        // The style's details aren't billed as tiles: a cheap way to check the key works before using it.
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5000);
+          const res = await fetch(`${base}?token=${encodeURIComponent(key)}`, { signal: controller.signal });
+          clearTimeout(timer);
+          const info = res.ok ? await res.json() : null;
+          this.esriOK = Boolean(info && !info.error);
+          this.esriCredit = String(info?.copyrightText || "").replace(/[<>]/g, "").slice(0, 200);
+        } catch { this.esriOK = false; }
+      }
+      if (this.esriOK) {
+        return {
+          esri: true,
+          source: {
+            type: "raster",
+            // Esri's tiles are 512 px, one zoom level apart from the usual 256 px scheme; MapLibre handles that with tileSize.
+            tiles: [`${base}/tile/{z}/{y}/{x}?token=${encodeURIComponent(key)}`],
+            tileSize: 512,
+            maxzoom: 22,
+            attribution: `Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>${this.esriCredit ? ` · ${this.esriCredit}` : ""}`
+          }
+        };
+      }
+    }
+    return {
+      esri: false,
+      source: {
+        type: "raster",
+        tiles: [this.config.satelliteTilesURL],
+        tileSize: 256,
+        maxzoom: 19,
+        attribution: '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USGS The National Map</a>'
+      }
     };
+  }
+
+  /** Satellite photos with the light style's labels on top (labels only if that style loads). */
+  async #satelliteStyle() {
+    const { source: imagery, esri } = await this.#imagerySource();
+    this.satelliteMaxZoom = esri ? ESRI_MAX_ZOOM : SATELLITE_MAX_ZOOM;
     const style = { version: 8, sources: { imagery }, layers: [{ id: "imagery", type: "raster", source: "imagery" }] };
     try {
       if (!this.labelStyle) this.labelStyle = offlineStyle(await fetchMapJSON(this.config.mapStyleURL));
@@ -398,7 +441,7 @@ export class CampusMap {
         style,
         center: [-88.79, 33.455],
         zoom: 14,
-        maxZoom: this.styleName === "satellite" ? SATELLITE_MAX_ZOOM : MAX_ZOOM,
+        maxZoom: this.styleName === "satellite" ? (this.satelliteMaxZoom || SATELLITE_MAX_ZOOM) : MAX_ZOOM,
         attributionControl: { compact: true },
         dragRotate: false,
         pitchWithRotate: false,

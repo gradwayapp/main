@@ -18,6 +18,9 @@ window.GRADWAY_CONFIG = {
   trafficTilesURL: null,
   // Satellite view: USGS The National Map aerial imagery (U.S. public domain, no key).
   satelliteTilesURL: "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}",
+  // Sharper satellite photos from Esri's World Imagery (ArcGIS Location Platform). A public key, locked to
+  // campus.gradwayapp.com and to the Static basemap tiles service, with pay-as-you-go off. Empty: USGS photos.
+  esriImageryKey: "",
 
   // Current weather: National Weather Service (free, no key, U.S. campuses).
   weatherURL: "https://api.weather.gov",
