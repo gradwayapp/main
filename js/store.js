@@ -103,6 +103,9 @@ export const store = {
 
   /** "walk" | "drive" for routes in the place card. */
   /** Walking routes that avoid steps and stairs (wheelchairs, strollers, crutches). */
+  /** How lists of places are sorted: "you", "campus", "open" or "name" (null: by where the person is). */
+  get listSort() { const v = read("listSort", null); return ["you", "campus", "open", "name"].includes(v) ? v : null; },
+  set listSort(value) { write("listSort", value); },
   get stepFree() { return read("stepFree", false); },
   set stepFree(value) { write("stepFree", Boolean(value)); },
   get travelMode() { return read("travelMode", "walk"); },

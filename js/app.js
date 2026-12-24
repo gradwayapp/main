@@ -3001,6 +3001,14 @@ function confirmInPage(button, question) {
   });
 }
 
+document.addEventListener("change", event => {
+  const pick = event.target.closest?.("[data-list-sort]");
+  if (!pick) return;
+  store.listSort = pick.value;
+  trackEvent("list-sort", state.campus?.name, pick.value);
+  showResultsList();
+});
+
 document.addEventListener("click", event => {
   const del = event.target.closest("[data-data-delete]");
   if (del && routeName() === "data") { deleteDataKind(del.dataset.dataDelete, del); return; }
@@ -5358,24 +5366,42 @@ function showResultsList() {
   const openOnly = canFilterOpen && state.openNowOnly;
   if (openOnly) items = items.filter(item => placeStatus(item)?.open);
   if (canFilterOpen && (openOnly || state.pinsFiltered)) { state.map?.setPins(items, selectItem); state.pinsFiltered = openOnly; }
+  // Sorting: nearest to the person or to campus, open places first, or A–Z. Distances shown match the choice.
+  const sortChoices = [state.userPosition && ["you", "Nearest to you"], ["campus", "Nearest to campus"], canFilterOpen && ["open", "Open first"], ["name", "A–Z"]].filter(Boolean);
+  const saved = store.listSort;
+  const sortBy = sortChoices.some(([v]) => v === saved) ? saved : nearCampus() ? "you" : "campus";
+  const from = sortBy === "you" || (sortBy !== "campus" && nearCampus()) ? state.userPosition : state.campus.region.center;
+  const dist = new Map(items.map(item => [item, distanceMeters(from, item)]));
   // Parking: which lots the student's permit works in right now, those first.
   const parkingList = items.length && items.filter(isParkingPlace).length >= items.length / 2;
   const statuses = new Map(parkingList ? items.map(item => [item, permitStatus(item)]) : []);
-  if (parkingList && myPermit()) items = [...items].sort((a, b) => (statuses.get(a)?.rank ?? 3) - (statuses.get(b)?.rank ?? 3) || (a.distance ?? 0) - (b.distance ?? 0));
+  const permitSort = parkingList && myPermit();
+  if (permitSort) items = [...items].sort((a, b) => (statuses.get(a)?.rank ?? 3) - (statuses.get(b)?.rank ?? 3) || dist.get(a) - dist.get(b));
+  else {
+    const openRank = item => { const s = placeStatus(item); return !s ? 3 : s.open ? (s.soon ? 1 : 0) : 2; };
+    const sponsored = items.filter(item => item.sponsored), rest = items.filter(item => !item.sponsored);
+    rest.sort(sortBy === "name" ? (a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base", numeric: true })
+      : sortBy === "open" ? (a, b) => openRank(a) - openRank(b) || dist.get(a) - dist.get(b)
+      : (a, b) => dist.get(a) - dist.get(b));
+    items = [...sponsored, ...rest]; // a sponsor's spot stays at the top, labeled Sponsored
+  }
   sheet.hidden = false;
   expandSheet();
   sheet.innerHTML = `
     ${sheetHandle()}
     <div class="sheet-head"><p class="sheet-title">${openOnly ? `${items.length} open now` : `${items.length} places`}</p>
-      ${canFilterOpen ? `<button type="button" class="open-filter" data-action="open-now" aria-pressed="${openOnly}">${icon("clock")} Open now</button>` : ""}
-      <p class="muted small sheet-sort">${parkingList && myPermit() ? "Where you can park first" : "Closest first"}</p>
       <button class="icon-btn subtle sheet-min" data-action="toggle-sheet" aria-label="Minimize the list">${icon("chevronDown")}</button></div>
+    <div class="list-tools">
+      ${canFilterOpen ? `<button type="button" class="open-filter" data-action="open-now" aria-pressed="${openOnly}">${icon("clock")} Open now</button>` : ""}
+      ${permitSort ? `<p class="muted small">Where you can park first</p>`
+        : `<label class="sort-pick"><span class="sr-only">Sort places</span><select data-list-sort>${sortChoices.map(([v, label]) => `<option value="${v}"${v === sortBy ? " selected" : ""}>${label}</option>`).join("")}</select>${icon("chevronDown")}</label>`}
+    </div>
     ${parkingList ? `<button class="permit-chip" type="button" data-action="choose-permit">${icon("parking")} ${myPermit() ? `Your permit: <b>${h(permitName(myPermit()))}</b> · change` : "Choose your permit to see where you can park"}</button>` : ""}
     <ol class="result-list">${items.map(item => `
       <li><button class="result" data-result="${h(item.id)}">
         <span class="result-pin" aria-hidden="true"></span>
         <span class="result-text"><span class="result-name">${h(item.name)}</span>
-        <span class="muted small">${item.sponsored ? `<span class="sponsored-tag">Sponsored</span> ` : item.curated && !item.auto ? `<span class="pick-tag">Campus pick</span> ` : ""}${h([item.sponsored ? item.offer : item.kind, formatDistance(item.distance)].filter(Boolean).join(" · "))}</span>
+        <span class="muted small">${item.sponsored ? `<span class="sponsored-tag">Sponsored</span> ` : item.curated && !item.auto ? `<span class="pick-tag">Campus pick</span> ` : ""}${h([item.sponsored ? item.offer : item.kind, formatDistance(dist.get(item) ?? item.distance)].filter(Boolean).join(" · "))}</span>
         ${resultExtras(item)}${permitBadge(statuses.get(item))}</span>
         ${icon("chevronRight", "row-chevron")}
       </button></li>`).join("")}</ol>
