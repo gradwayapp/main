@@ -5116,6 +5116,7 @@ function showPlaceLine(item) {
   if (line.dataset.kind === "route") return;
   const { icon: glyph, text } = placeLine(item);
   line.dataset.kind = "place";
+  line.classList.remove("is-eta");
   line.querySelector(".route-text").textContent = text;
   const holder = line.querySelector(".route-icon");
   holder.innerHTML = icon(glyph);
@@ -5841,11 +5842,18 @@ function cancelRoute() {
   state.map?.clearRoute();
 }
 
+/** The route line under the travel modes. Pass words while loading or on errors, or an ETA
+ *  ({ time, verb, details, note }) once a route is found: the time is shown large so it's easy to spot. */
 function setRouteLine(text, mode = travelMode()) {
   const holder = document.querySelector("#route-line");
-  if (holder) holder.dataset.kind = "route";
+  if (holder) { holder.dataset.kind = "route"; holder.classList.toggle("is-eta", typeof text === "object"); }
   const line = document.querySelector("#route-line .route-text");
-  if (line) line.textContent = text;
+  if (line) {
+    if (typeof text === "object") {
+      const { time, verb, details = [], note } = text;
+      line.innerHTML = `${note ? `<span class="eta-note">${h(note)}</span>` : ""}<span class="eta-main"><span class="eta-time">${h(time)}</span> <span class="eta-verb">${h(verb)}</span></span>${details.length ? `<span class="eta-meta">${details.map(h).join(" · ")}</span>` : ""}`;
+    } else line.textContent = text;
+  }
   const glyph = document.querySelector("#route-line .route-icon");
   if (glyph) { glyph.innerHTML = icon(MODE_ICONS[mode] || "walk"); glyph.className = `route-icon is-${mode}`; }
 }
@@ -5937,7 +5945,7 @@ async function requestRoute(item) {
       if (controller.signal.aborted || state.selected !== item) return;
       const walkSeconds = walk ? walk.seconds : walkMinutes(distanceMeters(lot, walkTo)) * 60;
       const walkMins = Math.max(1, Math.round(walkSeconds / 60));
-      setRouteLine(`${fixed ? `From ${fixed.name} · ` : ""}${formatDuration(drive.seconds)} drive · ${walkMins} min walk · arrive ${arrivalTime(drive.seconds + walkSeconds)}`, "drive");
+      setRouteLine({ time: formatDuration(drive.seconds + walkSeconds), verb: "total", note: fixed ? `From ${fixed.name}` : "", details: [`${formatDuration(drive.seconds)} drive + ${walkMins} min walk`, `arrive ${arrivalTime(drive.seconds + walkSeconds)}`] }, "drive");
       state.map?.showRoute(drive.coordinates, { mode: "drive", padding, tail: walk?.coordinates?.length > 1 ? walk.coordinates : [[lot.lng, lot.lat], [walkTo.lng, walkTo.lat]], ends: routeEnds(fixed, item), park: parkSpot(drive, lot) });
       finish();
       state.parkingPlan = { item, lot, spot: parking };
@@ -5963,8 +5971,8 @@ async function requestRoute(item) {
     const route = await travelRoute(config, mode, from, target, controller.signal, { stepFree });
     if (controller.signal.aborted || state.selected !== item) return;
     const verb = { drive: "drive", bike: "by bike", walk: "walk" }[mode];
-    const prefix = (fixed ? `From ${fixed.name} · ` : "") + (tooFarToWalk ? `Too far to ${chosen === "bike" ? "bike" : "walk"} · ` : stepFree ? (route.stepFree ? "Step-free · " : "No step-free route found · standard route · ") : "");
-    setRouteLine(`${prefix}${formatDuration(route.seconds)} ${verb} · ${formatDistance(route.meters)} · arrive ${arrivalTime(route.seconds)}${door ? ` · to ${door.label}` : ""}`, mode);
+    const note = [fixed ? `From ${fixed.name}` : "", tooFarToWalk ? `Too far to ${chosen === "bike" ? "bike" : "walk"}, so here's the drive` : stepFree ? (route.stepFree ? "Step-free" : "No step-free route found · standard route") : ""].filter(Boolean).join(" · ");
+    setRouteLine({ time: formatDuration(route.seconds), verb, note, details: [formatDistance(route.meters), `arrive ${arrivalTime(route.seconds)}`, ...(door ? [`to ${door.label}`] : [])] }, mode);
     if (door) trackEvent("route-door", door.accessible ? "accessible" : door.main ? "main" : "nearest");
     state.map?.showRoute(route.coordinates, { mode, padding, ends: routeEnds(fixed, item) });
     finish();

@@ -3014,3 +3014,15 @@ html[data-theme="light"] .net-banner { background: rgb(255 255 255 / 0.97); box-
 .data-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; margin: 6px 0 10px; border-radius: 12px; background: color-mix(in srgb, #e5484d 12%, transparent); font-size: 14px; }
 .data-confirm span { flex: 1 1 200px; }
 .data-more { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* MARK: Route ETA: the time large, distance and arrival beside it */
+#route-line.is-eta { align-items: flex-start; gap: 10px; padding: 2px 0; }
+#route-line.is-eta .route-icon { margin-top: 4px; }
+#route-line.is-eta .route-icon .icon { width: 26px; height: 26px; }
+#route-line.is-eta .route-text { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; row-gap: 2px; min-width: 0; }
+.eta-note { flex-basis: 100%; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold); }
+.eta-main { white-space: nowrap; color: var(--paper); }
+.eta-time { font-size: 28px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.eta-verb { font-size: 17px; font-weight: 600; color: var(--muted); }
+.eta-meta { font-size: 15.5px; font-weight: 600; color: var(--paper); opacity: 0.85; }
+html[data-theme="light"] .eta-note { color: var(--gold-deep); }
