@@ -107,6 +107,46 @@
     "WSB": "Walker Science Building",
     "WSH": "Stout Hall"
    }
+  },
+  "Texas State University": {
+   "source": "https://www.registrar.txst.edu/persistent-links/walking-distance-between-buildings.html",
+   "codes": {
+    "ASBN": "Academic Services Building North",
+    "ASBS": "Academic Services Building South",
+    "AG": "Agriculture Building",
+    "ALK": "Alkek Library",
+    "CENT": "Centennial Hall",
+    "CHEM": "Chemistry Building",
+    "CMAL": "Comal Building",
+    "DERR": "Derrick Hall",
+    "ED": "Education Building",
+    "ELA": "Evans Liberal Arts Building",
+    "FAB": "Freeman Aquatic Biology Building",
+    "FCS": "Family and Consumer Sciences Building",
+    "FH": "Flowers Hall",
+    "HINE": "Hines Academic Center",
+    "HPB": "Encino Hall",
+    "ENC": "Encino Hall",
+    "IGRM": "Bruce and Gloria Ingram Hall",
+    "JCM": "Joann Cole Mitte Building",
+    "JOW": "Jowers Center",
+    "LAMP": "Lampasas Hall",
+    "LBJ": "LBJ Student Center",
+    "MCOY": "McCoy Hall",
+    "MUS": "Music Building",
+    "OM": "Old Main",
+    "PED": "Pedernales Hall",
+    "RFM": "Roy F. Mitte Building",
+    "SUPP": "Supple Science Building",
+    "TMH": "Taylor-Murphy History Building",
+    "THEA": "Theatre Center",
+    "UAC": "Undergraduate Academic Center",
+    "JCK": "J.C. Kellam Administration Building",
+    "BRAZ": "Brazos Hall",
+    "NUEC": "Nueces Building",
+    "TRIN": "Trinity Building",
+    "MED": "Medina Hall"
+   }
   }
  }
 }
