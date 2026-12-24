@@ -20,7 +20,8 @@ window.GRADWAY_CONFIG = {
   satelliteTilesURL: "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}",
   // Sharper satellite photos from Esri's World Imagery (ArcGIS Location Platform). A public key, locked to
   // campus.gradwayapp.com and to the Static basemap tiles service, with pay-as-you-go off. Empty: USGS photos.
-  esriImageryKey: "",
+  // Expires December 23, 2027: make a new one in the gradwayapp ArcGIS portal before then.
+  esriImageryKey: "AAPTafxEWn-nPDkgbd0xWQJsFoQ..2iXslWjsHSYFFSCq4KTZBjKitgq7OlE6oZ7_x-iyT2o0-dSNcqKUQW6ETT0GxjfIGxf3IUWDntCKSN8oZgib5CkxCAckjHoHjl3ueT-hnDzJ2kNbVCL9Ofur0djOCHIgdwhYCcEwT2CTbzw99PmMvSb6VeQ_UVIjLtFHNgqjTnnZ51pluPrNVhdi7cHt5whEpmRjCXB6X4EFlj04pr07q6-zJrKqGVjTpK8bAs2aj4knS90q23l0GOU8Qw2_AT1_2JIeoYSF",
 
   // Current weather: National Weather Service (free, no key, U.S. campuses).
   weatherURL: "https://api.weather.gov",
