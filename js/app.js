@@ -5352,6 +5352,12 @@ function openPermitChooser() {
 
 function showResultsList() {
   let items = state.results;
+  // "Open now": offered when enough places in the list say when they're open.
+  const withHours = state.results.filter(item => placeStatus(item)).length;
+  const canFilterOpen = withHours >= 3 && !state.results.some(isParkingPlace);
+  const openOnly = canFilterOpen && state.openNowOnly;
+  if (openOnly) items = items.filter(item => placeStatus(item)?.open);
+  if (canFilterOpen && (openOnly || state.pinsFiltered)) { state.map?.setPins(items, selectItem); state.pinsFiltered = openOnly; }
   // Parking: which lots the student's permit works in right now, those first.
   const parkingList = items.length && items.filter(isParkingPlace).length >= items.length / 2;
   const statuses = new Map(parkingList ? items.map(item => [item, permitStatus(item)]) : []);
@@ -5360,7 +5366,9 @@ function showResultsList() {
   expandSheet();
   sheet.innerHTML = `
     ${sheetHandle()}
-    <div class="sheet-head"><p class="sheet-title">${items.length} places</p><p class="muted small">${parkingList && myPermit() ? "Where you can park first" : "Closest first"}</p>
+    <div class="sheet-head"><p class="sheet-title">${openOnly ? `${items.length} open now` : `${items.length} places`}</p>
+      ${canFilterOpen ? `<button type="button" class="open-filter" data-action="open-now" aria-pressed="${openOnly}">${icon("clock")} Open now</button>` : ""}
+      <p class="muted small sheet-sort">${parkingList && myPermit() ? "Where you can park first" : "Closest first"}</p>
       <button class="icon-btn subtle sheet-min" data-action="toggle-sheet" aria-label="Minimize the list">${icon("chevronDown")}</button></div>
     ${parkingList ? `<button class="permit-chip" type="button" data-action="choose-permit">${icon("parking")} ${myPermit() ? `Your permit: <b>${h(permitName(myPermit()))}</b> · change` : "Choose your permit to see where you can park"}</button>` : ""}
     <ol class="result-list">${items.map(item => `
@@ -5368,12 +5376,21 @@ function showResultsList() {
         <span class="result-pin" aria-hidden="true"></span>
         <span class="result-text"><span class="result-name">${h(item.name)}</span>
         <span class="muted small">${item.sponsored ? `<span class="sponsored-tag">Sponsored</span> ` : item.curated && !item.auto ? `<span class="pick-tag">Campus pick</span> ` : ""}${h([item.sponsored ? item.offer : item.kind, formatDistance(item.distance)].filter(Boolean).join(" · "))}</span>
-        ${permitBadge(statuses.get(item))}</span>
+        ${resultExtras(item)}${permitBadge(statuses.get(item))}</span>
         ${icon("chevronRight", "row-chevron")}
       </button></li>`).join("")}</ol>
+    ${openOnly ? `<p class="muted small open-foot">${items.length ? "" : "Nothing in this list is listed as open right now. "}${state.results.length - withHours ? `${state.results.length - withHours} place${state.results.length - withHours === 1 ? " doesn't" : "s don't"} list hours, so ${state.results.length - withHours === 1 ? "it's" : "they're"} hidden. ` : ""}<button class="link-btn" type="button" data-action="open-now">Show all</button></p>` : ""}
     ${config.picksURL ? `<p class="suggest-foot muted small">Missing a place? <button class="link-btn" type="button" data-action="suggest-place">Suggest one</button></p>` : ""}`;
   state.selected = null;
   state.map?.select(null);
+}
+
+/** The open status and up to two diet tags under a place's name in the list. */
+function resultExtras(item) {
+  const status = placeStatus(item);
+  const diets = (item.info?.facts || []).filter(f => DIET_FACTS.has(f)).slice(0, 2);
+  if (!status && !diets.length) return "";
+  return `<span class="result-extra small">${status ? `<span>${openStateHTML(status)}</span>` : ""}${diets.map(f => `<span class="diet-tag">${h(FACT_LABELS[f].replace(" options", ""))}</span>`).join("")}</span>`;
 }
 
 function directionsURL(item, apple = isIOS, mode = travelMode()) {
@@ -5639,6 +5656,38 @@ function missingInfoRow(item, failed) {
     <a href="${h(googleLookupURL(item))}" target="_blank" rel="noopener" data-lookup="1">Check hours on Google Maps</a></div></div>`;
 }
 
+// What placeFacts() codes mean, in words. Diets come first because students search for them.
+const FACT_LABELS = {
+  "vegan": "Vegan options", "vegan-only": "Vegan", "vegetarian": "Vegetarian options", "vegetarian-only": "Vegetarian",
+  "halal": "Halal", "kosher": "Kosher", "gluten-free": "Gluten-free options",
+  "takeout": "Takeout", "delivery": "Delivery", "drive-through": "Drive-through", "outdoor": "Outdoor seating",
+  "contactless": "Contactless pay", "apple-pay": "Apple Pay", "cards": "Takes cards", "cash-only": "Cash only",
+  "reserve": "Takes reservations", "reserve-required": "Reservations required"
+};
+const DIET_FACTS = new Set(["vegan", "vegan-only", "vegetarian", "vegetarian-only", "halal", "kosher", "gluten-free"]);
+
+/** A place's open status (cached per item, refreshed each minute), or null when its hours aren't listed or readable. */
+const statusCache = new WeakMap();
+function placeStatus(item) {
+  const hours = item?.info?.hours;
+  if (!hours) return null;
+  const minute = Math.floor(Date.now() / 60000);
+  const hit = statusCache.get(item);
+  if (hit && hit.minute === minute && hit.hours === hours) return hit.status;
+  const status = openStatus(parseOpeningHours(hours));
+  statusCache.set(item, { minute, hours, status });
+  return status;
+}
+
+/** "Open · Closes 11 PM", "Closes soon · 11 PM", "Closed · Opens 7 AM Thu", with the first words colored. */
+function openStateHTML(status) {
+  if (!status) return "";
+  const [first, ...rest] = status.text.split(" · ");
+  const more = rest.join(" · ").replace(/^./, c => c.toUpperCase());
+  if (status.soon) return `<span class="open-state is-soon">Closes soon</span>${more ? ` · ${h(more.replace(/^Closes /, ""))}` : ""}`;
+  return `<span class="open-state ${status.open ? "is-open" : "is-closed"}">${h(first)}</span>${more ? ` · ${h(more)}` : ""}`;
+}
+
 function placeInfoHTML(info, item) {
   if (!info) return missingInfoRow(item);
   const rows = [];
@@ -5646,7 +5695,7 @@ function placeInfoHTML(info, item) {
     const week = parseOpeningHours(info.hours);
     const status = openStatus(week);
     rows.push(`<div class="info-row">${icon("clock")}<div>
-      ${status ? `<span class="open-state ${status.open ? "is-open" : "is-closed"}">${h(status.text)}</span>` : ""}
+      ${status ? `<span>${openStateHTML(status)}</span>` : ""}
       <span class="muted small">${h(formatWeek(week) || info.hours)}</span></div></div>`);
   }
   if (info.phone) {
@@ -5658,8 +5707,11 @@ function placeInfoHTML(info, item) {
     try { host = new URL(/^https?:/i.test(info.website) ? info.website : `https://${info.website}`).hostname.replace(/^www\./, ""); } catch { /* keep as written */ }
     rows.push(`<div class="info-row">${icon("globe")}<a href="${h(/^https?:/i.test(info.website) ? info.website : `https://${info.website}`)}" target="_blank" rel="noopener">${h(host)}</a></div>`);
   }
+  if (info.menu) rows.push(`<div class="info-row">${icon("food")}<a href="${h(info.menu)}" target="_blank" rel="noopener" data-menu-link="1">See the menu</a></div>`);
   const facts = [
-    info.cuisine && info.cuisine,
+    ...(info.facts || []).filter(f => DIET_FACTS.has(f)).map(f => FACT_LABELS[f]),
+    info.cuisine && info.cuisine.replace(/(^|, )(\w)/g, (m, a, c) => a + c.toUpperCase()),
+    ...(info.facts || []).filter(f => !DIET_FACTS.has(f) && FACT_LABELS[f]).map(f => FACT_LABELS[f]),
     info.wheelchair === "yes" && "Wheelchair accessible",
     info.wheelchair === "limited" && "Limited wheelchair access",
     info.wifi && "Wi-Fi",
@@ -6182,6 +6234,11 @@ function onClick(event) {
     case "test-notify": testPush(target); break;
     case "report-place": openReport(state.selected); break;
     case "choose-permit": openPermitChooser(); break;
+    case "open-now":
+      state.openNowOnly = !state.openNowOnly;
+      trackEvent("open-now", state.campus?.name, state.openNowOnly ? "on" : "off");
+      showResultsList();
+      break;
     case "suggest-place": {
       state.suggest = null;
       const ask = { query: target.dataset.query || "", category: target.dataset.category || "" };

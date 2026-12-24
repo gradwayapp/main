@@ -67,7 +67,7 @@ function clock(minutes) {
 }
 
 /**
- * { open: boolean, text: "Open · closes 10 PM" | "Closed · opens 7 AM Tue" | "Open 24 hours" }
+ * { open: boolean, soon?: true (closes within the hour), text: "Open · closes 10 PM" | "Closed · opens 7 AM Tue" | "Open 24 hours" }
  * or null if the hours can't be read.
  */
 export function openStatus(week, now = new Date()) {
@@ -79,11 +79,12 @@ export function openStatus(week, now = new Date()) {
   }
   const yesterday = (day + 6) % 7;
   for (const [start, end] of week[yesterday]) {
-    if (end > 1440 && minute < end - 1440) return { open: true, text: `Open · closes ${clock(end)}` };
+    if (end > 1440 && minute < end - 1440) return { open: true, soon: end - 1440 - minute <= 60, text: `Open · closes ${clock(end)}` };
   }
   for (const [start, end] of week[day]) {
     if (minute >= start && minute < end) {
-      return { open: true, text: end >= 1440 && start === 0 ? "Open all day" : `Open · closes ${clock(end)}` };
+      if (end >= 1440 && start === 0) return { open: true, text: "Open all day" };
+      return { open: true, soon: end - minute <= 60, text: `Open · closes ${clock(end)}` };
     }
   }
   for (let offset = 0; offset < 7; offset++) {

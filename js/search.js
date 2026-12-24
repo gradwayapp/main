@@ -535,7 +535,38 @@ export function infoFromTags(tags = {}) {
     fee: tags.fee || null,
     brand: tags.brand || null
   };
-  return Object.values(info).some(Boolean) ? info : null;
+  const facts = placeFacts(tags);
+  if (facts.length) info.facts = facts;
+  const menu = tags["website:menu"] || tags["contact:menu"] || tags["menu:url"];
+  if (menu && /^https?:\/\//i.test(menu)) info.menu = menu;
+  return Object.values(info).some(v => (Array.isArray(v) ? v.length : Boolean(v))) ? info : null;
+}
+
+/** Short codes for what a place offers, from its tags: diets, takeout, payment, reservations.
+ *  The app turns them into words ("Vegan options", "Takeout", "Contactless pay"). Kept short so the
+ *  weekly places files stay small. */
+export function placeFacts(tags = {}) {
+  const yes = v => v === "yes" || v === "only";
+  const facts = [];
+  for (const [diet, code] of [["vegan", "vegan"], ["vegetarian", "vegetarian"], ["halal", "halal"], ["kosher", "kosher"], ["gluten_free", "gluten-free"]]) {
+    const v = tags[`diet:${diet}`];
+    if (yes(v)) facts.push(v === "only" && (diet === "vegan" || diet === "vegetarian") ? `${code}-only` : code);
+  }
+  if (facts.includes("vegan") && facts.includes("vegetarian")) facts.splice(facts.indexOf("vegetarian"), 1);
+  if (yes(tags.takeaway)) facts.push("takeout");
+  if (tags.delivery === "yes") facts.push("delivery");
+  if (tags.drive_through === "yes") facts.push("drive-through");
+  if (tags.outdoor_seating === "yes") facts.push("outdoor");
+  const cards = ["payment:credit_cards", "payment:debit_cards", "payment:cards", "payment:visa", "payment:mastercard"].map(k => tags[k]);
+  if (tags["payment:cash_only"] === "yes" || (tags["payment:cash"] === "yes" && cards.includes("no") && !cards.includes("yes"))) facts.push("cash-only");
+  else {
+    if (tags["payment:contactless"] === "yes" || tags.contactless === "yes") facts.push("contactless");
+    if (tags["payment:apple_pay"] === "yes") facts.push("apple-pay");
+    if (cards.includes("yes") && !facts.includes("contactless")) facts.push("cards");
+  }
+  if (tags.reservation === "required") facts.push("reserve-required");
+  else if (["yes", "recommended"].includes(tags.reservation)) facts.push("reserve");
+  return facts;
 }
 
 /** A more specific label for unnamed parking: "Parking garage", "Permit parking", ... */
