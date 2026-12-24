@@ -216,6 +216,7 @@ export class CampusMap {
     this.styleName = name;
     this.container.classList.toggle("is-dark", name === "dark");
     this.container.dataset.look = name;
+    if (name === "satellite" && this.esriOK) this.#watchPhotoDates();
     // Zooms out gently if the person was closer than satellite photos can show.
     this.map.setMaxZoom(name === "satellite" ? (this.satelliteMaxZoom || SATELLITE_MAX_ZOOM) : MAX_ZOOM);
     this.#recolorRoute();
@@ -271,9 +272,92 @@ export class CampusMap {
     };
   }
 
+  // MARK: When the Esri photo in the middle of the screen was taken
+  // Esri publishes a metadata service for each World Imagery release (World_Imagery_Metadata_2026_r02...).
+  // The newest one is found from Esri's list of services (saved for a week), then asked about the spot in the
+  // middle of the screen once the map stops moving. Any problem just leaves the date out.
+
+  async #metadataService() {
+    if (this.metaService !== undefined) return this.metaService;
+    const key = "gradway.cache.esriImageryMeta";
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      if (saved?.v && Date.now() - saved.t < 7 * 86_400_000) return (this.metaService = saved.v);
+    } catch { /* storage blocked */ }
+    this.metaService = null;
+    try {
+      const res = await fetch("https://metadata.maptiles.arcgis.com/arcgis/rest/services?f=json");
+      const list = (await res.json())?.services || [];
+      const newest = list.map(sv => /^World_Imagery_Metadata_(\d{4})_r(\d{2})$/.exec(sv.name || "")).filter(Boolean)
+        .sort((a, b) => b[1] - a[1] || b[2] - a[2])[0];
+      if (newest) {
+        this.metaService = `https://metadata.maptiles.arcgis.com/arcgis/rest/services/${newest[0]}/MapServer`;
+        try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), v: this.metaService })); } catch { /* full */ }
+      }
+    } catch { /* Esri's list didn't load: no date this visit */ }
+    return this.metaService;
+  }
+
+  /** "Oct 2024 · Vantor · 30 cm" from a metadata record, or null. */
+  static photoDateText(attrs = {}) {
+    const raw = attrs.SRC_DATE2 ?? attrs.SRC_DATE;
+    let when = null;
+    if (typeof raw === "number" && raw > 1e11) when = new Date(raw);
+    else if (/^\d{8}$/.test(String(raw ?? ""))) { const t = String(raw); when = new Date(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6, 8)); }
+    else if (raw) { const t = Date.parse(raw); if (Number.isFinite(t)) when = new Date(t); }
+    if (!when || !(when.getFullYear() > 1990) || when > new Date(Date.now() + 86_400_000)) return null;
+    const res = Number(attrs.SRC_RES);
+    const sharp = String(attrs.NICE_DESC || "").trim() || (res > 0 ? (res < 1 ? `${Math.round(res * 100)} cm` : `${+res.toFixed(1)} m`) : "");
+    const who = String(attrs.NICE_NAME || "").trim();
+    return [when.toLocaleDateString("en-US", { month: "short", year: "numeric" }), who, sharp].filter(Boolean).join(" · ").slice(0, 90);
+  }
+
+  #watchPhotoDates() {
+    if (this.photoDateWatch || !this.map) return;
+    this.photoDateWatch = true;
+    this.photoDates = new Map();
+    const ask = async () => {
+      if (this.styleName !== "satellite" || !this.esriOK || !this.map) return this.#showPhotoDate(null);
+      const c = this.map.getCenter(), z = Math.round(this.map.getZoom());
+      const spot = `${c.lat.toFixed(3)},${c.lng.toFixed(3)},${z}`;
+      if (this.photoDates.has(spot)) return this.#showPhotoDate(this.photoDates.get(spot));
+      const service = await this.#metadataService();
+      if (!service) return this.#showPhotoDate(null);
+      const b = this.map.getBounds(), canvas = this.map.getCanvas();
+      const q = new URLSearchParams({
+        geometry: `${c.lng},${c.lat}`, geometryType: "esriGeometryPoint", sr: "4326", layers: "top", tolerance: "0",
+        mapExtent: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map(n => n.toFixed(6)).join(","),
+        imageDisplay: `${canvas.clientWidth},${canvas.clientHeight},96`, returnGeometry: "false", f: "json"
+      });
+      try {
+        const data = await (await fetch(`${service}/identify?${q}`)).json();
+        const text = CampusMap.photoDateText(data?.results?.[0]?.attributes);
+        this.photoDates.set(spot, text);
+        if (this.styleName === "satellite") this.#showPhotoDate(text);
+      } catch { this.#showPhotoDate(null); }
+    };
+    let timer;
+    this.map.on("moveend", () => { clearTimeout(timer); timer = setTimeout(ask, 700); });
+    this.map.on("styledata", () => { clearTimeout(timer); timer = setTimeout(ask, 900); });
+    ask();
+  }
+
+  /** The date line in the map's credits (MapLibre redraws the credits, so it's put back when missing). */
+  #showPhotoDate(text) {
+    this.photoDate = text || null;
+    // An open map style panel shows it too.
+    const note = document.querySelector(".imagery-note");
+    if (note && this.styleName === "satellite" && this.imageryNote) note.textContent = `Photos: ${this.imageryNote}`;
+    const inner = this.container.querySelector(".maplibregl-ctrl-attrib-inner");
+    let el = this.container.querySelector(".gw-photo-date");
+    if (!text || !inner) { el?.remove(); return; }
+    if (!el || el.parentNode !== inner) { el?.remove(); el = document.createElement("span"); el.className = "gw-photo-date"; inner.prepend(el); }
+    el.textContent = `Photo taken ${text} | `;
+  }
+
   /** Which satellite photos are showing: "Esri", "USGS (…why…)" or "USGS"; null before satellite has been opened. */
   get imageryNote() {
-    if (this.esriOK === true) return "Esri World Imagery";
+    if (this.esriOK === true) return this.photoDate ? `Esri World Imagery · taken ${this.photoDate}` : "Esri World Imagery";
     if (this.esriOK === false) return `USGS (Esri: ${this.esriProblem || "unavailable"})`;
     return null;
   }
@@ -282,6 +366,7 @@ export class CampusMap {
   async #satelliteStyle() {
     const { source: imagery, esri } = await this.#imagerySource();
     this.satelliteMaxZoom = esri ? ESRI_MAX_ZOOM : SATELLITE_MAX_ZOOM;
+    if (esri) queueMicrotask(() => this.#watchPhotoDates());
     const style = { version: 8, sources: { imagery }, layers: [{ id: "imagery", type: "raster", source: "imagery" }] };
     try {
       if (!this.labelStyle) this.labelStyle = offlineStyle(await fetchMapJSON(this.config.mapStyleURL));
@@ -465,6 +550,7 @@ export class CampusMap {
         this.map.once("load", resolve);
         setTimeout(resolve, 6000); // never block the app on slow tiles
       });
+      if (this.styleName === "satellite" && this.esriOK) this.#watchPhotoDates();
       return this.map;
     } catch (error) {
       console.warn("GradWay: map unavailable", error);
