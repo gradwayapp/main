@@ -9,6 +9,10 @@ import { bboxOf } from "./data.js";
 import { registerOfflineProtocol, offlineStyle, fetchMapJSON } from "./offline-map.js";
 
 export const MAP_STYLES = ["dark", "light", "satellite", "navy", "streets"];
+// The free aerial photos are about a metre per pixel in most college towns, so zooming past this only
+// stretches them into a blur. The drawn styles keep MapLibre's usual limit.
+export const SATELLITE_MAX_ZOOM = 18;
+const MAX_ZOOM = 22;
 
 // Vector styles from OpenFreeMap. "dark" is its Liberty style (Streets) recolored on the phone by
 // darkStreets() below; "navy" is OpenFreeMap's Fiord; "streets" is Liberty as published, with 3D buildings
@@ -210,6 +214,8 @@ export class CampusMap {
     this.styleName = name;
     this.container.classList.toggle("is-dark", name === "dark");
     this.container.dataset.look = name;
+    // Zooms out gently if the person was closer than satellite photos can show.
+    this.map.setMaxZoom(name === "satellite" ? SATELLITE_MAX_ZOOM : MAX_ZOOM);
     this.#recolorRoute();
     return true;
   }
@@ -392,6 +398,7 @@ export class CampusMap {
         style,
         center: [-88.79, 33.455],
         zoom: 14,
+        maxZoom: this.styleName === "satellite" ? SATELLITE_MAX_ZOOM : MAX_ZOOM,
         attributionControl: { compact: true },
         dragRotate: false,
         pitchWithRotate: false,
