@@ -519,7 +519,7 @@ function render() {
   // On the dashboard our pull to refresh takes over from the browser's own (Android), so there's one.
   document.documentElement.classList.toggle("own-pull-refresh", route.name === "dashboard");
   // WCAG 2.4.2: the tab title names the screen, so a screen reader (and the tab bar) says where you are.
-  const screenTitles = { map: "Map", buildings: "Buildings", schedule: "My classes", import: "Import classes", tours: "Your tours", tour: "Tour", parking: (state.campus && parkingNow(state.campus.name)?.title) || "Visitor & hourly parking", rewards: "Rewards", visit: "Plan your visit", day: "A day as a student", feed: "Campus feed", campuses: "Choose your campus", welcome: "Welcome", confirm: "Your campus", move: "Move to another device" };
+  const screenTitles = { map: "Map", buildings: "Buildings", schedule: "My classes", import: "Import classes", tours: "Your tours", tour: "Tour", parking: (state.campus && parkingNow(state.campus.name)?.title) || "Visitor & hourly parking", rewards: "Rewards", visit: "Plan your visit", day: "A day as a student", feed: "Campus feed", campuses: "Choose your campus", welcome: "Welcome", confirm: "Your campus", move: "Move to another device", data: "Your data on this device" };
   document.title = [screenTitles[route.name], state.campus?.name, "GradWay"].filter(Boolean).join(" · ");
   const showsMap = route.name === "map" || (desktop.matches && state.campus && route.name !== "confirm");
   mapPane.hidden = !showsMap;
@@ -530,7 +530,7 @@ function render() {
 
   // The list the person came from (dashboard, buildings, classes) stays where it was:
   // beside the map on a wide screen, and one tap back on a phone.
-  const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, feed: renderFeed, campus: renderFeed, tour: () => renderTour(route.name === "tour" ? route.arg : parseRoute(state.leftHash || "").arg), parking: renderParking,
+  const renderers = { dashboard: renderDashboard, deals: renderDeals, campuses: renderCampuses, schedule: renderSchedule, import: renderImport, buildings: renderBuildings, welcome: renderWelcome, confirm: () => renderConfirm(route.arg), tours: renderTours, feed: renderFeed, campus: renderFeed, data: renderData, tour: () => renderTour(route.name === "tour" ? route.arg : parseRoute(state.leftHash || "").arg), parking: renderParking,
     visit: () => renderVisitRoute(route.params), day: () => dayPage(futureCtx()),
     demo: renderDemo,
     history: renderHistory,
@@ -566,7 +566,7 @@ function render() {
 
 // MARK: - Tab bar (phones): Home · Map · Campus
 
-const TAB_OF = { dashboard: "home", deals: "home", schedule: "home", import: "home", buildings: "map", parking: "home", rewards: "home", visit: "home", day: "home",
+const TAB_OF = { dashboard: "home", data: "home", move: "home", deals: "home", schedule: "home", import: "home", buildings: "map", parking: "home", rewards: "home", visit: "home", day: "home",
   map: "map", campus: "campus", feed: "campus", tours: "campus", tour: "campus", history: "campus" };
 const TAB_ROOT = { home: "#/", map: "#/map", campus: "#/campus" };
 const tabbar = $("#tabbar");
@@ -634,7 +634,7 @@ function trackTrail() {
 
 // Back always goes up a level, to the page you came down from: Tours → wherever you opened Tours from
 // (Home or Campus), never back down into a tour you just left. Pages by level; the map isn't a level.
-const PAGE_LEVEL = { dashboard: 0, campus: 0, feed: 0, tours: 1, history: 1, schedule: 1, deals: 1, buildings: 1, parking: 1, rewards: 1, visit: 1, day: 1, tour: 2, import: 2 };
+const PAGE_LEVEL = { dashboard: 0, campus: 0, feed: 0, data: 1, move: 1, tours: 1, history: 1, schedule: 1, deals: 1, buildings: 1, parking: 1, rewards: 1, visit: 1, day: 1, tour: 2, import: 2 };
 document.addEventListener("click", event => {
   const back = event.target.closest('#view .page-header a.icon-btn[aria-label^="Back"]');
   if (!back || event.defaultPrevented || event.metaKey || event.ctrlKey) return;
@@ -1490,6 +1490,7 @@ function renderDashboard() {
     <section class="section change-campus" aria-label="Campus">
       <div class="rows"><a class="row row-only" href="#/campuses" data-change-campus><span class="row-icon">${icon("swap")}</span><span class="row-text"><span class="row-title">Change campus</span><span class="row-sub">You're on ${h(campus.name)}. Switch to another school anytime.</span></span>${icon("chevronRight", "row-chevron")}</a></div>
       <div class="rows"><a class="row row-only" href="#/move" data-move-row><span class="row-icon">${icon("devices")}</span><span class="row-text"><span class="row-title">Move to another device</span><span class="row-sub">Copy your GradWay to your phone or laptop with a QR code</span></span>${icon("chevronRight", "row-chevron")}</a></div>
+      <div class="rows"><a class="row row-only" href="#/data"><span class="row-icon">${icon("storage")}</span><span class="row-text"><span class="row-title">Your data on this device</span><span class="row-sub">See what GradWay keeps on this phone, and delete any of it</span></span>${icon("chevronRight", "row-chevron")}</a></div>
     </section>
 
     ${section("Follow", socials.length && !config.feedsURL ? `<div class="chips wrap">${socials.map(([title, iconName, url]) => `<a class="chip" href="${h(url)}" target="_blank" rel="noopener">${icon(iconName)}Follow on ${title}</a>`).join("")}</div>` : "")}
@@ -2391,7 +2392,7 @@ function footer() {
     <p><a href="ambassadors.html${state.campus ? `?campus=${encodeURIComponent(state.campus.slug)}&src=footer` : ""}">Become a Campus Ambassador</a></p>
     ${config.partnersURL ? `<p><a href="${h(config.partnersURL)}${state.campus ? `?campus=${encodeURIComponent(state.campus.slug)}` : ""}">Partner with GradWay</a></p>` : ""}
     ${config.advertiseURL ? `<p><a href="${h(config.advertiseURL)}${state.campus && !/^mailto:/.test(config.advertiseURL) ? `?campus=${encodeURIComponent(state.campus.slug)}` : ""}">Advertise on GradWay</a></p>` : ""}
-    <p><button class="link-btn" data-action="reset-data">Reset all data</button></p>
+    <p><a href="#/data">Your data on this device</a> · <button class="link-btn" data-action="reset-data">Reset all data</button></p>
     <p class="visit-count" hidden></p>
   </footer>`;
 }
@@ -2863,6 +2864,149 @@ function handleTourAction(action, target) {
       break;
   }
 }
+
+// MARK: - Your data on this device (#/data): what GradWay keeps in this browser, by kind, with a delete for each
+
+// Which saved keys (gradway.<key>) belong to which kind. Anything not listed is a setting.
+const DATA_KINDS = [
+  { id: "classes", title: "Your classes", why: "Your schedule, reminders and calendar link, for the next-class card and leave-by alerts.", color: "#e4b463",
+    keys: ["classes", "classesHome", "reminders", "notified", "calendarFeed", "pushReminders"], confirm: true },
+  { id: "saved", title: "Saved spots and tours", why: "Places you starred, tours you made and your shortlist.", color: "#5cb8ff",
+    keys: ["savedSpots", "tours", "shortlist"], confirm: true },
+  { id: "activity", title: "Your walks", why: "Walks GradWay helped with, for your weekly recap.", color: "#4ade80",
+    keys: ["walkLog", "recapHidden"], confirm: true },
+  { id: "results", title: "Saved search and weather results", why: "Keeps searches and the weather instant, and working offline. It refills itself.", color: "#a78bfa",
+    prefixes: ["cache.", "weather."], keys: ["spots"] },
+  { id: "settings", title: "Settings", why: "Your campus, theme, map style, tips you've seen and GradWay University progress.", color: "#94a3b8" }
+];
+const KEEP_ON_SETTINGS_RESET = ["campus", "modes", "mode", "firstName", "rewardsToken", "rewardsMe", "movedFrom", "demo"];
+
+function savedKeys() {
+  try { return Object.keys(localStorage).filter(k => k.startsWith("gradway.")).map(k => ({ key: k.slice(8), bytes: (k.length + (localStorage.getItem(k) || "").length) * 2 })); } catch { return []; }
+}
+function kindOf(key) {
+  for (const kind of DATA_KINDS) if (kind.keys?.includes(key) || kind.prefixes?.some(p => key.startsWith(p))) return kind.id;
+  return key === "offlineMaps" ? "maps" : "settings";
+}
+const sizeText = bytes => (bytes < 1000 ? "under 1 KB" : bytes < 1e6 ? `about ${Math.round(bytes / 1e3)} KB` : `about ${(bytes / 1e6).toFixed(1)} MB`);
+
+async function appFilesBytes() {
+  try {
+    let total = 0;
+    for (const name of await caches.keys()) {
+      if (name.startsWith("gradway-map")) continue;
+      const cache = await caches.open(name);
+      for (const request of await cache.keys()) { const r = await cache.match(request); total += r ? (await r.clone().blob()).size : 0; }
+    }
+    return total;
+  } catch { return 0; }
+}
+
+async function renderData() {
+  const keys = savedKeys();
+  const by = Object.fromEntries([...DATA_KINDS.map(k => [k.id, 0]), ["maps", 0]]);
+  for (const { key, bytes } of keys) by[kindOf(key)] += bytes;
+  let maps = {};
+  try { maps = JSON.parse(localStorage.getItem("gradway.offlineMaps")) || {}; } catch { /* none */ }
+  by.maps = Object.values(maps).reduce((sum, m) => sum + (m.bytes || 0), 0);
+  const counts = {
+    classes: (() => { try { return (JSON.parse(localStorage.getItem("gradway.classes")) || []).length; } catch { return 0; } })(),
+    saved: store.savedSpots.length + store.tours.length + store.shortlist.length,
+    activity: store.walkLog.length
+  };
+  const appBytes = await appFilesBytes();
+  if (state.renderedLeft && !["data"].includes(parseRoute().name)) return; // left the page while measuring
+  const segments = [
+    ...DATA_KINDS.filter(k => k.id !== "settings").map(k => ({ id: k.id, title: k.title, color: k.color, bytes: by[k.id] })),
+    { id: "maps", title: "Offline campus maps", color: "#f97362", bytes: by.maps },
+    { id: "settings", title: "Settings", color: "#94a3b8", bytes: by.settings },
+    { id: "app", title: "GradWay's own files", color: "#3a4559", bytes: appBytes }
+  ];
+  const total = segments.reduce((s, x) => s + x.bytes, 0) || 1;
+  const kindRow = kind => {
+    const n = counts[kind.id];
+    const sub = kind.id === "classes" ? (n ? `${n} class${n === 1 ? "" : "es"} · ${sizeText(by.classes)}` : "None saved")
+      : kind.id === "saved" ? (n ? `${n} item${n === 1 ? "" : "s"} · ${sizeText(by.saved)}` : "None saved")
+      : kind.id === "activity" ? (n ? `${n} walk${n === 1 ? "" : "s"} · ${sizeText(by.activity)}` : "None saved")
+      : by[kind.id] ? sizeText(by[kind.id]) : "Nothing saved";
+    const empty = kind.id === "settings" ? false : !by[kind.id];
+    const label = kind.id === "results" ? "Clear" : kind.id === "settings" ? "Reset" : "Delete";
+    return `<div class="data-row" data-kind="${kind.id}"><span class="data-dot" style="background:${kind.color}"></span>
+      <div class="data-text"><b>${h(kind.title)}</b><span class="muted small">${h(kind.why)}</span><span class="small">${h(sub)}</span></div>
+      <button type="button" class="btn btn-glass btn-small" data-data-delete="${kind.id}" ${empty ? "disabled" : ""}>${label}</button></div>`;
+  };
+  const mapRows = Object.entries(maps).sort((a, b) => b[1].at - a[1].at).map(([name, m]) => `<div class="data-row data-sub" data-map="${h(name)}"><span class="data-dot" style="background:#f97362"></span>
+      <div class="data-text"><b>${h(name)}</b><span class="small">${sizeText(m.bytes || 0)} · saved ${h(new Date(m.at).toLocaleDateString([], { month: "short", day: "numeric" }))}</span></div>
+      <button type="button" class="btn btn-glass btn-small" data-data-map="${h(name)}">Remove</button></div>`).join("");
+  view.innerHTML = `
+    <header class="page-header"><a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a>
+      <div><p class="eyebrow accent">${h(state.campus?.name || "GradWay")}</p><h1 class="page-title">Your data on this device</h1></div></header>
+    <p class="muted data-lead">Everything here stays in this browser on this device. GradWay doesn't keep a copy, and deleting it here removes it for good.</p>
+    <section class="card glass data-usage" aria-label="Storage used">
+      <p class="data-total"><b>${h(sizeText(total).replace("about ", "About "))}</b> <span class="muted">used by GradWay</span></p>
+      <div class="data-bar" role="img" aria-label="${h(segments.filter(s => s.bytes).map(s => `${s.title} ${Math.round((s.bytes / total) * 100)}%`).join(", "))}">${segments.filter(s => s.bytes).map(s => `<span style="flex:${Math.max(s.bytes / total, 0.012)};background:${s.color}" title="${h(s.title)}"></span>`).join("")}</div>
+      <ul class="data-legend">${segments.filter(s => s.bytes).map(s => `<li><span class="data-dot" style="background:${s.color}"></span>${h(s.title)} <span class="muted">${h(sizeText(s.bytes))}</span></li>`).join("")}</ul>
+      <p class="muted small">Sizes are close, not exact: browsers only report storage roughly.</p>
+    </section>
+    <section class="section"><div class="data-list">
+      ${DATA_KINDS.filter(k => k.id !== "settings").map(kindRow).join("")}
+      <div class="data-row" data-kind="maps"><span class="data-dot" style="background:#f97362"></span>
+        <div class="data-text"><b>Offline campus maps</b><span class="muted small">Lets the map work with no signal, and load faster on campus. Saved by itself when you open a campus map.</span>${mapRows ? "" : `<span class="small">None saved</span>`}</div></div>
+      ${mapRows}
+      ${kindRow(DATA_KINDS.find(k => k.id === "settings"))}
+      <div class="data-row" data-kind="app"><span class="data-dot" style="background:#3a4559"></span>
+        <div class="data-text"><b>GradWay's own files</b><span class="muted small">The app itself, kept so it opens instantly and offline. Updated automatically.</span>${appBytes ? `<span class="small">${h(sizeText(appBytes))}</span>` : ""}</div></div>
+    </div></section>
+    <section class="section data-more">
+      <a class="btn btn-glass" href="#/move">${icon("devices")} Move to another device</a>
+      <button type="button" class="btn btn-danger" data-action="reset-data">Reset everything</button>
+    </section>
+    ${footer()}`;
+  trackEvent("data-page", state.campus?.name);
+}
+
+async function deleteDataKind(id, button) {
+  const kind = DATA_KINDS.find(k => k.id === id);
+  if (!kind) return;
+  if (kind.confirm && !(await confirmInPage(button, `Delete ${kind.title.toLowerCase()}? This can't be undone.`))) return;
+  if (id === "classes") {
+    if (store.calendarFeed) { try { await fetch(`${feedBase()}/calendar/${store.calendarFeed.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${store.calendarFeed.token}` } }); } catch { /* offline */ } }
+    if (store.pushReminders) await Promise.race([stopPush(), new Promise(r => setTimeout(r, 3000))]);
+  }
+  try {
+    for (const { key } of savedKeys()) {
+      const mine = kindOf(key) === id;
+      if (mine && !(id === "settings" && KEEP_ON_SETTINGS_RESET.includes(key))) localStorage.removeItem(`gradway.${key}`);
+    }
+  } catch { /* storage blocked */ }
+  trackEvent("data-delete", state.campus?.name, id);
+  if (id === "settings") { location.reload(); return; }
+  renderData();
+}
+
+/** A yes/no inside the page (the app can't use the browser's confirm box everywhere). */
+function confirmInPage(button, question) {
+  return new Promise(resolve => {
+    const row = button.closest(".data-row");
+    const ask = document.createElement("div");
+    ask.className = "data-confirm";
+    ask.innerHTML = `<span>${h(question)}</span><button type="button" class="btn btn-danger btn-small" data-yes>Delete</button><button type="button" class="link-btn" data-no>Cancel</button>`;
+    row.after(ask);
+    button.disabled = true;
+    ask.addEventListener("click", event => {
+      if (event.target.closest("[data-yes]")) { ask.remove(); resolve(true); }
+      if (event.target.closest("[data-no]")) { ask.remove(); button.disabled = false; resolve(false); }
+    });
+    ask.querySelector("[data-yes]").focus();
+  });
+}
+
+document.addEventListener("click", event => {
+  const del = event.target.closest("[data-data-delete]");
+  if (del && routeName() === "data") { deleteDataKind(del.dataset.dataDelete, del); return; }
+  const map = event.target.closest("[data-data-map]");
+  if (map && routeName() === "data") { map.disabled = true; removeCampusMap(map.dataset.dataMap).then(() => { trackEvent("offline-map-remove", map.dataset.dataMap, "data-page"); renderData(); }); }
+});
 
 // MARK: - Reset all data
 
