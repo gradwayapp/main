@@ -229,13 +229,14 @@ export class CampusMap {
   async #imagerySource() {
     const key = this.config.esriImageryKey;
     if (key && this.esriOK !== false) {
-      const base = "https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/static";
+      // World Imagery's tile service (Esri's static basemap tiles carry only the labels for imagery, not the photos).
+      const base = "https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer";
       if (this.esriOK === undefined) {
-        // The style's details aren't billed as tiles: a cheap way to check the key works before using it.
+        // The service's details aren't a tile: a cheap way to check the key works before using it.
         try {
           const controller = new AbortController();
           const timer = setTimeout(() => controller.abort(), 5000);
-          const res = await fetch(`${base}?token=${encodeURIComponent(key)}`, { signal: controller.signal });
+          const res = await fetch(`${base}?f=json&token=${encodeURIComponent(key)}`, { signal: controller.signal });
           clearTimeout(timer);
           const info = await res.json().catch(() => null);
           this.esriOK = Boolean(res.ok && info && !info.error);
@@ -250,10 +251,9 @@ export class CampusMap {
           esri: true,
           source: {
             type: "raster",
-            // Esri's tiles are 512 px, one zoom level apart from the usual 256 px scheme; MapLibre handles that with tileSize.
             tiles: [`${base}/tile/{z}/{y}/{x}?token=${encodeURIComponent(key)}`],
-            tileSize: 512,
-            maxzoom: 22,
+            tileSize: 256,
+            maxzoom: 20,
             attribution: `Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>${this.esriCredit ? ` · ${this.esriCredit}` : ""}`
           }
         };
