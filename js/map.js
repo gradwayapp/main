@@ -453,11 +453,11 @@ export class CampusMap {
         zoom: 14,
         maxZoom: this.styleName === "satellite" ? (this.satelliteMaxZoom || SATELLITE_MAX_ZOOM) : MAX_ZOOM,
         attributionControl: { compact: true },
-        dragRotate: false,
+        // Two fingers turn the map (a right-drag on a computer); the compass button turns it back to north.
+        dragRotate: true,
         pitchWithRotate: false,
         cooperativeGestures: false
       });
-      this.map.touchZoomRotate.disableRotation();
       this.container.classList.toggle("is-dark", this.styleName === "dark");
       this.map.on("error", event => console.warn("GradWay map:", event?.error?.message || event));
       await new Promise(resolve => {
@@ -1236,7 +1236,7 @@ export class CampusMap {
     const t = this.navTarget;
     if (!t || !this.navFollowing || this.navPinching || this.navTouching) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (instant || reduce) { this.map.jumpTo(t); return; }
+    if (instant || reduce) { this.map.jumpTo(this.navNorthUp ? { ...t, bearing: 0 } : t); return; }
     if (this.navFrame) return;
     let last = performance.now();
     const step = now => {
@@ -1247,7 +1247,8 @@ export class CampusMap {
       last = now;
       const c = this.map.getCenter(), b = this.map.getBearing();
       const kMove = 1 - Math.exp(-dt / 0.35), kTurn = 1 - Math.exp(-dt / 0.22);
-      const turn = ((((target.bearing - b) % 360) + 540) % 360) - 180;
+      const goal = this.navNorthUp ? 0 : target.bearing; // north up: the map stays put and only the puck turns
+      const turn = ((((goal - b) % 360) + 540) % 360) - 180;
       const center = [c.lng + (target.center[0] - c.lng) * kMove, c.lat + (target.center[1] - c.lat) * kMove];
       this.map.jumpTo({
         center, bearing: b + turn * kTurn,
@@ -1262,6 +1263,27 @@ export class CampusMap {
   }
 
   recenterNav() { this.navFollowing = true; this.#runNavCamera(false); }
+
+  /** During directions: keep north up (true) or turn the map with the way the person faces (false). */
+  setNavNorthUp(on) {
+    this.navNorthUp = Boolean(on);
+    if (this.navTarget) this.#runNavCamera(false);
+  }
+
+  /** Turns the map back to north (and flat) with a short animation: the compass button. */
+  resetNorth() {
+    if (!this.map) return;
+    this.map.easeTo({ bearing: 0, pitch: 0, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 450 });
+  }
+
+  /** Calls onTurn(bearing) whenever the map turns (for the compass needle). */
+  onRotate(onTurn) {
+    if (!this.map) return;
+    const tell = () => onTurn(this.map.getBearing());
+    this.map.on("rotate", tell);
+    this.map.on("moveend", tell);
+    tell();
+  }
 
   /** Fits the remaining route on screen, flat and north-up (the overview button). */
   overviewNav(coordinates, padding = {}) {

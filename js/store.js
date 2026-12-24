@@ -106,6 +106,9 @@ export const store = {
   /** How lists of places are sorted: "you", "campus", "open" or "name" (null: by where the person is). */
   get listSort() { const v = read("listSort", null); return ["you", "campus", "open", "name"].includes(v) ? v : null; },
   set listSort(value) { write("listSort", value); },
+  /** Directions keep north up instead of turning the map with the person. */
+  get navNorthUp() { return read("navNorthUp", false) === true; },
+  set navNorthUp(value) { write("navNorthUp", Boolean(value)); },
   get stepFree() { return read("stepFree", false); },
   set stepFree(value) { write("stepFree", Boolean(value)); },
   get travelMode() { return read("travelMode", "walk"); },

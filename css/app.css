@@ -3048,3 +3048,7 @@ html[data-theme="light"] .open-state.is-soon { color: #a75f00; }
 .sort-pick select option { color: #111; background: #fff; }
 .sort-pick .icon { position: absolute; right: 10px; width: 14px; height: 14px; pointer-events: none; color: var(--muted); }
 .imagery-note { margin: 6px 0 0; }
+
+/* MARK: Compass (map turned away from north; directions: north up or turning with you) */
+.compass-btn .icon, .nav-compass .icon { width: 24px; height: 24px; }
+.nav-compass.is-north { box-shadow: inset 0 0 0 2px var(--gold); }

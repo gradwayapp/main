@@ -211,6 +211,7 @@ export function createNavigation(deps) {
     <div class="nav-side">
       <button class="icon-btn nav-round" type="button" data-nav="overview" aria-label="Show the whole route"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h7.5a3.25 3.25 0 0 0 0-6.5h-7a3.25 3.25 0 0 1 0-6.5H16"/></svg></button>
       <button class="icon-btn nav-round" type="button" data-nav="voice" aria-label="Spoken directions" aria-pressed="true"></button>
+      <button class="icon-btn nav-round nav-compass" type="button" data-nav="compass" aria-pressed="false" aria-label="Keep north up" title="Facing your direction · tap for north up">${icon("compass")}</button>
       <div class="nav-zoom" role="group" aria-label="Zoom">
         <button class="icon-btn" type="button" data-nav="zoom-in" aria-label="Zoom in">${icon("plus")}</button>
         <button class="icon-btn" type="button" data-nav="zoom-out" aria-label="Zoom out"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
@@ -234,6 +235,16 @@ export function createNavigation(deps) {
   const $ = s => ui.querySelector(s);
   // The chips under the banner sit just below it, however many lines the instruction takes.
   if (window.ResizeObserver) new ResizeObserver(() => ui.style.setProperty("--banner-h", `${$(".nav-banner").offsetHeight}px`)).observe($(".nav-banner"));
+  // The compass: the needle points north; a tap switches between "the way I'm facing" and "north up" (remembered).
+  const compassButton = $('[data-nav="compass"]');
+  const setCompassButton = () => {
+    const north = deps.store.navNorthUp;
+    compassButton.setAttribute("aria-pressed", String(north));
+    compassButton.setAttribute("aria-label", north ? "North up. Tap to turn the map with you" : "Turning with you. Tap for north up");
+    compassButton.title = north ? "North up · tap to turn the map with you" : "Facing your direction · tap for north up";
+    compassButton.classList.toggle("is-north", north);
+  };
+  setCompassButton();
   const voiceButton = $('[data-nav="voice"]');
   const setVoiceButton = () => {
     const on = deps.store.navVoice && voice.supported;
@@ -385,6 +396,8 @@ export function createNavigation(deps) {
     $(".nav-street").hidden = true;
     // The directions show even if the map can't follow along (an older map file still cached, say).
     mapCall("startNav", route.coordinates, { mode, onUserMove: () => { $(".nav-recenter").hidden = false; } });
+    mapCall("setNavNorthUp", deps.store.navNorthUp);
+    setCompassButton();
     holdScreen();
     startCompass();
     document.addEventListener("visibilitychange", onVisibility);
@@ -701,6 +714,11 @@ export function createNavigation(deps) {
     } else if (action === "overview") {
       mapCall("overviewNav", remainingLine(session.prepared, session.along), overviewPadding());
       $(".nav-recenter").hidden = false;
+    } else if (action === "compass") {
+      deps.store.navNorthUp = !deps.store.navNorthUp;
+      mapCall("setNavNorthUp", deps.store.navNorthUp);
+      setCompassButton();
+      toast(deps.store.navNorthUp ? "North up" : "The map turns with you", 1800);
     } else if (action === "zoom-in" || action === "zoom-out") {
       mapCall("zoomNav", action === "zoom-in" ? 1 : -1);
     } else if (action === "voice") {

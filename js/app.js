@@ -4079,6 +4079,9 @@ function buildMapChrome() {
   $("#map-campus").innerHTML = icon("building");
   $("#map-zoom-in").innerHTML = icon("plus");
   $("#map-zoom-out").innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>`;
+  // Compass: shows only while the map is turned away from north; a tap turns it back.
+  $("#map-compass").innerHTML = icon("compass");
+  $("#map-compass").addEventListener("click", () => { state.map?.resetNorth(); trackEvent("compass-north", state.campus?.name); });
   $("#map-zoom-in").addEventListener("click", () => state.map?.zoomBy(1));
   $("#map-zoom-out").addEventListener("click", () => state.map?.zoomBy(-1));
   $("#map-campus").addEventListener("click", () => {
@@ -4321,6 +4324,13 @@ async function ensureMap() {
       setTimeout(async () => { if (state.map && state.map.styleName !== store.mapLook && await state.map.setStyleName(store.mapLook)) markLook(); }, 15000);
     }
     state.map.enablePlacePicking(pickMapPlace);
+    // Every compass needle points north as the map turns; the map's compass hides when it already faces north.
+    state.map.onRotate(bearing => {
+      document.querySelectorAll(".compass-needle").forEach(n => n.setAttribute("transform", `rotate(${(-bearing).toFixed(1)} 12 12)`));
+      const off = Math.abs(((bearing % 360) + 540) % 360 - 180) > 0.5;
+      const button = document.getElementById("map-compass");
+      if (button && button.hidden === off) button.hidden = !off;
+    });
     state.map.enableLongPress(pressedMap);
     if (config.trafficTilesURL && store.traffic) state.map.setTraffic(true);
     if (state.campus) state.map.setCampus(state.campus);
