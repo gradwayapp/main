@@ -3052,3 +3052,8 @@ html[data-theme="light"] .open-state.is-soon { color: #a75f00; }
 /* MARK: Compass (map turned away from north; directions: north up or turning with you) */
 .compass-btn .icon, .nav-compass .icon { width: 24px; height: 24px; }
 .nav-compass.is-north { box-shadow: inset 0 0 0 2px var(--gold); }
+.tour-caption-btns { display: flex; align-items: center; gap: 8px; flex: none; }
+.tour-pause { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--glass-strong); border: 1px solid var(--line); color: var(--paper); }
+.tour-pause .icon { width: 18px; height: 18px; }
+.tour-pause[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1b1408; }
+.tour-caption.is-paused .eyebrow::after { content: " · Paused"; }

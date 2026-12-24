@@ -2781,14 +2781,29 @@ async function playTourOnMap(tour) {
       <span class="tour-num">${i + 1}</span>
       <span class="tour-caption-text"><span class="eyebrow">Stop ${i + 1} of ${tour.stops.length}</span><b>${h(stop.name)}</b>
         <span class="muted small">${from ? `${legWords(from, mode)} from ${h(tour.stops[i - 1].name)}` : "Start here"}</span></span>
-      <button class="btn btn-glass btn-small" data-action="tour-stop-play">Stop</button>`;
+      <span class="tour-caption-btns">
+        <button class="icon-btn tour-pause" data-action="tour-pause-play" aria-pressed="${state.tourPaused ? "true" : "false"}" aria-label="${state.tourPaused ? "Resume tour" : "Pause tour"}" title="${state.tourPaused ? "Resume" : "Pause"}">${icon(state.tourPaused ? "play" : "pause")}</button>
+        <button class="btn btn-glass btn-small" data-action="tour-stop-play">Stop</button>
+      </span>`;
     document.querySelectorAll(".tour-mini-stop").forEach((b, k) => b.classList.toggle("is-current", k === i));
     document.querySelectorAll("#tour-stops .tour-stop").forEach((row, k) => row.classList.toggle("is-current", k === i));
   };
   trackEvent("tour-play", state.campus.name, String(tour.stops.length));
+  state.tourPaused = false;
   state.map.playTour({
     padding: sheetPadding(),
     onStop: describe,
+    onPause: paused => {
+      state.tourPaused = paused;
+      const button = $("#tour-caption .tour-pause");
+      if (button) {
+        button.innerHTML = icon(paused ? "play" : "pause");
+        button.setAttribute("aria-pressed", String(paused));
+        button.setAttribute("aria-label", paused ? "Resume tour" : "Pause tour");
+        button.title = paused ? "Resume" : "Pause";
+      }
+      $("#tour-caption")?.classList.toggle("is-paused", paused);
+    },
     onEnd: () => {
       $("#tour-caption")?.remove();
       if (parseRoute().params.get("play")) history.replaceState(null, "", `#/map?tour=${encodeURIComponent(tour.id)}`);
@@ -2849,6 +2864,7 @@ function handleTourAction(action, target) {
     }
     case "tour-play": playTourOnMap(tour); break;
     case "tour-stop-play": state.map?.stopTour(); $("#tour-caption")?.remove(); showTourOnMap(tour, { fit: true }); break;
+    case "tour-pause-play": state.map?.pauseTour(!state.tourPaused); trackEvent("tour-pause", state.campus?.name, state.tourPaused ? "pause" : "resume"); break;
     case "tour-go": openTourStop(tour, i); break;
     case "tour-share": shareTour(tour, target); break;
     case "tour-google": showGoogleLinks(tour); break;
@@ -6329,7 +6345,7 @@ function onClick(event) {
     case "tour-add-place": if (state.selected) addPlaceToTour(state.selected); break;
     case "tour-adding-done": state.addingToTour = null; state.bestOrderTipPending = true; break;
     case "tour-create": case "tour-save-shared": case "tour-toggle": case "tour-remove": case "tour-up": case "tour-down": case "tour-best":
-    case "tour-play": case "tour-stop-play": case "tour-go": case "tour-share": case "tour-google": case "tour-from-map": case "tour-delete": case "tour-done": case "tour-mode":
+    case "tour-play": case "tour-stop-play": case "tour-pause-play": case "tour-go": case "tour-share": case "tour-google": case "tour-from-map": case "tour-delete": case "tour-done": case "tour-mode":
       handleTourAction(target.dataset.action, target); break;
     case "reset-confirm": resetAllData(target); break;
     case "calendar-feed-off": stopCalendarFeed(target); break;

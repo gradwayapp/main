@@ -1497,7 +1497,7 @@ export class CampusMap {
    * with a walker on the line and the walked part turning gold, pausing at every stop.
    * onStop(i) as each stop is reached; onEnd(finished) when it ends or the person touches the map.
    */
-  playTour({ onStop, onEnd, padding = {} } = {}) {
+  playTour({ onStop, onEnd, onPause, padding = {} } = {}) {
     const stops = this.tourStops, legs = this.tourLegs;
     if (!this.map || !stops?.length) return false;
     this.stopTour();
@@ -1533,10 +1533,25 @@ export class CampusMap {
       this.fitTour(padding);
       onEnd?.(finished);
     };
-    const interrupt = () => finish(false);
+    // The tour's own clock stops while it's paused, so the walker, the countdown and the waits at
+    // each stop all pick up where they left off.
+    let pausedAt = null, pausedFor = 0;
+    const clock = () => (pausedAt ?? performance.now()) - pausedFor;
+    this.tourPause = on => {
+      if (token !== this.tourToken || on === (pausedAt != null)) return;
+      if (on) pausedAt = performance.now();
+      else { pausedFor += performance.now() - pausedAt; pausedAt = null; }
+      onPause?.(on);
+    };
+    // Touching the map pauses the tour (to look around) instead of ending it; Resume carries on.
+    const interrupt = () => this.tourPause(true);
     this.tourInterrupt = interrupt;
     for (const type of ["mousedown", "touchstart", "wheel"]) map.on(type, interrupt);
-    const wait = ms => new Promise(resolve => { this.tourTimer = setTimeout(resolve, ms); });
+    const wait = ms => new Promise(resolve => {
+      const until = clock() + ms;
+      const check = () => { if (token !== this.tourToken || clock() >= until) resolve(); else this.tourTimer = setTimeout(check, 100); };
+      check();
+    });
     const alive = () => token === this.tourToken;
 
     const walkLeg = (coords) => new Promise(resolve => {
@@ -1553,10 +1568,12 @@ export class CampusMap {
       const duration = driving
         ? Math.max(3000, Math.min(16000, (total * 12) / 2 ** (17.2 - zoomTo)))
         : Math.max(3000, Math.min(12000, total * 14));
-      const startedAt = performance.now();
+      const startedAt = clock();
       let last = startedAt;
-      const frame = now => {
+      const frame = () => {
         if (!alive()) return resolve(false);
+        if (pausedAt != null) { this.tourFrame = requestAnimationFrame(frame); return; } // holds still while paused
+        const now = clock();
         const t = Math.min(1, (now - startedAt) / duration);
         const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
         const d = eased * total;
@@ -1597,6 +1614,9 @@ export class CampusMap {
 
   get isTourPlaying() { return Boolean(this.tourInterrupt); }
 
+  /** Pauses (true) or resumes (false) the tour that's playing. */
+  pauseTour(on) { this.tourPause?.(Boolean(on)); }
+
   stopTour() {
     this.tourToken = (this.tourToken || 0) + 1;
     if (this.tourFrame) cancelAnimationFrame(this.tourFrame);
@@ -1606,6 +1626,7 @@ export class CampusMap {
     this.tourHead = null;
     if (this.tourInterrupt && this.map) for (const type of ["mousedown", "touchstart", "wheel"]) this.map.off(type, this.tourInterrupt);
     this.tourInterrupt = null;
+    this.tourPause = null;
   }
 
   clearTour() {
