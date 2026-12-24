@@ -4172,6 +4172,7 @@ function buildLayersPanel() {
     <div class="look-toggle" role="radiogroup" aria-label="Map style">
       ${MAP_STYLES.map(name => `<button role="radio" aria-checked="${name === look}" class="look-${name} ${name === look ? "is-on" : ""}" data-look="${name}"><span class="look-swatch"></span>${LOOK_LABELS[name]}</button>`).join("")}
     </div>
+    ${look === "satellite" && state.map?.imageryNote ? `<p class="muted small imagery-note">Photos: ${h(state.map.imageryNote)}</p>` : ""}
     ${state.campus ? `<p class="eyebrow">Offline map</p><div class="offline-map" id="offline-map">${offlineMapHTML()}</div>` : ""}
     <p class="eyebrow">Show on map</p>
     <div class="detail-toggles">
@@ -4259,7 +4260,14 @@ async function setLook(name) {
   });
   mark(name);
   const ok = state.map ? await state.map.setStyleName(name) : true;
-  if (ok) { store.mapLook = name; store.mapLookChosen = true; return; }
+  if (ok) {
+    store.mapLook = name; store.mapLookChosen = true;
+    // Which photos satellite is using (Esri or USGS, and why), under the style buttons.
+    document.querySelector(".imagery-note")?.remove();
+    const note = name === "satellite" && state.map?.imageryNote;
+    if (note) document.querySelector(".look-toggle")?.insertAdjacentHTML("afterend", `<p class="muted small imagery-note">Photos: ${h(note)}</p>`);
+    return;
+  }
   mark(previous);
   showStatus(`The ${LOOK_LABELS[name]} style isn't available right now. Try another one.`);
 }

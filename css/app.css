@@ -3047,3 +3047,4 @@ html[data-theme="light"] .open-state.is-soon { color: #a75f00; }
 .sort-pick select { appearance: none; -webkit-appearance: none; padding: 6px 30px 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); color: var(--paper); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .sort-pick select option { color: #111; background: #fff; }
 .sort-pick .icon { position: absolute; right: 10px; width: 14px; height: 14px; pointer-events: none; color: var(--muted); }
+.imagery-note { margin: 6px 0 0; }

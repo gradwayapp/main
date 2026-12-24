@@ -237,10 +237,13 @@ export class CampusMap {
           const timer = setTimeout(() => controller.abort(), 5000);
           const res = await fetch(`${base}?token=${encodeURIComponent(key)}`, { signal: controller.signal });
           clearTimeout(timer);
-          const info = res.ok ? await res.json() : null;
-          this.esriOK = Boolean(info && !info.error);
+          const info = await res.json().catch(() => null);
+          this.esriOK = Boolean(res.ok && info && !info.error);
           this.esriCredit = String(info?.copyrightText || "").replace(/[<>]/g, "").slice(0, 200);
-        } catch { this.esriOK = false; }
+          // Why Esri said no (shown in the map style panel, so a bad or expired key is easy to spot).
+          if (!this.esriOK) this.esriProblem = String(info?.error?.message || info?.error?.details?.[0] || `HTTP ${res.status}`).slice(0, 160);
+        } catch (error) { this.esriOK = false; this.esriProblem = error?.name === "AbortError" ? "Esri didn't answer in time" : "Couldn't reach Esri"; }
+        if (!this.esriOK) console.warn("GradWay: Esri satellite photos unavailable:", this.esriProblem);
       }
       if (this.esriOK) {
         return {
@@ -266,6 +269,13 @@ export class CampusMap {
         attribution: '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USGS The National Map</a>'
       }
     };
+  }
+
+  /** Which satellite photos are showing: "Esri", "USGS (…why…)" or "USGS"; null before satellite has been opened. */
+  get imageryNote() {
+    if (this.esriOK === true) return "Esri World Imagery";
+    if (this.esriOK === false) return `USGS (Esri: ${this.esriProblem || "unavailable"})`;
+    return null;
   }
 
   /** Satellite photos with the light style's labels on top (labels only if that style loads). */
