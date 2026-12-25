@@ -3069,3 +3069,7 @@ html[data-theme="light"] .open-state.is-soon { color: #a75f00; }
 .hub-weather .weather-range, .hub-weather .weather-text { display: none; }
 /* The route button stays one line ("See driving route · 244 mi"), trimming with … on the narrowest phones */
 .route-me { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* A short message at the top (toast()): "Switched to Auburn University for this class" */
+.gw-toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 84px); z-index: 60; max-width: min(92vw, 420px); padding: 10px 16px; border-radius: 999px; color: var(--paper); font-weight: 600; font-size: 14.5px; text-align: center; box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); opacity: 0; transform: translate(-50%, -8px); transition: opacity 0.3s, transform 0.3s; pointer-events: none; }
+.gw-toast.is-shown { opacity: 1; transform: translate(-50%, 0); }

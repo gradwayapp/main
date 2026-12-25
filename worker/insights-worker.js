@@ -1685,13 +1685,15 @@ function nextLeave(data, after) {
 }
 
 const clock12 = time => { const m = minutesOf(time); return `${(Math.floor(m / 60) + 11) % 12 + 1}:${pad(m % 60)} ${m < 720 ? "AM" : "PM"}`; };
-function leaveMessage(e) {
+function leaveMessage(e, campus) {
+  // The campus goes in the link (c=), so tapping opens the class's campus even after switching to another one.
+  const c = campus ? `&c=${encodeURIComponent(campus)}` : "";
   const where = [e.cls.building, e.cls.room].filter(Boolean).join(" ");
   return {
     title: `Time to head to ${e.cls.name}`,
     body: `Leave now${e.walkMinutes != null ? `: ${e.walkMinutes} min walk` : ""}${e.cls.building ? ` to ${e.cls.building}` : ""}. Class starts at ${clock12(e.cls.time)}.`,
     tag: `${e.cls.id}|${e.date}`,
-    url: e.cls.building ? `./#/map?q=${encodeURIComponent(e.cls.building)}&exact=1${e.cls.room ? `&room=${encodeURIComponent(e.cls.room)}` : ""}` : "./#/schedule",
+    url: e.cls.building ? `./#/map?q=${encodeURIComponent(e.cls.building)}&exact=1${e.cls.room ? `&room=${encodeURIComponent(e.cls.room)}` : ""}${c}` : `./#/schedule${c ? `?${c.slice(1)}` : ""}`,
     where
   };
 }
@@ -1706,7 +1708,7 @@ async function sendDuePushes(env) {
     let gone = false;
     if (due && due.at === row.next_at && now - due.at < 10 * 60_000) { // more than 10 minutes late: too late to be useful
       for (const e of due.items) {
-        const status = await sendPush(env, row, leaveMessage(e)).catch(() => 0);
+        const status = await sendPush(env, row, leaveMessage(e, row.campus || data.campus)).catch(() => 0);
         if (status === 404 || status === 410) { gone = true; break; }
       }
     }

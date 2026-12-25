@@ -472,13 +472,19 @@ function render() {
 
   // Directions link: #/go?c=<campus>&to=<name>&at=<lat,lng>&m=walk|bike|drive&sf=1&from=<name>&fat=<lat,lng>
   // (from orientation emails, event pages and QR codes on signs). It picks the campus, then opens the route.
-  if (route.name === "go") {
-    const campus = state.campuses.find(c => c.slug === route.params.get("c")) || state.campus;
+  // Class reminders add the same c= to map and schedule links (by slug, or by name from the server), so a
+  // reminder tapped after switching to another campus opens the class's campus first.
+  if (route.name === "go" || (["map", "schedule"].includes(route.name) && route.params.get("c"))) {
+    const wanted = route.params.get("c");
+    const campus = state.campuses.find(c => c.slug === wanted || c.name === wanted) || state.campus;
     if (!campus) { history.replaceState(null, "", "#/campuses"); return render(); }
+    const switched = state.campus && state.campus.name !== campus.name;
     if (state.campus?.name !== campus.name) applyCampus(campus);
+    if (switched) setTimeout(() => toast(`Switched to ${campus.name} for this class`), 600);
     const params = new URLSearchParams(route.params);
     params.delete("c");
-    history.replaceState(null, "", `#/map?${params}`);
+    const rest = params.toString();
+    history.replaceState(null, "", route.name === "schedule" ? `#/schedule${rest ? `?${rest}` : ""}` : `#/map?${rest}`);
     return render();
   }
 
@@ -827,7 +833,9 @@ function todaysClasses(now = new Date()) {
 
 /** The map link for a class's building, with its room for the floor hint. */
 function classMapHref(cls) {
-  return `#/map?q=${encodeURIComponent(cls.building)}&exact=1${cls.room ? `&room=${encodeURIComponent(cls.room)}` : ""}`;
+  const campus = state.campuses?.find(c => c.name === cls.campus);
+  // The class's campus rides along (c=), so a reminder tapped after switching campus still finds the building.
+  return `#/map?q=${encodeURIComponent(cls.building)}&exact=1${cls.room ? `&room=${encodeURIComponent(cls.room)}` : ""}${campus ? `&c=${campus.slug}` : ""}`;
 }
 
 // MARK: - Visitor and hourly parking: js/parking.js
@@ -1217,6 +1225,18 @@ function themeLabel(c = themeNow()) {
   return c.auto ? `Switch to ${other} theme until ${c.nextName}` : `Switch back to automatic ${other === "light" ? "light" : "dark"} theme`;
 }
 /** Tells screen readers about a change that has no other text on screen. */
+/** A short message at the top of the screen that fades after a few seconds (also read out to screen readers). */
+function toast(text, ms = 3500) {
+  document.querySelector(".gw-toast")?.remove();
+  const el = document.createElement("div");
+  el.className = "gw-toast glass";
+  el.textContent = text;
+  document.body.append(el);
+  announce(text);
+  requestAnimationFrame(() => el.classList.add("is-shown"));
+  setTimeout(() => { el.classList.remove("is-shown"); setTimeout(() => el.remove(), 400); }, ms);
+}
+
 function announce(text) {
   let live = document.getElementById("gw-announce");
   if (!live) { live = document.createElement("p"); live.id = "gw-announce"; live.className = "sr-only"; live.setAttribute("role", "status"); document.body.append(live); }
@@ -1868,7 +1888,8 @@ function startReminderLoop() {
       store.markNotified(key);
       const title = `Time to head to ${cls.name}`;
       const body = `Leave now${walk.minutes != null ? `: ${walk.minutes} min walk` : ""}${cls.building ? ` to ${cls.building}` : ""}. Class starts at ${formatTime(cls.time)}.`;
-      const data = { url: cls.building ? `./${classMapHref(cls)}` : "./#/schedule" };
+      const home = state.campuses?.find(c => c.name === cls.campus);
+      const data = { url: cls.building ? `./${classMapHref(cls)}` : `./#/schedule${home ? `?c=${home.slug}` : ""}` };
       try {
         const reg = await navigator.serviceWorker?.getRegistration();
         if (reg) await reg.showNotification(title, { body, tag: key, icon: "icons/icon-192.png", badge: "icons/icon-192.png", data });
