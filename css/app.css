@@ -3067,3 +3067,5 @@ html[data-theme="light"] .open-state.is-soon { color: #a75f00; }
 /* Campus tab: the weather pill sits beside the title and opens the forecast */
 .hub-weather { flex: none; align-self: flex-end; margin-bottom: 4px; }
 .hub-weather .weather-range, .hub-weather .weather-text { display: none; }
+/* The route button stays one line ("See driving route · 244 mi"), trimming with … on the narrowest phones */
+.route-me { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

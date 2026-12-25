@@ -5174,10 +5174,11 @@ function routeButtonLabel() {
   if (state.userPosition && !nearCampus()) {
     const target = state.selected || state.campus.region.center;
     const straight = distanceMeters(state.userPosition, target);
-    const away = `${formatDistance(distanceMeters(state.userPosition, state.campus.region.center))} away`;
-    // The same rule requestRoute uses: too far to walk or bike goes as a drive, and the button says so.
+    const away = formatDistance(distanceMeters(state.userPosition, state.campus.region.center));
+    // The same rule requestRoute uses: too far to walk or bike goes as a drive. The button stays one line
+    // ("See driving route · 244 mi"); the route card then says why ("Too far to bike, so here's the drive").
     if ((mode === "walk" && straight > MAX_WALK_METERS) || (mode === "bike" && straight > MAX_BIKE_METERS)) {
-      return `Too far to ${mode} · See driving route · ${away}`;
+      return `See driving route · ${away}`;
     }
     return `See ${verb} route · ${away}`;
   }
