@@ -782,15 +782,30 @@ async function overpassSearch(config, { category, region, radiusMiles, signal })
   }).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lng));
 }
 
+/**
+ * One entry per place. The same place often comes from two map sources (a building's outline and a pin
+ * inside it, or the weekly file and a live search), a little apart: the same name within 150 m counts as
+ * one, keeping the copy with more details (hours, phone) in the first one's place in the list.
+ */
 function dedupe(items) {
-  const seen = new Set();
-  return items.filter(item => {
-    if (item.adult || isAdultPlace({ name: item.name })) return false;
+  const seen = new Set(), kept = [], byName = new Map();
+  const norm = name => String(name).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const detail = item => (item.info ? Object.values(item.info).filter(v => (Array.isArray(v) ? v.length : Boolean(v))).length : 0) + (item.kind && item.kind !== item.kind.toLowerCase() ? 0.5 : 0);
+  for (const item of items) {
+    if (item.adult || isAdultPlace({ name: item.name })) continue;
     const key = `${item.name.toLowerCase()}|${item.lat.toFixed(4)}|${item.lng.toFixed(4)}`;
-    if (seen.has(key) || seen.has(item.id)) return false;
+    if (seen.has(key) || seen.has(item.id)) continue;
     seen.add(key); seen.add(item.id);
-    return true;
-  });
+    const twins = byName.get(norm(item.name)) || [];
+    const twin = twins.find(k => distanceMeters(kept[k], item) <= 150);
+    if (twin !== undefined) {
+      if (!kept[twin].sponsored && detail(item) > detail(kept[twin])) kept[twin] = item; // a sponsor's entry stays as it is
+      continue;
+    }
+    byName.set(norm(item.name), [...twins, kept.length]);
+    kept.push(item);
+  }
+  return kept;
 }
 
 // MARK: - Saved results (localStorage, wrapped so private browsing still works)

@@ -1769,6 +1769,7 @@ function renderFeed() {
   const draw = feed => {
     view.innerHTML = feedPageHTML({ campus, feed, tab, allowEmbeds: store.socialEmbeds, privacyURL: config.privacyURL, teams: teamsHere(campus) }) + footer();
     if (store.socialEmbeds) mountEmbeds(view);
+    showWeather(); // the weather pill beside the title opens the full forecast
   };
   draw(feedNow(campus));
   if (feedNow(campus) === undefined || tab !== "social") loadFeed(config, campus).then(feed => {
@@ -2230,7 +2231,7 @@ async function showWeather() {
   const fill = w => {
     if (!w) { pill.hidden = true; return; }
     const range = w.high != null && w.low != null ? ` · H ${w.high}° L ${w.low}°` : w.low != null ? ` · Low ${w.low}°` : "";
-    pill.innerHTML = `${icon(w.icon)} <strong>${w.temp}°</strong> ${h(w.text)}<span class="weather-range">${range}</span>`;
+    pill.innerHTML = `${icon(w.icon)} <strong>${w.temp}°</strong> <span class="weather-text">${h(w.text)}</span><span class="weather-range">${range}</span>`;
     pill.title = `${w.text}${w.rainChance != null ? ` · ${w.rainChance}% chance of rain` : ""} · National Weather Service`;
     pill.setAttribute("aria-label", `Weather: ${w.temp} degrees, ${w.text}${range.replace(/·/g, ",")}. Tap for the full forecast.`);
     pill.hidden = false;

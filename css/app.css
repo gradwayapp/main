@@ -3057,3 +3057,6 @@ html[data-theme="light"] .open-state.is-soon { color: #a75f00; }
 .tour-pause .icon { width: 18px; height: 18px; }
 .tour-pause[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1b1408; }
 .tour-caption.is-paused .eyebrow::after { content: " · Paused"; }
+/* Campus tab: the weather pill sits beside the title and opens the forecast */
+.hub-weather { flex: none; align-self: flex-end; margin-bottom: 4px; }
+.hub-weather .weather-range, .hub-weather .weather-text { display: none; }

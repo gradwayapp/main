@@ -251,6 +251,7 @@ export function feedPageHTML({ campus, feed, tab, allowEmbeds, privacyURL, teams
   const header = `<header class="page-header">
       <a class="icon-btn hub-back" href="#/" aria-label="Back">${icon("chevronLeft")}</a>
       <div><p class="eyebrow accent">${h(campus.name)}</p><h1 class="page-title">Campus</h1></div>
+      <button type="button" class="pill weather-pill hub-weather" id="weather-pill" data-action="weather" aria-haspopup="dialog" hidden></button>
     </header>
     ${tab === "all" ? exploreHTML(campus) : ""}
     <h2 class="section-title feed-heading">Campus feed</h2>
