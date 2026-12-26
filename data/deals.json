@@ -1,15 +1,15 @@
 {
   "_how_to": "Deals of the Month. Update 'month' and 'checked' each month after re-checking every link. category: food, shopping, books, desserts, tools, entertainment. 'ends' (YYYY-MM-DD) hides a deal after that date. 'sponsored': true labels a paid placement. Campus-only deals go under 'campuses' keyed by the campus Name in campus.json; map-pinned paid placements stay in sponsors.json.",
-  "month": "December 2026",
-  "checked": "2026-11-23",
+  "month": "January 2027",
+  "checked": "2026-12-26",
   "deals": [
     {
       "id": "amazon-prime-student",
-      "brand": "Amazon Prime Student",
+      "brand": "Amazon Prime for Young Adults",
       "category": "shopping",
       "headline": "6 months free, then $7.49 a month",
-      "details": "Free fast shipping, Prime Video and member-only deals at about half the price of regular Prime.",
-      "how": "Verify with your school email or student ID.",
+      "details": "The plan once called Prime Student: free fast shipping, Prime Video and member deals for half the price of regular Prime ($69 a year if you pay yearly).",
+      "how": "Verify as a college student, or qualify by age if you're 18 to 24.",
       "url": "https://www.amazon.com/joinstudent",
       "color": "#FF9900"
     },
@@ -28,7 +28,7 @@
       "brand": "Uber One for Students",
       "category": "food",
       "headline": "4 weeks free, then $4.99 a month",
-      "details": "$0 delivery fees on eligible orders, 5% back on rides, plus weekly student perks like free Starbucks Mondays on $15+ orders.",
+      "details": "Half-price Uber One: $0 delivery fees and member discounts on eligible Uber Eats orders, plus Uber One credits on rides. $48 if you pay yearly.",
       "how": "Verify you're a student (18+) in the Uber or Uber Eats app.",
       "url": "https://www.uber.com/uber-one/student",
       "color": "#06C167"
@@ -78,7 +78,7 @@
       "brand": "GitHub Student Developer Pack",
       "category": "tools",
       "headline": "Free developer tools",
-      "details": "GitHub Pro, GitHub Copilot Student, JetBrains IDEs, cloud credits and more, free while you're a student.",
+      "details": "GitHub Pro, Codespaces, JetBrains IDEs, cloud credits and dozens of partner offers, free while you're a student. GitHub Copilot Student is included when sign-ups are open.",
       "how": "Apply with your school email or proof of enrollment.",
       "url": "https://education.github.com/pack",
       "color": "#24292F"
@@ -89,7 +89,7 @@
       "category": "tools",
       "headline": "Free with your school email",
       "details": "Notes, class planners and group projects in one workspace, with more features than the free plan.",
-      "how": "Make your school email your Notion login, then choose 'Get free education plan' in Settings.",
+      "how": "Make your school email your Notion login, choose 'Get free education plan' in Settings, and re-verify once a year.",
       "url": "https://www.notion.com/en-us/help/notion-for-education",
       "color": "#191919"
     },
@@ -142,6 +142,26 @@
       "how": "Verify through SheerID.",
       "url": "https://www.youtube.com/premium/student",
       "color": "#FF0000"
+    },
+    {
+      "id": "disney-hulu-student",
+      "brand": "Disney+, Hulu Student Bundle",
+      "category": "entertainment",
+      "headline": "$6.49 a month, half price",
+      "details": "Disney+ and Hulu (with ads) together for as long as you're a college or grad student.",
+      "how": "Verify through SheerID; re-verify once a year.",
+      "url": "https://www.hulu.com/student",
+      "color": "#1CE783"
+    },
+    {
+      "id": "apple-music-student",
+      "brand": "Apple Music Student",
+      "category": "entertainment",
+      "headline": "$6.99 a month, Apple TV included",
+      "details": "Ad-free music, lossless audio and Apple TV at no extra cost, for up to four years. One month free for new subscribers.",
+      "how": "Verify through UNiDAYS when you sign up.",
+      "url": "https://www.apple.com/apple-music/",
+      "color": "#FA243C"
     },
     {
       "id": "student-beans",
