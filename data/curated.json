@@ -2119,6 +2119,20 @@
           "Academic Computer Lab"
         ],
         "note": "Campus list name differs from the map's name"
+      },
+      {
+        "name": "Athletic Ticket Office",
+        "category": "academic",
+        "kind": "Ticket office · Bryan Athletic Administration Building, first floor",
+        "lat": 33.46482,
+        "lng": -88.79123,
+        "aliases": [
+          "ticket office",
+          "athletics ticket office",
+          "bryan building ticket office",
+          "football tickets",
+          "student tickets"
+        ]
       }
     ],
     "Jackson State University": [
