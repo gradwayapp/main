@@ -52,19 +52,26 @@ Find class buildings, walking routes, parking and campus life at your school.
 
 **Full description:**
 GradWay is the free campus guide for students, families and visitors. Pick your university and find
-your way: class buildings, dining, coffee, libraries, ATMs and parking, with walking, biking and
+your way: class buildings, dining, coffee, libraries, fuel, ATMs and parking, with walking, biking and
 driving routes and turn-by-turn directions right in the app.
 
 - Search any building, or type what you need: printer, coffee, pharmacy, flat tire
+- See what's open now, with closing times, and sort by nearest to you, nearest to campus or open first
+- Vegan, vegetarian, halal and other diet tags, plus takeout, payment and menu details where listed
 - Step-free routes that avoid stairs and end at an accessible entrance where one is mapped
-- Preview a route before you go, then follow turn-by-turn directions
+- Preview a route before you go, then follow turn-by-turn directions with a compass and north-up option
 - Driving? GradWay picks visitor parking near your building, then walks you to the door
 - Add your class schedule for walk times and leave-by reminders
+- Offline campus maps that keep working with no signal
+- Sharp satellite photos, and a map that turns dark after sunset
+- Weather and the full forecast for your campus
 - Campus feed: your school's news, scores, games and events
-- Self-guided campus tours for visits and orientation
+- Self-guided campus tours you can pause and resume
+- Student deals of the month
 - Black American history: stories from HBCU campuses and Black American inventors from your state
 
-No account and no sign-up. Your classes and settings stay on your phone.
+No account and no sign-up. Your classes and settings stay on your phone, and you can see and delete
+everything GradWay keeps there.
 
 GradWay is independent and isn't affiliated with any university.
 
@@ -74,7 +81,7 @@ GradWay is independent and isn't affiliated with any university.
 
 ## Data safety form (draft, check against the privacy policy before submitting)
 
-Answers below follow privacy.html as of December 19, 2026. Google counts data as *collected* when it
+Answers below follow privacy.html as of December 24, 2026. Google counts data as *collected* when it
 leaves the phone for GradWay or a service working for it; data that only stays on the phone isn't
 collected. Everything is sent encrypted (HTTPS): **yes**. People can ask for deletion: **yes**
 (Reset all data in the app; Rewards accounts on the account deletion page).
