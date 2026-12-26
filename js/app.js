@@ -1245,6 +1245,8 @@ function announce(text) {
 }
 function followSky() {
   const mode = themeNow().mode;
+  // Auto map style: Dark after sunset, Streets after sunrise (checked each minute, like the app theme).
+  if (state.map && store.mapLook === "auto" && state.map.styleName !== lookFor() && !document.querySelector(".is-navigating")) state.map.setStyleName(lookFor());
   if ((document.documentElement.dataset.theme === "light" ? "light" : "dark") !== mode) applyTheme(mode, true);
   else document.querySelectorAll(".theme-btn").forEach(b => { b.setAttribute("aria-label", themeLabel()); b.title = themeLabel(); });
 }
@@ -4200,10 +4202,13 @@ function animatePlaceholder() {
   setTimeout(tick, 1200);
 }
 
-const LOOK_LABELS = { dark: "Dark", light: "Light", satellite: "Satellite", navy: "Navy", streets: "Streets" };
+const LOOK_LABELS = { auto: "Auto", dark: "Dark", light: "Light", satellite: "Satellite", navy: "Navy", streets: "Streets" };
+const LOOK_CHOICES = ["auto", ...MAP_STYLES];
+/** The map style to show for a saved look: Auto is Dark from sunset to sunrise on campus, Streets by day. */
+const lookFor = (look = store.mapLook) => look === "auto" ? (themeNow().mode === "dark" ? "dark" : "streets") : (MAP_STYLES.includes(look) ? look : "streets");
 
 function buildLayersPanel() {
-  const look = MAP_STYLES.includes(store.mapLook) ? store.mapLook : "streets";
+  const look = LOOK_CHOICES.includes(store.mapLook) ? store.mapLook : "auto";
   const on = new Set(store.mapDetails);
   const panel = $("#map-layers-panel");
   // Rebuilt each time it opens (campus, student/visitor and classes may have changed); keep the counts.
@@ -4211,7 +4216,7 @@ function buildLayersPanel() {
   panel.innerHTML = `
     <p class="eyebrow">Map style</p>
     <div class="look-toggle" role="radiogroup" aria-label="Map style">
-      ${MAP_STYLES.map(name => `<button role="radio" aria-checked="${name === look}" class="look-${name} ${name === look ? "is-on" : ""}" data-look="${name}"><span class="look-swatch"></span>${LOOK_LABELS[name]}</button>`).join("")}
+      ${LOOK_CHOICES.map(name => `<button role="radio" aria-checked="${name === look}" class="look-${name} ${name === look ? "is-on" : ""}" data-look="${name}"${name === "auto" ? ' title="Dark after sunset, Streets after sunrise"' : ""}><span class="look-swatch"></span>${LOOK_LABELS[name]}</button>`).join("")}
     </div>
     ${look === "satellite" && state.map?.imageryNote ? `<p class="muted small imagery-note">Photos: ${h(state.map.imageryNote)}</p>` : ""}
     ${state.campus ? `<p class="eyebrow">Offline map</p><div class="offline-map" id="offline-map">${offlineMapHTML()}</div>` : ""}
@@ -4293,14 +4298,14 @@ function detailToggle(key, d, on) {
 }
 
 async function setLook(name) {
-  const previous = state.map?.styleName || store.mapLook;
+  const previous = store.mapLook;
   const mark = look => document.querySelectorAll("[data-look]").forEach(b => {
     const on = b.dataset.look === look;
     b.classList.toggle("is-on", on);
     b.setAttribute("aria-checked", String(on));
   });
   mark(name);
-  const ok = state.map ? await state.map.setStyleName(name) : true;
+  const ok = state.map ? await state.map.setStyleName(lookFor(name)) : true;
   if (ok) {
     store.mapLook = name; store.mapLookChosen = true;
     // Which photos satellite is using (Esri or USGS, and why), under the style buttons.
@@ -4346,7 +4351,7 @@ const prefetchReady = campus => { try { return Boolean(localStorage.getItem(`gra
 
 async function ensureMap() {
   if (!state.map) {
-    const wanted = MAP_STYLES.includes(store.mapLook) ? store.mapLook : "streets";
+    const wanted = lookFor();
     state.map = new CampusMap($("#map"), config, { look: wanted });
     await state.map.ready;
     // Satellite (or a style that didn't load at first) switches once the map exists.
@@ -4359,7 +4364,7 @@ async function ensureMap() {
     });
     if (state.map.styleName !== wanted && !(await state.map.setStyleName(wanted))) {
       markLook();
-      setTimeout(async () => { if (state.map && state.map.styleName !== store.mapLook && await state.map.setStyleName(store.mapLook)) markLook(); }, 15000);
+      setTimeout(async () => { if (state.map && state.map.styleName !== lookFor() && await state.map.setStyleName(lookFor())) markLook(); }, 15000);
     }
     state.map.enablePlacePicking(pickMapPlace);
     // Every compass needle points north as the map turns; the map's compass hides when it already faces north.

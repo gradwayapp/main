@@ -114,10 +114,10 @@ export const store = {
   get travelMode() { return read("travelMode", "walk"); },
   set travelMode(value) { write("travelMode", value); },
 
-  /** "dark" | "light" | "satellite" */
-  // Streets for everyone until they pick another look. A slow first load used to save "Dark"
-  // as if it were picked, so a "dark" nobody chose (no mapLookChosen) reads as Streets again.
-  get mapLook() { const look = read("mapLook", "streets"); return look === "dark" && !read("mapLookChosen", false) ? "streets" : look; },
+  /** "auto" | "dark" | "light" | "satellite" | "navy" | "streets" */
+  // "auto" (Dark from sunset to sunrise, Streets by day) for everyone until they pick another look in
+  // Map layers. A look saved without being picked (an old slow first load saved "Dark") reads as Auto.
+  get mapLook() { return read("mapLookChosen", false) ? read("mapLook", "auto") || "auto" : "auto"; },
   set mapLook(value) { write("mapLook", value); },
   /** True once the person picks a look in Map layers. */
   get mapLookChosen() { return read("mapLookChosen", false); },
