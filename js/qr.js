@@ -195,3 +195,14 @@ function fit(g, text, width) {
   while (g.measureText(t).width > width && t.length > 3) t = t.slice(0, -2).trimEnd() + "…";
   return t;
 }
+
+/** Draws a QR code (no quiet zone; put it on white) into a square on any canvas, in whole pixels so there are no seams. */
+export function qrDraw(g, text, x, y, size) {
+  const { n, dark } = matrix(text);
+  const t = g.getTransform?.();
+  const k = t ? t.a : 1; // the canvas may be scaled: snap modules to whole device pixels
+  const scale = Math.max(1, Math.floor((size * k) / n)) / k, side = scale * n;
+  const ox = x + (size - side) / 2, oy = y + (size - side) / 2;
+  g.fillStyle = "#000";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (dark(r, c)) g.fillRect(ox + c * scale, oy + r * scale, scale + 0.02, scale + 0.02);
+}

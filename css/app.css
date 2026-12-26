@@ -3083,3 +3083,20 @@ html[data-theme="light"] .open-state.is-soon { color: #a75f00; }
 .gw-toast.is-shown { opacity: 1; transform: translate(-50%, 0); }
 /* Auto map style: half Dark (night), half Streets (day) */
 .look-auto .look-swatch { background: linear-gradient(135deg, #20242c 0 49%, #f3efe6 50% 72%, #f0c96a 73% 78%, #f3efe6 79%); }
+
+/* Help GradWay grow (#/grow): share-ready posts and a flyer */
+.kit-lead { margin: 0 0 14px; max-width: 62ch; }
+.kit-formats { display: flex; flex-wrap: wrap; gap: 8px; }
+.kit-hint { margin: 8px 0 16px; }
+.kit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 16px 12px; }
+@media (min-width: 700px) { .kit-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; } }
+.kit-grid.is-wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.kit-card { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.kit-frame { width: 100%; max-width: 100%; border-radius: 14px; overflow: hidden; background: var(--glass); border: 1px solid var(--line); box-shadow: 0 6px 18px rgb(0 0 0 / .22); }
+.kit-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kit-card figcaption { display: flex; flex-wrap: wrap; gap: 6px; }
+.kit-card figcaption .btn { flex: 1 1 auto; justify-content: center; padding: 0 10px; min-height: 38px; font-size: 14px; gap: 6px; }
+.kit-card figcaption .btn .icon { width: 16px; height: 16px; }
+.kit-card figcaption [data-kit-share] { flex-basis: 100%; }
+.kit-tips { margin-top: 22px; }
+.kit-tips ul { margin: 6px 0 10px; padding-left: 18px; display: grid; gap: 6px; }

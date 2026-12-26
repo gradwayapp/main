@@ -38,6 +38,7 @@ import { greetingHTML, checkName, daySummary, weatherTip, spotFrom, spotId, week
 import { rectOf, animateConfirmIn, animateConfirmOut, washFrom } from "./confirm-motion.js";
 import { forgetFeed, loadFeed, feedNow, feedCardHTML, feedPageHTML, mountEmbeds, eventsStripHTML, gameDayHTML, tickCountdowns } from "./feed.js";
 import { qrSVG, qrPNG, qrCardPNG, stickerPNG } from "./qr.js";
+import { renderShareKit } from "./sharekit.js";
 import { warmParking, parkingNow, peakNow, garageFor, isParkingPlace } from "./parking.js";
 import { lotStatus, teamLots, COMMON_PERMITS, VISITOR } from "./permits.js";
 import { shuttleSystemFor, shuttleVehicles, reportedAgo } from "./shuttles.js";
@@ -511,6 +512,15 @@ function render() {
     history.replaceState(null, "", "#/demo");
   }
 
+  // Share-kit link: #/join/<campus>?d=<design>, on every post and flyer from Help GradWay grow. Counts the visit
+  // for that design, then lets a newcomer confirm the campus (someone already on GradWay just goes home).
+  if (route.name === "join") {
+    const campus = state.campuses.find(c => c.slug === route.arg);
+    trackEvent("share-kit-visit", campus?.name || route.arg || "", route.params.get("d") || "");
+    history.replaceState(null, "", !campus ? (state.campus ? "#/" : "#/welcome") : state.campus?.name === campus.name ? "#/" : `#/confirm/${campus.slug}`);
+    return render();
+  }
+
   if (!state.campus && !["campuses", "welcome", "confirm", "move"].includes(route.name)) {
     history.replaceState(null, "", "#/welcome");
     return render();
@@ -525,7 +535,7 @@ function render() {
   // On the dashboard our pull to refresh takes over from the browser's own (Android), so there's one.
   document.documentElement.classList.toggle("own-pull-refresh", route.name === "dashboard");
   // WCAG 2.4.2: the tab title names the screen, so a screen reader (and the tab bar) says where you are.
-  const screenTitles = { map: "Map", buildings: "Buildings", schedule: "My classes", import: "Import classes", tours: "Your tours", tour: "Tour", parking: (state.campus && parkingNow(state.campus.name)?.title) || "Visitor & hourly parking", rewards: "Rewards", visit: "Plan your visit", day: "A day as a student", feed: "Campus feed", campuses: "Choose your campus", welcome: "Welcome", confirm: "Your campus", move: "Move to another device", data: "Your data on this device" };
+  const screenTitles = { map: "Map", buildings: "Buildings", schedule: "My classes", import: "Import classes", tours: "Your tours", tour: "Tour", parking: (state.campus && parkingNow(state.campus.name)?.title) || "Visitor & hourly parking", rewards: "Rewards", visit: "Plan your visit", day: "A day as a student", feed: "Campus feed", campuses: "Choose your campus", welcome: "Welcome", confirm: "Your campus", move: "Move to another device", data: "Your data on this device", grow: "Help GradWay grow" };
   document.title = [screenTitles[route.name], state.campus?.name, "GradWay"].filter(Boolean).join(" · ");
   const showsMap = route.name === "map" || (desktop.matches && state.campus && route.name !== "confirm");
   mapPane.hidden = !showsMap;
@@ -540,6 +550,7 @@ function render() {
     visit: () => renderVisitRoute(route.params), day: () => dayPage(futureCtx()),
     demo: renderDemo,
     history: renderHistory,
+    grow: () => renderShareKit({ view, campus: state.campus, icon, h, footer, track: trackEvent, toast, store }),
     move: () => renderMove({ view, footer, track: trackEvent, endpoint: config.insightsEndpoint, code: route.arg, isCurrent: () => state.renderedLeft === "move" }),
     rewards: () => renderRewards({ view, campus: state.campus, footer, track: trackEvent, isCurrent: () => state.renderedLeft === "rewards" && state.campus?.name === store.campusName }) };
   trackPage(route.name === "confirm" ? state.campuses.find(c => c.slug === route.arg) : state.campus,
@@ -572,7 +583,7 @@ function render() {
 
 // MARK: - Tab bar (phones): Home · Map · Campus
 
-const TAB_OF = { dashboard: "home", data: "home", move: "home", deals: "home", schedule: "home", import: "home", buildings: "map", parking: "home", rewards: "home", visit: "home", day: "home",
+const TAB_OF = { dashboard: "home", data: "home", move: "home", deals: "home", grow: "home", schedule: "home", import: "home", buildings: "map", parking: "home", rewards: "home", visit: "home", day: "home",
   map: "map", campus: "campus", feed: "campus", tours: "campus", tour: "campus", history: "campus" };
 const TAB_ROOT = { home: "#/", map: "#/map", campus: "#/campus" };
 const tabbar = $("#tabbar");
@@ -1503,6 +1514,7 @@ function renderDashboard() {
       <button class="row row-first" data-action="tour"><span class="row-icon">${icon("play")}</span><span class="row-text"><span class="row-title">See how GradWay works</span><span class="row-sub">A one-minute tour of the dashboard and map</span></span>${icon("chevronRight", "row-chevron")}</button>
       <button class="row row-middle" data-action="story"><span class="row-icon">${icon("sparkle")}</span><span class="row-text"><span class="row-title">The GradWay story</span><span class="row-sub">From Bully Walk at Mississippi State to GradWay, made in Mississippi</span></span>${icon("chevronRight", "row-chevron")}</button>
       ${config.universityURL ? `<a class="row row-middle" href="${h(config.universityURL)}"><span class="row-icon">${icon("book")}</span><span class="row-text"><span class="row-title">GradWay University</span><span class="row-sub">Short animated lessons for students and parents</span></span>${icon("chevronRight", "row-chevron")}</a>` : ""}
+      <a class="row row-middle" href="#/grow"><span class="row-icon">${icon("share")}</span><span class="row-text"><span class="row-title">Help GradWay grow</span><span class="row-sub">Posts and flyers made for ${h(campus.initials || campus.name)} to share</span></span>${icon("chevronRight", "row-chevron")}</a>
       <a class="row row-middle" href="ambassadors.html${state.campus?.slug ? `?campus=${encodeURIComponent(state.campus.slug)}&src=app` : "?src=app"}"><span class="row-icon">${icon("star")}</span><span class="row-text"><span class="row-title">Become a Campus Ambassador</span><span class="row-sub">Help new students on your campus and build your résumé</span></span>${icon("chevronRight", "row-chevron")}</a>
       <a class="row row-last" href="${h(config.feedbackURL)}" target="_blank" rel="noopener"><span class="row-icon">${icon("feedback")}</span><span class="row-text"><span class="row-title">Tell us what to improve</span><span class="row-sub">Send feedback to the GradWay team</span></span>${icon("chevronRight", "row-chevron")}</a>
     </div>`, "section-about")}
@@ -2413,6 +2425,7 @@ function footer() {
     <p class="footer-tribute">In honor of <a href="gladys-west.html">Dr. Gladys West</a> (1930–2026), the mathematician whose model of the Earth helped make GPS, and every route in GradWay, possible.</p>
     <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · Imagery: Esri, USGS · Weather: National Weather Service</p>
     ${config.universityURL ? `<p><a href="${h(config.universityURL)}">GradWay University: learn the app</a></p>` : ""}
+    ${state.campus ? `<p><a href="#/grow">Help GradWay grow: posts and flyers to share</a></p>` : ""}
     <p><a href="ambassadors.html${state.campus ? `?campus=${encodeURIComponent(state.campus.slug)}&src=footer` : ""}">Become a Campus Ambassador</a></p>
     ${config.partnersURL ? `<p><a href="${h(config.partnersURL)}${state.campus ? `?campus=${encodeURIComponent(state.campus.slug)}` : ""}">Partner with GradWay</a></p>` : ""}
     ${config.advertiseURL ? `<p><a href="${h(config.advertiseURL)}${state.campus && !/^mailto:/.test(config.advertiseURL) ? `?campus=${encodeURIComponent(state.campus.slug)}` : ""}">Advertise on GradWay</a></p>` : ""}
