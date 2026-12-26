@@ -340,7 +340,7 @@ function pressedMap(spot) {
   sheet.innerHTML = `
     ${sheetHandle()}
     <div class="sheet-head"><p class="sheet-title">Dropped pin</p>
-      <button class="icon-btn subtle sheet-min" data-action="pin-dismiss" aria-label="Close">${icon("close")}</button></div>
+      <button class="icon-btn sheet-close" data-action="pin-dismiss" aria-label="Close">${icon("close")}</button></div>
     <div class="pressed-spot">
       <button class="btn btn-gold" type="button" data-action="directions-here-pin">${icon("directions")} Get directions here</button>
       ${config.picksURL ? `<p class="muted">Is something missing here? If there's a building, place or entrance GradWay doesn't show, tell us and we'll add it for everyone.</p>
@@ -4157,16 +4157,7 @@ function buildMapChrome() {
     go(`#/map?q=${encodeURIComponent(query)}`);
   });
   searchInput.addEventListener("input", () => { $("#map-clear").hidden = !searchInput.value; });
-  $("#map-clear").addEventListener("click", () => {
-    searchInput.value = "";
-    $("#map-clear").hidden = true;
-    resetSearch();
-    state.lastSearchKey = "";
-    history.replaceState(null, "", "#/map");
-    if (state.campus.region) state.map?.setRegion(state.campus.region);
-    showIdlePanel();
-    searchInput.focus();
-  });
+  $("#map-clear").addEventListener("click", () => { endSearch(); searchInput.focus(); });
   $("#map-locate").addEventListener("click", async () => {
     try {
       const position = await locate();
@@ -5455,7 +5446,8 @@ function showResultsList() {
   sheet.innerHTML = `
     ${sheetHandle()}
     <div class="sheet-head"><p class="sheet-title">${openOnly ? `${items.length} open now` : `${items.length} places`}</p>
-      <button class="icon-btn subtle sheet-min" data-action="toggle-sheet" aria-label="Minimize the list">${icon("chevronDown")}</button></div>
+      <button class="icon-btn subtle sheet-min" data-action="toggle-sheet" aria-label="Minimize the list">${icon("chevronDown")}</button>
+      <button class="icon-btn sheet-close" data-action="close-drawer" aria-label="Close the list">${icon("close")}</button></div>
     <div class="list-tools">
       ${canFilterOpen ? `<button type="button" class="open-filter" data-action="open-now" aria-pressed="${openOnly}">${icon("clock")} Open now</button>` : ""}
       ${permitSort ? `<p class="muted small">Where you can park first</p>`
@@ -5603,7 +5595,7 @@ function selectItem(item, { zoomMeters } = {}) {
         </div>
         <button class="icon-btn subtle save-spot ${isSaved(item) ? "is-saved" : ""}" data-action="save-spot" aria-pressed="${isSaved(item)}" aria-label="${isSaved(item) ? "Saved to Your spots. Tap to remove" : "Save to Your spots"}">${icon("star")}</button>
         <button class="icon-btn subtle sheet-min" data-action="toggle-sheet" aria-label="Minimize">${icon("chevronDown")}</button>
-        <button class="icon-btn subtle" data-action="close-selection" aria-label="Close">${icon("close")}</button>
+        <button class="icon-btn sheet-close" data-action="close-drawer" aria-label="Close">${icon("close")}</button>
       </div>
       ${travelToggle()}
       ${fromRow(item)}
@@ -6182,6 +6174,25 @@ async function locateIfAllowed() {
   } catch { /* permissions API missing or location unavailable */ }
 }
 
+/** Ends the search: clears the box, the pins and the drawer, so the tab bar shows again. */
+function endSearch() {
+  searchInput.value = "";
+  $("#map-clear").hidden = true;
+  resetSearch();
+  state.lastSearchKey = "";
+  document.querySelectorAll("#map-chips .chip").forEach(chip => chip.classList.remove("is-active"));
+  if (routeName() === "map") history.replaceState(null, "", "#/map");
+  if (state.campus?.region) state.map?.setRegion(state.campus.region);
+  showIdlePanel();
+}
+
+/** The drawer's close button: a tour goes back to its stops; anything else closes the drawer. */
+function closeDrawer() {
+  const tour = state.tourView && findTour(state.tourView);
+  if (tour) { closeSelection(); return; }
+  endSearch();
+}
+
 function closeSelection() {
   cancelRoute();
   const tour = state.tourView && findTour(state.tourView);
@@ -6446,6 +6457,7 @@ function onClick(event) {
     case "route-me": routeFromMyLocation(); break;
     case "start-nav": startNavigation(); break;
     case "close-selection": closeSelection(); break;
+    case "close-drawer": closeDrawer(); break;
     case "preview-route": dismissTip("route-preview"); previewRoute(); break;
     case "share-place": sharePlace(); break;
     case "from-change": openFromPicker(target); break;

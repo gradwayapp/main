@@ -419,6 +419,13 @@ body:not([data-route="map"]) .map-pane:not([hidden]) { display: none; }
 }
 .icon-btn.subtle { width: 38px; height: 38px; color: var(--muted); border-radius: 50%; }
 .icon-btn.subtle:hover { background: var(--glass-strong); color: var(--paper); }
+/* The drawer's close button: a red circle, like the End button in directions, easy to spot on every map style. */
+.icon-btn.sheet-close { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--danger); color: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .28); margin-left: 4px; position: relative; }
+.icon-btn.sheet-close::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; } /* a 46 px target */
+.icon-btn.sheet-close .icon { width: 18px; height: 18px; stroke-width: 2.6; }
+.icon-btn.sheet-close:hover { background: color-mix(in srgb, var(--danger) 85%, black); }
+.icon-btn.sheet-close:active { transform: scale(.94); }
+.icon-btn.sheet-close:focus-visible { outline: 3px solid color-mix(in srgb, var(--danger) 45%, transparent); outline-offset: 2px; }
 
 /* MARK: Pages */
 
