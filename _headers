@@ -26,3 +26,8 @@
 # Always check for a new version of the offline worker.
 /sw.js
   Cache-Control: no-cache
+
+# Android app links: proves the Play Store app (com.gradwayapp.campus) belongs to this site, so it opens full screen.
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *

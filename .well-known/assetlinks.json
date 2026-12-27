@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.gradwayapp.campus",
+      "sha256_cert_fingerprints": [
+        "1F:82:F2:9C:75:BD:11:8E:40:48:47:7C:5B:A2:CF:2C:4D:5C:EC:A1:2F:44:5C:E0:1A:22:77:27:3F:46:5B:70",
+        "07:4F:D6:EE:95:66:5F:56:13:0E:AA:16:0B:A1:9A:B5:30:0A:8A:97:07:D3:91:4B:19:EA:52:65:1F:0A:4C:F4",
+        "17:2E:EC:EE:BD:7D:92:4B:4E:65:88:6A:39:0B:0F:23:4F:42:2B:9D:AE:31:76:06:95:6E:A7:30:3D:7C:37:FD"
+      ]
+    }
+  }
+]
