@@ -4284,7 +4284,7 @@ function buildLayersPanel() {
     if (event.target.dataset.stepFree) {
       store.stepFree = event.target.checked;
       document.querySelectorAll(".step-free").forEach(b => { b.classList.toggle("is-on", store.stepFree); b.setAttribute("aria-pressed", String(store.stepFree)); const st = b.querySelector(".step-free-state"); if (st) st.textContent = store.stepFree ? "On" : "Off"; });
-      if (state.selected && nearCampus()) requestRoute(state.selected);
+      if (routeShowing(state.selected)) requestRoute(state.selected);
       return;
     }
     const key = event.target.dataset.detail;
@@ -5097,6 +5097,9 @@ function isInsideCampus(item) {
 const FAR_FROM_CAMPUS_METERS = 25 * 1609.34;
 
 /** True when we know where the person is and they're within 25 miles of campus. */
+/** A route is on screen for this place: near campus, or one the person asked for (a far-away start, a shared link). */
+const routeShowing = item => Boolean(item) && (nearCampus() || state.routedItem === item || state.linkStart?.item === item);
+
 function nearCampus() {
   const center = state.campus?.region?.center;
   return Boolean(state.userPosition && center && distanceMeters(state.userPosition, center) <= FAR_FROM_CAMPUS_METERS);
@@ -6415,7 +6418,7 @@ function onClick(event) {
       const item = state.selected;
       if (item) {
         document.querySelector(".directions-btn")?.setAttribute("href", directionsURL(item));
-        if (nearCampus()) requestRoute(item);
+        if (routeShowing(item)) requestRoute(item); // redraw it, so "Step-free" on the time line follows the switch
       }
       break;
     }
