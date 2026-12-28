@@ -2456,6 +2456,88 @@
           "gym"
         ]
       }
+    ],
+    "Bethune-Cookman University": [
+      {
+        "name": "Student Center & Dining Hall",
+        "category": "food",
+        "kind": "Campus dining",
+        "lat": 29.21282,
+        "lng": -81.033376,
+        "aliases": [
+          "dining hall",
+          "wildcat dining",
+          "cafeteria",
+          "charles c parlin student center",
+          "parlin student center",
+          "student center"
+        ]
+      },
+      {
+        "name": "Ann Taylor Green General Studies Building",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 29.212409,
+        "lng": -81.030998,
+        "aliases": [
+          "general studies building",
+          "general studies",
+          "ann taylor green"
+        ]
+      },
+      {
+        "name": "Football Offices & Wildcats Training Facilities",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 29.210111,
+        "lng": -81.029684,
+        "aliases": [
+          "football offices",
+          "larry little",
+          "tank johnson",
+          "weight room",
+          "wildcats training"
+        ]
+      },
+      {
+        "name": "Mary McLeod Bethune Performing Arts Center",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 29.208156,
+        "lng": -81.030443,
+        "aliases": [
+          "performing arts center",
+          "pac",
+          "ladoris mcclaney school of performing arts and communication",
+          "mcclaney school",
+          "school of performing arts"
+        ]
+      },
+      {
+        "name": "Texas A. Adams Infirmary",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 29.21345,
+        "lng": -81.033285,
+        "aliases": [
+          "student health",
+          "health center",
+          "infirmary",
+          "texas a adams"
+        ]
+      },
+      {
+        "name": "Security Office",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 29.209739,
+        "lng": -81.031299,
+        "aliases": [
+          "campus safety",
+          "campus police",
+          "public safety"
+        ]
+      }
     ]
   }
 }
