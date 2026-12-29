@@ -144,6 +144,15 @@
    "bytes": 121427,
    "updated": "2026-12-17"
   },
+  "texas-state-university": {
+   "file": "img/campus/texas-state-university.jpg",
+   "hash": "1ba265c8c2",
+   "source": "https://docs.gato.txst.edu/719323/w/2000/SRw6iGa94N1J/Homepage_02.jpg",
+   "width": 1600,
+   "height": 771,
+   "bytes": 241693,
+   "updated": "2026-12-29"
+  },
   "texas-tech-university": {
    "file": "img/campus/texas-tech-university.jpg",
    "hash": "1cd9b908c5",
