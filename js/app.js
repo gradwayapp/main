@@ -119,7 +119,41 @@ async function boot() {
   startReminderLoop();
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch(() => {});
+    keepUpToDate();
   }
+}
+
+/**
+ * A home-screen app is usually resumed, not reopened, so it can run last week's code for days: the browser only
+ * looks for a new version when a page loads. So look again whenever GradWay comes back to the screen, and when
+ * a new version has taken over, reload right then (within a few seconds of coming back, never mid-navigation),
+ * or else the next time it comes back.
+ */
+function keepUpToDate() {
+  const sw = navigator.serviceWorker;
+  const hadController = Boolean(sw.controller);
+  let pending = false, shownAt = Date.now();
+  const reloadIfSafe = () => {
+    if (!pending || navigation?.active || document.hidden) return;
+    if (Date.now() - shownAt > 8000) return; // they're using it now: wait for the next return
+    pending = false;
+    location.reload();
+  };
+  sw.addEventListener("controllerchange", () => { if (hadController) { pending = true; reloadIfSafe(); } });
+  document.addEventListener("visibilitychange", async () => {
+    if (document.hidden) return;
+    shownAt = Date.now();
+    reloadIfSafe();
+    try { await (await sw.getRegistration())?.update(); } catch { /* offline: try next time */ }
+  });
+}
+
+/** "Version 231" in the footer, read from the offline copy's name, so testers can tell which build they're on. */
+async function showAppVersion() {
+  try {
+    const name = (await caches.keys()).find(key => /^gradway-web-v\d+$/.test(key));
+    if (name) document.querySelectorAll(".app-version").forEach(el => { el.textContent = `GradWay web version ${name.replace(/\D+/g, "")}`; });
+  } catch { /* no offline copy yet */ }
 }
 
 /** Sponsored places (data/sponsors.json), keyed by campus name. Optional: a missing file means none. */
@@ -2250,6 +2284,7 @@ async function showAlerts() {
 
 /** The public visit count in the footer, when GoatCounter is set up to share it. */
 async function showVisitCount() {
+  showAppVersion();
   if (state.visits === undefined) state.visits = await totalVisits();
   document.querySelectorAll(".visit-count").forEach(el => {
     if (!state.visits) return;
@@ -2431,6 +2466,7 @@ function footer() {
     ${config.advertiseURL ? `<p><a href="${h(config.advertiseURL)}${state.campus && !/^mailto:/.test(config.advertiseURL) ? `?campus=${encodeURIComponent(state.campus.slug)}` : ""}">Advertise on GradWay</a></p>` : ""}
     <p><a href="#/data">Your data on this device</a> · <button class="link-btn" data-action="reset-data">Reset all data</button></p>
     <p class="visit-count" hidden></p>
+    <p class="app-version"></p>
   </footer>`;
 }
 
@@ -6052,12 +6088,15 @@ async function driveTargetFor(item, from, signal) {
   if (!item || item.unnamed || item.sponsor || !Number.isFinite(item.lat)) return null;
   if (distanceMeters(from, item) < 80) return null; // already there
   const doors = await Promise.race([buildingEntrances(config, item, signal), new Promise(r => setTimeout(() => r(null), 1500))]);
+  // A marked main entrance is the front door. An unmarked door could be any side (a garden center, a back
+  // door), so the store's own parking lot beats it.
   const door = chooseDriveEntrance(doors, from);
-  if (door) return door;
+  if (door?.main) return door;
   const outline = state.map?.buildingOutline?.(item);
-  if (!outline) return null; // not inside a drawn building: the pin is already where to go
-  const lot = state.map?.parkingNear?.(item, 160);
+  const lot = outline ? state.map?.parkingNear?.(item, 160) : null;
   if (lot) return { ...lot, label: "the parking lot" };
+  if (door) return door;
+  if (!outline) return null; // not inside a drawn building: the pin is already where to go
   // No doors or lot on the map: the point of the walls nearest the driver.
   const near = nearestOnRings(outline, from);
   return near && distanceMeters(near, item) > 25 ? { ...near, label: "the closest side" } : null;

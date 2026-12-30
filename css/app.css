@@ -966,6 +966,7 @@ img.photo-wait { opacity: 0; }
 .confirm-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
 .confirm-actions .btn { width: 100%; }
 .visit-count { color: var(--faint); }
+.app-version { color: var(--faint); font-size: 12px; }
 
 /* Minimize control on the bottom card */
 .sheet-handle-btn { display: block; width: 100%; padding: 4px 0 6px; cursor: pointer; }
