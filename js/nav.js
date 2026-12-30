@@ -376,7 +376,10 @@ export function createNavigation(deps) {
       startedAt: performance.now(), startedClock: Date.now(),
       along: 0, offCount: 0, lastFixAt: performance.now(), lastRerouteAt: -Infinity, rerouting: null,
       spoken: new Set(), stepIndex: 1, lastPosition: from, heading: null, compass: null, walked: 0,
-      trail: [], burst: 0
+      trail: [], burst: 0,
+      // The walls of the building at the destination, if the map draws one there: a big store or hall counts as
+      // reached at its walls, not only within a few meters of its middle (the pin), which can be 100 m inside.
+      outline: wallsOf(deps.footprintAt?.(destination), destination)
     };
     deps.pane.classList.add("is-navigating");
     document.body.classList.add("is-navigating");
@@ -491,7 +494,7 @@ export function createNavigation(deps) {
 
     // Arrived: close to the end of the route, or to the building itself.
     const toEnd = s.prepared.total - hit.along;
-    const toPlace = distance(fix, s.destination);
+    const toPlace = Math.min(distance(fix, s.destination), toWalls(s.outline, fix));
     if ((toEnd < t.end && hit.off < offLimit) || toPlace < t.place) {
       arrive(lngLat);
       return;
@@ -839,6 +842,34 @@ const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&a
 const lowerFirst = text => text ? text[0].toLowerCase() + text.slice(1) : text;
 const shortTurn = step => step.text.replace(/ onto .*$/, "").replace(/ on .*$/, "");
 const turnToward = (from, to, amount) => (from + ((((to - from) % 360) + 540) % 360 - 180) * amount + 360) % 360;
+
+/** Keeps a building outline only if it's building-sized (under about 400 m across); a mall or campus-sized shape isn't a door. */
+function wallsOf(rings, center) {
+  if (!rings?.length) return null;
+  let far = 0;
+  for (const ring of rings) for (const [lng, lat] of ring) far = Math.max(far, distance(center, { lat, lng }));
+  return far > 3 && far < 250 ? rings : null;
+}
+
+/** Meters from a GPS fix to the nearest wall of the outline; 0 inside it; Infinity without one. */
+function toWalls(rings, fix) {
+  if (!rings) return Infinity;
+  const kx = Math.cos(fix.lat * RAD) * R * RAD, ky = R * RAD; // degrees to meters around the fix
+  let best = Infinity, inside = false;
+  for (const ring of rings) {
+    let hit = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const ax = (ring[j][0] - fix.lng) * kx, ay = (ring[j][1] - fix.lat) * ky;
+      const bx = (ring[i][0] - fix.lng) * kx, by = (ring[i][1] - fix.lat) * ky;
+      if ((ay > 0) !== (by > 0) && 0 < ((bx - ax) * (0 - ay)) / (by - ay) + ax) hit = !hit;
+      const dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy;
+      const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
+      best = Math.min(best, Math.hypot(ax + dx * t, ay + dy * t));
+    }
+    if (hit) inside = true;
+  }
+  return inside ? 0 : best;
+}
 
 function distance(a, b) {
   const dLat = (b.lat - a.lat) * RAD, dLng = (b.lng - a.lng) * RAD;

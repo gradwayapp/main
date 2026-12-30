@@ -2,7 +2,7 @@
 // online (like the iPhone app) and falls back to the last copy offline.
 // Map tiles and searches are never cached here.
 
-const VERSION = "gradway-web-v229";
+const VERSION = "gradway-web-v230";
 const SHELL = [
   "./",
   "index.html",

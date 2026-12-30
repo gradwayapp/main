@@ -388,6 +388,30 @@ export class CampusMap {
     }
   }
 
+  // MARK: Building outlines
+
+  /**
+   * The outline of the building drawn under a point, as rings of [lng, lat], or null when the point isn't inside one.
+   * Navigation uses it to say "you've arrived" at a big building's walls, not only near its middle. A building split
+   * across map tiles comes back as several pieces; that's fine for distance-to-the-walls.
+   */
+  buildingOutline(point) {
+    const map = this.map;
+    if (!map || !point) return null;
+    try {
+      const layer = (map.getStyle()?.layers || []).find(l => l["source-layer"] === "building" && l.source);
+      if (!layer) return null;
+      const at = [point.lng, point.lat];
+      const pieces = [];
+      for (const f of map.querySourceFeatures(layer.source, { sourceLayer: "building" })) {
+        const g = f.geometry;
+        const polys = g?.type === "Polygon" ? [g.coordinates] : g?.type === "MultiPolygon" ? g.coordinates : [];
+        for (const poly of polys) if (poly[0] && insideRing(at, poly[0])) pieces.push(poly[0]);
+      }
+      return pieces.length ? pieces : null;
+    } catch { return null; }
+  }
+
   // MARK: Points of interest drawn by the map style (cafés, shops, statues...)
 
   /**
@@ -1648,4 +1672,14 @@ export class CampusMap {
 
 export function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/** Is [lng, lat] inside the ring (a list of [lng, lat])? Ray casting; good enough at building scale. */
+function insideRing([x, y], ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
 }

@@ -4085,6 +4085,7 @@ function setupNavigation() {
   navigation = createNavigation({
     pane: mapPane,
     getMap: () => state.map,
+    footprintAt: place => state.map?.buildingOutline?.(place),
     store,
     track: (...args) => trackEvent(...args),
     record,
