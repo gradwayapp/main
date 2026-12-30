@@ -770,6 +770,50 @@ export function chooseEntrance(doors, from, { stepFree = false } = {}) {
 }
 
 /**
+ * A building's site from OpenStreetMap, for drives: its outline, its public doors, and the biggest public parking
+ * lot beside it. Looked up straight from OpenStreetMap (not from the map on screen, whose tiles near a far-off
+ * place may not have loaded yet) and kept a week. Never throws: null means unknown, and the route goes to the pin.
+ *   { outline: [[[lng, lat], ...]], doors: [...], lot: { lat, lng, ring } | null }
+ */
+export async function buildingSite(config, item, signal) {
+  if (!item || !Number.isFinite(item.lat)) return null;
+  const type = item.osm ? OSM_TYPES[item.osm.type] : null;
+  const key = `site.${type && type !== "node" ? `${type}/${Number(item.osm.id)}` : `${item.lat.toFixed(5)},${item.lng.toFixed(5)}`}`;
+  const saved = cacheGet(key, 7 * 86_400_000);
+  if (saved) return saved;
+  const pick = type === "way" ? `way(${Number(item.osm.id)})["building"]->.b;`
+    : `is_in(${item.lat.toFixed(6)},${item.lng.toFixed(6)})->.a;way(pivot.a)["building"]->.b;`;
+  const body = `[out:json][timeout:12];${pick}.b out geom;node(w.b)[entrance];out;way(around.b:120)["amenity"="parking"];out geom tags;`;
+  let json;
+  try { json = await overpassQuery(config, body, signal, { timeoutMs: 8000, hedgeMs: 1500 }); }
+  catch { return null; } // unknown: not saved, so the next route tries again
+  const els = json.elements || [];
+  const ringOf = el => (el.geometry || []).filter(p => Number.isFinite(p.lat)).map(p => [p.lon, p.lat]);
+  const buildings = els.filter(e => e.type === "way" && e.tags?.building && e.geometry?.length > 3)
+    .map(e => ringOf(e)).filter(r => r.length > 3);
+  // The smallest building holding the pin is the store, not the shopping center around it.
+  buildings.sort((a, b) => ringArea(a) - ringArea(b));
+  const outline = buildings.length ? [buildings[0]] : null;
+  const doors = doorsFrom(els);
+  const lots = els.filter(e => e.type === "way" && e.tags?.amenity === "parking" && e.geometry?.length > 3
+      && !/^(private|no|permit|employees|staff|delivery)$/.test(e.tags.access || "") && !/underground|rooftop/.test(e.tags.parking || ""))
+    .map(e => ({ ring: ringOf(e) })).filter(l => l.ring.length > 3)
+    .map(l => ({ ...l, area: ringArea(l.ring) })).sort((a, b) => b.area - a.area);
+  const lot = lots[0] ? { ring: lots[0].ring } : null;
+  const site = outline || doors.length ? { outline, doors, lot: outline ? lot : null } : null;
+  cacheSet(key, site);
+  return site;
+}
+
+/** Area of a ring of [lng, lat] in square meters (rough; for comparing sizes). */
+function ringArea(ring) {
+  const k = Math.cos((ring[0]?.[1] || 0) * Math.PI / 180) * 111320, ky = 110540;
+  let a = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) a += (ring[j][0] * k) * (ring[i][1] * ky) - (ring[i][0] * k) * (ring[j][1] * ky);
+  return Math.abs(a / 2);
+}
+
+/**
  * Where a drive should end: the main entrance when one is mapped (else the door nearest the start). Returns null
  * when no door is mapped; the caller then tries the building's parking lot or its near side.
  */

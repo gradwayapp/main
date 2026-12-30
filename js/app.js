@@ -5,7 +5,7 @@ import { loadCampuses, resolveBuildings, regionAround, formatDistance, walkMinut
 import { cleanVisit, visitFromParams } from "./future.js";
 import { renderVisit as visitPage, renderDay as dayPage } from "./future-pages.js";
 import { isBlockedQuery } from "./screen.js";
-import { runSearch, sortByDistance, bestNameMatch, nameMatchScore, prefetchCampus, placesFileKey, placeDetails, buildingEntrances, chooseEntrance, chooseDriveEntrance, intentFor, understand, CATEGORIES, QUICK_CATEGORIES, DETAIL_LAYERS, SEARCH_RADIUS_MILES } from "./search.js";
+import { runSearch, sortByDistance, bestNameMatch, nameMatchScore, prefetchCampus, placesFileKey, placeDetails, buildingEntrances, buildingSite, chooseEntrance, chooseDriveEntrance, intentFor, understand, CATEGORIES, QUICK_CATEGORIES, DETAIL_LAYERS, SEARCH_RADIUS_MILES } from "./search.js";
 import { parseOpeningHours, openStatus, formatWeek } from "./hours.js";
 import { initAnalytics, trackPage, trackEvent as countEvent, totalVisits } from "./analytics.js";
 import { initInsights, record, recordVisit, cellOf } from "./insights-client.js";
@@ -4121,7 +4121,7 @@ function setupNavigation() {
   navigation = createNavigation({
     pane: mapPane,
     getMap: () => state.map,
-    footprintAt: place => state.map?.buildingOutline?.(place.center || place),
+    footprintAt: place => place.outline || state.map?.buildingOutline?.(place.center || place),
     store,
     track: (...args) => trackEvent(...args),
     record,
@@ -6087,19 +6087,27 @@ async function doorFor(item, from, stepFree, signal) {
 async function driveTargetFor(item, from, signal) {
   if (!item || item.unnamed || item.sponsor || !Number.isFinite(item.lat)) return null;
   if (distanceMeters(from, item) < 80) return null; // already there
-  const doors = await Promise.race([buildingEntrances(config, item, signal), new Promise(r => setTimeout(() => r(null), 1500))]);
+  // OpenStreetMap's outline, doors and lot for the building (the map on screen may not have this area loaded yet).
+  const wait = (promise, ms) => Promise.race([promise.catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]);
+  const [site, known] = await Promise.all([wait(buildingSite(config, item, signal), 3000), wait(buildingEntrances(config, item, signal), 1500)]);
+  const outline = site?.outline || state.map?.buildingOutline?.(item) || null;
+  const withOutline = target => target && outline ? { ...target, outline } : target;
   // A marked main entrance is the front door. An unmarked door could be any side (a garden center, a back
   // door), so the store's own parking lot beats it.
-  const door = chooseDriveEntrance(doors, from);
-  if (door?.main) return door;
-  const outline = state.map?.buildingOutline?.(item);
-  const lot = outline ? state.map?.parkingNear?.(item, 160) : null;
-  if (lot) return { ...lot, label: "the parking lot" };
-  if (door) return door;
-  if (!outline) return null; // not inside a drawn building: the pin is already where to go
-  // No doors or lot on the map: the point of the walls nearest the driver.
+  const door = chooseDriveEntrance(site?.doors?.length ? site.doors : known, from);
+  if (door?.main) return withOutline(door);
+  if (site?.lot) {
+    // The edge of the lot nearest the building: the drive lane along the storefront.
+    const spot = nearestOnRings([site.lot.ring], item);
+    if (spot) return withOutline({ ...spot, label: "the parking lot" });
+  }
+  const mapLot = outline ? state.map?.parkingNear?.(item, 160) : null;
+  if (mapLot) return withOutline({ ...mapLot, label: "the parking lot" });
+  if (door) return withOutline(door);
+  if (!outline) return null; // not inside a known building: the pin is already where to go
+  // No doors or lot known: the point of the walls nearest the driver.
   const near = nearestOnRings(outline, from);
-  return near && distanceMeters(near, item) > 25 ? { ...near, label: "the closest side" } : null;
+  return near && distanceMeters(near, item) > 25 ? withOutline({ ...near, label: "the closest side" }) : null;
 }
 
 /** The point of a building outline (rings of [lng, lat]) nearest `from`. */
@@ -6201,7 +6209,7 @@ async function requestRoute(item) {
       : mode === "drive" ? await driveTargetFor(item, from, controller.signal) : null;
     if (controller.signal.aborted || state.selected !== item) return;
     // `center` keeps the building's own spot, so arrival can still be judged from its walls.
-    const target = door ? { ...item, lat: door.lat, lng: door.lng, center: { lat: item.lat, lng: item.lng } } : item;
+    const target = door ? { ...item, lat: door.lat, lng: door.lng, center: { lat: item.lat, lng: item.lng }, outline: door.outline } : item;
     const route = await travelRoute(config, mode, from, target, controller.signal, { stepFree });
     if (controller.signal.aborted || state.selected !== item) return;
     const verb = { drive: "drive", bike: "by bike", walk: "walk" }[mode];
