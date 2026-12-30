@@ -717,8 +717,9 @@ function doorsFrom(elements = []) {
 
 /** A building's public doors (maybe none). Never throws: no doors just means the route ends where it always did. */
 export async function buildingEntrances(config, item, signal) {
-  const type = item.osm ? OSM_TYPES[item.osm.type] : null;
-  if (type === "node") return []; // a shop or a point, not a building outline
+  let type = item.osm ? OSM_TYPES[item.osm.type] : null;
+  // A shop mapped as a point (a Walmart pin) sits inside a building: find that building's doors by position.
+  if (type === "node") type = null;
   const where = type ? `osm=${type}/${Number(item.osm.id)}` : `lat=${item.lat.toFixed(6)}&lng=${item.lng.toFixed(6)}`;
   const key = `doors.${where}`;
   const saved = cacheGet(key, 7 * 86_400_000);
@@ -766,6 +767,17 @@ export function chooseEntrance(doors, from, { stepFree = false } = {}) {
   const best = main && main.m - near[0].m < 30 ? main.d : near[0].d;
   const label = best.name ? best.name : best.main ? "the main entrance" : accessible ? "the accessible entrance" : "the nearest entrance";
   return { lat: best.lat, lng: best.lng, label, accessible, main: Boolean(best.main) };
+}
+
+/**
+ * Where a drive should end: the main entrance when one is mapped (else the door nearest the start). Returns null
+ * when no door is mapped; the caller then tries the building's parking lot or its near side.
+ */
+export function chooseDriveEntrance(doors, from) {
+  if (!doors?.length || !from) return null;
+  const pool = doors.filter(d => d.main).length ? doors.filter(d => d.main) : doors;
+  const best = pool.map(d => ({ d, m: distanceMeters(from, d) })).sort((a, b) => a.m - b.m)[0].d;
+  return { lat: best.lat, lng: best.lng, label: best.name || (best.main ? "the main entrance" : "the entrance"), main: Boolean(best.main) };
 }
 
 /** Overpass (OpenStreetMap places by category), for parking lots and other unnamed places. */

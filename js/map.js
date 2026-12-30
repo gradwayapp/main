@@ -412,6 +412,26 @@ export class CampusMap {
     } catch { return null; }
   }
 
+  /** The nearest parking lot the map draws within `meters` of a point ({ lat, lng }), or null. */
+  parkingNear(point, meters = 150) {
+    const map = this.map;
+    if (!map || !point) return null;
+    try {
+      const layer = (map.getStyle()?.layers || []).find(l => l["source-layer"] === "poi" && l.source);
+      if (!layer) return null;
+      let best = null, bestM = meters;
+      for (const f of map.querySourceFeatures(layer.source, { sourceLayer: "poi" })) {
+        const p = f.properties || {};
+        if (f.geometry?.type !== "Point" || !(p.class === "parking" || p.subclass === "parking")) continue;
+        if (/private|customers?_only|permit/i.test(String(p.access || ""))) continue;
+        const [lng, lat] = f.geometry.coordinates;
+        const m = metersBetween(point, { lat, lng });
+        if (m < bestM) { bestM = m; best = { lat, lng }; }
+      }
+      return best;
+    } catch { return null; }
+  }
+
   // MARK: Points of interest drawn by the map style (cafés, shops, statues...)
 
   /**
@@ -1682,4 +1702,10 @@ function insideRing([x, y], ring) {
     if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
   }
   return inside;
+}
+
+function metersBetween(a, b) {
+  const rad = Math.PI / 180, dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(x));
 }

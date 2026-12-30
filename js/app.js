@@ -5,7 +5,7 @@ import { loadCampuses, resolveBuildings, regionAround, formatDistance, walkMinut
 import { cleanVisit, visitFromParams } from "./future.js";
 import { renderVisit as visitPage, renderDay as dayPage } from "./future-pages.js";
 import { isBlockedQuery } from "./screen.js";
-import { runSearch, sortByDistance, bestNameMatch, nameMatchScore, prefetchCampus, placesFileKey, placeDetails, buildingEntrances, chooseEntrance, intentFor, understand, CATEGORIES, QUICK_CATEGORIES, DETAIL_LAYERS, SEARCH_RADIUS_MILES } from "./search.js";
+import { runSearch, sortByDistance, bestNameMatch, nameMatchScore, prefetchCampus, placesFileKey, placeDetails, buildingEntrances, chooseEntrance, chooseDriveEntrance, intentFor, understand, CATEGORIES, QUICK_CATEGORIES, DETAIL_LAYERS, SEARCH_RADIUS_MILES } from "./search.js";
 import { parseOpeningHours, openStatus, formatWeek } from "./hours.js";
 import { initAnalytics, trackPage, trackEvent as countEvent, totalVisits } from "./analytics.js";
 import { initInsights, record, recordVisit, cellOf } from "./insights-client.js";
@@ -4085,7 +4085,7 @@ function setupNavigation() {
   navigation = createNavigation({
     pane: mapPane,
     getMap: () => state.map,
-    footprintAt: place => state.map?.buildingOutline?.(place),
+    footprintAt: place => state.map?.buildingOutline?.(place.center || place),
     store,
     track: (...args) => trackEvent(...args),
     record,
@@ -6043,6 +6043,40 @@ async function doorFor(item, from, stepFree, signal) {
   return doors ? chooseEntrance(doors, from, { stepFree }) : null;
 }
 
+/**
+ * Where a drive to a building should end, so the router doesn't pick whatever back road is nearest the
+ * building's middle: its main entrance (mapped doors), else the parking lot the map draws beside it, else the
+ * side of the building facing the driver. Null for small places or when the map knows nothing better.
+ */
+async function driveTargetFor(item, from, signal) {
+  if (!item || item.unnamed || item.sponsor || !Number.isFinite(item.lat)) return null;
+  if (distanceMeters(from, item) < 80) return null; // already there
+  const doors = await Promise.race([buildingEntrances(config, item, signal), new Promise(r => setTimeout(() => r(null), 1500))]);
+  const door = chooseDriveEntrance(doors, from);
+  if (door) return door;
+  const outline = state.map?.buildingOutline?.(item);
+  if (!outline) return null; // not inside a drawn building: the pin is already where to go
+  const lot = state.map?.parkingNear?.(item, 160);
+  if (lot) return { ...lot, label: "the parking lot" };
+  // No doors or lot on the map: the point of the walls nearest the driver.
+  const near = nearestOnRings(outline, from);
+  return near && distanceMeters(near, item) > 25 ? { ...near, label: "the closest side" } : null;
+}
+
+/** The point of a building outline (rings of [lng, lat]) nearest `from`. */
+function nearestOnRings(rings, from) {
+  const kx = Math.cos(from.lat * Math.PI / 180) * 111320, ky = 110540;
+  let best = null, bestD = Infinity;
+  for (const ring of rings) for (let i = 1; i < ring.length; i++) {
+    const ax = (ring[i - 1][0] - from.lng) * kx, ay = (ring[i - 1][1] - from.lat) * ky;
+    const dx = (ring[i][0] - ring[i - 1][0]) * kx, dy = (ring[i][1] - ring[i - 1][1]) * ky, len = dx * dx + dy * dy;
+    const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
+    const x = ax + dx * t, y = ay + dy * t, d = Math.hypot(x, y);
+    if (d < bestD) { bestD = d; best = { lng: from.lng + x / kx, lat: from.lat + y / ky }; }
+  }
+  return best;
+}
+
 /** Start and End pins, only when the route starts somewhere the person picked (not where they are). */
 // The "Park here" pin sits where the drive line ends, which is where the walking dots begin.
 const parkSpot = (drive, lot) => { const end = drive?.coordinates?.at(-1); return end ? { lng: end[0], lat: end[1], name: lot.name } : lot; };
@@ -6123,15 +6157,18 @@ async function requestRoute(item) {
       return;
     }
     // Walking to a building: end at its nearest public door (an accessible one for step-free routes).
-    const door = mode === "walk" ? await doorFor(item, from, stepFree, controller.signal) : null;
+    // Driving: to the main entrance or the store's lot, not the middle of the building.
+    const door = mode === "walk" ? await doorFor(item, from, stepFree, controller.signal)
+      : mode === "drive" ? await driveTargetFor(item, from, controller.signal) : null;
     if (controller.signal.aborted || state.selected !== item) return;
-    const target = door ? { ...item, lat: door.lat, lng: door.lng } : item;
+    // `center` keeps the building's own spot, so arrival can still be judged from its walls.
+    const target = door ? { ...item, lat: door.lat, lng: door.lng, center: { lat: item.lat, lng: item.lng } } : item;
     const route = await travelRoute(config, mode, from, target, controller.signal, { stepFree });
     if (controller.signal.aborted || state.selected !== item) return;
     const verb = { drive: "drive", bike: "by bike", walk: "walk" }[mode];
     const note = [fixed ? `From ${fixed.name}` : "", tooFarToWalk ? `Too far to ${chosen === "bike" ? "bike" : "walk"}, so here's the drive` : stepFree ? (route.stepFree ? "Step-free" : "No step-free route found · standard route") : ""].filter(Boolean).join(" · ");
     setRouteLine({ time: formatDuration(route.seconds), verb, note, details: [formatDistance(route.meters), `arrive ${arrivalTime(route.seconds)}`, ...(door ? [`to ${door.label}`] : [])] }, mode);
-    if (door) trackEvent("route-door", door.accessible ? "accessible" : door.main ? "main" : "nearest");
+    if (door) trackEvent("route-door", `${mode === "drive" ? "drive-" : ""}${door.accessible ? "accessible" : door.main ? "main" : door.label === "the parking lot" ? "lot" : door.label === "the closest side" ? "side" : "nearest"}`);
     state.map?.showRoute(route.coordinates, { mode, padding, ends: routeEnds(fixed, item) });
     finish();
     setPreviewButton(route.meters <= PREVIEW_MAX_METERS && route.coordinates.length > 1);

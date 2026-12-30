@@ -379,7 +379,7 @@ export function createNavigation(deps) {
       trail: [], burst: 0,
       // The walls of the building at the destination, if the map draws one there: a big store or hall counts as
       // reached at its walls, not only within a few meters of its middle (the pin), which can be 100 m inside.
-      outline: wallsOf(deps.footprintAt?.(destination), destination)
+      outline: wallsOf(deps.footprintAt?.(destination), destination.center || destination)
     };
     deps.pane.classList.add("is-navigating");
     document.body.classList.add("is-navigating");
