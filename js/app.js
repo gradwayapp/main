@@ -6086,7 +6086,11 @@ async function doorFor(item, from, stepFree, signal) {
  */
 async function driveTargetFor(item, from, signal) {
   if (!item || item.unnamed || item.sponsor || !Number.isFinite(item.lat)) return null;
-  if (distanceMeters(from, item) < 80) return null; // already there
+  const far = distanceMeters(from, item);
+  if (far < 80 || far > 40000) return null; // already there, or a long trip the maps apps will drive
+  // A campus building: campus lots are often permit-only whatever the map says, and the campus's own visitor
+  // parking is chosen elsewhere, so only a marked main entrance moves the drive's end.
+  const onCampus = isInsideCampus(item);
   // OpenStreetMap's outline, doors and lot for the building (the map on screen may not have this area loaded yet).
   const wait = (promise, ms) => Promise.race([promise.catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]);
   const [site, known] = await Promise.all([wait(buildingSite(config, item, signal), 3000), wait(buildingEntrances(config, item, signal), 1500)]);
@@ -6096,13 +6100,12 @@ async function driveTargetFor(item, from, signal) {
   // door), so the store's own parking lot beats it.
   const door = chooseDriveEntrance(site?.doors?.length ? site.doors : known, from);
   if (door?.main) return withOutline(door);
+  if (onCampus) return null;
   if (site?.lot) {
     // The edge of the lot nearest the building: the drive lane along the storefront.
     const spot = nearestOnRings([site.lot.ring], item);
     if (spot) return withOutline({ ...spot, label: "the parking lot" });
   }
-  const mapLot = outline ? state.map?.parkingNear?.(item, 160) : null;
-  if (mapLot) return withOutline({ ...mapLot, label: "the parking lot" });
   if (door) return withOutline(door);
   if (!outline) return null; // not inside a known building: the pin is already where to go
   // No doors or lot known: the point of the walls nearest the driver.

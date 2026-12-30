@@ -778,7 +778,7 @@ export function chooseEntrance(doors, from, { stepFree = false } = {}) {
 export async function buildingSite(config, item, signal) {
   if (!item || !Number.isFinite(item.lat)) return null;
   const type = item.osm ? OSM_TYPES[item.osm.type] : null;
-  const key = `site.${type && type !== "node" ? `${type}/${Number(item.osm.id)}` : `${item.lat.toFixed(5)},${item.lng.toFixed(5)}`}`;
+  const key = `site2.${type && type !== "node" ? `${type}/${Number(item.osm.id)}` : `${item.lat.toFixed(5)},${item.lng.toFixed(5)}`}`;
   const saved = cacheGet(key, 7 * 86_400_000);
   if (saved) return saved;
   const pick = type === "way" ? `way(${Number(item.osm.id)})["building"]->.b;`
@@ -795,14 +795,35 @@ export async function buildingSite(config, item, signal) {
   buildings.sort((a, b) => ringArea(a) - ringArea(b));
   const outline = buildings.length ? [buildings[0]] : null;
   const doors = doorsFrom(els);
+  // Only a lot right beside the store counts as its own (within about 35 m of its walls): a lot across the road
+  // is someone else's (a permit lot on a campus, a neighbor's).
   const lots = els.filter(e => e.type === "way" && e.tags?.amenity === "parking" && e.geometry?.length > 3
       && !/^(private|no|permit|employees|staff|delivery)$/.test(e.tags.access || "") && !/underground|rooftop/.test(e.tags.parking || ""))
-    .map(e => ({ ring: ringOf(e) })).filter(l => l.ring.length > 3)
+    .map(e => ({ ring: ringOf(e) })).filter(l => l.ring.length > 3 && outline && ringGap(l.ring, outline[0]) < 35)
     .map(l => ({ ...l, area: ringArea(l.ring) })).sort((a, b) => b.area - a.area);
   const lot = lots[0] ? { ring: lots[0].ring } : null;
   const site = outline || doors.length ? { outline, doors, lot: outline ? lot : null } : null;
   cacheSet(key, site);
   return site;
+}
+
+/** Meters between two rings of [lng, lat] at their closest (0 if they touch); vertex-to-edge both ways, rough. */
+function ringGap(a, b) {
+  const k = Math.cos((a[0]?.[1] || 0) * Math.PI / 180) * 111320, ky = 110540;
+  const toEdges = (p, ring) => {
+    let best = Infinity;
+    for (let i = 1; i < ring.length; i++) {
+      const ax = (ring[i - 1][0] - p[0]) * k, ay = (ring[i - 1][1] - p[1]) * ky;
+      const dx = (ring[i][0] - ring[i - 1][0]) * k, dy = (ring[i][1] - ring[i - 1][1]) * ky, len = dx * dx + dy * dy;
+      const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
+      best = Math.min(best, Math.hypot(ax + dx * t, ay + dy * t));
+    }
+    return best;
+  };
+  let best = Infinity;
+  for (const p of a) best = Math.min(best, toEdges(p, b));
+  for (const p of b) best = Math.min(best, toEdges(p, a));
+  return best;
 }
 
 /** Area of a ring of [lng, lat] in square meters (rough; for comparing sizes). */
