@@ -44,7 +44,7 @@ export function storyPages(campuses = []) {
       id: "bullywalk", ms: 16500,
       eyebrow: "Fall 2015 · Bully Walk",
       title: "One student, one semester, one big idea",
-      body: "In the fall of 2015 he started building Bully Walk, walking campus himself to collect building data and coordinates. It launched in January 2016 with walking routes to every building, live bus tracking, and campus and game-day schedules.",
+      body: "In the fall of 2015 Terence started building Bully Walk, walking campus himself to collect building data and coordinates. It launched in January 2016 with walking routes to every building, live bus tracking, and campus and game-day schedules.",
       scene: `<div class="scene story-scene">
         <div class="story-phone"><div class="story-phone-top"><b>Bully Walk</b><small>MSU</small></div>
           <svg viewBox="0 0 200 240" aria-hidden="true"><rect width="200" height="240" fill="#1b2034"/>
@@ -75,7 +75,7 @@ export function storyPages(campuses = []) {
       id: "grow", ms: 14500,
       eyebrow: "December 2016 and after",
       title: "A career, and an app that kept going",
-      body: "After graduating in December 2016, he built a career as a software engineer and mentor, while still maintaining and scaling the app, adding features to support students during the COVID pandemic.",
+      body: "After graduating in December 2016, Terence built a career as a software engineer and mentor, while still maintaining and scaling the app, adding features to support students during the COVID pandemic.",
       scene: `<div class="scene story-scene story-grow"><div class="story-steps">${["Graduate", "Engineer", "Mentor", "Founder"].map((s, i) => `<span style="--i:${i}"><b>${s}</b></span>`).join("")}</div></div>`
     },
     {
