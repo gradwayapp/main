@@ -24,14 +24,14 @@ export function storyPages(campuses = []) {
   const badges = campuses.slice(0, 12).map((c, i) => `<span class="story-badge" style="--badge:${h(c.theme)};--i:${i}"><span>${h(c.initials)}</span></span>`).join("");
   return [
     {
-      id: "roots", ms: 9000,
+      id: "roots", ms: 14500,
       eyebrow: "Our story · Made in Mississippi",
       title: "It started with being lost",
       body: "Terence Williams grew up in Oakland, Mississippi, and arrived at Mississippi State as a first-generation college student. A big campus feels even bigger when no one in your family has walked it before.",
       scene: `<div class="scene story-scene">${journey([[70, 170, "Oakland, MS", "Home"], [250, 96, "Starkville", "Mississippi State"]], { id: "sp-roots" })}</div>`
     },
     {
-      id: "learn", ms: 9000,
+      id: "learn", ms: 14500,
       eyebrow: "2012 · Starkville",
       title: "Teaching himself to build apps",
       body: "He studied electrical engineering and found iOS development in Professor Rodney Pearson's iProgram class. Over the next two years he published more than 8 apps to the App Store, built on nights and weekends.",
@@ -41,7 +41,7 @@ export function storyPages(campuses = []) {
       </div>`
     },
     {
-      id: "bullywalk", ms: 10000,
+      id: "bullywalk", ms: 16500,
       eyebrow: "Fall 2015 · Bully Walk",
       title: "One student, one semester, one big idea",
       body: "In the fall of 2015 he started building Bully Walk, walking campus himself to collect building data and coordinates. It launched in January 2016 with walking routes to every building, live bus tracking, and campus and game-day schedules.",
@@ -55,7 +55,7 @@ export function storyPages(campuses = []) {
         </div></div>`
     },
     {
-      id: "routes", ms: 10000,
+      id: "routes", ms: 14500,
       eyebrow: "2016 · Between classes",
       title: "More than 1.3 million routes",
       body: "Between classes he ran user surveys and promoted the app across campus, all while finishing his engineering degree with a minor in Business Information Systems. Students gave Bully Walk more than 1.3 million routes.",
@@ -65,28 +65,28 @@ export function storyPages(campuses = []) {
       </div>`
     },
     {
-      id: "world", ms: 10000,
+      id: "world", ms: 14500,
       eyebrow: "2016 · Starkville to the world",
       title: "Recognized far from home",
       body: "The local press came first. In June, Apple named him a WWDC Scholar, one of 350 students chosen worldwide. While he kept improving the app, a nomination as a White House Local Frontier followed.",
       scene: `<div class="scene story-scene">${journey([[52, 170, "Starkville", "Local press"], [160, 96, "San Francisco", "Apple WWDC · June"], [268, 170, "Washington, D.C.", "White House"]], { id: "sp-world" })}</div>`
     },
     {
-      id: "grow", ms: 10000,
+      id: "grow", ms: 14500,
       eyebrow: "December 2016 and after",
       title: "A career, and an app that kept going",
       body: "After graduating in December 2016, he built a career as a software engineer and mentor, while still maintaining and scaling the app, adding features to support students during the COVID pandemic.",
       scene: `<div class="scene story-scene story-grow"><div class="story-steps">${["Graduate", "Engineer", "Mentor", "Founder"].map((s, i) => `<span style="--i:${i}"><b>${s}</b></span>`).join("")}</div></div>`
     },
     {
-      id: "leap", ms: 9000,
+      id: "leap", ms: 14000,
       eyebrow: "A leap",
       title: "A year in Thailand, funded by his own software",
       body: "Then came a leap into entrepreneurship: a year living in Thailand, paid for entirely by his own software projects, and a clear picture of what to build next.",
       scene: `<div class="scene story-scene">${journey([[60, 170, "Mississippi", "Home"], [262, 120, "Thailand", "One year"]], { id: "sp-leap" })}</div>`
     },
     {
-      id: "gradway", ms: 10000,
+      id: "gradway", ms: 12000,
       eyebrow: "Ten years later",
       title: "Bully Walk grew up into GradWay",
       body: "We reimagined campus navigation for every student: walking routes, class schedules, parking, safety, tours and rewards, at big universities, HBCUs and community colleges alike.",
@@ -96,7 +96,7 @@ export function storyPages(campuses = []) {
       </div>`
     },
     {
-      id: "home", ms: 10000,
+      id: "home", ms: 14000,
       eyebrow: "Made in Mississippi",
       title: "From one campus to hundreds of communities",
       body: "After 10 years, this award-winning, student-tested software is ready to help students, families and visitors in hundreds of communities across the country. Built by Oakland Software Co., made in Mississippi.",
