@@ -3031,7 +3031,7 @@ async function renderData() {
       <button type="button" class="btn btn-glass btn-small" data-data-map="${h(name)}">Remove</button></div>`).join("");
   view.innerHTML = `
     <header class="page-header"><a class="icon-btn" href="#/" aria-label="Back">${icon("chevronLeft")}</a>
-      <div><p class="eyebrow accent">${h(state.campus?.name || "GradWay")}</p><h1 class="page-title">Your data on this device</h1></div></header>
+      <div><p class="eyebrow gold">GradWay</p><h1 class="page-title">Your data on this device</h1></div></header>
     <p class="muted data-lead">Everything here stays in this browser on this device. GradWay doesn't keep a copy, and deleting it here removes it for good.</p>
     <section class="card glass data-usage" aria-label="Storage used">
       <p class="data-total"><b>${h(sizeText(total).replace("about ", "About "))}</b> <span class="muted">used by GradWay</span></p>
