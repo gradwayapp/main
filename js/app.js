@@ -1940,8 +1940,8 @@ function startReminderLoop() {
       const data = { url: cls.building ? `./${classMapHref(cls)}` : `./#/schedule${home ? `?c=${home.slug}` : ""}` };
       try {
         const reg = await navigator.serviceWorker?.getRegistration();
-        if (reg) await reg.showNotification(title, { body, tag: key, icon: "icons/icon-192.png", badge: "icons/icon-192.png", data });
-        else new Notification(title, { body, tag: key, icon: "icons/icon-192.png" });
+        if (reg) await reg.showNotification(title, { body, tag: key, icon: "icons/icon-192.png", badge: "icons/badge-96.png", data });
+        else new Notification(title, { body, tag: key, icon: "icons/icon-192.png", badge: "icons/badge-96.png" });
         trackEvent("leave-notify", state.campus.name);
       } catch { /* notifications blocked */ }
     }
