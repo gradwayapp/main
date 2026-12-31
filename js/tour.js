@@ -260,8 +260,16 @@ export function playTour({ campus, visitor = false, reducedMotion = false, track
       setTimeout(() => { root.remove(); opener?.focus?.(); resolve(index + 1); }, reducedMotion ? 0 : 300);
     }
 
-    const next = () => (list[index].last ? close() : show(index + 1));
-    const prev = () => show(index - 1);
+    // Moving to another page always resumes play, so a paused story doesn't stall on the next page.
+    function resume() {
+      if (!paused) return;
+      paused = false;
+      root.classList.remove("is-paused");
+      pauseButton.innerHTML = icon("pause");
+      pauseButton.setAttribute("aria-label", "Pause");
+    }
+    const next = () => { if (list[index].last) return close(); resume(); show(index + 1); };
+    const prev = () => { resume(); show(index - 1); };
 
     nextButton.addEventListener("click", next);
     root.querySelector(".tour-prev").addEventListener("click", prev);
