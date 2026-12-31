@@ -45,6 +45,7 @@ import { shuttleSystemFor, shuttleVehicles, reportedAgo } from "./shuttles.js";
 import { watchConnection, onConnectionChange, connectionStatus } from "./connection.js";
 import { saveCampusMap, savedCampusMap, removeCampusMap } from "./offline-map.js";
 import { renderMove, leaveMove } from "./transfer.js";
+import { setupLargeTitles } from "./large-title.js";
 import { setupRewards, warmRewards, rewardsNow, rewardsCard, renderRewards, refreshMe, tripStarted, tripArrived, signedIn as rewardsSignedIn } from "./rewards.js";
 
 const config = window.GRADWAY_CONFIG;
@@ -72,6 +73,7 @@ const state = {
 
 const $ = selector => document.querySelector(selector);
 const view = $("#view");
+setupLargeTitles(view);
 const mapPane = $("#map-pane");
 const sheet = $("#map-sheet");
 const statusEl = $("#map-status");

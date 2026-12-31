@@ -1501,6 +1501,7 @@ html.theme-switching, html.theme-switching * { transition: background-color .35s
 @media (prefers-reduced-motion: reduce) { .theme-btn .icon { transition: none; } }
 
 /* Narrow phones: header buttons keep only their icons */
+@media (max-width: 340px) { .page-bar .btn-small .btn-label { display: none; } .page-bar .btn-small { padding-inline: 12px; } }
 @media (max-width: 430px) { .page-header .btn-small .btn-label { display: none; } .page-header .btn-small { padding-inline: 12px; } }
 .page-header .btn-small { gap: 6px; }
 
@@ -3101,3 +3102,19 @@ html[data-theme="light"] .open-state.is-soon { color: #a75f00; }
 .kit-card figcaption [data-kit-share] { flex-basis: 100%; }
 .kit-tips { margin-top: 22px; }
 .kit-tips ul { margin: 6px 0 10px; padding-left: 18px; display: grid; gap: 6px; }
+
+/* MARK: Large titles (js/large-title.js) — slim sticky bar, one-line title that collapses into the bar on scroll */
+.page-bar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: -8px; transition: background 0.2s ease, box-shadow 0.2s ease; }
+.view > .page-bar:first-child, .picker-main > .page-bar:first-child { margin: calc(-1 * (var(--safe-top) + 20px)) calc(-1 * var(--gutter-r)) -8px calc(-1 * var(--gutter-l)); padding: calc(var(--safe-top) + 12px) var(--gutter-r) 8px var(--gutter-l); }
+.page-bar.is-collapsed { background: var(--bg); background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 1px 0 var(--line); }
+.page-bar .icon-btn { flex: none; background: var(--glass); border: 1px solid var(--line); }
+.page-bar-title { flex: 1; min-width: 0; text-align: center; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(6px); transition: opacity 0.2s ease, transform 0.2s ease; }
+.page-bar.is-collapsed .page-bar-title { opacity: 1; transform: none; }
+.page-bar-actions { flex: none; display: flex; align-items: center; gap: 8px; }
+.page-bar-actions:empty { min-width: 44px; }
+.page-bar .btn-small { flex: none; gap: 6px; }
+.page-bar .pill { flex: none; margin-left: 0; }
+.page-header.is-large { display: block; padding-top: 0; }
+.page-header.is-large .eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-header.is-large .page-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-wrap: nowrap; font-size: clamp(28px, 8.4vw, 34px); }
+@media (prefers-reduced-motion: reduce) { .page-bar, .page-bar-title { transition: none; } }
