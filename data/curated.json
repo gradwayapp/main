@@ -2538,6 +2538,206 @@
           "public safety"
         ]
       }
+    ],
+    "Fisk University": [
+      {
+        "name": "Cravath Hall",
+        "category": "academic",
+        "kind": "Administrative building",
+        "lat": 36.167065,
+        "lng": -86.804641,
+        "aliases": [
+          "cravath administration building",
+          "cravath",
+          "administration building"
+        ]
+      },
+      {
+        "name": "Fisk Memorial Chapel",
+        "category": "academic",
+        "kind": "Campus landmark",
+        "lat": 36.167774,
+        "lng": -86.803723,
+        "aliases": [
+          "memorial chapel",
+          "chapel",
+          "fisk union church"
+        ]
+      },
+      {
+        "name": "Burrus Hall",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 36.169047,
+        "lng": -86.802232,
+        "aliases": [
+          "james and john burrus hall",
+          "burrus"
+        ]
+      },
+      {
+        "name": "Henderson A. Johnson Gymnasium",
+        "category": "gym",
+        "kind": "Athletics",
+        "lat": 36.164837,
+        "lng": -86.804281,
+        "aliases": [
+          "gym",
+          "gymnasium",
+          "johnson gym",
+          "henderson johnson gym"
+        ]
+      },
+      {
+        "name": "Track and Field",
+        "category": "gym",
+        "kind": "Athletic field",
+        "lat": 36.164645,
+        "lng": -86.803866,
+        "aliases": [
+          "track",
+          "football field",
+          "athletic field"
+        ]
+      },
+      {
+        "name": "Biology Labs",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 36.165289,
+        "lng": -86.803898,
+        "aliases": [
+          "biology",
+          "bio labs"
+        ]
+      },
+      {
+        "name": "Roland Parrish Career Center",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 36.166485,
+        "lng": -86.802946,
+        "aliases": [
+          "career center",
+          "parrish career center"
+        ]
+      },
+      {
+        "name": "John Lewis Social Justice Center",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 36.167905,
+        "lng": -86.802274,
+        "aliases": [
+          "social justice center",
+          "john lewis center"
+        ]
+      },
+      {
+        "name": "W. E. B. Du Bois Honors Center",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 36.168175,
+        "lng": -86.802576,
+        "aliases": [
+          "honors center",
+          "du bois honors center",
+          "honors college"
+        ]
+      },
+      {
+        "name": "Richardson Alumni House",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 36.168298,
+        "lng": -86.802378,
+        "aliases": [
+          "alumni house",
+          "richardson house"
+        ]
+      },
+      {
+        "name": "John Wesley Work II House",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 36.16895,
+        "lng": -86.803618,
+        "aliases": [
+          "work house",
+          "john work house"
+        ]
+      },
+      {
+        "name": "Arna Bontemps House",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 36.165145,
+        "lng": -86.805134,
+        "aliases": [
+          "bontemps house"
+        ]
+      },
+      {
+        "name": "James Weldon Johnson House",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 36.164407,
+        "lng": -86.80512,
+        "aliases": [
+          "weldon johnson house"
+        ]
+      },
+      {
+        "name": "Talley-Curb House",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 36.165443,
+        "lng": -86.802606,
+        "aliases": [
+          "talley curb house"
+        ]
+      },
+      {
+        "name": "Sneed-Rock House",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 36.164951,
+        "lng": -86.802272,
+        "aliases": [
+          "sneed rock house"
+        ]
+      },
+      {
+        "name": "Faculty/Staff Townhomes",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 36.169552,
+        "lng": -86.803899,
+        "aliases": [
+          "faculty townhomes",
+          "staff townhomes"
+        ]
+      },
+      {
+        "name": "University Housing 1",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 36.168657,
+        "lng": -86.802003,
+        "aliases": [
+          "university housing"
+        ]
+      },
+      {
+        "name": "University Housing 2",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 36.168514,
+        "lng": -86.801907,
+        "aliases": [
+          "university housing"
+        ]
+      }
     ]
   }
 }
