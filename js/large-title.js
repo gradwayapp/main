@@ -7,14 +7,20 @@
 
 const watched = new Set();
 
+// Shrink a title until it fits on one line, but not below 24px: a title that still
+// doesn't fit wraps to a second line rather than being cut off.
 function fit(title) {
+  if (!title.isConnected || !title.clientWidth) return;
+  title.classList.remove("wraps");
   title.style.fontSize = "";
   let size = parseFloat(getComputedStyle(title).fontSize);
-  while (title.scrollWidth > title.clientWidth + 1 && size > 20) {
+  while (title.scrollWidth > title.clientWidth + 1 && size > 24) {
     size -= 1;
     title.style.fontSize = `${size}px`;
   }
+  if (title.scrollWidth > title.clientWidth + 1) title.classList.add("wraps");
 }
+const refitAll = () => { for (const w of watched) fit(w.title); };
 
 function enhance(header) {
   const title = header.querySelector(".page-title");
@@ -38,6 +44,7 @@ function enhance(header) {
   header.before(bar);
 
   requestAnimationFrame(() => fit(title));
+  setTimeout(() => fit(title), 400);
   const io = new IntersectionObserver(([entry]) => {
     if (!title.isConnected) return;
     const under = !entry.isIntersecting && entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0) + 80;
@@ -54,6 +61,9 @@ export function setupLargeTitles(root) {
     root.querySelectorAll("header.page-header:not([data-large])").forEach(enhance);
   };
   new MutationObserver(scan).observe(root, { childList: true, subtree: true });
-  addEventListener("resize", () => { for (const w of watched) fit(w.title); });
+  addEventListener("resize", refitAll);
+  // The title font loads after first paint and is wider than the fallback: measure again once it's in.
+  document.fonts?.ready.then(refitAll);
+  document.fonts?.addEventListener?.("loadingdone", refitAll);
   scan();
 }

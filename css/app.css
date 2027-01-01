@@ -3117,4 +3117,5 @@ html[data-theme="light"] .open-state.is-soon { color: #a75f00; }
 .page-header.is-large { display: block; padding-top: 0; }
 .page-header.is-large .eyebrow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .page-header.is-large .page-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-wrap: nowrap; font-size: clamp(28px, 8.4vw, 34px); padding-block: 0.04em 0.16em; margin-bottom: -0.12em; }
+.page-header.is-large .page-title.wraps { white-space: normal; text-wrap: balance; overflow: visible; text-overflow: clip; }
 @media (prefers-reduced-motion: reduce) { .page-bar, .page-bar-title { transition: none; } }
