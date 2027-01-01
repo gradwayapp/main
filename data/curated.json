@@ -2738,6 +2738,349 @@
           "university housing"
         ]
       }
+    ],
+    "Prairie View A&M University": [
+      {
+        "name": "Hilliard Hall Communication Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 30.095,
+        "lng": -95.989761,
+        "aliases": [
+          "hilliard hall",
+          "communication building"
+        ]
+      },
+      {
+        "name": "L. C. Anderson Hall",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 30.093833,
+        "lng": -95.990603,
+        "aliases": [
+          "anderson hall"
+        ]
+      },
+      {
+        "name": "School of Architecture Fabrication Design Center",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 30.09142,
+        "lng": -95.985957,
+        "aliases": [
+          "fabrication design center"
+        ]
+      },
+      {
+        "name": "Agriculture and Business Multipurpose Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 30.095,
+        "lng": -95.990757,
+        "aliases": [
+          "agri and business",
+          "agriculture and business"
+        ]
+      },
+      {
+        "name": "Jesse H. & Mary Gibbs Jones Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 30.096567,
+        "lng": -95.986205,
+        "aliases": [
+          "jones building",
+          "cooperative agricultural research building",
+          "jesse and mary jones"
+        ]
+      },
+      {
+        "name": "Don K. Clark Juvenile Justice & Psychology Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 30.095654,
+        "lng": -95.991394,
+        "aliases": [
+          "juvenile justice",
+          "psychology building"
+        ]
+      },
+      {
+        "name": "May Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 30.096439,
+        "lng": -95.990588,
+        "aliases": [
+          "may hall",
+          "home economics"
+        ]
+      },
+      {
+        "name": "Austin Greaux Chemical Engineering Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 30.097107,
+        "lng": -95.988755,
+        "aliases": [
+          "austin greaux",
+          "chemical engineering"
+        ]
+      },
+      {
+        "name": "Sam R. Collins Engineering Technology Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 30.097265,
+        "lng": -95.989546,
+        "aliases": [
+          "collins engineering",
+          "engineering technology"
+        ]
+      },
+      {
+        "name": "Student Recreation Center",
+        "category": "gym",
+        "kind": "Athletics",
+        "lat": 30.092888,
+        "lng": -95.992787,
+        "aliases": [
+          "rec center",
+          "recreation center",
+          "src"
+        ]
+      },
+      {
+        "name": "Welcome Center",
+        "category": "academic",
+        "kind": "Campus landmark",
+        "lat": 30.089375,
+        "lng": -95.98974,
+        "aliases": [
+          "visitor welcome center"
+        ]
+      },
+      {
+        "name": "Henrietta Farrell Hall",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 30.097451,
+        "lng": -95.992315,
+        "aliases": [
+          "farrell hall"
+        ]
+      },
+      {
+        "name": "Panther Plaza",
+        "category": "gym",
+        "kind": "Athletics",
+        "lat": 30.088295,
+        "lng": -95.984919,
+        "aliases": []
+      },
+      {
+        "name": "University Police Department",
+        "category": "academic",
+        "kind": "Administrative building",
+        "lat": 30.088238,
+        "lng": -95.984198,
+        "aliases": [
+          "police",
+          "upd",
+          "campus police"
+        ]
+      },
+      {
+        "name": "Athletic Field House",
+        "category": "gym",
+        "kind": "Athletics",
+        "lat": 30.092027,
+        "lng": -95.994187,
+        "aliases": [
+          "athletic fieldhouse"
+        ]
+      },
+      {
+        "name": "Panther Stadium at Blackshear Field",
+        "category": "gym",
+        "kind": "Athletic field",
+        "lat": 30.09121,
+        "lng": -95.99428,
+        "aliases": [
+          "panther stadium",
+          "blackshear field",
+          "football stadium"
+        ]
+      },
+      {
+        "name": "Baseball Stadium",
+        "category": "gym",
+        "kind": "Athletic field",
+        "lat": 30.090522,
+        "lng": -95.995802,
+        "aliases": [
+          "baseball field"
+        ]
+      },
+      {
+        "name": "Soccer Stadium",
+        "category": "gym",
+        "kind": "Athletic field",
+        "lat": 30.092996,
+        "lng": -95.996283,
+        "aliases": [
+          "soccer field"
+        ]
+      },
+      {
+        "name": "Softball Stadium",
+        "category": "gym",
+        "kind": "Athletic field",
+        "lat": 30.091883,
+        "lng": -95.996697,
+        "aliases": [
+          "softball field"
+        ]
+      },
+      {
+        "name": "Track and Field Stadium",
+        "category": "gym",
+        "kind": "Athletic field",
+        "lat": 30.089447,
+        "lng": -95.995,
+        "aliases": [
+          "track",
+          "track and field"
+        ]
+      },
+      {
+        "name": "Military ROTC Building",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 30.096103,
+        "lng": -95.983655,
+        "aliases": [
+          "rotc"
+        ]
+      },
+      {
+        "name": "Engineering Classroom and Research Building",
+        "category": "academic",
+        "kind": "Academic building",
+        "lat": 30.096906,
+        "lng": -95.987516,
+        "aliases": [
+          "engineering classroom"
+        ]
+      },
+      {
+        "name": "New Laundry Facility",
+        "category": "academic",
+        "kind": "Campus building",
+        "lat": 30.093778,
+        "lng": -95.985702,
+        "aliases": [
+          "laundry"
+        ]
+      },
+      {
+        "name": "Phase 1 & 2 Housing",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 30.095118,
+        "lng": -95.99661,
+        "aliases": [
+          "phase 1 & 2",
+          "housing 1"
+        ]
+      },
+      {
+        "name": "Phase 3 Housing",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 30.098926,
+        "lng": -95.987166,
+        "aliases": [
+          "phase 3",
+          "housing 3"
+        ]
+      },
+      {
+        "name": "Phase 4 Housing",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 30.094042,
+        "lng": -95.986222,
+        "aliases": [
+          "phase 4",
+          "housing 4"
+        ]
+      },
+      {
+        "name": "Phase 5 Housing",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 30.094601,
+        "lng": -95.985131,
+        "aliases": [
+          "phase 5",
+          "housing 5"
+        ]
+      },
+      {
+        "name": "Phase 6 Housing",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 30.100032,
+        "lng": -95.987433,
+        "aliases": [
+          "phase 6",
+          "housing 6"
+        ]
+      },
+      {
+        "name": "Phase 7 Housing",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 30.089981,
+        "lng": -95.984708,
+        "aliases": [
+          "phase 7",
+          "housing 7"
+        ]
+      },
+      {
+        "name": "Phase 8 Housing",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 30.095676,
+        "lng": -95.984868,
+        "aliases": [
+          "phase 8",
+          "housing 8"
+        ]
+      },
+      {
+        "name": "Phase 9 Housing",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 30.089971,
+        "lng": -95.983217,
+        "aliases": [
+          "phase 9",
+          "housing 9"
+        ]
+      },
+      {
+        "name": "New Program Housing",
+        "category": "academic",
+        "kind": "Residence hall",
+        "lat": 30.089517,
+        "lng": -95.980789,
+        "aliases": [
+          "new program"
+        ]
+      }
     ]
   }
 }
